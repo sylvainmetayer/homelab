@@ -30,7 +30,7 @@
     dest: /etc/demo-egress.nft
     owner: root
     group: root
-    mode: "0644"
+    mode: "0600"
     validate: nft -c -f %s
   when: flip_planning_demo_egress_enabled | bool
   notify: Reload demo-egress
@@ -42,7 +42,7 @@
     dest: /etc/systemd/system/demo-egress.service
     owner: root
     group: root
-    mode: "0644"
+    mode: "0600"
   when: flip_planning_demo_egress_enabled | bool
   notify: Reload demo-egress
 
