@@ -106,7 +106,8 @@ def parse_compose_size(value):
 
 def read_text(path):
     try:
-        return path.read_text().strip()  # NOSONAR: fichiers de /proc et du cgroup, pas une entrée tierce
+        # Fichiers de /proc et du cgroup, pas une entrée tierce.
+        return path.read_text().strip()  # NOSONAR
     except (FileNotFoundError, PermissionError):
         return None
 

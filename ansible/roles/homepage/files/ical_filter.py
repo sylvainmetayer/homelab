@@ -200,7 +200,8 @@ def make_handler(cache: Cache):
     return Handler
 
 
-def main() -> int:  # NOSONAR: 0 ou serve_forever, un échec lève une exception
+# 0 ou serve_forever, un échec lève une exception.
+def main() -> int:  # NOSONAR
     if sys.argv[1:] == ["--filter"]:
         sys.stdout.buffer.write(filter_calendar(sys.stdin.buffer.read()))
         return 0

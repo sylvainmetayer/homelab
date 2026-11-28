@@ -73,7 +73,8 @@ class Dav:
 
 def load_conf(path, default_url=None):
     conf = {}
-    with open(path, encoding="utf-8") as f:  # NOSONAR: chemin choisi par l'unité systemd, pas par un tiers
+    # Chemin choisi par l'unité systemd, pas par un tiers.
+    with open(path, encoding="utf-8") as f:  # NOSONAR
         for line in f:
             m = re.match(r"^\s*([A-Za-z_]+)\s*[:=](.*)$", line)
             if m:
@@ -419,13 +420,15 @@ def copy_collection(src, dst, sc, dcoll, dest_name, dest_home, o, state, rep):
 def save_state(path, state):
     """Écriture atomique, 0600."""
     tmp = path + ".tmp"
-    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)  # NOSONAR: chemin choisi par l'unité systemd, pas par un tiers
+    # Chemin choisi par l'unité systemd, pas par un tiers.
+    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)  # NOSONAR
     os.fchmod(fd, 0o600)
     with os.fdopen(fd, "w", encoding="utf-8") as f:
         json.dump(state, f)
         f.flush()
         os.fsync(f.fileno())
-    os.replace(tmp, path)  # NOSONAR: chemin choisi par l'unité systemd, pas par un tiers
+    # Chemin choisi par l'unité systemd, pas par un tiers.
+    os.replace(tmp, path)  # NOSONAR
 
 
 def run(src, dst, src_user, dst_user, cfg, o, state):
@@ -490,10 +493,12 @@ def main(argv=None):
                 r["source"] = len(list_objects(dav, c["url"]))
                 reports.append(r)
         else:
-            cfg = json.load(open(o.collections, encoding="utf-8"))  # NOSONAR: chemin choisi par l'unité systemd, pas par un tiers
+            # Chemin choisi par l'unité systemd, pas par un tiers.
+            cfg = json.load(open(o.collections, encoding="utf-8"))  # NOSONAR
             state = {}
             if o.state and os.path.exists(o.state):
-                state = json.load(open(o.state, encoding="utf-8"))  # NOSONAR: chemin choisi par l'unité systemd, pas par un tiers
+                # Chemin choisi par l'unité systemd, pas par un tiers.
+                state = json.load(open(o.state, encoding="utf-8"))  # NOSONAR
             # systemd arrête par SIGTERM (TimeoutStartSec, stop, arrêt de la VM) : sans ce
             # handler, Python meurt sans passer par le finally et l'état de la passe est perdu.
             signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))
