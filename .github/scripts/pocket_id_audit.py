@@ -196,7 +196,8 @@ def check_public_config():
         record("configuration publique", "FAIL", f"HTTP {status}")
         return cfg
     signups = cfg.get("allowUserSignups")
-    record("config : inscription libre fermée", "PASS" if signups == "disabled" else "FAIL", f"allowUserSignups={signups}")
+    # withToken : inscription par lien qu'un admin crée seulement (rôle pocket_id).
+    record("config : inscription libre fermée", "PASS" if signups in ("disabled", "withToken") else "FAIL", f"allowUserSignups={signups}")
     unauth = cfg.get("emailOneTimeAccessAsUnauthenticatedEnabled")
     record("config : code par e-mail sans compte connecté", "PASS" if unauth in ("false", None) else "WARN", f"={unauth}")
     secret_like = [k for k in cfg if re.search(r"password|secret|token|key", k, re.I)]
