@@ -26,7 +26,7 @@
   ansible.builtin.template:
     src: "{{ item }}.j2"
     dest: "~/.config/systemd/user/{{ item }}"
-    mode: "0644"
+    mode: "0600"
   loop:
     - demo-planning-reset.service
     - demo-planning-reset.timer
