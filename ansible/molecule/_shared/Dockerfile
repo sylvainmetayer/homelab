@@ -45,7 +45,7 @@ RUN apt-get update \
 # borgmatic_version (ansible/roles/borgmatic/tasks/host.yml), le NAS le tag de
 # son image (ansible/roles/borgmatic/templates/compose.yaml).
 # renovate: datasource=pypi depName=borgmatic
-ARG BORGMATIC_VERSION=2.2.0
+ARG BORGMATIC_VERSION=2.2.1
 RUN python3 -m venv /opt/molecule-borgmatic \
     && /opt/molecule-borgmatic/bin/pip install --no-cache-dir --only-binary :all: "borgmatic==${BORGMATIC_VERSION}" \
     && /opt/molecule-borgmatic/bin/borgmatic --version
