@@ -27,7 +27,7 @@ class MermaidError(Exception):
     """Arrête le build avec un message qui dit quoi faire."""
 
 
-MERMAID_VERSION = "12.3.0"
+MERMAID_VERSION = "12.4.0"
 MERMAID_SHA256 = "336df803d87a38b70a01e736e666c8f7601d2ce42f5e47c8fafe5d721074b9a3"
 # La version dont MERMAID_SHA256 est l'empreinte : Renovate ne touche que
 # MERMAID_VERSION, l'écart dit que le sha256 reste à recalculer.
