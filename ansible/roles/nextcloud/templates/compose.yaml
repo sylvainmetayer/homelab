@@ -109,7 +109,7 @@ services:
     # recaler sur memory.peak (mem_report).
     mem_reservation: 64m
     restart: unless-stopped
-    image: redis:8.2.11-bookworm@sha256:7c4e275ed6833fd644ddf41552aafc6bd4af2616806ad431d1c039377ef2269b
+    image: redis:8.2.11-bookworm@sha256:bb302517211721bf85ae3152b663c848a7cb36e79b02d69239ce20b5ddce95be
     container_name: nextcloud_redis
     security_opt:
       - no-new-privileges:true
