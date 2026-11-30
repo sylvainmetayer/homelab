@@ -82,37 +82,3 @@ output "uptime_backup_dawarich_url" {
   value       = local.backup_push_urls["dawarich"]
   sensitive   = true
 }
-
-# The visited countries of the /pays/ page of sylvain.dev, fetched by its build
-# on Cloudflare, which is not in FR or DE: a PASS on this one route skips the
-# country rules but keeps Pangolin's authentication, here the token below.
-# Exact path, no wildcard.
-#
-# What this opens, beyond the route: Dawarich's API key (SOPS
-# `SITE_DAWARICH_API_KEY`) has no scope, it is the account's full credentials,
-# and a Pangolin access token covers the whole resource, not one path. From
-# outside FR and DE the pair reaches this route only; from FR or DE it reaches
-# the whole API, location history included. Both then live in Cloudflare's
-# production variables: whoever reads them there reads the history.
-resource "pangolin_resource_rule" "dawarich_site_countries" {
-  resource_id = pangolin_resource.website["dawarich"].id
-  action      = "PASS"
-  match       = "PATH"
-  value       = "/api/v1/countries/visited"
-  priority    = 3
-  enabled     = true
-}
-
-resource "pangolin_resource_access_token" "dawarich_site_build" {
-  resource_id = pangolin_resource.website["dawarich"].id
-  title       = "${pangolin_resource.website["dawarich"].name} site build"
-}
-
-output "dawarich_site_build_access_token" {
-  description = "DAWARICH - En-têtes Pangolin du build de sylvain.dev (pays visités)"
-  value = {
-    "P-Access-Token-Id" = tostring(pangolin_resource_access_token.dawarich_site_build.id)
-    "P-Access-Token"    = pangolin_resource_access_token.dawarich_site_build.token
-  }
-  sensitive = true
-}

@@ -7,8 +7,7 @@ locals {
 #
 # Le site déduit ELEVENTY_ENV de CF_PAGES_BRANCH (eleventy.config.js). Variables
 # d'environnement, en production uniquement : WEBMENTION_IO_TOKEN et
-# CF_ANALYTICS_*, FRESHRSS_*, TREK_*, DAWARICH_* et SETLISTFM_*
-# (locals.production_env_vars, plus bas).
+# CF_ANALYTICS_*, FRESHRSS_*, TREK_* et SETLISTFM_* (locals.production_env_vars, plus bas).
 resource "cloudflare_pages_project" "site" {
   account_id        = local.cloudflare_account_id
   name              = var.project_name
@@ -66,13 +65,6 @@ locals {
       TREK_API_KEY         = { type = "secret_text", value = local.trek_api_key }
       TREK_ACCESS_TOKEN_ID = { type = "secret_text", value = local.trek_access_token["P-Access-Token-Id"] }
       TREK_ACCESS_TOKEN    = { type = "secret_text", value = local.trek_access_token["P-Access-Token"] }
-    },
-    # Page /pays/ : pays visités, lus chez Dawarich au build.
-    nonsensitive(local.dawarich_api_key == null || local.dawarich_access_token == null) ? {} : {
-      DAWARICH_URL             = { type = "plain_text", value = "https://tracks.sylvain.cloud" }
-      DAWARICH_API_KEY         = { type = "secret_text", value = local.dawarich_api_key }
-      DAWARICH_ACCESS_TOKEN_ID = { type = "secret_text", value = local.dawarich_access_token["P-Access-Token-Id"] }
-      DAWARICH_ACCESS_TOKEN    = { type = "secret_text", value = local.dawarich_access_token["P-Access-Token"] }
     },
     # Page /concerts/ : concerts vus, lus chez setlist.fm au build.
     nonsensitive(local.setlistfm_api_key == null) ? {} : {
