@@ -4,7 +4,7 @@
 # la production (fin de ce fichier).
 - name: Verify
   hosts: all
-  # Les defaults du rôle d'abord (images des deux canaux) : les fichiers
+  # Les defaults du rôle d'abord (l'image release) : les fichiers
   # suivants l'emportent, comme les secrets et host_vars sur le rôle.
   vars_files:
     - ../../roles/flip_planning/defaults/main.yml

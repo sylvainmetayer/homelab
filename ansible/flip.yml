@@ -1,6 +1,6 @@
 ---
-# Serveur Hetzner "flip" (tofu/pangolin/flip.tf), dédié à Flip Planning :
-# production et démo. Pas d'IP publique : Pangolin l'atteint par le newt qui
+# Serveur Hetzner "flip" (tofu/pangolin/flip.tf), dédié à Flip Planning
+# (production ; la démo publique a son serveur, demo-planning.yml). Pas d'IP publique : Pangolin l'atteint par le newt qui
 # tourne dessus (site "flip", tofu/pangolin_config/nodes.tf), et il sort sur
 # Internet par Pangolin, qui fait NAT.
 #
@@ -14,7 +14,7 @@
 #      en premier) et la clé github-actions.pub, sans laquelle la CI n'entre pas ;
 #   4. migration des données, apply complet de tofu/pangolin_config (bascule des
 #      targets), et AUSSITÔT decommission_app de flip_planning et demo_planning
-#      sur l'hôte docker (sans destroy_remote_backup). Tant que les deux
+#      sur l'hôte docker (fait à l'origine, l'ancienne démo de flip est retirée depuis) (sans destroy_remote_backup). Tant que les deux
 #      instances tournent sur la même base de données copiée, les deux envoient
 #      les rappels de la veille aux animateurs ; et elles partagent les dépôts
 #      Borg et l'URL push Uptime Kuma, qu'un seul hôte doit alimenter ;
@@ -32,9 +32,9 @@
     # already holds them.
     #
     # Never set_fact a name the flip_planning role reads: a set_fact outranks the
-    # `vars:` of a `roles:` entry, so every instance would get its value (the
-    # demo's backups would push to the production monitor). Each URL is handed
-    # to its instance below.
+    # `vars:` of a `roles:` entry, so every instance would get its value (a second
+    # instance's backups would push to the production monitor). Each URL is
+    # handed to its instance below.
     # no_log: newt_client_secret, which -v would write to run.log.
     - name: Load healthcheck URLs and newt credentials from Terraform state outputs
       tags: always
