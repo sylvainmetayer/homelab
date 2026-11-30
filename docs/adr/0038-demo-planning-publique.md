@@ -1,6 +1,6 @@
 # 0038. Démo publique de Flip Planning sur son propre serveur, ouverte au monde
 
-- **Statut** : proposée
+- **Statut** : acceptée
 - **Date** : 2026-11-27
 
 ## Contexte
@@ -23,13 +23,13 @@ Le rôle `flip_planning` s'y applique avec le mode démo de l'application (`DEMO
 **Remise à zéro toutes les 30 min** (rôle `flip_planning_demo`). Un timer user arrête l'appli, supprime et recrée la base, y restaure le dump de référence, puis recrée le conteneur de l'appli (ses journaux ne couvrent qu'une demi-heure). Le dump est fabriqué une fois sur l'hôte par le script de l'application (`scripts/demo/generer-dump.sh`) : il n'est ni dans l'image ni dans ce dépôt, et le mot de passe des comptes de démo n'existe qu'en empreinte dans le dump. La démo n'a ni sauvegarde, ni moniteur Backup. Un préchauffage suit chaque remise (connexion admin, Accueil, Planning). Devant l'appli, un Traefik de l'hôte plafonne à 30 requêtes en cours pour toute la démo et sert au-delà une page statique « démo saturée » (429) : le test de charge du 27/11 tue l'appli (OOM) vers 60 arrivées en une minute.
 
 **Sortie filtrée sur l'hôte** (nftables, table `demo_egress`, chargée avant Docker) :
-- les conteneurs ne joignent que Pangolin (Newt, HTTPS et WireGuard) ;
+- les conteneurs ne joignent que Pangolin (Newt, HTTPS et WireGuard) : tous, pas seulement newt, donc aussi ce que la VM Pangolin sert en HTTPS (tableau de bord, Pocket ID, ntfy) ;
 - l'hôte ne joint que DNS, NTP et HTTP(S) ;
 - personne ne joint les réseaux privés (10/8, 192.168/16), ni SMTP, IMAP ou SSH sortant.
 
 Le filtre est sur l'hôte, en plus du pare-feu d'entrée (ufw) : un conteneur compromis ne doit rien pouvoir envoyer.
 
-**Bugsink** : un projet à part pour la démo (DSN vide tant qu'il n'est pas créé), pour que son trafic ne consomme pas le quota de la production.
+**Bugsink** : un projet à part pour la démo (DSN dans `host_vars/demo-planning`), pour que son trafic ne consomme pas le quota de la production.
 
 ## Alternatives écartées
 

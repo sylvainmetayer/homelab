@@ -33,6 +33,11 @@ locals {
       port     = 8080
       path     = "/"
       priority = 1
+      # Probe the proxy's own ping, outside the cap: through `/`, a saturated
+      # demo (429) or a reset (502) would mark the only target unhealthy and
+      # Pangolin would answer 503 instead of the « saturated » page.
+      hc_port = 8082
+      hc_path = "/ping"
     }
 
     sub_targets = {
