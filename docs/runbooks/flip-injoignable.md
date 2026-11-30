@@ -6,8 +6,7 @@ site `flip`), sortir sur Internet (NAT) et recevoir SSH (rebond).
 
 ## Symptôme
 
-- Flip Planning (prod `flip-planning.sylvain.cloud`, démo
-  `demo-planning.sylvain.dev`) et Promptoramix DOWN, les autres applis UP.
+- Flip Planning (`flip-planning.sylvain.cloud`) et Promptoramix DOWN, les autres applis UP.
 - Ou : les applis répondent, mais flip ne télécharge plus rien (apt, images,
   borg vers la Storage Box) : c'est le NAT.
 - Ou : `mise run ssh_flip` échoue.
@@ -61,11 +60,8 @@ Si toutes les applis du homelab tombent : [pangolin-injoignable.md](pangolin-inj
    ```bash
    systemctl --user status dc@newt
    docker logs --tail 100 newt
-   systemctl --user status dc@flip_planning dc@demo_planning dc@promptoramix dc@openpost
+   systemctl --user status dc@flip_planning dc@promptoramix dc@openpost
    ```
-
-   `dc@demo_planning` est arrêtée et désactivée exprès : la démo est en
-   pause ([app-en-pause.md](app-en-pause.md)).
 
    Newt de flip : identifiants lus dans le state `pangolin_config`
    (`flip_newt_id` / `flip_newt_secret`), pas dans SOPS.

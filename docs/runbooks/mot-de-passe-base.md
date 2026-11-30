@@ -41,7 +41,6 @@ session quand son mot de passe change), seules les nouvelles échouent.
 | MediaManager (`mediamanager`), **à l'essai** | NAS, `nas.yml` (à la main), `mediamanager` | `mediamanager-db` (`postgres:17.11`) | `mediamanager`, base `mediamanager` | **dérivé** : `sha256(app_secrets_seed ~ '-mediamanager-db')` (`defaults/main.yml`) | `config/config.toml` (`[database] password`, templaté) ; compose (`POSTGRES_PASSWORD`, lu à l'initdb seulement). **Pas de dump** : borgmatic en conteneur sur le NAS (`ansible/roles/mediamanager/README.md`) |
 | Flip Planning, production (`flip_planning`) | flip, `flip.yml`, `flip_planning` | `flip-planning-db` (`postgres:19.0`) | `festival`, base `festival` | SOPS `prod_planning_db_password` (`vars:` de l'entrée de `flip.yml`) | `.env` (`DB_PASSWORD`, templaté) |
 | Flip Planning, Keycloak de production | flip, `flip.yml`, `flip_planning` | `flip-planning-keycloak-db` | `keycloak`, base `keycloak` | SOPS `prod_planning_keycloak_db_password` | `compose.yaml` (`KC_DB_PASSWORD`, `POSTGRES_PASSWORD`, templaté) |
-| Flip Planning, démo | flip, `flip.yml`, `demo_planning` | `demo-planning-db` | `festival`, base `festival` | SOPS `demo_planning_db_password` | idem |
 | Betisier (`betisier`) | docker, `docker.yml`, `betisier` | `betisier_db` (`lscr.io/linuxserver/mariadb:11.8.10`) | `betisier` ; root a le même mot de passe | SOPS `betisier_db_password` | `/opt/apps/betisier/config/config.inc.php` (`DBPASSWD`, à la main) |
 | Monica (`monica_v4`) | docker, `docker.yml`, **`monica`** | `monica_v4_db` (linuxserver 11.8.10) | `monica` ; root a le même mot de passe | SOPS `monica_v4_db_password` | `.env` (`DB_PASSWORD`, templaté) |
 | Nextcloud (`nextcloud`) | docker, `docker.yml`, `nextcloud` | `nextcloud_db` (`mariadb:12.3.3`, image officielle) | `nextcloud` ; root a le même mot de passe | SOPS `nextcloud_db_password` | `config.php` de Nextcloud (`dbpassword`) : le conteneur `nextcloud` ne reçoit aucune variable de base |
@@ -206,7 +205,7 @@ ansible-playbook docker.yml --tags monica --check --diff   # puis sans --check
 ```
 
 Playbook et tag : colonne « Hôte » du tableau (`pi.yml --tags immich`,
-`flip.yml --tags demo_planning`…). Le rôle réécrit compose et `.env`
+`flip.yml --tags flip_planning`…). Le rôle réécrit compose et `.env`
 (`diff: false` : le `--diff` ne montre pas leur contenu, seulement
 « changed ») et la configuration borgmatic (`/etc/borgmatic.d/<appli>.yaml`),
 puis son handler redémarre `dc@<appli>`, ce qui recrée les conteneurs dont
@@ -237,7 +236,7 @@ fichiers de travail : `rm -r "$r"`.
    Elle crée une vraie archive et pousse vers `Backup <appli>`, c'est voulu.
    `--dry-run` ne prouverait rien : borgmatic n'y lance aucun dump. Le nom du
    fichier est celui de `borgmatic_app_name` (`immich`, `monica_v4`,
-   `flip_planning`, `demo_planning`…), `ls /etc/borgmatic.d` au besoin.
+   `flip_planning`…), `ls /etc/borgmatic.d` au besoin.
 3. Le test de restauration (le 1er et le 15, `.github/restore-test/`) n'est
    pas concerné : il rejoue le dump dans un conteneur jetable, et un dump ne
    contient pas le mot de passe de l'utilisateur (`pg_dump` d'une base, comme

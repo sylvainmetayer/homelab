@@ -282,7 +282,7 @@
       ]
     },
     {
-      "description": "planning-equipes is our own image: no 3 days cooldown (minimumReleaseAge, top level), take updates as soon as they are published. Merging on main triggers the deploy workflow. The custom manager sets depType to the channel (release or main, see the flip_planning role defaults)",
+      "description": "planning-equipes is our own image: no 3 days cooldown (minimumReleaseAge, top level), take updates as soon as they are published. Merging on main triggers the deploy workflow. The custom manager sets depType to the channel (release, see the flip_planning role defaults)",
       "matchDatasources": [
         "docker"
       ],
@@ -341,23 +341,6 @@
         "digest"
       ],
       "automerge": false
-    },
-    {
-      "description": "The demo (demo_planning) runs the latest main: every new digest automerges once the lint workflow passes",
-      "matchDatasources": [
-        "docker"
-      ],
-      "matchPackageNames": [
-        "ghcr.io/sylvainmetayer/planning-equipes"
-      ],
-      "matchDepTypes": [
-        "main"
-      ],
-      "matchUpdateTypes": [
-        "digest"
-      ],
-      "commitMessageTopic": "planning-equipes main (demo_planning)",
-      "automerge": true
     },
     {
       "description": "promptoramix is our own image (the Linkx tournament AI, deployed on flip by ansible/roles/promptoramix), published by its CI on every push to main and followed through the main tag: no 3 days cooldown (minimumReleaseAge, top level), take updates as soon as they are published, except during the tournament wave (Thursday 00:00-12:00 Europe/Paris), when a restart would forfeit the games in progress",
@@ -526,12 +509,12 @@
     },
     {
       "customType": "regex",
-      "description": "Track the planning-equipes images pinned in the Ansible role defaults (plain vars, no manager covers them); the variable suffix becomes the depType: release (flip_planning) or main (demo_planning)",
+      "description": "Track the planning-equipes images pinned in the Ansible role defaults (plain vars, no manager covers them); the variable suffix becomes the depType: release",
       "managerFilePatterns": [
         "/^ansible/roles/flip_planning/defaults/main\\.yml$/"
       ],
       "matchStrings": [
-        "#\\s*renovate:\\s*datasource=(?<datasource>\\S+)\\s+depName=(?<depName>\\S+)\\s*\\n\\s*flip_planning_image_(?<depType>release|main):\\s*\"[^\":]+:(?<currentValue>[^\"@]+)(?:@(?<currentDigest>sha256:[a-f0-9]+))?\""
+        "#\\s*renovate:\\s*datasource=(?<datasource>\\S+)\\s+depName=(?<depName>\\S+)\\s*\\n\\s*flip_planning_image_(?<depType>release):\\s*\"[^\":]+:(?<currentValue>[^\"@]+)(?:@(?<currentDigest>sha256:[a-f0-9]+))?\""
       ]
     },
     {

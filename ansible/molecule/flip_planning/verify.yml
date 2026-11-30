@@ -11,6 +11,7 @@
     - ../_shared/vars/fake_secrets.yml
     - ../../group_vars/all/variables.yml
     - ../../host_vars/flip/variables.yaml
+    - vars/second_instance.yml
   vars:
     flip_planning_instances:
       - service: flip_planning
@@ -33,7 +34,7 @@
       - service: demo_planning
         prefix: demo-planning
         domain: demo-planning.sylvain.dev
-        image: "{{ flip_planning_image_main }}"
+        image: "{{ flip_planning_image_release }}"
         sentry_environment: demo
         db_password: "{{ demo_planning_db_password }}"
         admin_password: "{{ demo_planning_admin_password }}"

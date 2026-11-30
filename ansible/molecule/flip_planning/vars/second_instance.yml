@@ -1,0 +1,9 @@
+---
+# Seconde instance du scénario (service demo_planning). Elle vivait sur flip
+# jusqu'au 2026-11-30 et ces variables dans host_vars/flip ; la démo publique a
+# depuis son propre hôte (demo-planning.yml), et le scénario la garde pour
+# prouver le cloisonnement de deux instances d'un même hôte, et la pause.
+demo_planning_enabled: false
+demo_planning_backup_enabled: true
+demo_planning_backup_borgmatic_target: "{{ backup_storage_box_url }}/demo_planning"
+demo_planning_backup_encryption_passphrase: "{{ backup_passphrase }}"
