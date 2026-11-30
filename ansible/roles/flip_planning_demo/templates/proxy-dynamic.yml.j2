@@ -14,11 +14,6 @@ http:
       rule: "PathPrefix(`/api/jobs/stream`)"
       priority: 1000
       service: app
-    # Les fichiers statiques de la page (des dizaines, demandés d'un coup par
-    # chaque navigateur) hors plafond : comptés, un seul visiteur le touchait
-    # dès que l'hôte ralentissait (17 réponses 429 en une seconde le 30/11) et
-    # sa page restait cassée. La JVM les sert sans base ni session. `/`, `/api`
-    # et la connexion restent plafonnés : c'est là que l'appli travaille.
     # Le plan entier (4,5 Mo de JSON sérialisés à chaque ouverture de l'écran
     # Planning) : le seul appel qui épuise la mémoire de l'appli. Son propre
     # compteur, plus serré, pour que le plafond général puisse rester large.
@@ -28,16 +23,29 @@ http:
       priority: 950
       service: app
       middlewares: [saturee, plafond-plan]
+    # Les fichiers statiques de la page (des dizaines, demandés d'un coup par
+    # chaque navigateur) hors plafond : comptés, un seul visiteur le touchait
+    # dès que l'hôte ralentissait (17 réponses 429 en une seconde le 30/11) et
+    # sa page restait cassée. La JVM les sert sans base ni session. `/`, `/api`
+    # et la connexion restent plafonnés : c'est là que l'appli travaille.
     statiques:
       entryPoints: [web]
       rule: 'PathRegexp(`\.(js|css|map|png|svg|ico|webp|woff2?|webmanifest)$`) && !PathPrefix(`/api`)'
       priority: 900
       service: app
+      # Un compteur large plutôt qu'aucun : le chemin n'a qu'à finir en .js
+      # pour passer ici, fichier existant ou non.
+      middlewares: [plafond-statiques]
   middlewares:
     plafond:
       inFlightReq:
         amount: {{ flip_planning_demo_proxy_max_in_flight }}
         # Un seul compteur pour toute la démo, pas un par IP.
+        sourceCriterion:
+          requestHost: true
+    plafond-statiques:
+      inFlightReq:
+        amount: {{ flip_planning_demo_proxy_static_max_in_flight }}
         sourceCriterion:
           requestHost: true
     plafond-plan:
