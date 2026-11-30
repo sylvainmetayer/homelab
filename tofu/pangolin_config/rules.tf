@@ -39,8 +39,8 @@ locals {
   #            - path ACCEPTs, every one of them from local.path_bypasses
   #              (pangolin_resource_rule.path_bypass);
   #            - trek_mcp, beszel_agent_connect, victoria_logs_insert,
-  #              rss_opml, trek_site_stats, dawarich_site_countries and
-  #              demo_planning_worldwide, the seven PASS, the only
+  #              rss_opml, trek_site_stats and demo_planning_worldwide, the
+  #              six PASS, the only
   #              standalone path rules: they skip the country rules but keep
   #              the authentication (the demo's is `/*`: open worldwide, and it
   #              has no authentication);
@@ -263,9 +263,8 @@ locals {
   ]...)
 
   # Resources with a path rule that lives in a standalone resource rather than
-  # in local.path_bypasses: the seven PASS: the two routes the sylvain.dev build
-  # reads (pangolin_resource_rule.trek_site_stats, website_trek.tf, and
-  # pangolin_resource_rule.dawarich_site_countries, website_dawarich.tf),
+  # in local.path_bypasses: the six PASS: the route the sylvain.dev build
+  # reads (pangolin_resource_rule.trek_site_stats, website_trek.tf),
   # TREK's `/mcp` (pangolin_resource_rule.
   # trek_mcp, website_trek.tf), Beszel's agent endpoint
   # (pangolin_resource_rule.beszel_agent_connect, website_beszel.tf),
@@ -279,7 +278,6 @@ locals {
   # that the guard stays even if TREK's ACCEPTs go away.
   standalone_path_rule_resources = [
     "Beszel",
-    "Dawarich",
     "Demo Planning",
     "RSS",
     "TREK",
@@ -534,7 +532,6 @@ locals {
     [
       pangolin_resource_rule.beszel_agent_connect,
       pangolin_resource_rule.dawarich_home_ip,
-      pangolin_resource_rule.dawarich_site_countries,
       pangolin_resource_rule.demo_planning_worldwide,
       pangolin_resource_rule.immich_home_ip,
       pangolin_resource_rule.immich_kiosk_home_ip,

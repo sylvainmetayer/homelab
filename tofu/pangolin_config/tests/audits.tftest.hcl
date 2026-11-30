@@ -231,18 +231,8 @@ override_resource {
 }
 
 override_resource {
-  target = pangolin_resource_rule.dawarich_site_countries
-  values = { id = 2017 }
-}
-
-override_resource {
   target = pangolin_resource_access_token.trek_site_build
   values = { id = "tok-trek-build", token = "jeton-trek-build" }
-}
-
-override_resource {
-  target = pangolin_resource_access_token.dawarich_site_build
-  values = { id = "tok-dawarich-build", token = "jeton-dawarich-build" }
 }
 
 # Identifiants des cibles, des jetons d'accès et des rôles, lus par les audits
