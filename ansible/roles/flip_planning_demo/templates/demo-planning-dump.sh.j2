@@ -15,6 +15,13 @@ version=${1:?"usage : $0 <version de l image déployée, ex. 5.1.0>"}
 sortie="{{ flip_planning_demo_reset_dir }}/reference.dump"
 image="{{ flip_planning_demo_dump_app_image }}:$version"
 postgres="{{ flip_planning_demo_dump_postgres_image }}"
+# Un dump fait par une autre version que celle qui tourne serait migré à
+# chaque remise à zéro, ou refusé s'il est plus récent qu'elle.
+deployee=$(docker inspect -f '{{ '{{' }}.Config.Image{{ '}}' }}' "{{ flip_planning_demo_container_prefix }}")
+case "$deployee" in
+  *":$version"|*":$version@"*) ;;
+  *) echo "la démo tourne sur $deployee, pas sur la version $version" >&2; exit 1 ;;
+esac
 travail=$(mktemp -d)
 trap 'rm -rf "$travail"' EXIT
 
