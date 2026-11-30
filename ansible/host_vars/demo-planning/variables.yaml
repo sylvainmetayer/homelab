@@ -1,11 +1,18 @@
 ---
-# VPS Leaseweb de la démo publique de Flip Planning (ansible/demo-planning.yml,
+# VPS netcup de la démo publique de Flip Planning (ansible/demo-planning.yml,
 # ADR 0038). IP publique, mais rien n'y écoute pour le public : le trafic web
 # arrive par le newt (sortant), et SSH n'est ouvert qu'à Pangolin, par où
 # Ansible rebondit comme pour flip. Sa clé d'hôte se lit sur l'hôte (console
-# Leaseweb ou premier accès), jamais par ssh-keyscan : docs/runbooks/cle-hote-ssh-changee.md.
+# netcup ou premier accès), jamais par ssh-keyscan : docs/runbooks/cle-hote-ssh-changee.md.
+# L'IP reste hors de ce dépôt public : clé SOPS, lue ici et non par load_vars
+# (il faut l'adresse dès la collecte des facts, avant les pre_tasks), et
+# HostKeyAlias pour que known_hosts porte le nom et non l'IP.
+ansible_host: >-
+  {{ lookup('community.sops.sops', inventory_dir ~ '/../../secrets/ansible.sops.yaml',
+            extract='["demo_planning_ansible_host"]') }}
 ansible_user: sylvain
 ansible_ssh_common_args: >-
+  -o HostKeyAlias=demo-planning
   -o ProxyCommand="ssh -o UserKnownHostsFile={{ inventory_dir }}/../known_hosts
   -o StrictHostKeyChecking=yes -W %h:%p sylvain@{{ hostvars['pangolin'].ansible_host }}"
 
@@ -20,7 +27,7 @@ security_fail2ban_ignoreip:
 # (flip_planning_demo_dns_servers) et `dns` du démon (demo-planning.yml) lisent
 # tous deux cette liste. DNS4EU sans filtre : Quad9 refuse depuis le 24/11/2026
 # toute requête venue de France (choix fait quand le VPS devait être à
-# Gravelines, gardé chez Leaseweb).
+# Gravelines, gardé chez netcup).
 demo_planning_dns_servers: [86.54.11.100, 86.54.11.200]
 # Projet Bugsink de la démo, à part de la production (son quota). Un DSN
 # n'ouvre que l'envoi d'événements à ce projet : public, comme celui de la prod.

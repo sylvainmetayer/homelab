@@ -1,6 +1,6 @@
 ---
-# VPS Leaseweb "demo-planning" (hôte statique de
-# secrets/inventory/demo-planning, sans Tofu) : la démo publique de Flip
+# VPS netcup "demo-planning" (hôte statique de inventory/hosts, sans Tofu,
+# IP dans SOPS : host_vars/demo-planning) : la démo publique de Flip
 # Planning, seule sur son hôte pour qu'un afflux de visiteurs ne prenne
 # rien à la production de flip. ADR 0038. Ouverte à tous les
 # pays sans SSO (tofu/pangolin_config/website_demo_planning.tf), servie par son
@@ -11,12 +11,13 @@
 # Jamais lancé par la CI : à la main, `ansible-playbook demo-planning.yml`.
 #
 # Ordre au premier déploiement :
-#   1. commander le VPS à la console Leaseweb (Debian 13, clé keys/perso.pub),
-#      écrire son hôte et son IP dans secrets/inventory/demo-planning (dépôt
-#      privé, lié depuis inventory/demo-planning : l'IP ne va pas dans ce
-#      dépôt public) ; ajouter sa clé d'hôte (lue sur l'hôte) à known_hosts ;
-#   2. `ansible-playbook demo-planning.yml --tags bootstrap -e ansible_user=root`
-#      (compte sylvain ; `root` ou l'utilisateur que Leaseweb livre) ;
+#   1. commander le VPS à la console netcup (Debian 13), mettre son IP dans
+#      SOPS (demo_planning_ansible_host : l'IP ne va pas dans ce dépôt
+#      public) ; ajouter sa clé d'hôte (lue sur l'hôte) à known_hosts, sous
+#      le nom demo-planning ;
+#   2. en root sur le VPS, créer le compte sylvain (sudo sans mot de passe,
+#      clé keys/perso.pub) : le rôle security ferme ensuite root et les mots
+#      de passe côté SSH ;
 #   3. tofu/pangolin_config (site demo-planning, ressource, règle monde) ;
 #   4. ce playbook, puis 00-setup.yaml --limit demo-planning.
 - name: Configure the public demo server of Flip Planning
@@ -115,28 +116,3 @@
       tags: flip_planning_demo,reset
       vars:
         flip_planning_demo_egress_enabled: false
-
-# Once, on a freshly delivered VPS (--tags bootstrap -e ansible_user=root).
-- name: Create the sylvain account on a freshly delivered VPS
-  hosts: demo-planning
-  tags: [bootstrap, never]
-  become: true
-  tasks:
-    - name: Create sylvain, in sudo
-      ansible.builtin.user:
-        name: sylvain
-        groups: sudo
-        append: true
-        shell: /bin/bash
-
-    - name: Authorize the personal key for sylvain
-      ansible.posix.authorized_key:
-        user: sylvain
-        key: "{{ lookup('ansible.builtin.file', playbook_dir ~ '/../keys/perso.pub') }}"
-
-    - name: Let sylvain sudo without a password, as on the other hosts
-      ansible.builtin.copy:
-        content: "sylvain ALL=(ALL) NOPASSWD:ALL\n"
-        dest: /etc/sudoers.d/sylvain
-        mode: "0440"
-        validate: visudo -cf %s

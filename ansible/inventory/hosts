@@ -31,3 +31,9 @@ nas ansible_host=192.168.1.137 ansible_user=sylvain
 # proxmox_ve, pas pve : un groupe du nom de l'hôte fait avertir Ansible.
 [proxmox_ve]
 pve ansible_host=192.168.1.26
+
+# VPS netcup de la démo publique de Flip Planning (demo-planning.yml, à la
+# main). Son IP n'est pas dans ce dépôt public : host_vars/demo-planning la lit
+# dans SOPS.
+[demo_planning]
+demo-planning
