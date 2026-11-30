@@ -37,16 +37,11 @@ The outage is about 20 s. Uptime Kuma's monitor (300 s interval, one retry at 60
 Made once on the host by the application's `scripts/demo/generer-dump.sh` (a throwaway stack: PostgreSQL, Mailpit, the app; the showcase scenario, a solve, the published plan, the three local accounts `rh@`, `responsable@`, `lecteur@example.org`, and the fixed animateur space `/animateur/00000000-0000-4000-8000-0000000de305`). Neither in the image nor in this repo. Redo it when the showcase scenario changes; a dump made by an older version stays valid (the app migrates it at start-up).
 
 ```bash
-sudo apt-get install -y jq
-git clone --depth 1 --branch v4.2.2 https://github.com/sylvainmetayer/planning-equipes.git /tmp/pe
-read -rs DEMO_PASSWORD && export DEMO_PASSWORD   # the password shown on /demo, 12 characters at least
-APP_IMAGE=ghcr.io/sylvainmetayer/planning-equipes:4.2.2 POSTGRES_IMAGE=postgres:19.0 \
-  /tmp/pe/scripts/demo/generer-dump.sh /opt/apps/demo_planning_reset/reference.dump
-unset DEMO_PASSWORD; rm -rf /tmp/pe
+/opt/apps/demo_planning_reset/dump.sh 5.1.0   # the version of the deployed image
 systemctl --user start demo-planning-reset
 ```
 
-Take the tag of the deployed image (`flip_planning_image_release`) and the PostgreSQL major of the role's `compose.yaml`. The password never goes into the repo nor into a variable of the playbook: it lives only in the dump, as a hash.
+`dump.sh` (written by the role) clones the application at that tag, runs its `generer-dump.sh` with the image of the same version and the PostgreSQL major of the role's `compose.yaml` (`flip_planning_demo_dump_postgres_image`), and puts the dump in place only if it succeeds. The three e-mail accounts get a password equal to their name (`rh`, `responsable`, `lecteur`, shown on the `/demo` page): the application refuses a password under 12 characters when it is chosen, not at login, so the script writes their bcrypt hashes (`flip_planning_demo_dump_password_hashes`, public by construction) into the throwaway database just before the `pg_dump`, and checks each login before the copy. It stops if the application's script no longer has its `== Dump` step. A dump made by an older version stays valid, but is migrated at each reset: redo it after a version bump.
 
 ## Visitor cap
 
