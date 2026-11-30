@@ -44,6 +44,10 @@
       ansible.builtin.set_fact:
         newt_client_id: "{{ terraform_outputs.demo_planning_newt_id.value | default('') }}"
         newt_client_secret: "{{ terraform_outputs.demo_planning_newt_secret.value | default('') }}"
+        # Jetons d'accès Pangolin des agents Beszel et de journaux.
+        beszel_agent_hub_headers: "{{ terraform_outputs.beszel_agent_hub_headers.value[inventory_hostname] | default('') }}"
+        log_agent_pangolin_token_id: "{{ terraform_outputs.log_agent_access_tokens.value[inventory_hostname].id | default('') }}"
+        log_agent_pangolin_token: "{{ terraform_outputs.log_agent_access_tokens.value[inventory_hostname].token | default('') }}"
 
     - name: Fail clearly when the demo-planning site has no newt credentials
       tags: newt,setup
@@ -121,6 +125,18 @@
         flip_planning_mcp_api_key: "{{ demo_planning_mcp_api_key }}"
         # Reset every 30 min from the reference dump: nothing to back up.
         flip_planning_backup_enabled: false
+    # Supervision et journaux, comme flip : vers le hub Beszel et VictoriaLogs
+    # par leurs ressources publiques (PASS sur le chemin de l'agent, jeton
+    # d'accès Pangolin en en-têtes). Réseau de l'hôte, dont le filtre de sortie
+    # laisse passer HTTPS.
+    - role: beszel_agent
+      tags: beszel_agent,monitoring
+      vars:
+        beszel_agent_hub_url: "https://monitoring.sylvain.cloud"
+    - role: log_agent
+      tags: log_agent,monitoring
+      vars:
+        log_agent_url: "https://logs.sylvain.cloud"
     # Once the instance exists: the reset timer.
     - role: flip_planning_demo
       tags: flip_planning_demo,reset

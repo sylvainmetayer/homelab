@@ -1953,31 +1953,33 @@ run "access_token_outputs_follow_their_reader" {
 
   assert {
     condition = output.log_agent_access_tokens == {
-      flip     = { id = "tok-log-agent", token = "jeton-log-agent" }
-      pangolin = { id = "tok-log-agent", token = "jeton-log-agent" }
+      demo-planning = { id = "tok-log-agent", token = "jeton-log-agent" }
+      flip          = { id = "tok-log-agent", token = "jeton-log-agent" }
+      pangolin      = { id = "tok-log-agent", token = "jeton-log-agent" }
     }
-    error_message = "log_agent_access_tokens doit donner à chaque agent distant (flip, pangolin) l'identifiant et le jeton de son accès Pangolin."
+    error_message = "log_agent_access_tokens doit donner à chaque agent distant (demo-planning, flip, pangolin) l'identifiant et le jeton de son accès Pangolin."
   }
 
   # HUB_HEADERS, au format « Nom: valeur » séparé par des virgules que lit
   # l'agent Beszel.
   assert {
     condition = output.beszel_agent_hub_headers == {
-      flip     = "P-Access-Token-Id: tok-beszel-agent, P-Access-Token: jeton-beszel-agent"
-      pangolin = "P-Access-Token-Id: tok-beszel-agent, P-Access-Token: jeton-beszel-agent"
+      demo-planning = "P-Access-Token-Id: tok-beszel-agent, P-Access-Token: jeton-beszel-agent"
+      flip          = "P-Access-Token-Id: tok-beszel-agent, P-Access-Token: jeton-beszel-agent"
+      pangolin      = "P-Access-Token-Id: tok-beszel-agent, P-Access-Token: jeton-beszel-agent"
     }
-    error_message = "beszel_agent_hub_headers doit donner à chaque agent distant (flip, pangolin) ses en-têtes P-Access-Token-Id / P-Access-Token."
+    error_message = "beszel_agent_hub_headers doit donner à chaque agent distant (demo-planning, flip, pangolin) ses en-têtes P-Access-Token-Id / P-Access-Token."
   }
 
   # Contrat Tofu <-> Ansible.
   assert {
     condition = alltrue([
-      for playbook in ["flip.yml", "pangolin.yaml"] :
+      for playbook in ["demo-planning.yml", "flip.yml", "pangolin.yaml"] :
       strcontains(file("${path.module}/../../ansible/${playbook}"), "terraform_outputs.log_agent_access_tokens.value[inventory_hostname].id")
       && strcontains(file("${path.module}/../../ansible/${playbook}"), "terraform_outputs.log_agent_access_tokens.value[inventory_hostname].token")
       && strcontains(file("${path.module}/../../ansible/${playbook}"), "terraform_outputs.beszel_agent_hub_headers.value[inventory_hostname]")
     ])
-    error_message = "flip.yml et pangolin.yaml doivent lire terraform_outputs.log_agent_access_tokens.value[inventory_hostname].id et .token, et terraform_outputs.beszel_agent_hub_headers.value[inventory_hostname]."
+    error_message = "demo-planning.yml, flip.yml et pangolin.yaml doivent lire terraform_outputs.log_agent_access_tokens.value[inventory_hostname].id et .token, et terraform_outputs.beszel_agent_hub_headers.value[inventory_hostname]."
   }
 }
 

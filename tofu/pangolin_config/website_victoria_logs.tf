@@ -42,7 +42,7 @@ locals {
   # Agents that reach vmauth through this public resource: the two Hetzner
   # hosts. Those of the LAN (docker, pi, newt-lxc, nas) post to the port
   # vmauth publishes on the docker VM, without Pangolin.
-  log_remote_agents = toset(["flip", "pangolin"])
+  log_remote_agents = toset(["demo-planning", "flip", "pangolin"])
 }
 
 # The agents' write endpoint (vmauth routes only this path for an agent

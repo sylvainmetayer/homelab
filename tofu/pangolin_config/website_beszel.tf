@@ -27,9 +27,9 @@ locals {
   }
 
   # Agents qui joignent le hub par cette ressource publique : les deux hôtes
-  # Hetzner. Ceux du LAN (docker, pi, newt-lxc, nas, pve) parlent au hub par le
+  # Hetzner et le VPS de la démo publique. Ceux du LAN (docker, pi, newt-lxc, nas, pve) parlent au hub par le
   # port publié sur la VM docker (rôle beszel), sans passer par Pangolin.
-  beszel_remote_agents = toset(["flip", "pangolin"])
+  beszel_remote_agents = toset(["demo-planning", "flip", "pangolin"])
 }
 
 # Point d'entrée WebSocket des agents (GET /api/beszel/agent-connect, hub
