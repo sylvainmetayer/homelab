@@ -34,7 +34,9 @@ Dans l'interface de `logs.sylvain.cloud`. Champs du flux `source:traefik` :
 `duration_ms`, `client_ip`, `user_agent`
 (`ansible/roles/log_agent/templates/vector.yaml.j2`).
 
-Le filtre commun écarte le moniteur Uptime Kuma :
+Le filtre commun écarte le moniteur Uptime Kuma, qui sonde `/` toutes les
+5 minutes. Les requêtes sur un chemin précis (connexions, calculs, espace
+animateur) s'en passent : il n'y va jamais.
 
 ```
 source:traefik request_host:"demo-planning.sylvain.dev" -user_agent:~"Uptime-Kuma"
@@ -71,7 +73,7 @@ plus utilisés montre le vrai chemin.
 ### Écrans et appels les plus utilisés
 
 ```
-source:traefik request_host:"demo-planning.sylvain.dev" -user_agent:~"Uptime-Kuma" -path:~"\.(js|css|png|svg|ico|woff2?|map)$" _time:7d
+source:traefik request_host:"demo-planning.sylvain.dev" -user_agent:~"Uptime-Kuma" -path:~`\.(js|css|png|svg|ico|woff2?|map)$` _time:7d
 | stats by (method, path) count() n
 | sort by (n desc)
 | limit 30
@@ -87,7 +89,7 @@ source:traefik request_host:"demo-planning.sylvain.dev" path:~"^/api/espace-anim
 ### Saturation et erreurs
 
 ```
-source:traefik request_host:"demo-planning.sylvain.dev" status:>=429 _time:7d
+source:traefik request_host:"demo-planning.sylvain.dev" -user_agent:~"Uptime-Kuma" status:>=429 _time:7d
 | stats by (_time:1h, status) count() n
 ```
 
@@ -98,12 +100,18 @@ la demie : la remise à zéro. Ailleurs : une panne
 
 ### Temps de réponse
 
+Le flux SSE du solveur (`/api/jobs/stream`) reste ouvert tant que l'écran l'est,
+et le journal l'écrit à la fermeture : sa durée fausserait p50 et p95, il est
+écarté.
+
 ```
-source:traefik request_host:"demo-planning.sylvain.dev" path:~"^/api/" _time:7d
+source:traefik request_host:"demo-planning.sylvain.dev" -user_agent:~"Uptime-Kuma" path:~"^/api/" -path:="/api/jobs/stream" _time:7d
 | stats by (_time:1h) quantile(0.5, duration_ms) p50, quantile(0.95, duration_ms) p95
 ```
 
 ### Parcours d'un visiteur
+
+Remplacer `203.0.113.7` par l'adresse à suivre (lue dans une autre requête).
 
 ```
 source:traefik request_host:"demo-planning.sylvain.dev" client_ip:"203.0.113.7" _time:1d
