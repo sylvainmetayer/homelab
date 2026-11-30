@@ -74,6 +74,17 @@ resource "cloudflare_web_analytics_site" "planning" {
   auto_install = false
 }
 
+# Pages vues de la démo publique de l'application (demo-planning.sylvain.dev,
+# ADR 0038 du homelab), servie par Pangolin et non par Pages : même compte,
+# son propre site pour ne pas mêler ses visites à celles de la vitrine. Le
+# jeton en sortie (demo_web_analytics_token) va dans
+# ansible/host_vars/demo-planning (flip_planning_cloudflare_web_analytics_token).
+resource "cloudflare_web_analytics_site" "demo" {
+  account_id   = local.cloudflare_account_id
+  host         = "demo-planning.sylvain.dev"
+  auto_install = false
+}
+
 # Le jeton est recopié à la main dans site/src/_data/site.json (README.md,
 # « Ordre des opérations »). Tant qu'il ne l'est pas, ou si le site Web Analytics est
 # recréé (changement d'hôte…), le plan le signale au lieu de laisser les pages
