@@ -38,7 +38,7 @@
       ]
     },
     {
-      "description": "Minor updates open on Monday only (before 9am, Europe/Paris), one PR per package (not grouped: a minor brings features and sometimes a data migration, each app's is read and deployed on its own, and a failing minor holds nothing else back). Nothing in it automerges (the stateless allowlist and the GitHub Actions rule only match digest and patch). Our own images are left out: planning-equipes minors keep automerging as soon as they are published. The later groupName rules (beszel, vector, blocky, pangolin-role-dependencies, socket-proxy, borgmatic, immich-role-dependencies, enclosed) keep their group PR, on Monday too.",
+      "description": "Minor updates open on Monday only (before 9am, Europe/Paris), one PR per package (not grouped: a minor brings features and sometimes a data migration, each app's is read and deployed on its own, and a failing minor holds nothing else back). Nothing in it automerges (the stateless allowlist and the GitHub Actions rule only match digest and patch). Our own images are left out: planning-equipes minors open as soon as they are published (their automerge is paused, see the planning-equipes rules below). The later groupName rules (beszel, vector, blocky, pangolin-role-dependencies, socket-proxy, borgmatic, immich-role-dependencies, enclosed) keep their group PR, on Monday too.",
       "matchUpdateTypes": [
         "minor"
       ],
