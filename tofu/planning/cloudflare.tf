@@ -78,7 +78,9 @@ resource "cloudflare_web_analytics_site" "planning" {
 # ADR 0038 du homelab), servie par Pangolin et non par Pages : même compte,
 # son propre site pour ne pas mêler ses visites à celles de la vitrine. Le
 # jeton en sortie (demo_web_analytics_token) va dans
-# ansible/host_vars/demo-planning (flip_planning_cloudflare_web_analytics_token).
+# le vars: de l'entrée flip_planning de ansible/demo-planning.yml
+# (flip_planning_cloudflare_web_analytics_token, à la place du "" : un host_vars
+# serait masqué par ce vars:).
 resource "cloudflare_web_analytics_site" "demo" {
   account_id   = local.cloudflare_account_id
   host         = "demo-planning.sylvain.dev"
