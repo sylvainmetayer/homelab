@@ -23,12 +23,14 @@
 - name: Configure the public demo server of Flip Planning
   hosts: demo-planning
   pre_tasks:
-    # L'image Debian minimale de netcup ne l'a pas, et le module apt en a besoin
-    # (son installation automatique échoue sans cache apt à jour).
-    - name: Install python3-apt, which the apt module needs
+    # L'image Debian minimale de netcup ne l'a pas, et le module apt, qui en a
+    # besoin, ne sait pas l'installer seul sur cet hôte : d'où apt-get à la main.
+    - name: Install python3-apt, which the apt module needs # noqa: command-instead-of-module
       tags: always
       become: true
-      ansible.builtin.command: apt-get install -y python3-apt
+      ansible.builtin.shell: apt-get update && apt-get install -y python3-apt
+      environment:
+        DEBIAN_FRONTEND: noninteractive
       args:
         creates: /usr/lib/python3/dist-packages/apt/__init__.py
 
