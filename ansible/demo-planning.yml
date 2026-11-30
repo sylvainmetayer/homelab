@@ -109,7 +109,11 @@
         # Its own Bugsink project (host_vars/demo-planning).
         flip_planning_sentry_dsn: "{{ demo_planning_sentry_dsn }}"
         flip_planning_branding_product_name: "Flip Planning — Démo"
-        flip_planning_cloudflare_web_analytics_token: ""
+        # Mesure d'audience de la démo : son propre site Cloudflare Web
+        # Analytics (tofu/planning, sortie demo_web_analytics_token), à part de
+        # la production. Jeton public par construction (il est dans la page), d'où
+        # gitleaks:allow.
+        flip_planning_cloudflare_web_analytics_token: "ec6f70539f304a408d55e19571a51543" # gitleaks:allow
         flip_planning_solver_engine: hand
         # Public demo mode: displayed passwords accepted and frozen, weather,
         # webhooks, MCP keys and real mail off, a banner, one solve at a time.
