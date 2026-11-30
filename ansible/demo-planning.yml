@@ -23,6 +23,15 @@
 - name: Configure the public demo server of Flip Planning
   hosts: demo-planning
   pre_tasks:
+    # L'image Debian minimale de netcup ne l'a pas, et le module apt en a besoin
+    # (son installation automatique échoue sans cache apt à jour).
+    - name: Install python3-apt, which the apt module needs
+      tags: always
+      become: true
+      ansible.builtin.command: apt-get install -y python3-apt
+      args:
+        creates: /usr/lib/python3/dist-packages/apt/__init__.py
+
     - name: Load secrets and the pangolin_config state outputs
       ansible.builtin.import_tasks: tasks/pangolin_config_outputs.yml
 
