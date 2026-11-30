@@ -133,7 +133,6 @@
         flip_planning_admin_password: admin
         flip_planning_db_password: "{{ demo_planning_db_password }}"
         flip_planning_session_encryption_key: "{{ demo_planning_session_encryption_key }}"
-        flip_planning_instance_secret_key: "{{ demo_planning_instance_secret_key | default('') }}"
         # Visitors behind one address (a room, a company NAT) are locked out
         # together: 20 failed logins rather than production's 5.
         flip_planning_login_max_failures: 20
