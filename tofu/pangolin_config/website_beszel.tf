@@ -27,8 +27,9 @@ locals {
   }
 
   # Agents qui joignent le hub par cette ressource publique : les deux hôtes
-  # Hetzner et le VPS de la démo publique. Ceux du LAN (docker, pi, newt-lxc, nas, pve) parlent au hub par le
-  # port publié sur la VM docker (rôle beszel), sans passer par Pangolin.
+  # Hetzner et le VPS de la démo publique. Ceux du LAN (docker, pi, newt-lxc,
+  # nas, pve) parlent au hub par le port publié sur la VM docker (rôle beszel),
+  # sans passer par Pangolin.
   beszel_remote_agents = toset(["demo-planning", "flip", "pangolin"])
 }
 
@@ -69,7 +70,7 @@ resource "pangolin_resource_access_token" "beszel_agents" {
 }
 
 output "beszel_agent_hub_headers" {
-  description = "BESZEL - En-têtes HUB_HEADERS de chaque agent distant (clé = inventory_hostname), lus par pangolin.yaml et flip.yml"
+  description = "BESZEL - En-têtes HUB_HEADERS de chaque agent distant (clé = inventory_hostname), lus par pangolin.yaml, flip.yml et demo-planning.yml"
   value = {
     for host, token in pangolin_resource_access_token.beszel_agents :
     host => "P-Access-Token-Id: ${token.id}, P-Access-Token: ${token.token}"

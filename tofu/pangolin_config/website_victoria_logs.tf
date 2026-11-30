@@ -40,7 +40,7 @@ locals {
   }
 
   # Agents that reach vmauth through this public resource: the two Hetzner
-  # hosts. Those of the LAN (docker, pi, newt-lxc, nas) post to the port
+  # hosts and the public demo's VPS. Those of the LAN (docker, pi, newt-lxc, nas) post to the port
   # vmauth publishes on the docker VM, without Pangolin.
   log_remote_agents = toset(["demo-planning", "flip", "pangolin"])
 }
@@ -77,7 +77,7 @@ resource "pangolin_resource_access_token" "log_agents" {
 }
 
 output "log_agent_access_tokens" {
-  description = "VICTORIA LOGS - Jeton d'accès Pangolin de chaque agent de journaux distant (clé = inventory_hostname), lu par pangolin.yaml et flip.yml"
+  description = "VICTORIA LOGS - Jeton d'accès Pangolin de chaque agent de journaux distant (clé = inventory_hostname), lu par pangolin.yaml, flip.yml et demo-planning.yml"
   value = {
     for host, token in pangolin_resource_access_token.log_agents :
     host => { id = token.id, token = token.token }
