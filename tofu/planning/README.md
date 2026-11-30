@@ -9,6 +9,7 @@ Infra de la vitrine de planning-equipes, [planning.sylvain.dev](https://planning
 | `cloudflare_pages_domain.planning` | Domaine personnalisé `planning.sylvain.dev` |
 | `ovh_domain_zone_record.planning` | CNAME `planning` → `<projet>.pages.dev` (prime sur le joker `*.sylvain.dev` de `tofu/dns`) |
 | `cloudflare_web_analytics_site.planning` | Pages vues, sans injection automatique ; jeton du beacon en sortie `web_analytics_token`, comparé au plan à la clé `beaconToken` de `site/src/_data/site.json` (`check "beacon_token"`) |
+| `cloudflare_web_analytics_site.demo` | Pages vues de la démo publique `demo-planning.sylvain.dev` (servie par Pangolin, ADR 0038), un site à part ; jeton en sortie `demo_web_analytics_token`, recopié dans `ansible/host_vars/demo-planning` |
 
 **Le dépôt n'est pas ici** : `planning-equipes` est géré par `tofu/github` (`repository_planning_equipes.tf` : visibilité, protection de `main`, scan de secrets…), qui ne déclare aucun réglage GitHub Pages : rien à y désactiver (GitHub Pages n'est pas activé sur le dépôt, API relue le 2026-11-01, et la PR de la vitrine retire son workflow). Un module à part, avec son propre état (`homelab/planning.tfstate`), comme `ref`, `site` et `1y` : un site Pages = un module, et `tofu/github`, dont l'état est chiffré et qui pilote les dépôts et environnements de déploiement du homelab, n'a pas à porter de jeton Cloudflare ni de zone OVH.
 

@@ -41,6 +41,14 @@ override_resource {
   }
 }
 
+override_resource {
+  target = cloudflare_web_analytics_site.demo
+  values = {
+    site_tag   = "fake-demo-site-tag"
+    site_token = "fake-demo-beacon-token"
+  }
+}
+
 # site.json à jour : beaconToken porte le jeton du site Web Analytics.
 override_data {
   target = data.github_repository_file.beacon
@@ -123,6 +131,15 @@ run "web_analytics" {
   assert {
     condition     = output.web_analytics_token == "fake-beacon-token" && output.web_analytics_site_tag == "fake-site-tag"
     error_message = "Les sorties web_analytics_token et web_analytics_site_tag doivent être celles du site Web Analytics."
+  }
+
+  assert {
+    condition = (
+      cloudflare_web_analytics_site.demo.host == "demo-planning.sylvain.dev" &&
+      cloudflare_web_analytics_site.demo.auto_install == false &&
+      output.demo_web_analytics_token == "fake-demo-beacon-token"
+    )
+    error_message = "La démo publique a son propre site Web Analytics (demo-planning.sylvain.dev, sans injection), dont le jeton sort en demo_web_analytics_token."
   }
 
   assert {
