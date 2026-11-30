@@ -51,3 +51,15 @@ host=$(ansible-inventory --host flip)
 eval "ssh -i ~/.ssh/keepassxc.pub -o UserKnownHostsFile=known_hosts -o StrictHostKeyChecking=yes $(echo "$host" | jq -r '.ansible_ssh_common_args') sylvain@$(echo "$host" | jq -r '.ansible_host')"
 '''
 raw = true
+
+[tasks.ssh_demo]
+description = "SSH into the public demo VPS (SSH open to Pangolin only: jump via Pangolin)"
+# L'IP est dans SOPS (hors de ce dépôt public) et la clé d'hôte est rangée sous
+# le nom demo-planning (HostKeyAlias), comme dans host_vars/demo-planning.
+run = '''
+ip=$(sops decrypt --extract '["demo_planning_ansible_host"]' ../secrets/ansible.sops.yaml) || exit 1
+bastion=$(ansible-inventory --host pangolin | jq -er '.ansible_host') || exit 1
+ssh -i ~/.ssh/keepassxc.pub -o UserKnownHostsFile=known_hosts -o StrictHostKeyChecking=yes -o HostKeyAlias=demo-planning \
+  -o ProxyCommand="ssh -i ~/.ssh/keepassxc.pub -o UserKnownHostsFile=known_hosts -o StrictHostKeyChecking=yes -W %h:%p sylvain@$bastion" "sylvain@$ip" "$@"
+'''
+raw = true
