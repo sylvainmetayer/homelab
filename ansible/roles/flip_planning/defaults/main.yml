@@ -164,8 +164,10 @@ flip_planning_session_encryption_key: ""
 # a secret. Once one exists, the application refuses to start on a missing or
 # different key: a lost key means every second factor and webhook secret is
 # redone, so it is also kept in the vault.
-# Sensitive: passed per instance by its playbook (prod_planning_instance_secret_key /
-# demo_planning_instance_secret_key); never a flip_planning_* key in secrets/ansible.sops.yaml,
+# Sensitive: passed by flip.yml (prod_planning_instance_secret_key; the public
+# demo has none: its demo mode refuses any change to a second factor, and its
+# webhooks are off);
+# never a flip_planning_* key in secrets/ansible.sops.yaml,
 # which would beat that override.
 flip_planning_instance_secret_key: ""
 # Failed logins from one client address before the form answers 429 to that
