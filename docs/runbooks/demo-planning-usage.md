@@ -4,9 +4,10 @@ Qui vient sur `demo-planning.sylvain.dev` et ce qu'on y fait. Une procédure,
 pas un incident. La démo elle-même :
 [ADR 0038](../adr/0038-demo-planning-publique.md), `ansible/demo-planning.yml`.
 
-Écrit le 30/11/2026 depuis le dépôt (champs de `log_agent`, chemins de
-l'application). **Aucune requête ci-dessous n'a été exécutée** : la syntaxe et
-les résultats sont à valider au premier usage.
+Écrit le 30/11/2026. Les requêtes ont été exécutées ce jour-là dans
+VictoriaLogs, sur le trafic du premier jour (les essais de mise en service).
+Seule celle des calculs n'a rien rendu : aucun calcul n'avait encore été lancé
+par Pangolin ; son chemin est lu dans les sources de l'application en 4.2.3.
 
 ## Deux sources
 
@@ -47,6 +48,7 @@ source:traefik request_host:"demo-planning.sylvain.dev" -user_agent:~"Uptime-Kum
 ```
 source:traefik request_host:"demo-planning.sylvain.dev" -user_agent:~"Uptime-Kuma" _time:30d
 | stats by (_time:1d) count() requetes, count_uniq(client_ip) visiteurs
+| sort by (_time)
 ```
 
 ### Connexions par jour, réussies ou non
@@ -54,6 +56,7 @@ source:traefik request_host:"demo-planning.sylvain.dev" -user_agent:~"Uptime-Kum
 ```
 source:traefik request_host:"demo-planning.sylvain.dev" method:POST path:~"^/(api/auth/connexion|j_security_check)$" _time:30d
 | stats by (_time:1d, path, status) count() n
+| sort by (_time, path, status)
 ```
 
 `/api/auth/connexion` : les comptes à adresse (RH, responsable, lecteur).
@@ -64,11 +67,12 @@ source:traefik request_host:"demo-planning.sylvain.dev" method:POST path:~"^/(ap
 ```
 source:traefik request_host:"demo-planning.sylvain.dev" method:POST path:~"^/api/solve/" _time:30d
 | stats by (_time:1d, status) count() calculs
+| sort by (_time)
 ```
 
-Le chemin `/api/solve/` est lu dans les sources de l'application en 5.0.0 ; la
-démo a été ouverte en 4.2.3. Si la requête ne rend rien, celle des écrans les
-plus utilisés montre le vrai chemin.
+`POST /api/solve/async`, `/async/reference-data` et `/incremental/async`
+(sources de l'application en 4.2.3). Une réponse vide veut dire qu'aucun calcul
+n'a été lancé.
 
 ### Écrans et appels les plus utilisés
 
@@ -84,19 +88,27 @@ source:traefik request_host:"demo-planning.sylvain.dev" -user_agent:~"Uptime-Kum
 ```
 source:traefik request_host:"demo-planning.sylvain.dev" path:~"^/api/espace-animateur/" _time:30d
 | stats by (_time:1d) count() n, count_uniq(client_ip) visiteurs
+| sort by (_time)
 ```
 
 ### Saturation et erreurs
 
 ```
-source:traefik request_host:"demo-planning.sylvain.dev" -user_agent:~"Uptime-Kuma" status:>=429 _time:7d
+source:traefik request_host:"demo-planning.sylvain.dev" -user_agent:~"Uptime-Kuma" (status:429 or status:>=500) _time:7d
 | stats by (_time:1h, status) count() n
+| sort by (_time)
 ```
 
 429 : le plafond de requêtes du rôle `flip_planning_demo` a servi la page
-« démo saturée ». 502 ou 503 pendant une vingtaine de secondes à l'heure et à
+« démo saturée ». Pour voir sur quoi, remplacer la dernière ligne par
+`| stats by (_time:1m, path) count() n`. Le 30/11, un seul navigateur a reçu
+17 réponses 429 en une seconde sur les fichiers `chunk-*.js` de sa page, hôte
+occupé par un déploiement : le plafond compte aussi les fichiers statiques. 502 ou 503 pendant une vingtaine de secondes à l'heure et à
 la demie : la remise à zéro. Ailleurs : une panne
 ([appli-en-panne.md](appli-en-panne.md)).
+
+Le statut 499 (le visiteur a fermé ou quitté la page avant la réponse) est
+laissé de côté exprès : il est fréquent et ne dit rien de la démo.
 
 ### Temps de réponse
 
@@ -107,6 +119,7 @@ et le journal l'écrit à la fermeture : sa durée fausserait p50 et p95, il est
 ```
 source:traefik request_host:"demo-planning.sylvain.dev" -user_agent:~"Uptime-Kuma" path:~"^/api/" -path:="/api/jobs/stream" _time:7d
 | stats by (_time:1h) quantile(0.5, duration_ms) p50, quantile(0.95, duration_ms) p95
+| sort by (_time)
 ```
 
 ### Parcours d'un visiteur
