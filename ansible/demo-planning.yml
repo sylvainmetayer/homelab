@@ -20,6 +20,9 @@
 #      de passe côté SSH ;
 #   3. tofu/pangolin_config (site demo-planning, ressource, règle monde) ;
 #   4. ce playbook, puis 00-setup.yaml --limit demo-planning.
+# Les agents Beszel et de journaux ne se connectent qu'une fois l'hôte connu
+# du hub et de vmauth : `docker.yml --tags beszel,victoria_logs` avant
+# `--tags monitoring` ici, pour un hôte neuf.
 - name: Configure the public demo server of Flip Planning
   hosts: demo-planning
   pre_tasks:

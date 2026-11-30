@@ -66,8 +66,8 @@ la ressource (`pangolin_resource_access_token`), envoyé en en-têtes
 | Appli | Chemin | Client, jeton | Puis, côté appli |
 |---|---|---|---|
 | TREK | `/mcp` (exact, priorité 3) | assistants : jetons `claude-ai` (dans l'URL du connecteur, Claude.ai n'envoie pas d'en-tête) et `claude-code` (`tofu output -json trek_mcp_client_access_tokens`) | jeton OAuth de TREK. Depuis la maison aussi, le jeton Pangolin est exigé : le `PASS` passe avant l'`ACCEPT` de l'IP |
-| Beszel (`monitoring.sylvain.cloud`) | `/api/beszel/agent-connect` (exact, priorité 3) | agents de Pangolin et de flip, un jeton par agent (`beszel_agent_hub_headers`) | jeton de l'agent (`X-Token`), puis son empreinte, figée à la première connexion. Les agents du LAN passent par le port publié sur la VM docker, pas par Pangolin |
-| VictoriaLogs (`logs.sylvain.cloud`) | `/insert/jsonline` (exact, priorité 3) | agents Vector de Pangolin et de flip, un jeton par agent (`log_agent_access_tokens`) | compte vmauth de l'agent, en écriture seule sur ce chemin. Les agents du LAN passent par le port publié sur la VM docker, pas par Pangolin |
+| Beszel (`monitoring.sylvain.cloud`) | `/api/beszel/agent-connect` (exact, priorité 3) | agents de Pangolin, de flip et du VPS de la démo, un jeton par agent (`beszel_agent_hub_headers`) | jeton de l'agent (`X-Token`), puis son empreinte, figée à la première connexion. Les agents du LAN passent par le port publié sur la VM docker, pas par Pangolin |
+| VictoriaLogs (`logs.sylvain.cloud`) | `/insert/jsonline` (exact, priorité 3) | agents Vector de Pangolin, de flip et du VPS de la démo, un jeton par agent (`log_agent_access_tokens`) | compte vmauth de l'agent, en écriture seule sur ce chemin. Les agents du LAN passent par le port publié sur la VM docker, pas par Pangolin |
 
 Sans règle de chemin, d'autres clients passent le SSO avec un jeton d'accès,
 mais **restent soumis au filtre pays** (FR, DE et les pays de voyage) :
