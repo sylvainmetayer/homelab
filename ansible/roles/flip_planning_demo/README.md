@@ -45,7 +45,7 @@ systemctl --user start demo-planning-reset
 
 ## Visitor cap
 
-A Traefik of its own (`dc@demo_planning_proxy`, file provider only, no Docker socket, no access log) sits between newt and the app: the Pangolin target of the demo is `demo-planning-proxy:8080`. Load test of 2026-11-27 (2 vCPU, 4 GB, app at 2 GB): about 20 visitors hold (p95 < 1.5 s), a peak of 60 arrivals in one minute kills the app (OOM).
+A Traefik of its own (`dc@demo_planning_proxy`, file provider only, no Docker socket, no access log) sits between newt and the app: the Pangolin target of the demo is `demo-planning-proxy:8080`. Load test of 2026-11-27, before 4.2.2 (2 vCPU, 4 GB, app at 2 GB): about 20 visitors hold (p95 < 1.5 s), a peak of 60 arrivals in one minute kills the app (OOM).
 
 - `inFlightReq` with `sourceCriterion.requestHost`: one counter for the whole demo, `flip_planning_demo_proxy_max_in_flight` (100) requests in flight. Past it, `errors` answers 429 with the static page `demo-saturee.html.j2` (served by its own nginx, it reloads itself every 60 s).
 - `GET /api/planning/persisted` (the whole plan, read at each opening of the Planning screen) has a counter of its own, `flip_planning_demo_proxy_plan_max_in_flight` (8). It was the call that exhausted the app's memory up to 4.2.0 (4.5 MB per read, the OOM of 2026-11-27); since 4.2.2 it is compact and compressed (324 kB, 18 kB on the wire), and the application's own load report of 2026-11-28 holds peaks of 60 and 80 visitors with no cap at all. This counter is therefore no longer what protects the memory: an extra belt, kept because the 100 / 8 setting is the one measured below. Loosening it is to be measured first.
@@ -60,7 +60,7 @@ A Traefik of its own (`dc@demo_planning_proxy`, file provider only, no Docker so
   | 100 / 8 | 20 visitors, 2 min, just after a reset | 2 % | 100 % | 0 of 470 | up, 1.2 GiB |
   | 100 / 8 | 0 to 60 visitors in 1 min, then 1 min | 67 % | 3 % | 0 of 470 | up, 1.1 GiB, no restart |
 
-  The peak that killed the app on 2026-11-27 now ends in the « saturated » page.
+  The peak that killed the 4.2.0 on 2026-11-27 ends here in the « saturated » page; whether the 4.2.3 would have held it with no cap, as the application's own report of 2026-11-28 says (kept outside this repo, with the application's analyses), was not measured on this host.
 
   Same day, same scenarios through the public address (Pangolin, CrowdSec, the tunnel), from a machine at home, whose address CrowdSec's bouncer already trusts (static files then at 300):
 
