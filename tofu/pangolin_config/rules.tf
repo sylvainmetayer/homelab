@@ -39,7 +39,8 @@ locals {
   #            - path ACCEPTs, every one of them from local.path_bypasses
   #              (pangolin_resource_rule.path_bypass);
   #            - trek_mcp, beszel_agent_connect, victoria_logs_insert,
-  #              rss_opml and demo_planning_worldwide, the five PASS, the only
+  #              rss_opml, trek_site_stats, dawarich_site_countries and
+  #              demo_planning_worldwide, the seven PASS, the only
   #              standalone path rules: they skip the country rules but keep
   #              the authentication (the demo's is `/*`: open worldwide, and it
   #              has no authentication);
@@ -262,7 +263,10 @@ locals {
   ]...)
 
   # Resources with a path rule that lives in a standalone resource rather than
-  # in local.path_bypasses: the five PASS: TREK's `/mcp` (pangolin_resource_rule.
+  # in local.path_bypasses: the seven PASS: the two routes the sylvain.dev build
+  # reads (pangolin_resource_rule.trek_site_stats, website_trek.tf, and
+  # pangolin_resource_rule.dawarich_site_countries, website_dawarich.tf),
+  # TREK's `/mcp` (pangolin_resource_rule.
   # trek_mcp, website_trek.tf), Beszel's agent endpoint
   # (pangolin_resource_rule.beszel_agent_connect, website_beszel.tf),
   # VictoriaLogs' (pangolin_resource_rule.victoria_logs_insert,
@@ -275,6 +279,7 @@ locals {
   # that the guard stays even if TREK's ACCEPTs go away.
   standalone_path_rule_resources = [
     "Beszel",
+    "Dawarich",
     "Demo Planning",
     "RSS",
     "TREK",
@@ -529,6 +534,7 @@ locals {
     [
       pangolin_resource_rule.beszel_agent_connect,
       pangolin_resource_rule.dawarich_home_ip,
+      pangolin_resource_rule.dawarich_site_countries,
       pangolin_resource_rule.demo_planning_worldwide,
       pangolin_resource_rule.immich_home_ip,
       pangolin_resource_rule.immich_kiosk_home_ip,
@@ -536,6 +542,7 @@ locals {
       pangolin_resource_rule.rss_opml,
       pangolin_resource_rule.trek_home_ip,
       pangolin_resource_rule.trek_mcp,
+      pangolin_resource_rule.trek_site_stats,
       pangolin_resource_rule.victoria_logs_insert,
     ],
     values(pangolin_resource_rule.backslash_guard),

@@ -537,6 +537,76 @@ run "url_opml_sans_jeton_pangolin" {
   }
 }
 
+# Avec la clé d'API (SOPS) et le jeton Pangolin (tofu/pangolin_config), les
+# variables TREK_* et DAWARICH_* existent en production seulement ; une clé
+# seule, ou un jeton seul, n'en crée aucune.
+run "voyages_et_pays_en_production_seulement" {
+  command = plan
+
+  override_data {
+    target = data.sops_file.secrets
+    values = {
+      data = {
+        CLOUDFLARE_API_TOKEN   = "fake-cloudflare-token"
+        CLOUDFLARE_ACCOUNT_ID  = "0123456789abcdef0123456789abcdef"
+        SITE_PAGES_DEPLOY_HOOK = "https://example.invalid/fake-deploy-hook"
+        SITE_TREK_API_KEY      = "fake-trek-key"
+        SITE_DAWARICH_API_KEY  = "fake-dawarich-key"
+      }
+    }
+  }
+
+  override_data {
+    target = data.terraform_remote_state.pangolin_config
+    values = {
+      outputs = {
+        trek_site_build_access_token     = { "P-Access-Token-Id" = "fake-trek-id", "P-Access-Token" = "fake-trek-token" }
+        dawarich_site_build_access_token = { "P-Access-Token-Id" = "fake-dawarich-id", "P-Access-Token" = "fake-dawarich-token" }
+      }
+    }
+  }
+
+  assert {
+    condition = alltrue([
+      for name in ["TREK_API_KEY", "TREK_ACCESS_TOKEN_ID", "TREK_ACCESS_TOKEN", "DAWARICH_API_KEY", "DAWARICH_ACCESS_TOKEN_ID", "DAWARICH_ACCESS_TOKEN"] :
+      cloudflare_pages_project.site.deployment_configs.production.env_vars[name].type == "secret_text"
+      ]) && (
+      cloudflare_pages_project.site.deployment_configs.production.env_vars["TREK_ACCESS_TOKEN"].value == "fake-trek-token" &&
+      cloudflare_pages_project.site.deployment_configs.production.env_vars["DAWARICH_API_KEY"].value == "fake-dawarich-key" &&
+      cloudflare_pages_project.site.deployment_configs.production.env_vars["TREK_URL"].value == "https://travels.sylvain.cloud" &&
+      cloudflare_pages_project.site.deployment_configs.production.env_vars["DAWARICH_URL"].value == "https://tracks.sylvain.cloud"
+    )
+    error_message = "La production doit recevoir les clés et les jetons de TREK et de Dawarich en secret, et leurs adresses."
+  }
+
+  assert {
+    condition     = try(length(cloudflare_pages_project.site.deployment_configs.preview.env_vars), 0) == 0
+    error_message = "Les previews ne doivent recevoir aucune clé ni aucun jeton de TREK ou de Dawarich."
+  }
+}
+
+run "cles_voyages_et_pays_sans_jeton_pangolin" {
+  command = plan
+
+  override_data {
+    target = data.sops_file.secrets
+    values = {
+      data = {
+        CLOUDFLARE_API_TOKEN   = "fake-cloudflare-token"
+        CLOUDFLARE_ACCOUNT_ID  = "0123456789abcdef0123456789abcdef"
+        SITE_PAGES_DEPLOY_HOOK = "https://example.invalid/fake-deploy-hook"
+        SITE_TREK_API_KEY      = "fake-trek-key"
+        SITE_DAWARICH_API_KEY  = "fake-dawarich-key"
+      }
+    }
+  }
+
+  assert {
+    condition     = local.production_env_vars == {}
+    error_message = "Sans les jetons Pangolin, aucune variable TREK_* ni DAWARICH_*."
+  }
+}
+
 # Avec la clé d'API setlist.fm (SOPS), la production reçoit SETLISTFM_API_KEY en
 # secret et SETLISTFM_USER en clair ; les previews ne reçoivent rien.
 run "setlistfm_en_production_seulement" {

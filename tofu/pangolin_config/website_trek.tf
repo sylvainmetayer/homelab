@@ -203,3 +203,32 @@ output "uptime_backup_trek_url" {
   value       = local.backup_push_urls["trek"]
   sensitive   = true
 }
+
+# The trip statistics of the /voyages/ page of sylvain.dev, fetched by its
+# build on Cloudflare, which is not in FR or DE: a PASS on this one route skips
+# the country rules but keeps Pangolin's authentication, here the token below.
+# TREK then wants its own API key, created with the `stats` scope alone
+# (Settings > Integrations > API Keys, SOPS `SITE_TREK_API_KEY`). Exact path, no
+# wildcard: nothing else of the API is reached around the country rules.
+resource "pangolin_resource_rule" "trek_site_stats" {
+  resource_id = pangolin_resource.website["trek"].id
+  action      = "PASS"
+  match       = "PATH"
+  value       = "/api/v1/stats"
+  priority    = 3
+  enabled     = true
+}
+
+resource "pangolin_resource_access_token" "trek_site_build" {
+  resource_id = pangolin_resource.website["trek"].id
+  title       = "${pangolin_resource.website["trek"].name} site build"
+}
+
+output "trek_site_build_access_token" {
+  description = "TREK - En-têtes Pangolin du build de sylvain.dev (statistiques de voyage)"
+  value = {
+    "P-Access-Token-Id" = tostring(pangolin_resource_access_token.trek_site_build.id)
+    "P-Access-Token"    = pangolin_resource_access_token.trek_site_build.token
+  }
+  sensitive = true
+}
