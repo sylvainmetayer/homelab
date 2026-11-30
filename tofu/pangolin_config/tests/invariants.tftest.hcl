@@ -1593,7 +1593,7 @@ run "bypass_rules_sit_in_their_priority_band" {
       ]) && [
       for rule in [pangolin_resource_rule.trek_mcp, pangolin_resource_rule.beszel_agent_connect, pangolin_resource_rule.victoria_logs_insert, pangolin_resource_rule.rss_opml, pangolin_resource_rule.trek_site_stats, pangolin_resource_rule.dawarich_site_countries] : rule.value
     ] == ["/mcp", "/api/beszel/agent-connect", "/insert/jsonline", "/api/query.php", "/api/v1/stats", "/api/v1/countries/visited"] && !contains(keys(local.path_bypasses), "Beszel") && !contains(keys(local.path_bypasses), "VictoriaLogs")
-    error_message = "/mcp de TREK, /api/beszel/agent-connect et /insert/jsonline doivent être des PASS (pas des ACCEPT) et /api/query.php (RSS) sur ces chemins exacts, avant les règles pays ; rien de Beszel ni de VictoriaLogs dans local.path_bypasses."
+    error_message = "/mcp de TREK, /api/beszel/agent-connect et /insert/jsonline doivent être des PASS (pas des ACCEPT) , /api/query.php (RSS), /api/v1/stats (TREK) et /api/v1/countries/visited (Dawarich) sur ces chemins exacts, avant les règles pays ; rien de Beszel ni de VictoriaLogs dans local.path_bypasses."
   }
 
   # La démo publique : un PASS sur /* (ouverte à tous les pays, sans SSO donc
