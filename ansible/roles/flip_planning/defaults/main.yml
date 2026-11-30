@@ -157,6 +157,22 @@ flip_planning_admin_password: ""
 # demo_planning_session_encryption_key); never a flip_planning_* key in secrets/ansible.sops.yaml,
 # which would beat that override.
 flip_planning_session_encryption_key: ""
+# The key that encrypts the secrets the application keeps at rest (second
+# factors, webhook secrets), INSTANCE_SECRET_KEY since 5.2 (formerly
+# WEBHOOKS_SECRET_KEY, never set here): 32 bytes in base64. Left empty, the
+# line is not rendered and nobody can enable a second factor or a webhook with
+# a secret. Once one exists, the application refuses to start on a missing or
+# different key: a lost key means every second factor and webhook secret is
+# redone, so it is also kept in the vault.
+# Sensitive: passed per instance by its playbook (prod_planning_instance_secret_key /
+# demo_planning_instance_secret_key); never a flip_planning_* key in secrets/ansible.sops.yaml,
+# which would beat that override.
+flip_planning_instance_secret_key: ""
+# Failed logins from one client address before the form answers 429 to that
+# address for 15 minutes (CONNEXION_MAX_ECHECS, the application's default). A
+# successful login costs nothing and clears the run. The public demo raises it:
+# its visitors often share an address (a room, a company NAT).
+flip_planning_login_max_failures: 5
 
 # Mentions légales, served publicly on /mentions-legales. Those of the
 # ORGANISER (the employer of the people being scheduled and the data
