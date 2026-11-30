@@ -74,7 +74,7 @@ source:traefik request_host:"demo-planning.sylvain.dev" method:POST path:~"^/api
 ```
 
 `POST /api/solve/async`, `/async/reference-data` et `/incremental/async`
-(sources de l'application, 4.2.3 puis 5.1.0) : trois façons de demander un calcul, donc
+(sources de l'application) : trois façons de demander un calcul, donc
 une ligne par demande, acceptée ou refusée selon son statut. Une réponse vide
 veut dire qu'aucun calcul n'a été demandé.
 
