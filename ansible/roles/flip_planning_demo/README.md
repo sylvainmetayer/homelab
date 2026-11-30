@@ -55,7 +55,7 @@ A Traefik of its own (`dc@demo_planning_proxy`, file provider only, no Docker so
 - `inFlightReq` with `sourceCriterion.requestHost`: one counter for the whole demo, `flip_planning_demo_proxy_max_in_flight` (100) requests in flight. Past it, `errors` answers 429 with the static page `demo-saturee.html.j2` (served by its own nginx, it reloads itself every 60 s).
 - `GET /api/planning/persisted` (the whole plan, 4.5 MB of JSON serialised at each opening of the Planning screen, the one call that exhausts the app's memory) has a counter of its own, `flip_planning_demo_proxy_plan_max_in_flight` (8): that is what lets the general cap stay wide.
 - `/api/jobs/stream` (the solver's SSE stream, open as long as the screen is) has its own router outside the cap: counted in it, a handful of open screens would block everyone.
-- Static files (`.js`, `.css`, images, fonts, source maps, outside `/api`) have their own router outside the cap too: a browser asks for dozens at once, and on 2026-11-30 a single visitor got 17 answers 429 in one second on its `chunk-*.js` while the host was busy, which leaves a broken page. `/`, `/api` and the login stay capped.
+- Static files (`.js`, `.css`, images, fonts, source maps, outside `/api`) have their own router outside the cap too: a browser asks for dozens at once, and on 2026-11-30 a single visitor got 17 answers 429 in one second on its `chunk-*.js` while the host was busy, which leaves a broken page. `/`, `/api` and the login stay capped. Their counter is wide (`flip_planning_demo_proxy_static_max_in_flight`, 300) rather than absent: any path ending in `.js` takes this router, whether the file exists or not. The three counters add up (100 + 8 + 300 requests in flight at most).
 - Uptime Kuma goes through Pangolin, so a saturated demo shows as down (429) for the time it lasts.
 - Load test of 2026-11-30 (k6 scenarios of the application, `src/test/charge/`, run on the host itself against the proxy, so the timings are pessimistic; a page loaded in parallel, its 47 static files asked for at once):
 
@@ -66,7 +66,7 @@ A Traefik of its own (`dc@demo_planning_proxy`, file provider only, no Docker so
   | 100 / 8 | 0 to 60 visitors in 1 min, then 1 min | 67 % | 3 % | 0 of 470 | up, 1.1 GiB, no restart |
 
   The peak that killed the app on 2026-11-27 now ends in the « saturated » page. Not measured: through Pangolin and CrowdSec, from another machine.
-- **To change the cap:** `flip_planning_demo_proxy_max_in_flight`, then `--tags proxy`.
+- **To change the caps:** `flip_planning_demo_proxy_max_in_flight` (general), `flip_planning_demo_proxy_plan_max_in_flight` (whole plan) and `flip_planning_demo_proxy_static_max_in_flight` (static files), then `--tags proxy`.
 
 ## Warm-up
 

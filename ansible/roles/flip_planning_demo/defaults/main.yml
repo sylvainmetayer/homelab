@@ -55,6 +55,9 @@ flip_planning_demo_proxy_max_in_flight: 100
 # Le même compteur pour la seule lecture du plan entier (GET
 # /api/planning/persisted), l'appel qui épuise la mémoire.
 flip_planning_demo_proxy_plan_max_in_flight: 8
+# Et pour les fichiers statiques (une page en demande 47 d'un coup) : large,
+# mais pas absent, un chemin quelconque en .js passant par ce routeur.
+flip_planning_demo_proxy_static_max_in_flight: 300
 # Doit suivre flip_planning_newt_network (réseau de newt et de l'appli).
 flip_planning_demo_newt_network: newt
 
