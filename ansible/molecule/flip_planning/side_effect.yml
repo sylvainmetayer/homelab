@@ -1,12 +1,12 @@
 ---
 # Converge garde la démo en service (set_fact de demo_planning_enabled) ; ici,
-# la pause telle que flip.yml la vit sur l'hôte (host_vars/flip :
+# la pause d'une instance (vars/second_instance.yml :
 # demo_planning_enabled: false, docs/runbooks/app-en-pause.md), puis la
 # reprise. Le dernier état est celui du converge, que verify.yml vérifie.
 #
-# L'entrée de la démo est recopiée une fois (ancre), et comparée à flip.yml par
-# le premier play, comme le fait converge.yml.
-- name: Assert the copied demo entry is the one of flip.yml
+# L'entrée de la démo est écrite une fois (ancre) ; celle de la production est
+# comparée à flip.yml par le premier play, comme le fait converge.yml.
+- name: Assert the copied production entry is the one of flip.yml
   hosts: all
   vars_files:
     - ../../group_vars/all/variables.yml
@@ -18,7 +18,7 @@
       flip_planning_service: demo_planning
       flip_planning_container_prefix: demo-planning
       flip_planning_domain: demo-planning.sylvain.dev
-      flip_planning_image: "{{ flip_planning_image_main }}"
+      flip_planning_image: "{{ flip_planning_image_release }}"
       flip_planning_sentry_environment: demo
       flip_planning_branding_product_name: "Flip Planning — Démo"
       flip_planning_cloudflare_web_analytics_token: ""
@@ -55,27 +55,23 @@
     - name: Assert the copied entry is the one of flip.yml
       vars:
         side_effect_raw_vars: "{{ (lookup('ansible.builtin.file', playbook_dir ~ '/side_effect.yml') | from_yaml)[0].vars }}"
-        side_effect_playbook_vars: >-
-          {{ (lookup('ansible.builtin.file', playbook_dir ~ '/../../flip.yml') | from_yaml)[0].roles
-             | selectattr('role', 'equalto', 'flip_planning') | selectattr('vars', 'defined')
-             | map(attribute='vars') | selectattr('flip_planning_service', 'defined') | list }}
         side_effect_playbook_prod_vars: >-
           {{ ((lookup('ansible.builtin.file', playbook_dir ~ '/../../flip.yml') | from_yaml)[0].roles
              | selectattr('role', 'equalto', 'flip_planning') | first).vars }}
       ansible.builtin.assert:
         that:
-          - side_effect_raw_vars.side_effect_demo_vars in side_effect_playbook_vars
           - side_effect_raw_vars.side_effect_prod_vars == side_effect_playbook_prod_vars
-        fail_msg: "Les entrées flip_planning / demo_planning recopiées ici divergent de ansible/flip.yml : les recopier (sans les tags)."
+        fail_msg: "L'entrée flip_planning recopiée ici diverge de ansible/flip.yml : la recopier (sans les tags)."
 
-# Sans le set_fact du converge : demo_planning_enabled vient de host_vars/flip
+# Sans le set_fact du converge : demo_planning_enabled vient de vars/second_instance.yml
 # (false), l'état de l'hôte. Les secrets et l'URL de push, eux, ne viennent pas
 # de sops ni du state de tofu ici.
-- name: Pause the demo as host_vars/flip does
+- name: Pause the demo instance
   hosts: all
   vars_files: &flip_vars_files
     - ../../group_vars/all/variables.yml
     - ../../host_vars/flip/variables.yaml
+    - vars/second_instance.yml
   pre_tasks:
     - name: Load the fake secrets as the playbooks load secrets/ansible.sops.yaml
       ansible.builtin.import_tasks: ../_shared/tasks/load_fake_secrets.yml

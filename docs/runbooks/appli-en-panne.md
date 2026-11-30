@@ -92,7 +92,7 @@ Repérer l'hôte et le nom du service : `docs/apps.md` (colonne Rôle) et
   ```
 
   Les tags de chaque rôle sont dans le playbook (`tags: rss,app`). Pour
-  flip : `flip.yml --tags flip_planning` (prod), `demo_planning`,
+  flip : `flip.yml --tags flip_planning`,
   `promptoramix`, `openpost`.
 - **Newt en panne** : `systemctl --user restart dc@newt`. Sur flip, faire ce
   redémarrage depuis une session ouverte par `mise run ssh_flip` (rebond par

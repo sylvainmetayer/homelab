@@ -102,11 +102,10 @@ class ChangedEntryTags(unittest.TestCase):
         self.assertEqual(rdt.changed_entry_tags(flip_playbook(), flip_playbook()), set())
 
     def test_vars_of_one_instance_deploy_that_instance_only(self):
-        # flip_planning is applied three times: a change to the demo's vars
-        # must deploy the demo, not the production.
+        # A change to one entry's vars deploys that entry, not its neighbours.
         new = flip_playbook()
-        entry_of(new, "demo_planning")["vars"]["flip_planning_sentry_environment"] = "demo2"
-        self.assertEqual(rdt.changed_entry_tags(flip_playbook(), new), {"demo_planning"})
+        entry_of(new, "flip_planning")["vars"]["flip_planning_sentry_environment"] = "prod2"
+        self.assertEqual(rdt.changed_entry_tags(flip_playbook(), new), {"flip_planning"})
 
     def test_added_entry_deploys_its_tags(self):
         new = flip_playbook()
@@ -364,15 +363,15 @@ class RealPlaybooks(unittest.TestCase):
 
     def test_playbook_role_entry_change_deploys_that_entry(self):
         old = flip_playbook()
-        entry_of(old, "demo_planning")["vars"]["flip_planning_sentry_environment"] = "before"
+        entry_of(old, "flip_planning")["vars"]["flip_planning_sentry_environment"] = "before"
         result, _ = self.run_main("ansible/flip.yml", old_flip=old)
-        self.assertEqual(result["ansible/flip.yml"], "demo_planning")
+        self.assertEqual(result["ansible/flip.yml"], "flip_planning")
 
     def test_playbook_entry_and_role_change_add_up(self):
         old = flip_playbook()
-        entry_of(old, "demo_planning")["vars"]["flip_planning_sentry_environment"] = "before"
+        entry_of(old, "flip_planning")["vars"]["flip_planning_sentry_environment"] = "before"
         result, _ = self.run_main("ansible/flip.yml", "ansible/roles/promptoramix/tasks/main.yml", old_flip=old)
-        self.assertEqual(result["ansible/flip.yml"], "demo_planning,promptoramix")
+        self.assertEqual(result["ansible/flip.yml"], "flip_planning,promptoramix")
 
     def test_playbook_comment_change_deploys_nothing(self):
         result, _ = self.run_main("ansible/flip.yml", old_flip=flip_playbook())

@@ -30,7 +30,7 @@ Hetzner est le seul accès hors réseau.
   [reconstruction-pangolin.md](reconstruction-pangolin.md).
 - Les dépôts Borg se lisent depuis n'importe quel hôte avec le sous-compte en
   lecture seule `restore-test` (même méthode que pour Pangolin) : vérifier que
-  `flip_planning`, `demo_planning` et `openpost` ont une archive récente avant de détruire
+  `flip_planning` et `openpost` ont une archive récente avant de détruire
   quoi que ce soit.
 - Ce qui n'est **pas** dans Borg : Promptoramix (journal de coups, hors
   sauvegarde, `docs/matrice-des-donnees.md`), la démo Keycloak et la vitrine
@@ -93,8 +93,8 @@ Hetzner est le seul accès hors réseau.
    production et compte dans la rétention (c'est le piège de l'en-tête de
    `flip.yml`).
 
-5. **Restaurer chaque instance depuis Borg**, `flip_planning` (production)
-   d'abord, puis `demo_planning`. Procédure de
+5. **Restaurer l'instance depuis Borg** (`flip_planning`, la production).
+   Procédure de
    [sauvegarde-et-restauration.md](sauvegarde-et-restauration.md) et de
    [../backup-restore.md](../backup-restore.md), à adapter : le dépôt n'a pas
    de configuration borgmatic sur la machine neuve (étape 4), donc l'`extract`
@@ -142,15 +142,15 @@ Hetzner est le seul accès hors réseau.
 ```bash
 cd ansible
 mise run ssh_flip
-systemctl --user list-units 'dc@*' --state=failed   # vide (demo_planning est arrêtée exprès)
+systemctl --user list-units 'dc@*' --state=failed   # vide
 curl -sSI https://deb.debian.org | head -1          # la sortie par Pangolin marche
 ```
 
 - Le site `flip` est en ligne dans Pangolin ; les URL de production et de démo
   de Flip Planning répondent derrière leurs règles habituelles.
 - Les moniteurs Uptime Kuma de flip sont verts (nat, mises à jour, sauvegardes).
-- Le lendemain, les moniteurs « Backup » de `flip_planning` et `demo_planning`
-  sont verts, et la nouvelle archive contient bien les dumps.
+- Le lendemain, le moniteur « Backup » de `flip_planning`
+  est vert, et la nouvelle archive contient bien les dumps.
 - `tofu plan` dans `tofu/pangolin_config` ne montre pas de dérive.
 
 ## Prévention

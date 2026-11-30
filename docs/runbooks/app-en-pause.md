@@ -4,15 +4,14 @@ Une appli qu'on n'utilise plus pour l'instant, sans vouloir la supprimer
 (pour la supprimer : skill `remove-app`). En pause, rien n'est détruit :
 compose, données, volumes, dépôt borg et ses archives, ressource Pangolin,
 jetons et moniteurs restent ; plus rien ne tourne ni n'alerte. Aucune app
-n'est en pause côté Pangolin aujourd'hui. L'ancienne démo de Flip Planning
-reste arrêtée sur flip (`demo_planning_enabled: false` dans `host_vars/flip`,
-depuis le 2026-11-11) en attendant son retrait : la démo publique a son propre
+n'est en pause aujourd'hui. L'ancienne démo de Flip Planning l'a été sur flip
+du 2026-11-11 à son retrait le 2026-11-30 : la démo publique a son propre
 serveur (ADR 0038). Le banc Keycloak et la vitrine publique de Flip Planning l'ont été
 jusqu'à leur retrait (novembre 2026). Paperless-ngx a été en pause d'octobre à novembre 2026, puis
 supprimé (remplacé par Papra) : les exemples ci-dessous disent `<app>` et
-supposent la voie `host_vars` (Paperless, Postiz le 2026-11-11, retiré depuis ; la démo de Flip
-Planning la suit par une variable propre, `demo_planning_enabled`, que son
-entrée de `flip.yml` passe à `flip_planning_enabled`).
+supposent la voie `host_vars` (Paperless, Postiz le 2026-11-11, retiré depuis ; une instance de `flip_planning`
+la suit par une variable propre, que son entrée de playbook passe à
+`flip_planning_enabled`).
 
 ## Les quatre endroits
 

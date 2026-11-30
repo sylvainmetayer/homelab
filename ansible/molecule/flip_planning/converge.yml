@@ -5,18 +5,19 @@
 # une instance ajoutée, retirée ou modifiée là-bas fait échouer le scénario au
 # lieu de laisser tester un instantané périmé. La production y porte son
 # Keycloak (fausses clés prod_planning_keycloak_*), OIDC éteint ; la démo est
-# en pause sur l'hôte, mais gardée en service ici (set_fact ci-dessous) :
+# en pause par défaut (vars/second_instance.yml), mais gardée en service ici (set_fact ci-dessous) :
 # side_effect.yml la met en pause puis la reprend.
 - name: Converge
   hosts: all
   vars_files:
     - ../../group_vars/all/variables.yml
     - ../../host_vars/flip/variables.yaml
+    - vars/second_instance.yml
   pre_tasks:
     - name: Load the fake secrets as the playbooks load secrets/ansible.sops.yaml
       ansible.builtin.import_tasks: ../_shared/tasks/load_fake_secrets.yml
 
-    # host_vars/flip met la démo en pause ; le scénario la garde en service :
+    # vars/second_instance.yml met la démo en pause ; le scénario la garde en service :
     # c'est sa seconde instance active, celle qui prouve le cloisonnement avec
     # la production. Un set_fact l'emporte sur vars_files.
     - name: Keep the demo instance running in this scenario
@@ -26,7 +27,9 @@
     - name: Assert this converge applies flip_planning exactly as flip.yml does
       ansible.builtin.assert:
         that:
-          - converge_flip_instances == playbook_flip_instances
+          # Chaque instance de flip.yml est recopiée ici telle quelle ; la
+          # seconde du scénario (demo_planning) n'est plus dans flip.yml.
+          - playbook_flip_instances | reject('in', converge_flip_instances) | list | length == 0
           # Un `when:` sur une entrée s'applique aussi à ses handlers, et le
           # dernier handler chargé d'un nom gagne : une dernière instance
           # sautée sauterait le redémarrage de toutes. La dernière entrée n'a
@@ -128,7 +131,7 @@
         flip_planning_service: demo_planning
         flip_planning_container_prefix: demo-planning
         flip_planning_domain: demo-planning.sylvain.dev
-        flip_planning_image: "{{ flip_planning_image_main }}"
+        flip_planning_image: "{{ flip_planning_image_release }}"
         flip_planning_sentry_environment: demo
         flip_planning_branding_product_name: "Flip Planning — Démo"
         flip_planning_cloudflare_web_analytics_token: ""

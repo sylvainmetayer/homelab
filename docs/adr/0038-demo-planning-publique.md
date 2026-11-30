@@ -53,7 +53,7 @@ Le filtre est sur l'hôte, en plus du pare-feu d'entrée (ufw) : un conteneur co
 - Mauvais : un hôte de plus, hors de Hetzner, à payer et à tenir à jour à la main, que Tofu ne décrit pas. Son IP publique n'est pas dans ce dépôt, mais reste connue de quiconque scanne : SSH est fermé à tous sauf Pangolin, et aucun port web n'y est ouvert.
 - Mauvais : la ressource est ouverte à tous les pays. Tout ce que le filtre FR/DE arrêtait passe : seuls CrowdSec et le mode démo de l'application la gardent.
 - Mauvais : une coupure d'environ 20 s toutes les 30 min. Le moniteur Uptime Kuma (300 s, une reprise à 60 s) la tolère.
-- L'ancienne démo, en pause sur flip, est à décommissionner (`decommission_app` sur flip, puis retirer son entrée de `flip.yml`). Son dépôt Borg est exclu du test de restauration d'ici là.
+- L'ancienne démo, en pause sur flip, a été décommissionnée le 2026-11-30 (`decommission_app`, dépôt Borg compris) et son entrée retirée de `flip.yml`.
 
 ## Liens
 

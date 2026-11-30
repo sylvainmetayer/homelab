@@ -51,7 +51,7 @@ backup/
 ├── docker/      wiki/, nextcloud/, rss/, trek/, karakeep/, …
 ├── pi/          immich/
 ├── pangolin/    pangolin/
-├── flip/        flip_planning/, demo_planning/
+├── flip/        flip_planning/
 ├── nas/         jellyfin/
 └── pve/         pve_config/
 ```
