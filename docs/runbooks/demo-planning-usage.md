@@ -6,8 +6,11 @@ pas un incident. La démo elle-même :
 
 Écrit le 30/11/2026. Les requêtes ont été exécutées ce jour-là dans
 VictoriaLogs, sur le trafic du premier jour (les essais de mise en service).
-Seule celle des calculs n'a rien rendu : aucun calcul n'avait encore été lancé
-par Pangolin ; son chemin est lu dans les sources de l'application en 4.2.3.
+Ont rendu des données : trafic, connexions, écrans, espace animateur,
+saturation, temps de réponse. N'ont rien rendu, leur syntaxe seule est donc
+vérifiée : les calculs (aucun n'avait encore traversé Pangolin ; chemin lu
+dans les sources de l'application en 4.2.3) et le parcours d'un visiteur
+(adresse d'exemple).
 
 ## Deux sources
 
@@ -71,8 +74,9 @@ source:traefik request_host:"demo-planning.sylvain.dev" method:POST path:~"^/api
 ```
 
 `POST /api/solve/async`, `/async/reference-data` et `/incremental/async`
-(sources de l'application en 4.2.3). Une réponse vide veut dire qu'aucun calcul
-n'a été lancé.
+(sources de l'application en 4.2.3) : trois façons de demander un calcul, donc
+une ligne par demande, acceptée ou refusée selon son statut. Une réponse vide
+veut dire qu'aucun calcul n'a été demandé.
 
 ### Écrans et appels les plus utilisés
 
@@ -103,8 +107,9 @@ source:traefik request_host:"demo-planning.sylvain.dev" -user_agent:~"Uptime-Kum
 « démo saturée ». Pour voir sur quoi, remplacer la dernière ligne par
 `| stats by (_time:1m, path) count() n`. Le 30/11, un seul navigateur a reçu
 17 réponses 429 en une seconde sur les fichiers `chunk-*.js` de sa page, hôte
-occupé par un déploiement : le plafond compte aussi les fichiers statiques. 502 ou 503 pendant une vingtaine de secondes à l'heure et à
-la demie : la remise à zéro. Ailleurs : une panne
+occupé par un déploiement : le plafond compte aussi les fichiers statiques.
+502 ou 503 pendant une vingtaine de secondes à l'heure et à la demie : la
+remise à zéro. Ailleurs (ou un 504, ou un 500) : une panne
 ([appli-en-panne.md](appli-en-panne.md)).
 
 Le statut 499 (le visiteur a fermé ou quitté la page avant la réponse) est
