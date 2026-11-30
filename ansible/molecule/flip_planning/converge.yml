@@ -116,6 +116,7 @@
         flip_planning_db_password: "{{ prod_planning_db_password }}"
         flip_planning_admin_password: "{{ prod_planning_admin_password }}"
         flip_planning_session_encryption_key: "{{ prod_planning_session_encryption_key }}"
+        flip_planning_instance_secret_key: "{{ prod_planning_instance_secret_key }}"
         flip_planning_mcp_api_key: "{{ prod_planning_mcp_api_key }}"
         flip_planning_backup_healthcheck_url: "{{ prod_planning_backup_healthcheck_url }}"
         flip_planning_mem_reservation: 1g
@@ -140,6 +141,8 @@
         flip_planning_db_password: "{{ demo_planning_db_password }}"
         flip_planning_admin_password: "{{ demo_planning_admin_password }}"
         flip_planning_session_encryption_key: "{{ demo_planning_session_encryption_key }}"
+        flip_planning_instance_secret_key: "{{ demo_planning_instance_secret_key }}"
+        flip_planning_login_max_failures: 20
         flip_planning_mcp_api_key: "{{ demo_planning_mcp_api_key }}"
         flip_planning_backup_enabled: "{{ demo_planning_backup_enabled }}"
         flip_planning_backup_borgmatic_target: "{{ demo_planning_backup_borgmatic_target }}"
