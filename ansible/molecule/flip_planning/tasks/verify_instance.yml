@@ -112,6 +112,8 @@
       - ("\nDB_PASSWORD=" ~ flip_instance.db_password ~ "\n") in env_content
       - ("\nADMIN_PASSWORD=" ~ flip_instance.admin_password ~ "\n") in env_content
       - ("\nPLANNING_MCP_API_KEY=" ~ flip_instance.mcp_api_key ~ "\n") in env_content
+      - ("\nINSTANCE_SECRET_KEY=" ~ flip_instance.instance_secret_key ~ "\n") in env_content
+      - ("\nCONNEXION_MAX_ECHECS=" ~ flip_instance.login_max_failures ~ "\n") in env_content
       - ("\nPLANNING_MCP_PANGOLIN_ACCESS_TOKEN_ID=" ~ flip_instance.mcp_pangolin_access_token_id ~ "\n") in env_content
       - ("\nPLANNING_MCP_PANGOLIN_ACCESS_TOKEN=" ~ flip_instance.mcp_pangolin_access_token ~ "\n") in env_content
       - ("\nMAIL_FROM=" ~ flip_instance.prefix ~ "@localhost\n") in env_content
@@ -141,6 +143,7 @@
       - prod_planning_admin_password not in env_content
       - prod_planning_session_encryption_key not in env_content
       - prod_planning_mcp_api_key not in env_content
+      - prod_planning_instance_secret_key not in env_content
     fail_msg: "Un secret de la production a fuité dans le .env de {{ flip_instance.service }}"
 
 # --- assets de marque : exactement ceux que l'instance déclare ---
