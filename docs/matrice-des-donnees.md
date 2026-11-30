@@ -207,8 +207,8 @@ proposé ici.
    dépôt. S'ils sont dans la maison, ils partent avec elle.
 6. **`backup_passphrase` unique** : sa perte ferme tous les dépôts Borg et
    les colonnes chiffrées de HealthLog et Dawarich.
-7. **Données sans sauvegarde** : démo Keycloak et vitrine de flip (en pause,
-   données gardées sur le disque), journal de Promptoramix, miroir kDrive
+7. **Données sans sauvegarde** : démo publique de Flip Planning (remise au
+   dump de référence, ADR 0038), journal de Promptoramix, miroir kDrive
    (hors Borg).
 8. **Le test de restauration ne prouve pas l'appli** : pas de démarrage, pas
    de comparaison au vivant, échantillon de 20 fichiers ≤ 5 Mio, aucun

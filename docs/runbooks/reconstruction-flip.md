@@ -3,13 +3,12 @@
 **Jamais joué.** Ce runbook est écrit d'après `ansible/flip.yml`, `tofu/pangolin/flip.tf`
 et les répétitions de [reconstruction-pangolin.md](reconstruction-pangolin.md) et de
 [reconstruction-vm-docker.md](reconstruction-vm-docker.md) ; chaque étape est à
-confirmer au premier exercice (la démo se prête à l'essai : même rôle, son propre
-dépôt Borg).
+confirmer au premier exercice.
 
 **Pas de reprise rapide par image Hetzner**, et c'est voulu (décision du
 2026-11-11) : `backups = false` sur `hcloud_server.flip`, on n'active pas les
 sauvegardes Hetzner de flip (quelques euros par mois). **Borg est la seule copie**
-de Flip Planning (production et démo) : un dépôt Borg abîmé ou une clé
+de Flip Planning (production) : un dépôt Borg abîmé ou une clé
 `backup_passphrase` perdue, et il n'y a plus rien
 ([sauvegarde-et-restauration.md](sauvegarde-et-restauration.md), point 6, pour les
 instantanés de la Storage Box).
@@ -146,8 +145,8 @@ systemctl --user list-units 'dc@*' --state=failed   # vide
 curl -sSI https://deb.debian.org | head -1          # la sortie par Pangolin marche
 ```
 
-- Le site `flip` est en ligne dans Pangolin ; les URL de production et de démo
-  de Flip Planning répondent derrière leurs règles habituelles.
+- Le site `flip` est en ligne dans Pangolin ; l'URL de production
+  de Flip Planning répond derrière leurs règles habituelles.
 - Les moniteurs Uptime Kuma de flip sont verts (nat, mises à jour, sauvegardes).
 - Le lendemain, le moniteur « Backup » de `flip_planning`
   est vert, et la nouvelle archive contient bien les dumps.
@@ -155,7 +154,7 @@ curl -sSI https://deb.debian.org | head -1          # la sortie par Pangolin mar
 
 ## Prévention
 
-- Jouer ce runbook une fois sur la démo, puis corriger ce fichier de ce qui a
+- Jouer ce runbook une fois, puis corriger ce fichier de ce qui a
   surpris (c'est la seule façon de lui retirer le « jamais joué » du titre).
 - Pas d'image Hetzner pour flip (décision du 2026-11-11) : le temps de reprise
   est celui d'une reconstruction complète, non mesuré (estimation : ~1 h de

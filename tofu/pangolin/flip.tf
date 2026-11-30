@@ -1,4 +1,4 @@
-# Serveur dédié à Flip Planning (production + démo, voir ansible/flip.yml).
+# Serveur dédié à Flip Planning (production, voir ansible/flip.yml).
 #
 # Aucune IP publique : il n'existe que sur le réseau privé, et c'est Pangolin
 # qui l'atteint, à travers le newt qui tourne dessus (site "flip" dans
@@ -15,7 +15,7 @@
 # Pas de pare-feu Hetzner : ils ne s'appliquent qu'aux interfaces publiques.
 # Le filtrage entrant est fait par ufw (rôle security).
 resource "hcloud_server" "flip" {
-  # prevent_destroy : ce serveur porte les bases de production et de démo sur
+  # prevent_destroy : ce serveur porte la base de production sur
   # son disque (backups Hetzner désactivés). Changer image, IP privée ou
   # location force son remplacement ; il doit être voulu, en levant ce verrou
   # après une sauvegarde Borg vérifiée.

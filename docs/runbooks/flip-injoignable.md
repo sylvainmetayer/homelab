@@ -97,7 +97,7 @@ curl -sSI https://deb.debian.org | head -1
 systemctl --user is-active dc@newt dc@flip_planning
 ```
 
-Les moniteurs Uptime Kuma de Flip Planning et de la démo repassent UP.
+Les moniteurs Uptime Kuma de Flip Planning repassent UP.
 
 ## Prévention
 
@@ -106,4 +106,4 @@ Les moniteurs Uptime Kuma de Flip Planning et de la démo repassent UP.
 - `nat_client` est le premier rôle de `flip.yml` : sans lui, Docker et apt ne
   peuvent rien télécharger.
 - flip est protégé par `prevent_destroy` (`tofu/pangolin/flip.tf`) : il
-  porte les bases de prod et de démo.
+  porte la base de prod.
