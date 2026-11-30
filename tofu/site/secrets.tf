@@ -46,4 +46,16 @@ locals {
   # FRESHRSS_*, le build ne publie pas following.opml (cloudflare.tf).
   freshrss_opml_url     = try(data.sops_file.secrets.data["SITE_FRESHRSS_OPML_URL"], null)
   freshrss_access_token = try(data.terraform_remote_state.pangolin_config.outputs.rss_site_build_access_token, null)
+
+  # Pages /voyages/ et /pays/ du site, lues au build chez TREK
+  # (GET /api/v1/stats) et chez Dawarich (GET /api/v1/countries/visited). Pour
+  # chacune : la clé d'API de l'application (SOPS) et les en-têtes Pangolin de
+  # tofu/pangolin_config. L'une des deux absente = pas de variables, la page
+  # n'est pas publiée (cloudflare.tf). La clé TREK est créée avec la seule
+  # portée « stats » ; celle de Dawarich n'a pas de portée, elle vaut le compte
+  # (tofu/pangolin_config/website_dawarich.tf).
+  trek_api_key          = try(data.sops_file.secrets.data["SITE_TREK_API_KEY"], null)
+  trek_access_token     = try(data.terraform_remote_state.pangolin_config.outputs.trek_site_build_access_token, null)
+  dawarich_api_key      = try(data.sops_file.secrets.data["SITE_DAWARICH_API_KEY"], null)
+  dawarich_access_token = try(data.terraform_remote_state.pangolin_config.outputs.dawarich_site_build_access_token, null)
 }

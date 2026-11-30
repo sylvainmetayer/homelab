@@ -896,6 +896,19 @@ Pangolin (`rss_site_build_access_token`) se renouvelle à part : `tofu apply
 -replace=pangolin_resource_access_token.rss_site_build` dans
 `tofu/pangolin_config`, puis `apply` de `tofu/site` (il lit cette sortie).
 
+`SITE_TREK_API_KEY` et `SITE_DAWARICH_API_KEY` (fichier racine, `tofu/site` :
+secrets Pages `TREK_API_KEY` et `DAWARICH_API_KEY` de production, lus par les
+pages `/voyages/` et `/pays/`) : nouvelle clé dans TREK (Settings >
+Integrations > API Keys, portée « stats » seule) ou dans Dawarich (réglages
+du compte), `sops set`, `apply` de `tofu/site`, puis un nouveau déploiement
+Pages. La clé de Dawarich vaut le compte entier : à faire tourner d'abord si
+les variables Cloudflare ont pu être lues. Les jetons d'accès Pangolin
+(`trek_site_build_access_token`, `dawarich_site_build_access_token`) se
+renouvellent à part : `tofu apply
+-replace=pangolin_resource_access_token.trek_site_build` (ou
+`dawarich_site_build`) dans `tofu/pangolin_config`, puis `apply` de
+`tofu/site`.
+
 `SITE_SETLISTFM_API_KEY` (fichier racine, `tofu/site` : secret Pages
 `SETLISTFM_API_KEY` de production, lu par la page `/concerts/`) : nouvelle clé
 sur <https://www.setlist.fm/settings/api>, `sops set`, `apply` de `tofu/site`,
