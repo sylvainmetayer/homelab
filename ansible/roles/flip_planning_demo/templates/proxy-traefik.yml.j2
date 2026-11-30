@@ -2,6 +2,11 @@
 entryPoints:
   web:
     address: ":8080"
+    # Seul newt joint ce conteneur (réseau newt, aucun port publié) : garder
+    # ses X-Forwarded-*, sinon l'appli voit tous les visiteurs sous l'IP de
+    # newt et en http.
+    forwardedHeaders:
+      insecure: true
   # La sonde du conteneur, à part : sans entryPoint, ping prendrait l'entrée
   # interne `traefik`, qui écoute elle aussi sur :8080 par défaut.
   ping:

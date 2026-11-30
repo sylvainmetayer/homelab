@@ -3,11 +3,11 @@
 Une appli qu'on n'utilise plus pour l'instant, sans vouloir la supprimer
 (pour la supprimer : skill `remove-app`). En pause, rien n'est détruit :
 compose, données, volumes, dépôt borg et ses archives, ressource Pangolin,
-jetons et moniteurs restent ; plus rien ne tourne ni n'alerte. Une seule app
-est en pause : la démo de Flip Planning (`demo_planning_enabled: false` dans
-`host_vars/flip`, lu par son entrée de `flip.yml`, depuis le 2026-11-11 : sa
-mémoire avait été libérée pour l'essai de Postiz, retiré depuis ; laissée en
-pause). Le banc Keycloak et la vitrine publique de Flip Planning l'ont été
+jetons et moniteurs restent ; plus rien ne tourne ni n'alerte. Aucune app
+n'est en pause côté Pangolin aujourd'hui. L'ancienne démo de Flip Planning
+reste arrêtée sur flip (`demo_planning_enabled: false` dans `host_vars/flip`,
+depuis le 2026-11-11) en attendant son retrait : la démo publique a son propre
+serveur (ADR 0038). Le banc Keycloak et la vitrine publique de Flip Planning l'ont été
 jusqu'à leur retrait (novembre 2026). Paperless-ngx a été en pause d'octobre à novembre 2026, puis
 supprimé (remplacé par Papra) : les exemples ci-dessous disent `<app>` et
 supposent la voie `host_vars` (Paperless, Postiz le 2026-11-11, retiré depuis ; la démo de Flip
@@ -20,7 +20,7 @@ entrée de `flip.yml` passe à `flip_planning_enabled`).
 |---|---|---|
 | `ansible/host_vars/docker/variables.yaml` | `<app>_enabled: false` | `dc@<app>` arrêtée et désactivée, aucun handler de redémarrage ; `/etc/borgmatic.d/<app>.yaml` retiré. Le compose reste templaté |
 | `tofu/pangolin_config/website_<app>.tf` | `enabled = false` dans l'entrée | ressource Pangolin désactivée, moniteurs « Healthcheck » et « Backup » en pause, sonde Pangolin de ses cibles coupée (`hc_enabled`, `websites.tf`) |
-| `tofu/pangolin_config/tests/invariants.tftest.hcl` | `"<app>"` dans la liste des apps en pause (`["demo_planning"]` aujourd'hui) | la liste est écrite en toutes lettres : une pause est une décision |
+| `tofu/pangolin_config/tests/invariants.tftest.hcl` | `"<app>"` dans la liste des apps en pause (`[]` aujourd'hui) | la liste est écrite en toutes lettres : une pause est une décision |
 | `.github/restore-test/apps.json` | `"paused": true` | le test de restauration du 1er et du 15 saute l'app ; un run manuel qui la nomme restaure sa dernière archive sans en exiger l'âge |
 
 Hors de ces quatre endroits, `renovate.json` porte une règle « Paused apps »

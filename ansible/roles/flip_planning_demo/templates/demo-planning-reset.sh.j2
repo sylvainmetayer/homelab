@@ -31,8 +31,8 @@ docker compose stop app
 docker exec "$db" dropdb -U "$user" --if-exists --force "$name"
 docker exec "$db" createdb -U "$user" -O "$user" "$name"
 docker exec -i "$db" pg_restore -U "$user" -d "$name" --no-owner --role="$user" --exit-on-error < "$dump"
-stopped=0
 docker compose up --detach --force-recreate --no-deps app
+stopped=0
 
 # Préchauffage : son échec ne fait pas échouer la remise (la démo est servie).
 for _ in $(seq 90); do
