@@ -572,7 +572,7 @@ run "voyages_en_production_seulement" {
       cloudflare_pages_project.site.deployment_configs.production.env_vars["TREK_ACCESS_TOKEN"].value == "fake-trek-token" &&
       cloudflare_pages_project.site.deployment_configs.production.env_vars["TREK_URL"].value == "https://travels.sylvain.cloud"
     )
-    error_message = "La production doit recevoir les clé et le jeton de TREK en secret, et son adresse."
+    error_message = "La production doit recevoir la clé et le jeton de TREK en secret, et son adresse."
   }
 
   assert {

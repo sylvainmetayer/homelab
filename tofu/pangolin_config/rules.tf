@@ -40,8 +40,8 @@ locals {
   #              (pangolin_resource_rule.path_bypass);
   #            - trek_mcp, beszel_agent_connect, victoria_logs_insert,
   #              rss_opml, trek_site_stats and demo_planning_worldwide, the
-  #              six PASS, the only
-  #              standalone path rules: they skip the country rules but keep
+  #              six PASS, the only standalone path rules: they skip the
+  #              country rules but keep
   #              the authentication (the demo's is `/*`: open worldwide, and it
   #              has no authentication);
   #            - promptoramix_drop, the catch-all DROP behind its two ACCEPTs;

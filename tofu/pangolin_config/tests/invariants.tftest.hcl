@@ -1570,8 +1570,9 @@ run "bypass_rules_sit_in_their_priority_band" {
 
   # Les cinq règles par chemin autonomes (/mcp de TREK, les points d'entrée
   # des agents Beszel et de journaux, l'export OPML de FreshRSS, la route
-  # que lit le build de sylvain.dev chez TREK) sont des PASS : elles sautent les règles
-  # pays mais gardent l'authentification Pangolin (SSO ou jeton d'accès).
+  # que lit le build de sylvain.dev chez TREK) sont des PASS : elles sautent
+  # les règles pays mais gardent l'authentification Pangolin (SSO ou jeton
+  # d'accès).
   # Jamais un ACCEPT ni un joker, toujours avant les règles pays ; Beszel et
   # VictoriaLogs n'ont aucune ouverture par chemin.
   assert {
