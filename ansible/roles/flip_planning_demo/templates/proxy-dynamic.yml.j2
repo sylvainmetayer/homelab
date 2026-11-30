@@ -14,9 +14,10 @@ http:
       rule: "PathPrefix(`/api/jobs/stream`)"
       priority: 1000
       service: app
-    # Le plan entier (4,5 Mo de JSON sérialisés à chaque ouverture de l'écran
-    # Planning) : le seul appel qui épuise la mémoire de l'appli. Son propre
-    # compteur, plus serré, pour que le plafond général puisse rester large.
+    # Le plan entier, lu à chaque ouverture de l'écran Planning, a son propre
+    # compteur, plus serré. Il épuisait la mémoire jusqu'à la 4.2.0 (4,5 Mo par
+    # lecture) ; compact et compressé depuis la 4.2.2, ce plafond n'est plus
+    # qu'une ceinture en plus (defaults/main.yml).
     plan:
       entryPoints: [web]
       rule: "Path(`/api/planning/persisted`)"

@@ -67,7 +67,10 @@ flip_planning_demo_proxy_container: demo-planning-proxy
 # tenait. La mémoire est gardée par le plafond du plan, ci-dessous.
 flip_planning_demo_proxy_max_in_flight: 100
 # Le même compteur pour la seule lecture du plan entier (GET
-# /api/planning/persisted), l'appel qui épuise la mémoire.
+# /api/planning/persisted). L'appel épuisait la mémoire jusqu'à la 4.2.0
+# (4,5 Mo par lecture) ; il est compact et compressé depuis la 4.2.2 (324 ko,
+# 18 ko compressés). Ce plafond n'est donc plus indispensable : une ceinture
+# en plus, gardée parce qu'elle est mesurée avec le plafond général à 100.
 flip_planning_demo_proxy_plan_max_in_flight: 8
 # Et pour les fichiers statiques (une page en demande 47 d'un coup) : large,
 # mais pas absent, un chemin quelconque en .js passant par ce routeur.
