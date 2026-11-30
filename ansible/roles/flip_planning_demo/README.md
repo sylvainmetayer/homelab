@@ -65,7 +65,16 @@ A Traefik of its own (`dc@demo_planning_proxy`, file provider only, no Docker so
   | 100 / 8 | 20 visitors, 2 min, just after a reset | 2 % | 100 % | 0 of 470 | up, 1.2 GiB |
   | 100 / 8 | 0 to 60 visitors in 1 min, then 1 min | 67 % | 3 % | 0 of 470 | up, 1.1 GiB, no restart |
 
-  The peak that killed the app on 2026-11-27 now ends in the « saturated » page. Not measured: through Pangolin and CrowdSec, from another machine.
+  The peak that killed the app on 2026-11-27 now ends in the « saturated » page.
+
+  Same day, same scenarios through the public address (Pangolin, CrowdSec, the tunnel), from a machine at home, whose address CrowdSec's bouncer already trusts (static files then at 300):
+
+  | Caps (general / plan / static) | Shot | Refused (429) | Logins accepted | p95 | Static files in 429 | App |
+  |---|---|---|---|---|---|---|
+  | 100 / 8 / 300 | 20 visitors, 2 min | 0.04 % (2 of 4092) | 100 % | 2.7 s | 0 of 470 | up, no restart |
+  | 100 / 8 / 300 | 0 to 60 visitors in 1 min, then 1 min | 35 % | 17 % | 7.0 s | 0 of 470 | up, 1.2 GiB, no restart |
+
+  The shooting machine was itself loaded, so the p95 is an upper bound. Pangolin's VM stayed at a load of about 1, with no CrowdSec alert. Not played: the `calculs` and `espace` scenarios. To redo after an application version that adds calls per page.
 - **To change the caps:** `flip_planning_demo_proxy_max_in_flight` (general), `flip_planning_demo_proxy_plan_max_in_flight` (whole plan) and `flip_planning_demo_proxy_static_max_in_flight` (static files), then `--tags proxy`.
 
 ## Warm-up
