@@ -69,14 +69,23 @@ beszel_api_url: "http://127.0.0.1:{{ beszel_port }}"
 # (docs/conventions/resource-limits.md).
 beszel_alerts_temperature_systems: [nas, pi, pve]
 beszel_alerts_tight_systems: [docker]
-beszel_alerts_other_systems: "{{ beszel_systems | map(attribute='key') | reject('in', beszel_alerts_tight_systems) | list }}"
+# Le VPS de la démo publique a des seuils plus larges en CPU et en mémoire :
+# 2 vCPU et 4 Gio que les visiteurs chargent exprès (un calcul occupe un vCPU
+# pendant 40 s, ADR 0038). Une vague n'est pas une panne ; une demi-heure à
+# saturation en est une. intersect : la liste reste vide sans cet hôte.
+beszel_alerts_loose_systems: "{{ ['demo-planning'] | intersect(beszel_systems | map(attribute='key') | list) }}"
+beszel_alerts_other_systems: >-
+  {{ beszel_systems | map(attribute='key')
+     | reject('in', beszel_alerts_tight_systems + beszel_alerts_loose_systems) | list }}
 beszel_alerts:
   - { name: Status, value: 0, min: 5 }
   - { name: CPU, value: 80, min: 10, systems: "{{ beszel_alerts_other_systems }}" }
   - { name: CPU, value: 70, min: 10, systems: "{{ beszel_alerts_tight_systems }}" }
+  - { name: CPU, value: 95, min: 30, systems: "{{ beszel_alerts_loose_systems }}" }
   - { name: Memory, value: 90, min: 10, systems: "{{ beszel_alerts_other_systems }}" }
   - { name: Memory, value: 85, min: 10, systems: "{{ beszel_alerts_tight_systems }}" }
-  - { name: Disk, value: 85, min: 10, systems: "{{ beszel_alerts_other_systems }}" }
+  - { name: Memory, value: 95, min: 30, systems: "{{ beszel_alerts_loose_systems }}" }
+  - { name: Disk, value: 85, min: 10, systems: "{{ beszel_alerts_other_systems + beszel_alerts_loose_systems }}" }
   - { name: Disk, value: 80, min: 10, systems: "{{ beszel_alerts_tight_systems }}" }
   # Attente disque de la VM, lue directement plutôt que dans la charge moyenne.
   # Les jobs de nuit en restent loin, en moyenne sur 10 min du 1er au 2/11/2026 :
