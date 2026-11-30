@@ -48,7 +48,13 @@ flip_planning_demo_reset_dir: "{{ docker_base_path }}/{{ flip_planning_demo_serv
 flip_planning_demo_proxy_enabled: true
 flip_planning_demo_proxy_service: demo_planning_proxy
 flip_planning_demo_proxy_container: demo-planning-proxy
-flip_planning_demo_proxy_max_in_flight: 30
+# 100 depuis le 30/11 : à 30, un écran (22 appels en parallèle) le remplissait
+# presque seul, et 20 visiteurs voyaient 40 % de refus alors que l'appli
+# tenait. La mémoire est gardée par le plafond du plan, ci-dessous.
+flip_planning_demo_proxy_max_in_flight: 100
+# Le même compteur pour la seule lecture du plan entier (GET
+# /api/planning/persisted), l'appel qui épuise la mémoire.
+flip_planning_demo_proxy_plan_max_in_flight: 8
 # Doit suivre flip_planning_newt_network (réseau de newt et de l'appli).
 flip_planning_demo_newt_network: newt
 

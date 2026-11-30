@@ -52,9 +52,20 @@ Take the tag of the deployed image (`flip_planning_image_release`) and the Postg
 
 A Traefik of its own (`dc@demo_planning_proxy`, file provider only, no Docker socket, no access log) sits between newt and the app: the Pangolin target of the demo is `demo-planning-proxy:8080`. Load test of 2026-11-27 (2 vCPU, 4 GB, app at 2 GB): about 20 visitors hold (p95 < 1.5 s), a peak of 60 arrivals in one minute kills the app (OOM).
 
-- `inFlightReq` with `sourceCriterion.requestHost`: one counter for the whole demo, `flip_planning_demo_proxy_max_in_flight` (30) requests in flight. Past it, `errors` answers 429 with the static page `demo-saturee.html.j2` (served by its own nginx, it reloads itself every 60 s).
+- `inFlightReq` with `sourceCriterion.requestHost`: one counter for the whole demo, `flip_planning_demo_proxy_max_in_flight` (100) requests in flight. Past it, `errors` answers 429 with the static page `demo-saturee.html.j2` (served by its own nginx, it reloads itself every 60 s).
+- `GET /api/planning/persisted` (the whole plan, 4.5 MB of JSON serialised at each opening of the Planning screen, the one call that exhausts the app's memory) has a counter of its own, `flip_planning_demo_proxy_plan_max_in_flight` (8): that is what lets the general cap stay wide.
 - `/api/jobs/stream` (the solver's SSE stream, open as long as the screen is) has its own router outside the cap: counted in it, a handful of open screens would block everyone.
+- Static files (`.js`, `.css`, images, fonts, source maps, outside `/api`) have their own router outside the cap too: a browser asks for dozens at once, and on 2026-11-30 a single visitor got 17 answers 429 in one second on its `chunk-*.js` while the host was busy, which leaves a broken page. `/`, `/api` and the login stay capped.
 - Uptime Kuma goes through Pangolin, so a saturated demo shows as down (429) for the time it lasts.
+- Load test of 2026-11-30 (k6 scenarios of the application, `src/test/charge/`, run on the host itself against the proxy, so the timings are pessimistic; a page loaded in parallel, its 47 static files asked for at once):
+
+  | Caps (general / plan) | Shot | Refused (429) | Logins accepted | Static files in 429 | App |
+  |---|---|---|---|---|---|
+  | 30 / none | 20 visitors, 2 min | 40 % | 17 % | not measured | up, 0.94 GiB |
+  | 100 / 8 | 20 visitors, 2 min, just after a reset | 2 % | 100 % | 0 of 470 | up, 1.2 GiB |
+  | 100 / 8 | 0 to 60 visitors in 1 min, then 1 min | 67 % | 3 % | 0 of 470 | up, 1.1 GiB, no restart |
+
+  The peak that killed the app on 2026-11-27 now ends in the « saturated » page. Not measured: through Pangolin and CrowdSec, from another machine.
 - **To change the cap:** `flip_planning_demo_proxy_max_in_flight`, then `--tags proxy`.
 
 ## Warm-up
