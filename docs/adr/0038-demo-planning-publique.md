@@ -11,7 +11,7 @@ La démo existante, sur flip, est en pause depuis le 2026-11-11 : flip (cx23, 2 
 
 ## Décision
 
-**Un serveur à lui** : un VPS-1 d'OVH (2 vCPU, 4 Go, x86, environ 5,40 € TTC par mois sans engagement), commandé une fois dans la console OVH puis importé dans `tofu/pangolin` (`demo_planning.tf`), comme le conseille le guide du provider pour un service créé une fois : commander depuis Tofu demanderait des routes de commande et de paiement valables pour tout le compte, que le jeton de Tofu n'a pas. Tofu le lit et le renomme seulement (`GET` et `PUT /vps/*`), et l'inventaire prend son IP dans la sortie `demo_planning_ipv4`. Il est configuré à la main par `ansible/demo-planning.yml`, jamais par la CI.
+**Un serveur à lui** : un VPS 1 de Leaseweb (4 vCPU, 6 Go, 100 Go NVMe, x86, environ 5 € HT par mois sans engagement), commandé dans la console Leaseweb. Tofu ne le connaît pas : le provider officiel de Leaseweb (1.32.1) n'a ni ressource ni source de données pour les VPS, donc rien à importer. C'est un hôte statique comme le Pi ou le NAS, mais son IP publique reste hors de ce dépôt public : elle est dans `secrets/inventory/demo-planning` (sous-module privé), que lie `ansible/inventory/demo-planning`. Il est configuré à la main par `ansible/demo-planning.yml`, jamais par la CI.
 - Il a une IP publique, mais rien n'y écoute pour le public : le trafic web arrive par son propre newt (site `demo-planning`, connexion sortante vers Pangolin).
 - SSH n'est ouvert qu'à l'IP de Pangolin (ufw), par où Ansible rebondit comme pour flip.
 - Sa clé d'hôte se lit sur l'hôte.
@@ -34,6 +34,7 @@ Le filtre est sur l'hôte, en plus du pare-feu d'entrée (ufw) : un conteneur co
 ## Alternatives écartées
 
 - **Un cx23 Hetzner sans IP publique, sur le modèle de flip** (première version de cette ADR) : le cx23 n'est plus en vente (7,19 € TTC quand il l'était), ni le cx33. Le cpx22 coûte environ 24 € TTC. Le cax11 (ARM, environ 7,80 € TTC) demande une image arm64 que l'application ne publie pas.
+- **Le VPS-1 d'OVH** (2 vCPU, 4 Go, environ 5,40 € TTC, deuxième version de cette ADR) : indisponible à la commande fin novembre 2026.
 - **Scaleway DEV1-S** : 2 Go seulement, et environ 12 € TTC avec l'IPv4.
 - **Contabo, Netcup** (allemands) : plus chers à 4 Go, ou avec des disques et un CPU réputés irréguliers, et sans provider Tofu officiel.
 - **AWS** (EC2 en spot, CloudFormation) : environ 13 à 16 € TTC. **Cloud Run** : PostgreSQL y demande Cloud SQL, la JVM démarre à froid à chaque réveil, et la remise à zéro par timer ne s'y prête pas.
@@ -48,13 +49,13 @@ Le filtre est sur l'hôte, en plus du pare-feu d'entrée (ufw) : un conteneur co
 - Bon : la production de flip ne partage plus rien avec la démo, sauf Pangolin.
 - Bon : une base cassée ou un mot de passe changé ne dure pas plus de 30 min.
 - Mauvais : tout le trafic de la démo passe par la VM Pangolin, qui porte aussi Pocket ID, ntfy et le NAT de flip. À surveiller pendant une vague (Beszel).
-- Mauvais : un hôte de plus, hors de Hetzner, à payer (VPS-1) et à tenir à jour à la main. Son IP publique est connue d'OVH et de quiconque scanne : SSH est fermé à tous sauf Pangolin, et aucun port web n'y est ouvert.
+- Mauvais : un hôte de plus, hors de Hetzner, à payer et à tenir à jour à la main, que Tofu ne décrit pas. Son IP publique n'est pas dans ce dépôt, mais reste connue de quiconque scanne : SSH est fermé à tous sauf Pangolin, et aucun port web n'y est ouvert.
 - Mauvais : la ressource est ouverte à tous les pays. Tout ce que le filtre FR/DE arrêtait passe : seuls CrowdSec et le mode démo de l'application la gardent.
 - Mauvais : une coupure d'environ 20 s toutes les 30 min. Le moniteur Uptime Kuma (300 s, une reprise à 60 s) la tolère.
 - L'ancienne démo, en pause sur flip, est à décommissionner (`decommission_app` sur flip, puis retirer son entrée de `flip.yml`). Son dépôt Borg est exclu du test de restauration d'ici là.
 
 ## Liens
 
-- `tofu/pangolin/demo_planning.tf`, `ansible/inventory/hetzner.py`, `tofu/pangolin_config/website_demo_planning.tf`, `tofu/pangolin_config/nodes.tf`, `ansible/demo-planning.yml`, `ansible/roles/flip_planning_demo/`.
+- `ansible/inventory/demo-planning`, `tofu/pangolin_config/website_demo_planning.tf`, `tofu/pangolin_config/nodes.tf`, `ansible/demo-planning.yml`, `ansible/roles/flip_planning_demo/`.
 - ADR de l'application sur son mode démo (dépôt `planning-equipes`).
 - [0037](0037-ntfy-sur-la-vm-pangolin.md) (charge de la VM Pangolin).
