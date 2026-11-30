@@ -80,7 +80,7 @@ L'apex reste servi par Netlify jusqu'à l'étape 5 (le site Netlify n'est suppri
 
 ## Secrets du dépôt site
 
-Huit clés de `secrets/secrets.sops.yaml`, toutes optionnelles : sans elles, le plan ne crée que les deux variables publiques de la syndication (seul le deploy hook manquant y est signalé, par un avertissement).
+Dix clés de `secrets/secrets.sops.yaml`, toutes optionnelles : sans elles, le plan ne crée que les deux variables publiques de la syndication (seul le deploy hook manquant y est signalé, par un avertissement).
 
 | Clé sops | Ce que l'apply en fait | Utilisée par |
 |---|---|---|
