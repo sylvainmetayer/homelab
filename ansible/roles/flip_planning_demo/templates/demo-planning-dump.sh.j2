@@ -1,0 +1,59 @@
+#!/bin/bash
+# {{ ansible_managed }} — rôle flip_planning_demo, ADR 0038.
+# Fabrique le dump de référence de la démo avec le script de l'application
+# (scripts/demo/generer-dump.sh du tag donné), puis le met en place.
+#
+#   dump.sh 5.1.0        # la version de l'image déployée
+#
+# Les trois comptes à adresse prennent un mot de passe égal à leur nom (rh,
+# responsable, lecteur), affiché sur la page /demo. L'application refuse un
+# mot de passe de moins de 12 caractères quand on le CHOISIT, pas à la
+# connexion : l'empreinte bcrypt est donc écrite en base, dans la pile jetable,
+# juste avant le pg_dump, et chaque connexion est vérifiée avant la copie.
+set -euo pipefail
+version=${1:?"usage : $0 <version de l image déployée, ex. 5.1.0>"}
+sortie="{{ flip_planning_demo_reset_dir }}/reference.dump"
+image="{{ flip_planning_demo_dump_app_image }}:$version"
+postgres="{{ flip_planning_demo_dump_postgres_image }}"
+travail=$(mktemp -d)
+trap 'rm -rf "$travail"' EXIT
+
+git clone -q --depth 1 --branch "v$version" {{ flip_planning_demo_dump_repository }} "$travail/pe"
+script="$travail/pe/scripts/demo/generer-dump.sh"
+cat > "$travail/pe/scripts/demo/empreintes.txt" <<'EMPREINTES'
+{% for nom, empreinte in flip_planning_demo_dump_password_hashes | dictsort %}
+{{ nom }} {{ empreinte }}
+{% endfor %}
+EMPREINTES
+{% raw %}
+cat > "$travail/ajout.sh" <<'AJOUT'
+echo "== Mots de passe de la démo : un par compte, égal à son nom (empreinte écrite en base)"
+while read -r nom empreinte <&3; do
+  email="$nom@example.org"
+  "${compose[@]}" exec -T postgres psql -q -U festival -d festival -v ON_ERROR_STOP=1 -v h="$empreinte" -v e="$email" >/dev/null <<'SQL'
+UPDATE compte SET mot_de_passe_hash = :'h' WHERE email = :'e';
+SQL
+  curl -sSf -H 'Content-Type: application/json' \
+    -d "$(jq -n --arg e "$email" --arg p "$nom" '{email: $e, password: $p}')" "$base/api/auth/connexion" \
+    | jq -e '.challenge' >/dev/null || { echo "connexion de $email refusée avec son mot de passe court" >&2; exit 1; }
+  echo "   $email / $nom"
+done 3< "$ici/empreintes.txt"
+
+AJOUT
+# Le point d'insertion doit exister une fois : un script de l'application qui
+# change de forme arrête tout ici, plutôt que de livrer un dump sans les mots
+# de passe affichés.
+[ "$(grep -cx 'echo "== Dump"' "$script")" = 1 ] || { echo "generer-dump.sh v$version : ligne « == Dump » introuvable, adapter dump.sh" >&2; exit 1; }
+awk -v ajout="$travail/ajout.sh" '$0 == "echo \"== Dump\"" { while ((getline ligne < ajout) > 0) print ligne } { print }' "$script" > "$script.nouveau"
+mv "$script.nouveau" "$script"
+chmod +x "$script"
+
+# Mot de passe de passage, jeté : il ne sert qu'à créer les comptes, les
+# empreintes ci-dessus le remplacent avant la copie.
+DEMO_PASSWORD=$(head -c 24 /dev/urandom | base64 | tr -dc A-Za-z0-9 | head -c 24)
+export DEMO_PASSWORD
+APP_IMAGE="$image" POSTGRES_IMAGE="$postgres" "$script" "$sortie.nouveau"
+[ -s "$sortie.nouveau" ] || { echo "dump vide" >&2; exit 1; }
+mv "$sortie.nouveau" "$sortie"
+echo "== En place : $sortie. Remise à zéro : systemctl --user start demo-planning-reset"
+{% endraw %}

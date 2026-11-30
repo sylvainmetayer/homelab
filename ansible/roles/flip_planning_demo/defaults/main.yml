@@ -40,6 +40,20 @@ flip_planning_demo_reset_schedule: "*:00/30"
 # (README du rôle) : ni dans l'image, ni dans ce dépôt.
 flip_planning_demo_reset_dir: "{{ docker_base_path }}/{{ flip_planning_demo_service }}_reset"
 
+# Fabrication du dump (dump.sh <version>, README du rôle) : le dépôt de
+# l'application, son image (sans le tag, donné au lancement) et le PostgreSQL
+# de la pile jetable, de la même majeure que celui de l'instance.
+flip_planning_demo_dump_repository: https://github.com/sylvainmetayer/planning-equipes.git
+flip_planning_demo_dump_app_image: ghcr.io/sylvainmetayer/planning-equipes
+flip_planning_demo_dump_postgres_image: postgres:19.0
+# Empreintes bcrypt ($2a$, coût 12, le format de l'application) des mots de
+# passe des trois comptes à adresse : chacun égal au nom du compte, affiché
+# sur la page /demo. Publics par construction, d'où leur place ici.
+flip_planning_demo_dump_password_hashes:
+  lecteur: "$2a$12$km5qYW7mQEfjtfVQafjYD..UH.4aAYBaDnAcqIMrGgaQFz03SnQ6S" # NOSONAR gitleaks:allow
+  responsable: "$2a$12$1.ESe8/ml9qOKDF9Iz3kS.Uf3xj8qnuxmsI/5DGLsB0j9mlRQzfr." # NOSONAR gitleaks:allow
+  rh: "$2a$12$S1A.f4MxMeyAjt.vNstxHeTe4WPJAvMFYeTgjr1CoBEvx6Zooc3NG" # NOSONAR gitleaks:allow
+
 # --- Plafond devant l'appli (Traefik de l'hôte, entre newt et l'appli) ---
 # Le test de charge (2 vCPU, 4 Go, appli à 2 Go) : ~20 visiteurs tiennent, un
 # pic de 60 arrivées en une minute tue l'appli (OOM). Au-delà de

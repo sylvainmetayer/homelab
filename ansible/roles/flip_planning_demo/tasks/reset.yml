@@ -22,6 +22,20 @@
     mode: "0750"
   when: flip_planning_demo_reset_enabled | bool
 
+- name: Install git and jq, for the dump script
+  become: true
+  ansible.builtin.apt:
+    name: [git, jq]
+    state: present
+  when: flip_planning_demo_reset_enabled | bool
+
+- name: Write the dump script
+  ansible.builtin.template:
+    src: demo-planning-dump.sh.j2
+    dest: "{{ flip_planning_demo_reset_dir }}/dump.sh"
+    mode: "0750"
+  when: flip_planning_demo_reset_enabled | bool
+
 - name: Write the reset units
   ansible.builtin.template:
     src: "{{ item }}.j2"
