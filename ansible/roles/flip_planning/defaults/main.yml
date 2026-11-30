@@ -66,7 +66,7 @@ flip_planning_domain: flip-planning.sylvain.cloud
 # renovate: datasource=docker depName=ghcr.io/sylvainmetayer/planning-equipes
 flip_planning_image_release: "ghcr.io/sylvainmetayer/planning-equipes:4.2.3@sha256:e7b89d169da58472e23c30dbf1f45d713a33aa517c92dc627595be833d409e2d"
 # renovate: datasource=docker depName=ghcr.io/sylvainmetayer/planning-equipes
-flip_planning_image_main: "ghcr.io/sylvainmetayer/planning-equipes:main@sha256:a0a28f36f56ae596b2b24d993c8ed5daa194a8c0ad1fe05b9cd101c5c85b217b"
+flip_planning_image_main: "ghcr.io/sylvainmetayer/planning-equipes:main@sha256:a90fd59bb21f3036cdde9958c031a3f9bc7aa2b2134f3dfc11d613eb259302bb"
 # The image this instance runs; the demo overrides it with the main channel.
 flip_planning_image: "{{ flip_planning_image_release }}"
 # When compose pulls this instance's images (application and Keycloak). The
