@@ -188,8 +188,10 @@ les ressources des modules, lues dans son source :
     `POST`, `PUT` et `DELETE` (utilisateurs S3, leurs clés, leurs
     politiques) ;
   - `/cloud/project/<projet>/region/*` en `GET`, `POST`, `PUT` et `DELETE`
-    (buckets et cycle de vie). C'est un joker par région : le projet n'a
-    pas de route plus étroite pour les buckets.
+    (buckets). C'est un joker par région : le projet n'a pas de route plus
+    étroite pour les buckets ;
+  - `GET` et `PUT /v2/publicCloud/project/<projet>/storage/object/bucket/*/lifecycle`
+    (cycle de vie des buckets, API v2, `ovh_cloud_storage_object_bucket_lifecycle`).
 
   Le jeton n'a aucun droit sur le reste du projet (instances, réseau,
   facturation).
