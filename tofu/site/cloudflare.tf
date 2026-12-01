@@ -79,6 +79,10 @@ locals {
       SETLISTFM_USER    = { type = "plain_text", value = "setlist4884497" }
       SETLISTFM_API_KEY = { type = "secret_text", value = local.setlistfm_api_key }
     },
+    # Page /pays/ : pays visités, liste publique tenue dans variables.tf.
+    length(var.visited_countries) == 0 ? {} : {
+      VISITED_COUNTRIES = { type = "plain_text", value = jsonencode(var.visited_countries) }
+    },
   )
 }
 

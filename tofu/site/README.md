@@ -95,6 +95,12 @@ Dix clés de `secrets/secrets.sops.yaml`, toutes optionnelles : sans elles, le p
 | `SITE_SETLISTFM_API_KEY` | variables `SETLISTFM_API_KEY` (secret) et `SETLISTFM_USER` (en clair, nom public du profil) du projet Pages, en production | page `/concerts/` du site au build |
 | `SITE_CF_ANALYTICS_TOKEN` | variables `CF_ANALYTICS_TOKEN` (secret), `CF_ACCOUNT_ID` et `CF_ANALYTICS_SITE_TAG` (production) du projet Pages | `src/_data/popularPaths.js` au build (« les plus lus ») |
 
+### Pays visités (page `/pays/`)
+
+Pas un secret : la liste vit en clair dans `variables.tf` (`visited_countries`, vide par défaut) et arrive au build de production dans `VISITED_COUNTRIES`, un tableau JSON de noms de pays en anglais (`["France","Germany"]`), ceux du champ `name` de `GET /api/v1/countries/visited` de Dawarich. Liste vide : pas de variable, le site ne génère pas la page. Aucune clé Dawarich n'est donnée à Cloudflare.
+
+Elle est tenue à la main, dans une PR, parce que Dawarich compte aussi les pays seulement traversés (train, autoroute, escale) : à relire avant de publier. Pour la mettre à jour, lire les pays chez Dawarich (<https://tracks.sylvain.cloud>, depuis la France, avec sa clé d'API ou dans l'interface), retirer ceux qui ne sont que traversés, modifier `default` de `visited_countries`, puis `apply` de `tofu/site` une fois la PR fusionnée, et un nouveau déploiement Pages.
+
 ### 1. Obtenir les valeurs
 
 - **Build quotidien** : *Workers & Pages → sylvain-dev → Settings → Builds → Deploy hooks → Add deploy hook*, nom `daily-build`, branche `main`. Copier l'URL (`https://api.cloudflare.com/client/v4/pages/webhooks/deploy_hooks/…`). Pas d'API documentée pour le créer, d'où l'étape manuelle.
