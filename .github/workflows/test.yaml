@@ -27,6 +27,7 @@ jobs:
   discover:
     name: Discover test suites
     runs-on: ubuntu-26.04
+    timeout-minutes: 5
 
     permissions:
       contents: read
