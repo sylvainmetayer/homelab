@@ -127,6 +127,7 @@ run "ruleset_de_main" {
   assert {
     condition = (
       length(github_repository_ruleset.site_main.rules[0].required_status_checks[0].required_check) == length(var.required_checks) &&
+      contains([for c in github_repository_ruleset.site_main.rules[0].required_status_checks[0].required_check : c.context], "verify") &&
       github_repository_ruleset.site_main.rules[0].required_status_checks[0].strict_required_status_checks_policy == false
     )
     error_message = "Un check requis par contexte de var.required_checks, sans exiger une branche à jour (PR Renovate)."
