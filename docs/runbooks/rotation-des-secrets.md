@@ -913,7 +913,10 @@ l'ancienne clé dans Karakeep. Le jeton d'accès Pangolin (sortie
 '-replace=pangolin_resource_access_token.karakeep_site_build["site-build"]'`
 dans `tofu/pangolin_config`, puis `apply` de `tofu/site`.
 `SITE_KARAKEEP_LIST_ID` n'est pas un secret (l'identifiant de la liste, dans le
-chemin de la règle Pangolin) : il ne se renouvelle pas.
+chemin de la règle Pangolin) : il ne se renouvelle pas, mais si la liste est
+recréée dans Karakeep, la nouvelle valeur se pose dans cette clé, puis `apply` de
+`tofu/pangolin_config` (la règle prend le nouveau chemin), de `tofu/site`, et un
+nouveau déploiement Pages.
 
 `SITE_SETLISTFM_API_KEY` (fichier racine, `tofu/site` : secret Pages
 `SETLISTFM_API_KEY` de production, lu par la page `/concerts/`) : nouvelle clé
