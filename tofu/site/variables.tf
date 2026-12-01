@@ -99,7 +99,7 @@ variable "visited_countries" {
   type        = list(string)
   default     = []
   validation {
-    condition     = length(var.visited_countries) == length(distinct(var.visited_countries)) && alltrue([for name in var.visited_countries : trimspace(name) == name && name != ""])
-    error_message = "Chaque pays une seule fois, sans nom vide ni espace autour."
+    condition     = length(var.visited_countries) == length(distinct([for name in var.visited_countries : lower(name)])) && alltrue([for name in var.visited_countries : trimspace(name) == name && name != ""])
+    error_message = "Chaque pays une seule fois (casse ignorée), sans nom vide ni espace autour."
   }
 }

@@ -735,7 +735,7 @@ run "pays_en_double_refuse" {
   command = plan
 
   variables {
-    visited_countries = ["France", "France"]
+    visited_countries = ["France", "france"]
   }
 
   expect_failures = [var.visited_countries]
