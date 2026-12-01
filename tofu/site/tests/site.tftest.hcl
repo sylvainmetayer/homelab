@@ -632,3 +632,45 @@ run "setlistfm_en_production_seulement" {
     error_message = "Les previews ne doivent recevoir aucune variable setlist.fm."
   }
 }
+
+# La liste des pays visités arrive en clair, en JSON, en production seulement ;
+# vide (le défaut), la variable n'existe pas et la page n'est pas générée.
+run "pays_visites_en_production_seulement" {
+  command = plan
+
+  variables {
+    visited_countries = ["France", "Germany"]
+  }
+
+  assert {
+    condition = (
+      cloudflare_pages_project.site.deployment_configs.production.env_vars["VISITED_COUNTRIES"].type == "plain_text" &&
+      cloudflare_pages_project.site.deployment_configs.production.env_vars["VISITED_COUNTRIES"].value == "[\"France\",\"Germany\"]"
+    )
+    error_message = "La production doit recevoir VISITED_COUNTRIES en clair, tableau JSON des noms."
+  }
+
+  assert {
+    condition     = try(length(cloudflare_pages_project.site.deployment_configs.preview.env_vars), 0) == 0
+    error_message = "Les previews ne doivent pas recevoir la liste des pays."
+  }
+}
+
+run "pas_de_pays_sans_liste" {
+  command = plan
+
+  assert {
+    condition     = !contains(keys(local.production_env_vars), "VISITED_COUNTRIES")
+    error_message = "Sans liste, pas de variable VISITED_COUNTRIES."
+  }
+}
+
+run "pays_en_double_refuse" {
+  command = plan
+
+  variables {
+    visited_countries = ["France", "France"]
+  }
+
+  expect_failures = [var.visited_countries]
+}
