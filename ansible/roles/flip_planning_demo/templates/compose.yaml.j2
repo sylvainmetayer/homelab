@@ -4,7 +4,9 @@ services:
     # Même version que le Traefik de Pangolin (rôle pangolin).
     image: docker.io/traefik:v3.8.0@sha256:cd3078e07dfe0c551b1df6fca2697c52f35da0a18c7bd81da4d3b1f012405098
     container_name: {{ flip_planning_demo_proxy_container }}
-    mem_limit: 128m
+    # 2× le pic mesuré : 114 Mio le 2026-12-01, 400 visiteurs sur l'espace
+    # animateur (README). À 128m, c'était le conteneur le plus près de sa limite.
+    mem_limit: 256m
     read_only: true
     security_opt:
       - no-new-privileges:true

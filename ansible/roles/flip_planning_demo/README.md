@@ -70,6 +70,42 @@ A Traefik of its own (`dc@demo_planning_proxy`, file provider only, no Docker so
   | 100 / 8 / 300 | 0 to 60 visitors in 1 min, then 1 min | 35 % | 17 % | 7.0 s | 0 of 470 | up, 1.2 GiB, no restart |
 
   The shooting machine was itself loaded, so the p95 is an upper bound. Pangolin's VM stayed at a load of about 1, with no CrowdSec alert. Not played: the `calculs` and `espace` scenarios. To redo after an application version that adds calls per page.
+- Load test of 2026-12-01, application 5.6.1 (k6 scenarios of the v5.6.1 tag, one pass of about a minute per step, host readings every 7 to 10 s; caps 100 / 8 / 300). What gives way first is the application's CPU, neither the proxy, the database nor the memory.
+
+  Administrators touring Accueil, Planning, Diagnostic and Règles, through the public address, then from the host straight to the application's container (no proxy, no Pangolin; k6 used under 6 % of a core there):
+
+  | Administrators | Public: p95 | Public: failed | App alone: p95 | App alone: failed | App CPU peak | App memory peak |
+  |---|---|---|---|---|---|---|
+  | 5 | 1.5 s | 0 | not measured | | | |
+  | 10 | 1.4 s | 0 | 0.5 s | 0 | 165 % | 1.2 GiB |
+  | 20 | 2.5 s | 1.1 % | 2.1 s | 0 | 168 % | 1.6 GiB |
+  | 40 | 7.3 s | 10.4 % | 7.8 s | 0 | 190 % | 1.7 GiB |
+
+  The proxy turns part of the wait into refusals at 40, it is not what slows the application: without it the p95 is the same. The two slow calls are `POST /api/constraints/diagnostic` (p95 4.2 s at 20, 10.3 s at 40, app alone) and `GET /api/editions/courant/coherence` (4.2 s, 6.7 s); `GET /api/planning/persisted` stays at 0.4 s. PostgreSQL stays mostly under 20 % of a core. A first `coherence` call right after a reset took 14 s (cold start).
+
+  The animateur space, one shared space (the demo's only one), 3 administrators browsing in the background, public address:
+
+  | Visitors | Sessions opened at first try | p95 | Requests/s | App CPU peak | Host load peak |
+  |---|---|---|---|---|---|
+  | 50 | 94 % | 0.5 s | 48 | 119 % | 9.7 |
+  | 100 | 55 % | 1.3 s | 61 | 109 % | 24.8 |
+  | 200 | 15 % | 1.4 s | 73 | 107 % | 30.4 |
+  | 400 | 3 % | 1.2 s | 94 | 105 % | 27.7 |
+
+  No 5xx, no restart, the application at 1.4 GiB at most. What gives way is the opening of a session: every visitor asks a code for the same space, each request replaces the previous one or is refused as too frequent, and most answers are fast refusals. It measures the demo's single space, not a team where each person has their own. The 3 administrators kept working (0.34 % failed, p95 2.2 s). The proxy peaked at 114 MiB of its 128 MiB, hence its limit raised to 256 MiB.
+
+  Solver: of 10 solves asked at the same instant, 2 are accepted (one running, one queued), 8 refused cleanly; during the 60 s of solving, 10 administrators browse with no measurable difference (p95 1.5 s against 1.4 s). Not measured: pages as a browser loads them.
+
+  The animateur space again, one space per visitor (the 72 animateurs of the demo, `ESPACE_TOKENS`; above 72, several visitors share a space):
+
+  | Visitors | p95 | Requests/s | Reads refused | App CPU peak | Host load peak |
+  |---|---|---|---|---|---|
+  | 50 | 0.35 s | 42 | 0 | 123 % | 6 |
+  | 72 | 0.45 s | 57 | 0 | 107 % | 10 |
+  | 144 | 1.7 s | 66 | under 1 % | 105 % | 22 |
+  | 288 | 2.1 s | 147 | about 60 % | 100 % | 34 |
+
+  A team of the demo's size opens its spaces at once without trouble; the limit sits between 144 and 288 visitors. Two things lower the share of sessions opened and are not load: 11 of the 72 demo animateurs have no e-mail address, so their space refuses the code (400), and a space refuses a fourth unused code within 10 minutes (`ESPACE_CODE_MAX_DEMANDES`), which several visitors on one space reach at once. The share of sessions opened is therefore not reported here.
 - **To change the caps:** `flip_planning_demo_proxy_max_in_flight` (general), `flip_planning_demo_proxy_plan_max_in_flight` (whole plan) and `flip_planning_demo_proxy_static_max_in_flight` (static files), then `--tags proxy`.
 
 ## Warm-up
