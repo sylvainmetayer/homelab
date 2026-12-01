@@ -70,7 +70,7 @@ services:
     container_name: {{ flip_planning_container_prefix }}-db
     security_opt:
       - no-new-privileges:true
-    image: postgres:19.0@sha256:e99b33203b969310f42fd7edf8b3a295ee81a9909a3e2569b3ce87f25b1f4ca0
+    image: postgres:19.0@sha256:4ea94de574c17f0372722806c949757050fbb1cd7648410fe45d6bba275cc00e
     restart: unless-stopped
     environment:
       POSTGRES_DB: {{ flip_planning_db_name }}
@@ -206,7 +206,7 @@ services:
     container_name: {{ flip_planning_container_prefix }}-keycloak-db
     security_opt:
       - no-new-privileges:true
-    image: postgres:19.0@sha256:e99b33203b969310f42fd7edf8b3a295ee81a9909a3e2569b3ce87f25b1f4ca0
+    image: postgres:19.0@sha256:4ea94de574c17f0372722806c949757050fbb1cd7648410fe45d6bba275cc00e
     restart: unless-stopped
     environment:
       POSTGRES_DB: {{ flip_planning_keycloak_db_name }}
