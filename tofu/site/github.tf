@@ -82,7 +82,8 @@ resource "github_repository_ruleset" "site_main" {
       required_review_thread_resolution = false
     }
 
-    # Noms des jobs : CI (eleventy_build.yml), CodeQL, SonarCloud. Pas de
+    # Noms des jobs, listés dans var.required_checks : CI (eleventy_build.yml),
+    # CodeQL, SonarCloud, verify (verify-lockfile.yml). Pas de
     # « branche à jour » obligatoire, pour ne pas bloquer les PR Renovate.
     required_status_checks {
       strict_required_status_checks_policy = false
