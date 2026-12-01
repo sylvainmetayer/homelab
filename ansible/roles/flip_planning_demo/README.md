@@ -70,7 +70,7 @@ A Traefik of its own (`dc@demo_planning_proxy`, file provider only, no Docker so
   | 100 / 8 / 300 | 0 to 60 visitors in 1 min, then 1 min | 35 % | 17 % | 7.0 s | 0 of 470 | up, 1.2 GiB, no restart |
 
   The shooting machine was itself loaded, so the p95 is an upper bound. Pangolin's VM stayed at a load of about 1, with no CrowdSec alert. Not played: the `calculs` and `espace` scenarios. To redo after an application version that adds calls per page.
-- Load test of 2026-12-01, application 5.6.1 (k6 scenarios of the v5.6.1 tag, one pass of about a minute per step, host readings every 7 to 10 s; caps 100 / 8 / 300). What gives way first is the application's CPU, neither the proxy, the database nor the memory.
+- Load test of 2026-12-01, application 5.6.1 (k6 scenarios of the v5.6.1 tag, one pass of about a minute per step, host readings every 7 to 10 s; caps 100 / 8 / 300). What gives way first is the application's CPU: the database and the application's memory are not the limit, and the proxy only turns part of the wait into 429s.
 
   Administrators touring Accueil, Planning, Diagnostic and Règles, through the public address, then from the host straight to the application's container (no proxy, no Pangolin; k6 used under 6 % of a core there):
 
@@ -92,7 +92,7 @@ A Traefik of its own (`dc@demo_planning_proxy`, file provider only, no Docker so
   | 200 | 15 % | 1.4 s | 73 | 107 % | 30.4 |
   | 400 | 3 % | 1.2 s | 94 | 105 % | 27.7 |
 
-  No 5xx, no restart, the application at 1.4 GiB at most. What gives way is the opening of a session: every visitor asks a code for the same space, each request replaces the previous one or is refused as too frequent, and most answers are fast refusals. It measures the demo's single space, not a team where each person has their own. The 3 administrators kept working (0.34 % failed, p95 2.2 s). The proxy peaked at 114 MiB of its 128 MiB, hence its limit raised to 256 MiB.
+  No 5xx, no restart, the application at 1.4 GiB at most. What gives way is the opening of a session: every visitor asks a code for the same space, each request replaces the previous one or is refused as too frequent, and most answers are fast refusals. It measures the demo's single space, not a team where each person has their own: the share of sessions opened is a code-throttling effect, not a capacity curve, and the p95 stays flat because refusals are fast. The 3 administrators kept working (0.34 % failed, p95 2.2 s). The proxy peaked at 114 MiB of its 128 MiB, hence its limit raised to 256 MiB.
 
   Solver: of 10 solves asked at the same instant, 2 are accepted (one running, one queued), 8 refused cleanly; during the 60 s of solving, 10 administrators browse with no measurable difference (p95 1.5 s against 1.4 s). Not measured: pages as a browser loads them.
 
