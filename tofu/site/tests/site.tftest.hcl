@@ -166,7 +166,7 @@ run "projet_cloudflare_pages" {
 
   assert {
     condition     = cloudflare_pages_project.site.build_config.build_command == "npm run production" && cloudflare_pages_project.site.build_config.destination_dir == "dist" && cloudflare_pages_project.site.build_config.build_caching == true
-    error_message = "Build Pages : npm run production, sortie dans dist."
+    error_message = "Build Pages : npm run production, sortie dans dist, cache de build activé."
   }
 
   # Pages n'accepte un apex que si la zone est chez Cloudflare.

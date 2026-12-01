@@ -15,11 +15,13 @@ resource "github_repository" "site" {
   has_projects    = true
   has_discussions = false
 
-  allow_merge_commit     = true
-  allow_squash_merge     = true
-  allow_rebase_merge     = true
-  allow_auto_merge       = false
-  delete_branch_on_merge = false
+  allow_merge_commit = true
+  allow_squash_merge = true
+  allow_rebase_merge = true
+  allow_auto_merge   = false
+  # Activé le 2026-12-01 (choix de Sylvain sur les réglages de sécurité du
+  # dépôt site) : une branche fusionnée ne reste pas derrière elle.
+  delete_branch_on_merge = true
 
   security_and_analysis {
     secret_scanning {
