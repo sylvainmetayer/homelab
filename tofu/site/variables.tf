@@ -42,7 +42,10 @@ variable "cloudflare_github_installation_id" {
 }
 
 # Checks qui doivent être verts pour fusionner sur main (ruleset, github.tf) :
-# jobs du workflow CI, analyses CodeQL et SonarCloud.
+# jobs du workflow CI, analyses CodeQL et SonarCloud, et `verify`
+# (verify-lockfile.yml : le verrou des actions correspond aux workflows). Un
+# nom doit être celui que GitHub affiche sur une PR, et son workflow doit
+# tourner sur toute PR sans filtre de chemins : sinon plus rien ne fusionne.
 variable "required_checks" {
   description = "Contextes de checks requis par le ruleset de main"
   type        = list(string)
@@ -53,6 +56,7 @@ variable "required_checks" {
     "analyze (javascript-typescript)",
     "analyze (actions)",
     "SonarCloud Code Analysis",
+    "verify",
   ]
 }
 
