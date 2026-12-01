@@ -598,10 +598,11 @@
     },
     {
       "customType": "regex",
-      "description": "Compose templates whose Jinja blocks ({% if %}, {% for %}) make them invalid YAML: the docker-compose manager skips them in silence (Pangolin's from 2026-10-28 to 2026-11-09, ee-1.26.0 never offered). Only images written in full with a digest match; an `image: {{ var }}` is tracked where the variable is defined. A new template with a Jinja block goes in this list",
+      "description": "Compose templates whose Jinja blocks ({% if %}, {% for %}) make them invalid YAML: the docker-compose manager skips them in silence (Pangolin's from 2026-10-28 to 2026-11-09, ee-1.26.0 never offered). Only images written in full with a digest match; an `image: {{ var }}` is tracked where the variable is defined. A new template with a Jinja block goes in this list, and so does a compose named compose.yaml.j2, which the docker-compose manager never reads (the public demo's proxy, flip_planning_demo, untracked until 2026-12-01), with the image variables of its defaults",
       "managerFilePatterns": [
         "/^ansible/roles/(pangolin|nas_proxy|beszel|openwebui)/templates/compose\\.yaml$/",
-        "/^ansible/roles/nas_proxy/defaults/main\\.yml$/"
+        "/^ansible/roles/flip_planning_demo/templates/compose\\.yaml\\.j2$/",
+        "/^ansible/roles/(nas_proxy|flip_planning_demo)/defaults/main\\.yml$/"
       ],
       "matchStrings": [
         "image:\\s*\"?(?<depName>[a-z0-9][a-z0-9./_-]*):(?<currentValue>[^@\"\\s]+)@(?<currentDigest>sha256:[a-f0-9]{64})"
