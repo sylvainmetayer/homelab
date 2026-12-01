@@ -16,6 +16,17 @@
     owner: "{{ ansible_facts['user_id'] }}"
     group: "{{ ansible_facts['user_gid'] }}"
 
+# The app (uid 1000 in its image, the deploy user here) writes its own daily
+# pg_dump to /backup (BACKUP_DIR). Left to Docker, the bind mount source is
+# created as root and every dump fails (the demo, 2026-12-01).
+- name: Ensure the backup folder exists for {{ flip_planning_service }}
+  ansible.builtin.file:
+    mode: "0755" # NOSONAR
+    path: "{{ flip_planning_base_path }}/backup"
+    state: directory
+    owner: "{{ ansible_facts['user_id'] }}"
+    group: "{{ ansible_facts['user_gid'] }}"
+
 # Monté en lecture seule dans le nginx des assets, dont les workers tournent en
 # nginx (uid 101) : dossier et fichiers doivent rester lisibles par tous.
 - name: Ensure the assets folder exists for {{ flip_planning_service }}
