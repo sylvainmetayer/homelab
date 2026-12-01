@@ -352,6 +352,9 @@ flip_planning_legal_demo_instance: false
 # quota and queue). Only for the public demo host (ansible/demo-planning.yml,
 # ADR 0038). Written to the environment only when true, so the other instances'
 # environment (and their restart on deploy) is unchanged.
+# It also leaves BACKUP_* out (env.j2): the app's own daily pg_dump has no
+# place on a demo reset every 30 minutes (ADR 0038: no backup), and the app
+# only refuses the manual one there, its scheduled run would still fire.
 flip_planning_demo_instance: false
 flip_planning_public_instance: false
 
