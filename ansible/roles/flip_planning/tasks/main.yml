@@ -21,7 +21,7 @@
 # created as root and every dump fails (the demo, 2026-12-01).
 - name: Ensure the backup folder exists for {{ flip_planning_service }}
   ansible.builtin.file:
-    mode: "0755" # NOSONAR
+    mode: "0700"
     path: "{{ flip_planning_base_path }}/backup"
     state: directory
     owner: "{{ ansible_facts['user_id'] }}"
