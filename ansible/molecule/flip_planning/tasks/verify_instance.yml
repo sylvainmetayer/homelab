@@ -95,6 +95,13 @@
     src: "/opt/apps/{{ flip_instance.service }}/.env"
   register: flip_planning_env_raw
 
+# Retirée de la seule démo publique (flip_planning_demo_instance) : une
+# instance ordinaire garde la sauvegarde quotidienne de l'appli.
+- name: Assert the app keeps its own daily dump for {{ flip_instance.service }}
+  ansible.builtin.assert:
+    that:
+      - "'BACKUP_DIR=/backup' in (flip_planning_env_raw.content | b64decode)"
+
 - name: Assert the environment file carries the instance values for {{ flip_instance.service }}
   vars:
     env_content: "{{ flip_planning_env_raw.content | b64decode }}"
