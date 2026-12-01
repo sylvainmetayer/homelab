@@ -53,4 +53,13 @@ locals {
   # variables, la page n'est pas publiée (cloudflare.tf).
   trek_api_key      = try(data.sops_file.secrets.data["SITE_TREK_API_KEY"], null)
   trek_access_token = try(data.terraform_remote_state.pangolin_config.outputs.trek_site_build_access_token, null)
+
+  # Page /liens/ du site, lue au build chez Karakeep
+  # (GET /api/v1/lists/<id>/bookmarks) : la clé d'API de Karakeep (SOPS), qui
+  # vaut le compte entier (Karakeep n'a pas de clé à portée réduite), et la
+  # sortie de tofu/pangolin_config : identifiant de la liste et en-têtes
+  # Pangolin, nulle tant que la liste n'existe pas. L'une des deux absente =
+  # pas de variables, la page n'affiche que les liens du CMS (cloudflare.tf).
+  karakeep_api_key    = try(data.sops_file.secrets.data["SITE_KARAKEEP_API_KEY"], null)
+  karakeep_site_build = try(data.terraform_remote_state.pangolin_config.outputs.karakeep_site_build, null)
 }

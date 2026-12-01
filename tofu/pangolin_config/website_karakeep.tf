@@ -97,6 +97,55 @@ locals {
 # pangolin_resource_rule.backslash_guard in rules.tf, which covers every
 # resource with a path rule.
 
+# The shared links of the /liens/ page of sylvain.dev, fetched by its build on
+# Cloudflare, which is not in FR or DE: a PASS on this one route skips the
+# country rules but keeps Pangolin's authentication, here the token below
+# (same pattern as trek_site_stats, website_trek.tf). Karakeep then wants its
+# own API key (SOPS `SITE_KARAKEEP_API_KEY`), which is worth the whole account:
+# Karakeep has no scoped keys, so this exact path is the only thing that keeps
+# the build's reach to one list from outside FR and DE.
+#
+# The list id is part of the path, so nothing exists until the list does:
+# `karakeep_site_list_id` empty (no SOPS key `SITE_KARAKEEP_LIST_ID`) creates
+# neither the rule nor the token. Exact path, no wildcard; priority 7, a
+# priority of its own after the public lists' ACCEPTs (2 - 6), which it does
+# not overlap (`/api/v1/rss/lists/*` is another branch).
+locals {
+  karakeep_site_build = var.karakeep_site_list_id == "" ? {} : { site-build = var.karakeep_site_list_id }
+}
+
+resource "pangolin_resource_rule" "karakeep_site_links" {
+  for_each = local.karakeep_site_build
+
+  resource_id = pangolin_resource.website["karakeep"].id
+  action      = "PASS"
+  match       = "PATH"
+  value       = "/api/v1/lists/${each.value}/bookmarks"
+  priority    = 7
+  enabled     = true
+}
+
+resource "pangolin_resource_access_token" "karakeep_site_build" {
+  for_each = local.karakeep_site_build
+
+  resource_id = pangolin_resource.website["karakeep"].id
+  title       = "${pangolin_resource.website["karakeep"].name} site build"
+}
+
+# Read by tofu/site, list id included: the variable KARAKEEP_LIST_ID of the
+# build and the path of the rule cannot drift apart. null while there is no list.
+output "karakeep_site_build" {
+  description = "KARAKEEP - Liste et en-têtes Pangolin du build de sylvain.dev (liens partagés) ; null sans liste"
+  value = one([
+    for key, token in pangolin_resource_access_token.karakeep_site_build : {
+      list_id             = local.karakeep_site_build[key]
+      "P-Access-Token-Id" = tostring(token.id)
+      "P-Access-Token"    = token.token
+    }
+  ])
+  sensitive = true
+}
+
 output "uptime_backup_karakeep_url" {
   description = "KARAKEEP - URL pour envoyer les heartbeats push"
   value       = local.backup_push_urls["karakeep"]

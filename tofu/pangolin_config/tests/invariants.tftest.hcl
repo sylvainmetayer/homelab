@@ -58,6 +58,8 @@ variables {
   ai_infomaniak_api_key    = "fake-infomaniak-api-key"
   ai_infomaniak_product_id = "12345"
   ai_infomaniak_enabled    = true
+  # La liste Karakeep du build de sylvain.dev existe : sa règle et son jeton aussi.
+  karakeep_site_list_id = "listefictive123"
 }
 
 # local.domain_ids indexe "sylvain.cloud" et "sylvain.dev" : une liste vide
@@ -182,6 +184,16 @@ override_resource {
 override_resource {
   target = pangolin_resource_access_token.trek_site_build
   values = { id = "tok-trek-build", token = "jeton-trek-build" }
+}
+
+override_resource {
+  target = pangolin_resource_rule.karakeep_site_links
+  values = { id = 2017 }
+}
+
+override_resource {
+  target = pangolin_resource_access_token.karakeep_site_build
+  values = { id = "tok-karakeep-build", token = "jeton-karakeep-build" }
 }
 
 # Identifiants des cibles, des jetons d'accès et des rôles, lus par les audits
@@ -1587,6 +1599,19 @@ run "bypass_rules_sit_in_their_priority_band" {
     error_message = "/mcp de TREK, /api/beszel/agent-connect et /insert/jsonline doivent être des PASS (pas des ACCEPT), /api/query.php (RSS) et /api/v1/stats (TREK) sur ces chemins exacts, avant les règles pays ; rien de Beszel ni de VictoriaLogs dans local.path_bypasses."
   }
 
+  # La liste Karakeep que lit le build de sylvain.dev : un PASS sur ce chemin
+  # exact, identifiant de la liste compris, à une priorité que ne partage
+  # aucun ACCEPT des listes publiques ; son jeton est celui de Karakeep.
+  assert {
+    condition = [
+      for rule in values(pangolin_resource_rule.karakeep_site_links) :
+      "${rule.action} ${rule.match} ${rule.value} ${rule.priority} ${rule.enabled}"
+      ] == ["PASS PATH /api/v1/lists/listefictive123/bookmarks 7 true"] && !contains(values(local.karakeep_public_paths), 7) && [
+      for token in values(pangolin_resource_access_token.karakeep_site_build) : token.resource_id
+    ] == [pangolin_resource.website["karakeep"].id]
+    error_message = "La liste du build doit être un PASS (pas un ACCEPT) sur /api/v1/lists/<id>/bookmarks exactement, en priorité 7, avec un jeton rattaché à Karakeep."
+  }
+
   # La démo publique : un PASS sur /* (ouverte à tous les pays, sans SSO donc
   # sans authentification à garder), après le ACCEPT /mcp/* de priorité 2,
   # jamais un ACCEPT, avant les règles pays.
@@ -1611,6 +1636,7 @@ run "bypass_rules_sit_in_their_priority_band" {
         values(pangolin_resource_rule.path_bypass),
         values(pangolin_resource_rule.backslash_guard),
         [pangolin_resource_rule.trek_mcp, pangolin_resource_rule.beszel_agent_connect, pangolin_resource_rule.victoria_logs_insert, pangolin_resource_rule.rss_opml, pangolin_resource_rule.trek_site_stats, pangolin_resource_rule.demo_planning_worldwide],
+        values(pangolin_resource_rule.karakeep_site_links),
       ) :
       contains([for declared in local.declared_extra_rules : declared.value], rule.value)
     ])
@@ -1832,6 +1858,7 @@ run "backslash_guard_covers_every_path_rule" {
     condition = alltrue([
       for rule in concat(
         [pangolin_resource_rule.trek_mcp, pangolin_resource_rule.beszel_agent_connect, pangolin_resource_rule.victoria_logs_insert, pangolin_resource_rule.rss_opml, pangolin_resource_rule.trek_site_stats, pangolin_resource_rule.demo_planning_worldwide],
+        values(pangolin_resource_rule.karakeep_site_links),
         [pangolin_resource_rule.promptoramix_drop],
         values(pangolin_resource_rule.path_bypass),
       ) : rule.priority > 1
@@ -2473,6 +2500,7 @@ run "country_rules_attach_to_the_resource_named_by_their_key" {
         pangolin_resource_rule.victoria_logs_insert.resource_id == pangolin_resource.website["victoria_logs"].id,
         pangolin_resource_rule.rss_opml.resource_id == pangolin_resource.website["rss"].id,
         pangolin_resource_rule.trek_site_stats.resource_id == pangolin_resource.website["trek"].id,
+        alltrue([for rule in values(pangolin_resource_rule.karakeep_site_links) : rule.resource_id == pangolin_resource.website["karakeep"].id]),
       ],
     ))
     error_message = "Une règle spécifique est rattachée à la mauvaise ressource."
@@ -4214,4 +4242,35 @@ run "org_cannot_be_destroyed" {
     condition     = pangolin_org.this.log_retention_days_request <= 7
     error_message = "Le journal des requêtes reste à 7 jours au plus : c'est lui qui grossit la base de Pangolin."
   }
+}
+
+# Sans liste (pas de clé SOPS SITE_KARAKEEP_LIST_ID, le défaut) : ni règle ni
+# jeton, et la sortie que lit tofu/site est nulle.
+run "karakeep_site_build_needs_its_list" {
+  command = plan
+
+  variables {
+    karakeep_site_list_id = ""
+  }
+
+  assert {
+    condition = (
+      length(pangolin_resource_rule.karakeep_site_links) == 0
+      && length(pangolin_resource_access_token.karakeep_site_build) == 0
+      && nonsensitive(output.karakeep_site_build == null)
+    )
+    error_message = "Sans identifiant de liste, rien ne doit être créé pour le build du site chez Karakeep."
+  }
+}
+
+# L'identifiant entre tel quel dans le chemin de la règle : un joker ou une
+# barre oblique en ferait une ouverture plus large.
+run "karakeep_site_list_id_is_a_plain_identifier" {
+  command = plan
+
+  variables {
+    karakeep_site_list_id = "abc/*"
+  }
+
+  expect_failures = [var.karakeep_site_list_id]
 }
