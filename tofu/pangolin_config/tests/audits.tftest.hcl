@@ -75,6 +75,8 @@ variables {
   ai_infomaniak_api_key    = "fake-infomaniak-api-key"
   ai_infomaniak_product_id = "12345"
   ai_infomaniak_enabled    = true
+  # La liste Karakeep du build de sylvain.dev existe : sa règle et son jeton aussi.
+  karakeep_site_list_id = "listefictive123"
 }
 
 # local.domain_ids indexe "sylvain.cloud" et "sylvain.dev" : une liste vide
@@ -233,6 +235,16 @@ override_resource {
 override_resource {
   target = pangolin_resource_access_token.trek_site_build
   values = { id = "tok-trek-build", token = "jeton-trek-build" }
+}
+
+override_resource {
+  target = pangolin_resource_rule.karakeep_site_links
+  values = { id = 2017 }
+}
+
+override_resource {
+  target = pangolin_resource_access_token.karakeep_site_build
+  values = { id = "tok-karakeep-build", token = "jeton-karakeep-build" }
 }
 
 # Identifiants des cibles, des jetons d'accès et des rôles, lus par les audits

@@ -904,6 +904,17 @@ Pangolin (`trek_site_build_access_token`) se renouvelle à part : `tofu apply
 -replace=pangolin_resource_access_token.trek_site_build` dans
 `tofu/pangolin_config`, puis `apply` de `tofu/site`.
 
+`SITE_KARAKEEP_API_KEY` (fichier racine, `tofu/site` : secret Pages
+`KARAKEEP_API_KEY` de production, lu par la page `/liens/`) : nouvelle clé dans
+Karakeep (Paramètres > Clés d'API ; elle vaut le compte entier), `sops set`,
+`apply` de `tofu/site`, puis un nouveau déploiement Pages, et supprimer
+l'ancienne clé dans Karakeep. Le jeton d'accès Pangolin (sortie
+`karakeep_site_build`) se renouvelle à part : `tofu apply
+'-replace=pangolin_resource_access_token.karakeep_site_build["site-build"]'`
+dans `tofu/pangolin_config`, puis `apply` de `tofu/site`.
+`SITE_KARAKEEP_LIST_ID` n'est pas un secret (l'identifiant de la liste, dans le
+chemin de la règle Pangolin) : il ne se renouvelle pas.
+
 `SITE_SETLISTFM_API_KEY` (fichier racine, `tofu/site` : secret Pages
 `SETLISTFM_API_KEY` de production, lu par la page `/concerts/`) : nouvelle clé
 sur <https://www.setlist.fm/settings/api>, `sops set`, `apply` de `tofu/site`,

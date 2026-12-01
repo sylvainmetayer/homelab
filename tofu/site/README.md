@@ -80,7 +80,7 @@ L'apex reste servi par Netlify jusqu'à l'étape 5 (le site Netlify n'est suppri
 
 ## Secrets du dépôt site
 
-Neuf clés de `secrets/secrets.sops.yaml`, toutes optionnelles : sans elles, le plan ne crée que les deux variables publiques de la syndication (seul le deploy hook manquant y est signalé, par un avertissement).
+Dix clés de `secrets/secrets.sops.yaml`, toutes optionnelles : sans elles, le plan ne crée que les deux variables publiques de la syndication (seul le deploy hook manquant y est signalé, par un avertissement).
 
 | Clé sops | Ce que l'apply en fait | Utilisée par |
 |---|---|---|
@@ -91,6 +91,7 @@ Neuf clés de `secrets/secrets.sops.yaml`, toutes optionnelles : sans elles, le 
 | `SITE_BLUESKY_APP_PASSWORD` | secret GitHub `BLUESKY_APP_PASSWORD` | workflow *Syndicate* (publication sur Bluesky) |
 | `SITE_FRESHRSS_OPML_URL` | variables `FRESHRSS_OPML_URL`, `FRESHRSS_ACCESS_TOKEN_ID` et `FRESHRSS_ACCESS_TOKEN` (secrets, production) du projet Pages ; les deux dernières viennent de la sortie `rss_site_build_access_token` de `tofu/pangolin_config` (appliquer celle-ci d'abord), sans elle aucune des trois n'est créée | `src/_data/freshrss.js` au build (export OPML des abonnements, page « following ») |
 | `SITE_TREK_API_KEY` | variables `TREK_API_KEY`, `TREK_ACCESS_TOKEN_ID`, `TREK_ACCESS_TOKEN` (secrets) et `TREK_URL` (en clair) du projet Pages, en production ; les deux jetons viennent de la sortie `trek_site_build_access_token` de `tofu/pangolin_config` (appliquer celle-ci d'abord), sans elle aucune n'est créée. Clé créée dans TREK avec la seule portée « stats » (Settings > Integrations > API Keys) | page `/voyages/` du site au build (`GET /api/v1/stats`) |
+| `SITE_KARAKEEP_API_KEY` | variables `KARAKEEP_API_KEY`, `KARAKEEP_ACCESS_TOKEN_ID`, `KARAKEEP_ACCESS_TOKEN` (secrets), `KARAKEEP_LIST_ID` et `KARAKEEP_URL` (en clair) du projet Pages, en production ; la liste et les deux jetons viennent de la sortie `karakeep_site_build` de `tofu/pangolin_config`, nulle tant que la clé `SITE_KARAKEEP_LIST_ID` n'existe pas (la poser, appliquer `tofu/pangolin_config` d'abord), sans elle aucune n'est créée. La clé d'API vaut le compte Karakeep entier (pas de portée réduite) | page `/liens/` du site au build (`GET /api/v1/lists/<id>/bookmarks`) |
 | `SITE_SETLISTFM_API_KEY` | variables `SETLISTFM_API_KEY` (secret) et `SETLISTFM_USER` (en clair, nom public du profil) du projet Pages, en production | page `/concerts/` du site au build |
 | `SITE_CF_ANALYTICS_TOKEN` | variables `CF_ANALYTICS_TOKEN` (secret), `CF_ACCOUNT_ID` et `CF_ANALYTICS_SITE_TAG` (production) du projet Pages | `src/_data/popularPaths.js` au build (« les plus lus ») |
 

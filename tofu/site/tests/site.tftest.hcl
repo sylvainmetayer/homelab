@@ -602,6 +602,72 @@ run "cle_voyages_sans_jeton_pangolin" {
   }
 }
 
+# Avec la clé d'API (SOPS) et la sortie de tofu/pangolin_config (liste et
+# jeton), les variables KARAKEEP_* existent en production seulement ; une clé
+# seule n'en crée aucune.
+run "liens_en_production_seulement" {
+  command = plan
+
+  override_data {
+    target = data.sops_file.secrets
+    values = {
+      data = {
+        CLOUDFLARE_API_TOKEN   = "fake-cloudflare-token"
+        CLOUDFLARE_ACCOUNT_ID  = "0123456789abcdef0123456789abcdef"
+        SITE_PAGES_DEPLOY_HOOK = "https://example.invalid/fake-deploy-hook"
+        SITE_KARAKEEP_API_KEY  = "fake-karakeep-key"
+      }
+    }
+  }
+
+  override_data {
+    target = data.terraform_remote_state.pangolin_config
+    values = {
+      outputs = {
+        karakeep_site_build = { list_id = "listefictive123", "P-Access-Token-Id" = "fake-karakeep-id", "P-Access-Token" = "fake-karakeep-token" }
+      }
+    }
+  }
+
+  assert {
+    condition = alltrue([
+      for name in ["KARAKEEP_API_KEY", "KARAKEEP_ACCESS_TOKEN_ID", "KARAKEEP_ACCESS_TOKEN"] :
+      cloudflare_pages_project.site.deployment_configs.production.env_vars[name].type == "secret_text"
+      ]) && (
+      cloudflare_pages_project.site.deployment_configs.production.env_vars["KARAKEEP_ACCESS_TOKEN"].value == "fake-karakeep-token" &&
+      cloudflare_pages_project.site.deployment_configs.production.env_vars["KARAKEEP_LIST_ID"].value == "listefictive123" &&
+      cloudflare_pages_project.site.deployment_configs.production.env_vars["KARAKEEP_URL"].value == "https://keep.sylvain.cloud"
+    )
+    error_message = "La production doit recevoir la clé et le jeton de Karakeep en secret, la liste et l'adresse en clair."
+  }
+
+  assert {
+    condition     = try(length(cloudflare_pages_project.site.deployment_configs.preview.env_vars), 0) == 0
+    error_message = "Les previews ne doivent recevoir aucune clé ni aucun jeton de Karakeep."
+  }
+}
+
+run "cle_liens_sans_liste_pangolin" {
+  command = plan
+
+  override_data {
+    target = data.sops_file.secrets
+    values = {
+      data = {
+        CLOUDFLARE_API_TOKEN   = "fake-cloudflare-token"
+        CLOUDFLARE_ACCOUNT_ID  = "0123456789abcdef0123456789abcdef"
+        SITE_PAGES_DEPLOY_HOOK = "https://example.invalid/fake-deploy-hook"
+        SITE_KARAKEEP_API_KEY  = "fake-karakeep-key"
+      }
+    }
+  }
+
+  assert {
+    condition     = local.production_env_vars == {}
+    error_message = "Sans la liste et le jeton de tofu/pangolin_config, aucune variable KARAKEEP_*."
+  }
+}
+
 # Avec la clé d'API setlist.fm (SOPS), la production reçoit SETLISTFM_API_KEY en
 # secret et SETLISTFM_USER en clair ; les previews ne reçoivent rien.
 run "setlistfm_en_production_seulement" {

@@ -40,7 +40,8 @@ locals {
   #              (pangolin_resource_rule.path_bypass);
   #            - trek_mcp, beszel_agent_connect, victoria_logs_insert,
   #              rss_opml, trek_site_stats and demo_planning_worldwide, the
-  #              six PASS, the only standalone path rules: they skip the
+  #              six PASS, plus karakeep_site_links once its list exists,
+  #              the only standalone path rules: they skip the
   #              country rules but keep
   #              the authentication (the demo's is `/*`: open worldwide, and it
   #              has no authentication);
@@ -273,12 +274,15 @@ locals {
   # (pangolin_resource_rule.rss_opml, website_rss.tf) and the public demo's
   # `/*` (pangolin_resource_rule.demo_planning_worldwide,
   # website_demo_planning.tf), the only path rules that
-  # are not ACCEPTs.
+  # are not ACCEPTs. Karakeep's (pangolin_resource_rule.karakeep_site_links,
+  # website_karakeep.tf, only once its list exists) is named too, though its
+  # public lists' ACCEPTs already bring the guard.
   # Listed by hand for the same reason as local.declared_extra_rules below, so
   # that the guard stays even if TREK's ACCEPTs go away.
   standalone_path_rule_resources = [
     "Beszel",
     "Demo Planning",
+    "Karakeep",
     "RSS",
     "TREK",
     "VictoriaLogs",
@@ -543,6 +547,7 @@ locals {
       pangolin_resource_rule.victoria_logs_insert,
     ],
     values(pangolin_resource_rule.backslash_guard),
+    values(pangolin_resource_rule.karakeep_site_links),
     values(pangolin_resource_rule.path_bypass),
   )
 

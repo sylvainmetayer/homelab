@@ -272,3 +272,17 @@ locals {
   ai_infomaniak_api_key    = var.ai_infomaniak_api_key
   ai_infomaniak_product_id = var.ai_infomaniak_product_id
 }
+
+# Pas un secret : l'identifiant de la liste Karakeep que lit le build de
+# sylvain.dev (clé SOPS SITE_KARAKEEP_LIST_ID, mise.toml), qui entre dans le
+# chemin de la règle karakeep_site_links (website_karakeep.tf). Vide (le
+# défaut) : ni règle ni jeton, rien ne change.
+variable "karakeep_site_list_id" {
+  description = "Identifiant de la liste Karakeep lue par le build de sylvain.dev (clé SOPS SITE_KARAKEEP_LIST_ID) ; vide = rien n'est créé."
+  type        = string
+  default     = ""
+  validation {
+    condition     = can(regex("^[A-Za-z0-9_-]*$", var.karakeep_site_list_id))
+    error_message = "L'identifiant de liste entre tel quel dans le chemin d'une règle Pangolin : lettres, chiffres, `_` et `-` seulement (ni `/`, ni `*`)."
+  }
+}
