@@ -38,15 +38,19 @@ resource "ovh_cloud_project_storage" "keepass_backup" {
 # restic laisse une version, et le prune annuel ne libérerait aucun espace.
 # Les versions verrouillées ne peuvent pas expirer avant la fin de la rétention
 # Object Lock : les durées ci-dessous s'appliquent au-delà.
-resource "ovh_cloud_project_storage_object_bucket_lifecycle_configuration" "keepass_backup" {
-  service_name   = local.ovh_service_name
-  region_name    = var.region_name
-  container_name = ovh_cloud_project_storage.keepass_backup.name
+#
+# Ressource de l'API Public Cloud v2 (l'ancienne, ovh_cloud_project_storage_object_bucket_lifecycle_configuration,
+# est dépréciée depuis ovh 2.26.0) : elle prend l'identifiant du bucket, pas
+# région et nom. Le bucket reste géré par ovh_cloud_project_storage (API v1),
+# d'où l'identifiant bâti à la main au format <REGION>_<nom> (README du module).
+resource "ovh_cloud_storage_object_bucket_lifecycle" "keepass_backup" {
+  service_name = local.ovh_service_name
+  bucket_id    = "${var.region_name}_${ovh_cloud_project_storage.keepass_backup.name}"
 
   rules = [
     {
       id     = "locks"
-      status = "enabled"
+      status = "ENABLED"
       filter = {
         prefix = "locks/"
       }
@@ -58,7 +62,7 @@ resource "ovh_cloud_project_storage_object_bucket_lifecycle_configuration" "keep
       # Bien plus long que le test de restauration mensuel : un écrasement
       # malveillant est vu avant que la bonne version expire.
       id     = "noncurrent"
-      status = "enabled"
+      status = "ENABLED"
       filter = {
         prefix = ""
       }
@@ -74,7 +78,7 @@ resource "ovh_cloud_project_storage_object_bucket_lifecycle_configuration" "keep
       # expirées (verrous restic, objets du prune). OVH refuse cette action
       # dans une règle qui a un filtre : règle à part, sur tout le bucket.
       id     = "delete-markers"
-      status = "enabled"
+      status = "ENABLED"
       expiration = {
         expired_object_delete_marker = true
       }

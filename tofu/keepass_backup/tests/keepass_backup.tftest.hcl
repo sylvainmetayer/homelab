@@ -67,17 +67,22 @@ run "lifecycle_expires_locks_and_old_versions" {
   command = plan
 
   assert {
+    condition     = ovh_cloud_storage_object_bucket_lifecycle.keepass_backup.bucket_id == "EU-WEST-PAR_keepass-backup-sylvain"
+    error_message = "Le cycle de vie doit viser le bucket par son identifiant <REGION>_<nom>."
+  }
+
+  assert {
     condition = anytrue([
-      for r in ovh_cloud_project_storage_object_bucket_lifecycle_configuration.keepass_backup.rules :
-      try(r.filter.prefix, null) == "locks/" && try(r.noncurrent_version_expiration.noncurrent_days, 0) == 1 && r.status == "enabled"
+      for r in ovh_cloud_storage_object_bucket_lifecycle.keepass_backup.rules :
+      try(r.filter.prefix, null) == "locks/" && try(r.noncurrent_version_expiration.noncurrent_days, 0) == 1 && r.status == "ENABLED"
     ])
     error_message = "Une règle doit faire expirer les versions des verrous restic (locks/) après 1 jour."
   }
 
   assert {
     condition = anytrue([
-      for r in ovh_cloud_project_storage_object_bucket_lifecycle_configuration.keepass_backup.rules :
-      try(r.filter.prefix, null) == "" && try(r.noncurrent_version_expiration.noncurrent_days, 0) > 31 && r.status == "enabled"
+      for r in ovh_cloud_storage_object_bucket_lifecycle.keepass_backup.rules :
+      try(r.filter.prefix, null) == "" && try(r.noncurrent_version_expiration.noncurrent_days, 0) > 31 && r.status == "ENABLED"
     ])
     error_message = "Une règle globale doit faire expirer les versions non courantes, au-delà du test mensuel."
   }
@@ -85,11 +90,11 @@ run "lifecycle_expires_locks_and_old_versions" {
   # OVH refuse expired_object_delete_marker dans une règle filtrée.
   assert {
     condition = alltrue([
-      for r in ovh_cloud_project_storage_object_bucket_lifecycle_configuration.keepass_backup.rules :
+      for r in ovh_cloud_storage_object_bucket_lifecycle.keepass_backup.rules :
       r.filter == null if try(r.expiration.expired_object_delete_marker, false)
       ]) && anytrue([
-      for r in ovh_cloud_project_storage_object_bucket_lifecycle_configuration.keepass_backup.rules :
-      try(r.expiration.expired_object_delete_marker, false) && r.status == "enabled"
+      for r in ovh_cloud_storage_object_bucket_lifecycle.keepass_backup.rules :
+      try(r.expiration.expired_object_delete_marker, false) && r.status == "ENABLED"
     ])
     error_message = "Une règle sans filtre doit retirer les delete markers orphelins."
   }

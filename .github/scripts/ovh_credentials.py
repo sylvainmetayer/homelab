@@ -81,8 +81,10 @@ PROVIDER_INIT = (("GET", "/auth/details"),)
 #   domain_zone_redirection  /domain/zone/{z}/redirection, /redirection/{id}
 #   cloud_project_user (+ _s3_credential, _s3_policy)
 #                            /cloud/project/{p}/user, /user/{id}/…, GET /role
-#   cloud_project_storage (+ _object_bucket_lifecycle_configuration)
-#                            /cloud/project/{p}/region/{r}/storage/…
+#   cloud_project_storage    /cloud/project/{p}/region/{r}/storage/…
+#   cloud_storage_object_bucket_lifecycle (API v2, ovh/resource_cloud_storage_object_bucket_lifecycle.go,
+#                            storageObjectBucketLifecycleEndpoint)
+#                            GET, PUT /v2/publicCloud/project/{p}/storage/object/bucket/{id}/lifecycle
 COVERED_RESOURCES = {
     "ovh_domain_zone_record",
     "ovh_domain_zone_redirection",
@@ -90,7 +92,7 @@ COVERED_RESOURCES = {
     "ovh_cloud_project_user_s3_credential",
     "ovh_cloud_project_user_s3_policy",
     "ovh_cloud_project_storage",
-    "ovh_cloud_project_storage_object_bucket_lifecycle_configuration",
+    "ovh_cloud_storage_object_bucket_lifecycle",
 }
 # Identifiant temporaire de list : lire les identifiants, s'expirer lui-même.
 # Celui de revoke est plus étroit (revoke_rules) : le seul identifiant visé.
@@ -119,6 +121,9 @@ def access_rules(project):
     pairs += [("GET", f"{cloud}/role"), ("GET", f"{cloud}/user"), ("POST", f"{cloud}/user")]
     pairs += [(m, f"{cloud}/user/*") for m in WRITE]
     pairs += [(m, f"{cloud}/region/*") for m in WRITE]
+    # API v2 : cycle de vie d'un bucket (lecture, et PUT pour créer, modifier, vider).
+    lifecycle = f"/v2/publicCloud/project/{project}/storage/object/bucket/*/lifecycle"
+    pairs += [("GET", lifecycle), ("PUT", lifecycle)]
     return _rules(pairs)
 
 
