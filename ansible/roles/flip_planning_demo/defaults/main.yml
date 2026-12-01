@@ -45,7 +45,9 @@ flip_planning_demo_reset_dir: "{{ docker_base_path }}/{{ flip_planning_demo_serv
 # de la pile jetable, de la même majeure que celui de l'instance.
 flip_planning_demo_dump_repository: https://github.com/sylvainmetayer/planning-equipes.git
 flip_planning_demo_dump_app_image: ghcr.io/sylvainmetayer/planning-equipes
-flip_planning_demo_dump_postgres_image: postgres:19.0
+# Avec son condensat, comme le PostgreSQL de l'instance (rôle flip_planning) :
+# Renovate suit les deux ensemble (gestionnaire regex de renovate.json).
+flip_planning_demo_dump_postgres_image: postgres:19.0@sha256:4ea94de574c17f0372722806c949757050fbb1cd7648410fe45d6bba275cc00e
 # Empreintes bcrypt ($2a$, coût 12, le format de l'application) des mots de
 # passe des trois comptes à adresse : chacun égal au nom du compte, affiché
 # sur la page /demo. Publics par construction, d'où leur place ici.
