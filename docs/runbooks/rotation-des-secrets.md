@@ -1085,6 +1085,15 @@ déconnexion, et n'apporte rien sans fuite.
   `sops set` d'une valeur `openssl rand`, puis le
   playbook du rôle. Tous les utilisateurs sont déconnectés ; pour Pangolin,
   lire d'abord ce que chiffre son secret serveur dans sa documentation.
+- `prod_planning_instance_secret_key` (`INSTANCE_SECRET_KEY` de Flip
+  Planning, depuis la 5.2) : **ne se remplace pas comme une clé de session**.
+  Elle chiffre les seconds facteurs et les secrets de webhook rangés en base :
+  avec une autre valeur, l'application refuse de démarrer tant qu'un tel
+  secret existe, et ceux-ci sont perdus. Sur incident seulement : sauvegarde
+  de la base, suivre la procédure de changement de clé de la documentation de
+  l'application (réenrôlement des seconds facteurs, secrets de webhook à
+  ressaisir), puis `sops set` et `flip.yml --tags flip_planning`. En garder
+  une copie hors du dépôt (coffre).
 - `speedtest_tracker_app_key` : l'`APP_KEY` de Laravel, au format
   `base64:` suivi de 32 octets en base64
   (`valeur="base64:$(openssl rand -base64 32 | tr -d '\n')"`) : sans le

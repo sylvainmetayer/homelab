@@ -112,7 +112,10 @@
       - ("\nDB_PASSWORD=" ~ flip_instance.db_password ~ "\n") in env_content
       - ("\nADMIN_PASSWORD=" ~ flip_instance.admin_password ~ "\n") in env_content
       - ("\nPLANNING_MCP_API_KEY=" ~ flip_instance.mcp_api_key ~ "\n") in env_content
-      - ("\nINSTANCE_SECRET_KEY=" ~ flip_instance.instance_secret_key ~ "\n") in env_content
+      - >-
+        ("\nINSTANCE_SECRET_KEY=" ~ flip_instance.instance_secret_key ~ "\n") in env_content
+        if flip_instance.instance_secret_key else
+        env_content is not search('(?m)^INSTANCE_SECRET_KEY=')
       - ("\nCONNEXION_MAX_ECHECS=" ~ flip_instance.login_max_failures ~ "\n") in env_content
       - ("\nPLANNING_MCP_PANGOLIN_ACCESS_TOKEN_ID=" ~ flip_instance.mcp_pangolin_access_token_id ~ "\n") in env_content
       - ("\nPLANNING_MCP_PANGOLIN_ACCESS_TOKEN=" ~ flip_instance.mcp_pangolin_access_token ~ "\n") in env_content
