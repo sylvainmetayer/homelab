@@ -164,6 +164,10 @@ Pas un secret : la liste vit en clair dans `variables.tf` (`visited_countries`, 
 
 Elle est tenue à la main, dans une PR, parce que Dawarich compte aussi les pays seulement traversés (train, autoroute, escale) : à relire avant de publier. Pour la mettre à jour, lire les pays chez Dawarich (<https://tracks.sylvain.cloud>, depuis la France, avec sa clé d'API ou dans l'interface), retirer ceux qui ne sont que traversés, modifier `default` de `visited_countries`, puis `apply` de `tofu/site` une fois la PR fusionnée, et un nouveau déploiement Pages. Les previews ne reçoivent pas la variable : la page `/pays/` ne se relit donc pas dans une preview, seulement dans le diff de la liste.
 
+## Cache de build
+
+`build_caching = true` (`cloudflare.tf`) : Pages garde `.cache/` d'un build au suivant, donc les réponses des API que le site lit au build, chacune pour la durée que le site lui fixe (`src/_data/`). Deux conséquences : ces réponses, celle de TREK comprise (dernier et prochain voyage, non publiés), sont conservées chez Cloudflare jusqu'à sept jours après le dernier build ; et une donnée corrigée à la source n'apparaît qu'une fois sa durée de cache écoulée. Pour forcer une lecture fraîche : *Workers & Pages → sylvain-dev → Settings → Build → Build cache → Clear cache*, puis un nouveau déploiement.
+
 ## Vérifications
 
 ```bash

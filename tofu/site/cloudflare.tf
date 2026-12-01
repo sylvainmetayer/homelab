@@ -31,6 +31,14 @@ resource "cloudflare_pages_project" "site" {
     build_command   = "npm run production"
     destination_dir = "dist"
     root_dir        = ""
+    # Cache de build de Pages : il garde .cache/ (Eleventy) d'un build au
+    # suivant, donc les réponses des API lues au build (setlist.fm, TREK,
+    # Karakeep, les plus lus), chacune pour la durée que le site lui donne.
+    # Sans lui, chaque build rappelle chaque API : un 429 de setlist.fm a fait
+    # disparaître /concerts/ le 2026-12-01. Ces réponses, celle de TREK
+    # comprise (dernier et prochain voyage), restent alors chez Cloudflare
+    # jusqu'à sept jours après le dernier build.
+    build_caching = true
   }
 
   # Variables de production seulement (les previews n'ont aucun jeton). Sans
