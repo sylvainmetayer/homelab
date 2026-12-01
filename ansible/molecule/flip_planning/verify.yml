@@ -41,7 +41,8 @@
         db_password: "{{ demo_planning_db_password }}"
         admin_password: "{{ demo_planning_admin_password }}"
         mcp_api_key: "{{ demo_planning_mcp_api_key }}"
-        instance_secret_key: "{{ demo_planning_instance_secret_key }}"
+        # La démo n'en a pas : aucune ligne INSTANCE_SECRET_KEY dans son .env.
+        instance_secret_key: ""
         login_max_failures: 20
         # Pas de jeton MCP Pangolin pour la démo (#763), ni pour la prod (#525).
         mcp_pangolin_access_token_id: ""
