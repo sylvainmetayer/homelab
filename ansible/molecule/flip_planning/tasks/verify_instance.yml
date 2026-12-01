@@ -18,6 +18,18 @@
     verify_compose_internal_networks: >-
       {{ [flip_instance.prefix] + ([flip_instance.prefix ~ '-keycloak'] if flip_instance.keycloak else []) }}
 
+# Créé par Docker (root), l'appli ne peut pas y écrire son pg_dump quotidien.
+- name: Stat the backup folder of {{ flip_instance.service }}
+  ansible.builtin.stat:
+    path: "/opt/apps/{{ flip_instance.service }}/backup"
+  register: flip_planning_backup_dir
+
+- name: Assert the role created the backup folder for the deploy user, {{ flip_instance.service }}
+  ansible.builtin.assert:
+    that:
+      - flip_planning_backup_dir.stat.isdir | default(false)
+      - flip_planning_backup_dir.stat.pw_name == ansible_facts['user_id']
+
 # --- compose : nommage dérivé de flip_planning_service / _container_prefix ---
 
 - name: Render the compose model of {{ flip_instance.service }}
