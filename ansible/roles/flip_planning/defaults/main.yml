@@ -428,8 +428,9 @@ flip_planning_webhooks_enabled: true
 # comma-separated mix of both).
 #
 # Without this, both guards count every visitor against newt's single address.
-# For the lockout that is safe but rude — flip_planning_login_max_failures failed logins (5 by default) from anyone lock
-# the form for everyone. For the /mcp ceiling it is worse, because that one
+# For the lockout that is safe but rude — flip_planning_login_max_failures
+# failed logins (5 by default) from anyone lock the form for everyone. For
+# the /mcp ceiling it is worse, because that one
 # counts each REQUEST and not each failure: an anonymous caller, needing no key
 # since the filter runs before authentication, holds the legitimate MCP client
 # at 429 at two requests a second. Hence the deploy-time resolution below
