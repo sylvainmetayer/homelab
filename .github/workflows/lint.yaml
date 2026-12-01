@@ -37,6 +37,7 @@ jobs:
   ansible:
     name: Ansible lint
     runs-on: ubuntu-26.04
+    timeout-minutes: 15
 
     permissions:
       contents: read
@@ -209,6 +210,7 @@ jobs:
   tofu:
     name: OpenTofu lint
     runs-on: ubuntu-26.04
+    timeout-minutes: 10
 
     permissions:
       contents: read
