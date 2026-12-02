@@ -424,6 +424,14 @@ class Repository(unittest.TestCase):
     def test_lifecycle_buckets_match_keepass_backup(self):
         tfvars = (TOFU / "keepass_backup" / "terraform.tfvars").read_text(encoding="utf-8")
         values = dict(re.findall(r'^(region_name|bucket_name)\s*=\s*"([^"]+)"', tfvars, re.MULTILINE))
+        self.assertEqual(set(values), {"region_name", "bucket_name"}, "keepass_backup/terraform.tfvars: teach this test where the bucket comes from")
+        # Un autre module avec un cycle de vie aurait un 403 : LIFECYCLE_BUCKETS ne le lirait pas.
+        users = {
+            m.name
+            for m in ovh_modules()
+            if any(re.search(r'^resource "ovh_cloud_storage_object_bucket_lifecycle"', f.read_text(encoding="utf-8"), re.MULTILINE) for f in m.glob("*.tf"))
+        }
+        self.assertEqual(users, {"keepass_backup"}, "a new bucket lifecycle: add its <REGION>_<nom> to LIFECYCLE_BUCKETS and extend this test")
         self.assertEqual(oc.LIFECYCLE_BUCKETS, (f"{values['region_name']}_{values['bucket_name']}",))
         rules = {(r["method"], r["path"]) for r in oc.access_rules("p")}
         path = f"/v2/publicCloud/project/p/storage/object/bucket/{oc.LIFECYCLE_BUCKETS[0]}/lifecycle"
