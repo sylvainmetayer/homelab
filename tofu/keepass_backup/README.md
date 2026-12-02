@@ -26,7 +26,8 @@ cycle de vie filtrée. Une policy toute neuve peut mettre quelques minutes à s'
 
 ## Migration du cycle de vie vers l'API v2 (ovh 2.26.0)
 
-**Faite le 02/12/2026** (#1724, #1733, #1734) ; gardée pour mémoire. Deux pièges vus en route : une règle d'accès OVH
+**Faite le 02/12/2026** (#1724, #1733, #1734) ; gardée pour mémoire : les étapes ci-dessous ne sont plus à jouer (sans le bloc `removed`, un `state rm` oublié
+ferait détruire les règles du bucket au plan suivant). Deux pièges vus en route : une règle d'accès OVH
 ne porte pas `/v2` (sinon 403), et un filtre `prefix = ""` n'est pas renvoyé par l'API (différence permanente au plan).
 
 `ovh_cloud_project_storage_object_bucket_lifecycle_configuration` (API v1) est dépréciée ; la ressource
