@@ -187,6 +187,16 @@ override_resource {
 }
 
 override_resource {
+  target = pangolin_resource_rule.dawarich_site_stats
+  values = { id = 2018 }
+}
+
+override_resource {
+  target = pangolin_resource_access_token.dawarich_site_build
+  values = { id = "tok-dawarich-build", token = "jeton-dawarich-build" }
+}
+
+override_resource {
   target = pangolin_resource_rule.karakeep_site_links
   values = { id = 2017 }
 }
@@ -1580,23 +1590,23 @@ run "bypass_rules_sit_in_their_priority_band" {
     error_message = "Aucun joker sous /api/trpc/ : tRPC regroupe plusieurs procédures dans un seul segment."
   }
 
-  # Les cinq règles par chemin autonomes (/mcp de TREK, les points d'entrée
-  # des agents Beszel et de journaux, l'export OPML de FreshRSS, la route
-  # que lit le build de sylvain.dev chez TREK) sont des PASS : elles sautent
+  # Les six règles par chemin autonomes (/mcp de TREK, les points d'entrée
+  # des agents Beszel et de journaux, l'export OPML de FreshRSS, les routes
+  # que lit le build de sylvain.dev chez TREK et Dawarich) sont des PASS : elles sautent
   # les règles pays mais gardent l'authentification Pangolin (SSO ou jeton
   # d'accès).
   # Jamais un ACCEPT ni un joker, toujours avant les règles pays ; Beszel et
   # VictoriaLogs n'ont aucune ouverture par chemin.
   assert {
     condition = alltrue([
-      for rule in [pangolin_resource_rule.trek_mcp, pangolin_resource_rule.beszel_agent_connect, pangolin_resource_rule.victoria_logs_insert, pangolin_resource_rule.rss_opml, pangolin_resource_rule.trek_site_stats] :
+      for rule in [pangolin_resource_rule.trek_mcp, pangolin_resource_rule.beszel_agent_connect, pangolin_resource_rule.victoria_logs_insert, pangolin_resource_rule.rss_opml, pangolin_resource_rule.trek_site_stats, pangolin_resource_rule.dawarich_site_stats] :
       rule.action == "PASS" && rule.match == "PATH" && rule.enabled == true
       && !strcontains(rule.value, "*")
       && rule.priority >= 2 && rule.priority < 10
       ]) && [
-      for rule in [pangolin_resource_rule.trek_mcp, pangolin_resource_rule.beszel_agent_connect, pangolin_resource_rule.victoria_logs_insert, pangolin_resource_rule.rss_opml, pangolin_resource_rule.trek_site_stats] : rule.value
-    ] == ["/mcp", "/api/beszel/agent-connect", "/insert/jsonline", "/api/query.php", "/api/v1/stats"] && !contains(keys(local.path_bypasses), "Beszel") && !contains(keys(local.path_bypasses), "VictoriaLogs")
-    error_message = "/mcp de TREK, /api/beszel/agent-connect et /insert/jsonline doivent être des PASS (pas des ACCEPT), /api/query.php (RSS) et /api/v1/stats (TREK) sur ces chemins exacts, avant les règles pays ; rien de Beszel ni de VictoriaLogs dans local.path_bypasses."
+      for rule in [pangolin_resource_rule.trek_mcp, pangolin_resource_rule.beszel_agent_connect, pangolin_resource_rule.victoria_logs_insert, pangolin_resource_rule.rss_opml, pangolin_resource_rule.trek_site_stats, pangolin_resource_rule.dawarich_site_stats] : rule.value
+    ] == ["/mcp", "/api/beszel/agent-connect", "/insert/jsonline", "/api/query.php", "/api/v1/stats", "/api/v1/stats"] && !contains(keys(local.path_bypasses), "Beszel") && !contains(keys(local.path_bypasses), "VictoriaLogs")
+    error_message = "/mcp de TREK, /api/beszel/agent-connect et /insert/jsonline doivent être des PASS (pas des ACCEPT), /api/query.php (RSS) et /api/v1/stats (TREK, Dawarich) sur ces chemins exacts, avant les règles pays ; rien de Beszel ni de VictoriaLogs dans local.path_bypasses."
   }
 
   # La liste Karakeep que lit le build de sylvain.dev : un PASS sur ce chemin
@@ -1635,7 +1645,7 @@ run "bypass_rules_sit_in_their_priority_band" {
       for rule in concat(
         values(pangolin_resource_rule.path_bypass),
         values(pangolin_resource_rule.backslash_guard),
-        [pangolin_resource_rule.trek_mcp, pangolin_resource_rule.beszel_agent_connect, pangolin_resource_rule.victoria_logs_insert, pangolin_resource_rule.rss_opml, pangolin_resource_rule.trek_site_stats, pangolin_resource_rule.demo_planning_worldwide],
+        [pangolin_resource_rule.trek_mcp, pangolin_resource_rule.beszel_agent_connect, pangolin_resource_rule.victoria_logs_insert, pangolin_resource_rule.rss_opml, pangolin_resource_rule.trek_site_stats, pangolin_resource_rule.dawarich_site_stats, pangolin_resource_rule.demo_planning_worldwide],
         values(pangolin_resource_rule.karakeep_site_links),
       ) :
       contains([for declared in local.declared_extra_rules : declared.value], rule.value)
@@ -1857,7 +1867,7 @@ run "backslash_guard_covers_every_path_rule" {
   assert {
     condition = alltrue([
       for rule in concat(
-        [pangolin_resource_rule.trek_mcp, pangolin_resource_rule.beszel_agent_connect, pangolin_resource_rule.victoria_logs_insert, pangolin_resource_rule.rss_opml, pangolin_resource_rule.trek_site_stats, pangolin_resource_rule.demo_planning_worldwide],
+        [pangolin_resource_rule.trek_mcp, pangolin_resource_rule.beszel_agent_connect, pangolin_resource_rule.victoria_logs_insert, pangolin_resource_rule.rss_opml, pangolin_resource_rule.trek_site_stats, pangolin_resource_rule.dawarich_site_stats, pangolin_resource_rule.demo_planning_worldwide],
         values(pangolin_resource_rule.karakeep_site_links),
         [pangolin_resource_rule.promptoramix_drop],
         values(pangolin_resource_rule.path_bypass),
@@ -2500,6 +2510,7 @@ run "country_rules_attach_to_the_resource_named_by_their_key" {
         pangolin_resource_rule.victoria_logs_insert.resource_id == pangolin_resource.website["victoria_logs"].id,
         pangolin_resource_rule.rss_opml.resource_id == pangolin_resource.website["rss"].id,
         pangolin_resource_rule.trek_site_stats.resource_id == pangolin_resource.website["trek"].id,
+        pangolin_resource_rule.dawarich_site_stats.resource_id == pangolin_resource.website["dawarich"].id,
         alltrue([for rule in values(pangolin_resource_rule.karakeep_site_links) : rule.resource_id == pangolin_resource.website["karakeep"].id]),
       ],
     ))

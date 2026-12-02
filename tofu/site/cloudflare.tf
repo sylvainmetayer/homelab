@@ -7,7 +7,8 @@ locals {
 #
 # Le site déduit ELEVENTY_ENV de CF_PAGES_BRANCH (eleventy.config.js). Variables
 # d'environnement, en production uniquement : WEBMENTION_IO_TOKEN et
-# CF_ANALYTICS_*, FRESHRSS_*, TREK_*, KARAKEEP_* et SETLISTFM_* (locals.production_env_vars, plus bas).
+# CF_ANALYTICS_*, FRESHRSS_*, TREK_*, KARAKEEP_*, SETLISTFM_*, DAWARICH_* et
+# GITHUB_TOKEN (locals.production_env_vars, plus bas).
 resource "cloudflare_pages_project" "site" {
   account_id        = local.cloudflare_account_id
   name              = var.project_name
@@ -33,7 +34,7 @@ resource "cloudflare_pages_project" "site" {
     root_dir        = ""
     # Cache de build de Pages : il garde .cache/ (Eleventy) d'un build au
     # suivant, donc les réponses des API lues au build (setlist.fm, TREK,
-    # Karakeep, les plus lus), chacune pour la durée que le site lui donne.
+    # Karakeep, Dawarich, GitHub, les plus lus), chacune pour la durée que le site lui donne.
     # Sans lui, chaque build rappelle chaque API : un 429 de setlist.fm a fait
     # disparaître /concerts/ le 2026-12-01. Ces réponses, celle de TREK
     # comprise (dernier et prochain voyage), restent alors chez Cloudflare
@@ -86,6 +87,19 @@ locals {
     nonsensitive(local.setlistfm_api_key == null) ? {} : {
       SETLISTFM_USER    = { type = "plain_text", value = "setlist4884497" }
       SETLISTFM_API_KEY = { type = "secret_text", value = local.setlistfm_api_key }
+    },
+    # Page /today/ : km, villes et pays des périodes terminées, lus chez
+    # Dawarich au build.
+    nonsensitive(local.dawarich_api_key == null || local.dawarich_access_token == null) ? {} : {
+      DAWARICH_URL             = { type = "plain_text", value = "https://tracks.sylvain.cloud" }
+      DAWARICH_API_KEY         = { type = "secret_text", value = local.dawarich_api_key }
+      DAWARICH_ACCESS_TOKEN_ID = { type = "secret_text", value = local.dawarich_access_token["P-Access-Token-Id"] }
+      DAWARICH_ACCESS_TOKEN    = { type = "secret_text", value = local.dawarich_access_token["P-Access-Token"] }
+    },
+    # Page /today/ (commits par mois) et étoiles des projets : PAT GitHub en
+    # lecture seule sur les dépôts publics.
+    nonsensitive(local.github_token == null) ? {} : {
+      GITHUB_TOKEN = { type = "secret_text", value = local.github_token }
     },
     # Page /pays/ : pays visités, liste publique tenue dans variables.tf.
     length(var.visited_countries) == 0 ? {} : {
