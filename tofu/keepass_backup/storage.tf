@@ -34,17 +34,6 @@ resource "ovh_cloud_project_storage" "keepass_backup" {
   }
 }
 
-# Garde-fou de la migration : l'ancienne ressource (API v1) sort du state sans
-# être détruite, sa destruction supprimerait les règles du bucket. À retirer
-# une fois la migration appliquée (README du module).
-removed {
-  from = ovh_cloud_project_storage_object_bucket_lifecycle_configuration.keepass_backup
-
-  lifecycle {
-    destroy = false
-  }
-}
-
 # Sans cycle de vie, le versioning garderait tout pour toujours : chaque verrou
 # restic laisse une version, et le prune annuel ne libérerait aucun espace.
 # Les versions verrouillées ne peuvent pas expirer avant la fin de la rétention
@@ -72,11 +61,10 @@ resource "ovh_cloud_storage_object_bucket_lifecycle" "keepass_backup" {
     {
       # Bien plus long que le test de restauration mensuel : un écrasement
       # malveillant est vu avant que la bonne version expire.
+      # Sans filtre : tout le bucket (un préfixe vide, qu'OVH ne renvoie pas,
+      # laisserait une différence permanente au plan).
       id     = "noncurrent"
       status = "ENABLED"
-      filter = {
-        prefix = ""
-      }
       noncurrent_version_expiration = {
         noncurrent_days = var.noncurrent_days
       }

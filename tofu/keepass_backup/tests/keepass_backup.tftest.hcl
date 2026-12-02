@@ -82,7 +82,7 @@ run "lifecycle_expires_locks_and_old_versions" {
   assert {
     condition = anytrue([
       for r in ovh_cloud_storage_object_bucket_lifecycle.keepass_backup.rules :
-      try(r.filter.prefix, null) == "" && try(r.noncurrent_version_expiration.noncurrent_days, 0) > 31 && r.status == "ENABLED"
+      try(r.filter.prefix, "") == "" && try(r.noncurrent_version_expiration.noncurrent_days, 0) > 31 && r.status == "ENABLED"
     ])
     error_message = "Une règle globale doit faire expirer les versions non courantes, au-delà du test mensuel."
   }
