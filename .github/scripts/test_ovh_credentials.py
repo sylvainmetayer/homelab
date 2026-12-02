@@ -421,6 +421,15 @@ class Repository(unittest.TestCase):
         self.assertLessEqual(refs, ZONE_REFS, "a new form of `zone =`: teach this test where its value comes from")
         self.assertEqual(found, set(oc.ZONES))
 
+    def test_lifecycle_buckets_match_keepass_backup(self):
+        tfvars = (TOFU / "keepass_backup" / "terraform.tfvars").read_text(encoding="utf-8")
+        values = dict(re.findall(r'^(region_name|bucket_name)\s*=\s*"([^"]+)"', tfvars, re.MULTILINE))
+        self.assertEqual(oc.LIFECYCLE_BUCKETS, (f"{values['region_name']}_{values['bucket_name']}",))
+        rules = {(r["method"], r["path"]) for r in oc.access_rules("p")}
+        path = f"/v2/publicCloud/project/p/storage/object/bucket/{oc.LIFECYCLE_BUCKETS[0]}/lifecycle"
+        self.assertLessEqual({("GET", path), ("PUT", path)}, rules)
+        self.assertFalse([p for _, p in rules if "*" in p.rstrip("*")], "OVH refuses a `*` inside a path")
+
 
 if __name__ == "__main__":
     unittest.main()
