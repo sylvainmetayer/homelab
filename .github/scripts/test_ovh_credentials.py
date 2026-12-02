@@ -434,9 +434,10 @@ class Repository(unittest.TestCase):
         self.assertEqual(users, {"keepass_backup"}, "a new bucket lifecycle: add its <REGION>_<nom> to LIFECYCLE_BUCKETS and extend this test")
         self.assertEqual(oc.LIFECYCLE_BUCKETS, (f"{values['region_name']}_{values['bucket_name']}",))
         rules = {(r["method"], r["path"]) for r in oc.access_rules("p")}
-        path = f"/v2/publicCloud/project/p/storage/object/bucket/{oc.LIFECYCLE_BUCKETS[0]}/lifecycle"
+        path = f"/publicCloud/project/p/storage/object/bucket/{oc.LIFECYCLE_BUCKETS[0]}/lifecycle"
         self.assertLessEqual({("GET", path), ("PUT", path)}, rules)
-        self.assertFalse([p for _, p in rules if "*" in p.rstrip("*")], "OVH refuses a `*` inside a path")
+        self.assertFalse([p for _, p in rules if p.startswith("/v2/")], "an OVH access rule carries no API version: /v2/… grants nothing")
+        self.assertFalse([p for _, p in rules if "*" in p.rstrip("*")], "keep `*` at the end: a `*` inside a path is untested")
 
 
 if __name__ == "__main__":

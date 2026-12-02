@@ -85,6 +85,7 @@ PROVIDER_INIT = (("GET", "/auth/details"),)
 #   cloud_storage_object_bucket_lifecycle (API v2, ovh/resource_cloud_storage_object_bucket_lifecycle.go,
 #                            storageObjectBucketLifecycleEndpoint)
 #                            GET, PUT /v2/publicCloud/project/{p}/storage/object/bucket/{id}/lifecycle
+#                            (règle écrite sans /v2 : les règles OVH ne portent pas la version)
 # Identifiants v2 (<REGION>_<nom>) des buckets dont Tofu gère le cycle de vie :
 # tofu/keepass_backup (region_name, bucket_name), vérifié par les tests.
 LIFECYCLE_BUCKETS = ("EU-WEST-PAR_keepass-backup-sylvain",)
@@ -125,9 +126,11 @@ def access_rules(project):
     pairs += [(m, f"{cloud}/user/*") for m in WRITE]
     pairs += [(m, f"{cloud}/region/*") for m in WRITE]
     # API v2 : cycle de vie d'un bucket (lecture, et PUT pour créer, modifier, vider).
-    # Chemin exact : OVH a refusé (403) un `*` au milieu du chemin le 02/12/2026.
+    # Sans « /v2 » : une règle d'accès ne porte pas la version de l'API, et une règle
+    # /v2/… n'accorde rien (403 le 02/12/2026 ; guide order_consumer_key_access_rules
+    # du provider). Chemin exact du bucket : le droit le plus étroit.
     for bucket in LIFECYCLE_BUCKETS:
-        lifecycle = f"/v2/publicCloud/project/{project}/storage/object/bucket/{bucket}/lifecycle"
+        lifecycle = f"/publicCloud/project/{project}/storage/object/bucket/{bucket}/lifecycle"
         pairs += [("GET", lifecycle), ("PUT", lifecycle)]
     return _rules(pairs)
 

@@ -190,10 +190,11 @@ les ressources des modules, lues dans son source :
   - `/cloud/project/<projet>/region/*` en `GET`, `POST`, `PUT` et `DELETE`
     (buckets). C'est un joker par région : le projet n'a pas de route plus
     étroite pour les buckets ;
-  - `GET` et `PUT /v2/publicCloud/project/<projet>/storage/object/bucket/<REGION>_<nom>/lifecycle`
+  - `GET` et `PUT /publicCloud/project/<projet>/storage/object/bucket/<REGION>_<nom>/lifecycle`
     pour chaque bucket de `LIFECYCLE_BUCKETS` (cycle de vie, API v2,
-    `ovh_cloud_storage_object_bucket_lifecycle`). Chemin exact : OVH a refusé
-    (403) un `*` au milieu du chemin le 02/12/2026, un test l'interdit.
+    `ovh_cloud_storage_object_bucket_lifecycle`). Une règle ne porte pas la
+    version de l'API : écrite `/v2/…`, elle n'accorde rien (403 le
+    02/12/2026) ; un test l'interdit.
 
   Le jeton n'a aucun droit sur le reste du projet (instances, réseau,
   facturation).
@@ -374,7 +375,7 @@ réelle :
   `…/object?withVersions=true` sous la règle `…/region/*` ;
 - qu'un `*` couvre plusieurs segments de chemin (`/me/api/credential/*`
   pour `…/<id>/application`, `…/region/*` pour les buckets) ;
-- que `…/bucket/<REGION>_<nom>/lifecycle` (API v2) couvre `GET` et `PUT`
+- que `/publicCloud/…/bucket/<REGION>_<nom>/lifecycle` (sans `/v2`) couvre `GET` et `PUT`
   du cycle de vie (la destruction de la ressource passe aussi par `PUT`,
   lu dans le source 2.26.0) : un 403 au `plan` de `tofu/keepass_backup`
   se lit ici.
