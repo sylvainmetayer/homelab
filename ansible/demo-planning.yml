@@ -103,7 +103,11 @@
         flip_planning_service: demo_planning
         flip_planning_container_prefix: demo-planning
         flip_planning_domain: demo-planning.sylvain.dev
-        flip_planning_image: "{{ flip_planning_image_release }}"
+        # Ahead of production (5.8.0, flip_planning_image_release) until
+        # Sylvain says so. Bring this line back to
+        # "{{ flip_planning_image_release }}" once production has caught up:
+        # Renovate does not follow it.
+        flip_planning_image: "ghcr.io/sylvainmetayer/planning-equipes:5.8.1@sha256:e9514cace2db3d272649aa4cf1e8d7def16d2e5b7aaf019e3fae0f998795f037"
         flip_planning_sentry_environment: demo
         # Its own Bugsink project (host_vars/demo-planning).
         flip_planning_sentry_dsn: "{{ demo_planning_sentry_dsn }}"
