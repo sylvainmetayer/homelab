@@ -142,6 +142,17 @@
       below that). The secrets belong in secrets/ansible.sops.yaml
       (tofu/keycloak_planning/README.md).
 
+# A typo in a role-entry override (an empty or a text value) would otherwise
+# reach CONNEXION_MAX_ECHECS and be found only by the application at start.
+- name: Check the login lockout threshold of {{ flip_planning_service }}
+  ansible.builtin.assert:
+    quiet: true
+    that:
+      - flip_planning_login_max_failures | string is match('^[1-9][0-9]*$')
+    fail_msg: >-
+      flip_planning_login_max_failures must be a whole number of at least 1,
+      got "{{ flip_planning_login_max_failures }}".
+
 - name: Template compose configuration for {{ flip_planning_service }}
   diff: false
   notify: "{{ flip_planning_restart_handlers }}"
