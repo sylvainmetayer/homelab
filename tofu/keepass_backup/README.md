@@ -35,8 +35,9 @@ volontairement laissé de côté (Object Lock : une erreur de traduction le recr
 1. Régénérer le jeton de Tofu, dont les règles couvrent maintenant `GET`/`PUT /v2/publicCloud/project/<projet>/storage/object/bucket/*/lifecycle`
    (`mise exec -- python3 -I .github/scripts/ovh_credentials.py renew`, puis la procédure
    « OVH » de [rotation-des-secrets.md](../../docs/runbooks/rotation-des-secrets.md)).
-2. Oublier l'ancienne ressource **avant** tout apply : retirée de la configuration mais gardée dans le state, elle
-   serait détruite, et sa destruction supprime les règles du bucket.
+2. Oublier l'ancienne ressource : sa destruction supprimerait les règles du bucket. Le bloc `removed` de `storage.tf`
+   (`destroy = false`) l'empêche même si un apply passe avant cette étape ; la retirer du state ici garde le plan de
+   l'étape 4 vide. Une fois la migration faite, retirer le bloc `removed`.
    ```bash
    cd tofu/keepass_backup
    mise exec -- tofu init -upgrade=false
