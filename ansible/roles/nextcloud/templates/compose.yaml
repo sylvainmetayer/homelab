@@ -45,7 +45,9 @@ services:
   db:
     mem_limit: 1g
     # ≈ le pic mesuré avec le buffer pool de 128 Mo par défaut (384m), plus
-    # les 128 Mo ajoutés ci-dessous.
+    # les 128 Mo ajoutés ci-dessous. Le tmpfs de /tmp (jusqu'à 256 Mo, non
+    # récupérable hors swap) n'est pas dans ce chiffre : à recaler sur
+    # memory.peak (mem_report) après quelques jours.
     mem_reservation: 512m
     # Le défaut (10 s) tue la base d'un SIGKILL au `compose stop` de dc@.
     stop_grace_period: 60s
@@ -63,7 +65,16 @@ services:
     #   redimensionne le fichier ib_logfile0 seul au démarrage.
     # - tables temporaires en mémoire jusqu'à 64 Mo (16 par défaut) : la moitié
     #   finissait sur disque. Celles qui ont une colonne TEXT/BLOB y vont quoi
-    #   qu'il arrive (moteur MEMORY), le taux ne tombera pas à zéro.
+    #   qu'il arrive (moteur MEMORY), le taux ne tombera pas à zéro : 67 % au
+    #   02/12/2026 avec 64 Mo. Le tmpfs de /tmp (tmpdir de l'image) garde ces
+    #   tables « sur disque » en RAM, hors du SSD ; le compteur de Nextcloud
+    #   (Created_tmp_disk_tables) reste rouge, c'est attendu. Compté dans
+    #   mem_limit : 256 Mo au pire, avec le buffer pool on reste sous 1g.
+    #   Les fichiers de tri des ALTER TABLE en ligne (index ajoutés par une
+    #   migration Nextcloud, plusieurs Go sur oc_filecache) n'y tiendraient
+    #   pas : innodb-tmpdir les garde sur /var/tmp, dans la couche du conteneur
+    #   (le datadir lui-même est refusé). Un tri ou une table temporaire de
+    #   plus de 256 Mo échouerait encore (« No space left ») : agrandir size=.
     # - journal des requêtes lentes (> 2 s), dans le datadir sous un nom fixe :
     #   le nom par défaut dérive du hostname, donc de l'ID du conteneur, et
     #   changerait à chaque recréation. db_data n'est pas sauvegardé (dump).
@@ -77,6 +88,9 @@ services:
       - --log-slow-query=ON
       - --log-slow-query-time=2
       - --log-slow-query-file=/var/lib/mysql/slow.log
+      - --innodb-tmpdir=/var/tmp
+    tmpfs:
+      - /tmp:noexec,nosuid,size=256m
     environment:
       MYSQL_ROOT_PASSWORD: {{ nextcloud_db_password }}
       MYSQL_DATABASE: nextcloud
