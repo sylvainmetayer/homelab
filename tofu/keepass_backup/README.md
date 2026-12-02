@@ -26,6 +26,9 @@ cycle de vie filtrée. Une policy toute neuve peut mettre quelques minutes à s'
 
 ## Migration du cycle de vie vers l'API v2 (ovh 2.26.0)
 
+**Faite le 02/12/2026** (#1724, #1733, #1734) ; gardée pour mémoire. Deux pièges vus en route : une règle d'accès OVH
+ne porte pas `/v2` (sinon 403), et un filtre `prefix = ""` n'est pas renvoyé par l'API (différence permanente au plan).
+
 `ovh_cloud_project_storage_object_bucket_lifecycle_configuration` (API v1) est dépréciée ; la ressource
 `ovh_cloud_storage_object_bucket_lifecycle` (API v2) la remplace avec les mêmes règles (statuts en majuscules). Un bloc
 `moved` ne peut pas changer de type de ressource ici, et `import` fait paniquer `tofu test` : la migration se fait au
@@ -35,9 +38,9 @@ volontairement laissé de côté (Object Lock : une erreur de traduction le recr
 1. Régénérer le jeton de Tofu, dont les règles couvrent maintenant `GET`/`PUT /publicCloud/project/<projet>/storage/object/bucket/<REGION>_<nom>/lifecycle` (la règle ne porte pas `/v2` : écrite avec `/v2`, elle n'accorde rien)
    (`mise exec -- python3 -I .github/scripts/ovh_credentials.py renew`, puis la procédure
    « OVH » de [rotation-des-secrets.md](../../docs/runbooks/rotation-des-secrets.md)).
-2. Oublier l'ancienne ressource : sa destruction supprimerait les règles du bucket. Le bloc `removed` de `storage.tf`
-   (`destroy = false`) l'empêche même si un apply passe avant cette étape ; la retirer du state ici garde le plan de
-   l'étape 4 vide. Une fois la migration faite, retirer le bloc `removed`.
+2. Oublier l'ancienne ressource : sa destruction supprimerait les règles du bucket. Pendant la migration, un bloc
+   `removed` (`destroy = false`) dans `storage.tf` l'empêchait même si un apply passait avant cette étape ; retiré une
+   fois la migration faite (02/12/2026).
    ```bash
    cd tofu/keepass_backup
    mise exec -- tofu init -upgrade=false
