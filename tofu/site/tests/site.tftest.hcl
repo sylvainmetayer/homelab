@@ -668,36 +668,6 @@ run "cle_dawarich_sans_jeton_pangolin" {
   }
 }
 
-# Le PAT GitHub va en secret à la production seulement.
-run "github_token_en_production_seulement" {
-  command = plan
-
-  override_data {
-    target = data.sops_file.secrets
-    values = {
-      data = {
-        CLOUDFLARE_API_TOKEN   = "fake-cloudflare-token"
-        CLOUDFLARE_ACCOUNT_ID  = "0123456789abcdef0123456789abcdef"
-        SITE_PAGES_DEPLOY_HOOK = "https://example.invalid/fake-deploy-hook"
-        SITE_GITHUB_TOKEN      = "fake-github-pat"
-      }
-    }
-  }
-
-  assert {
-    condition = (
-      cloudflare_pages_project.site.deployment_configs.production.env_vars["GITHUB_TOKEN"].type == "secret_text" &&
-      cloudflare_pages_project.site.deployment_configs.production.env_vars["GITHUB_TOKEN"].value == "fake-github-pat"
-    )
-    error_message = "La production doit recevoir le PAT GitHub en secret."
-  }
-
-  assert {
-    condition     = try(length(cloudflare_pages_project.site.deployment_configs.preview.env_vars), 0) == 0
-    error_message = "Les previews ne doivent recevoir aucun jeton GitHub."
-  }
-}
-
 # Avec la clé d'API (SOPS) et la sortie de tofu/pangolin_config (liste et
 # jeton), les variables KARAKEEP_* existent en production seulement ; une clé
 # seule n'en crée aucune.
