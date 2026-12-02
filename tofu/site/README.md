@@ -80,7 +80,7 @@ L'apex reste servi par Netlify jusqu'à l'étape 5 (le site Netlify n'est suppri
 
 ## Secrets du dépôt site
 
-Dix clés de `secrets/secrets.sops.yaml`, toutes optionnelles : sans elles, le plan ne crée que les deux variables publiques de la syndication (seul le deploy hook manquant y est signalé, par un avertissement).
+Douze clés de `secrets/secrets.sops.yaml`, toutes optionnelles : sans elles, le plan ne crée que les deux variables publiques de la syndication (seul le deploy hook manquant y est signalé, par un avertissement).
 
 | Clé sops | Ce que l'apply en fait | Utilisée par |
 |---|---|---|
@@ -92,6 +92,8 @@ Dix clés de `secrets/secrets.sops.yaml`, toutes optionnelles : sans elles, le p
 | `SITE_FRESHRSS_OPML_URL` | variables `FRESHRSS_OPML_URL`, `FRESHRSS_ACCESS_TOKEN_ID` et `FRESHRSS_ACCESS_TOKEN` (secrets, production) du projet Pages ; les deux dernières viennent de la sortie `rss_site_build_access_token` de `tofu/pangolin_config` (appliquer celle-ci d'abord), sans elle aucune des trois n'est créée | `src/_data/freshrss.js` au build (export OPML des abonnements, page « following ») |
 | `SITE_TREK_API_KEY` | variables `TREK_API_KEY`, `TREK_ACCESS_TOKEN_ID`, `TREK_ACCESS_TOKEN` (secrets) et `TREK_URL` (en clair) du projet Pages, en production ; les deux jetons viennent de la sortie `trek_site_build_access_token` de `tofu/pangolin_config` (appliquer celle-ci d'abord), sans elle aucune n'est créée. Clé créée dans TREK avec la seule portée « stats » (Settings > Integrations > API Keys) | page `/voyages/` du site au build (`GET /api/v1/stats`) |
 | `SITE_KARAKEEP_API_KEY` | variables `KARAKEEP_API_KEY`, `KARAKEEP_ACCESS_TOKEN_ID`, `KARAKEEP_ACCESS_TOKEN` (secrets), `KARAKEEP_LIST_ID` et `KARAKEEP_URL` (en clair) du projet Pages, en production ; la liste et les deux jetons viennent de la sortie `karakeep_site_build` de `tofu/pangolin_config`, nulle tant que la clé `SITE_KARAKEEP_LIST_ID` n'existe pas (la poser, appliquer `tofu/pangolin_config` d'abord), sans elle aucune n'est créée. La clé d'API vaut le compte Karakeep entier (pas de portée réduite) | page `/liens/` du site au build (`GET /api/v1/lists/<id>/bookmarks`) |
+| `SITE_DAWARICH_API_KEY` | variables `DAWARICH_API_KEY`, `DAWARICH_ACCESS_TOKEN_ID`, `DAWARICH_ACCESS_TOKEN` (secrets) et `DAWARICH_URL` (en clair) du projet Pages, en production ; les deux jetons viennent de la sortie `dawarich_site_build_access_token` de `tofu/pangolin_config` (appliquer celle-ci d'abord), sans elle aucune n'est créée. **Dawarich 1.24.0 n'a pas de clé à portée réduite : la clé ouvre le compte entier, donc tout l'historique de localisation** (même cas que Karakeep). Le site n'en garde que les agrégats des périodes terminées : km par mois, villes et pays par année terminée. | page `/today/` du site au build (`GET /api/v1/stats`) |
+| `SITE_GITHUB_TOKEN` | variable `GITHUB_TOKEN` (secret, production) du projet Pages. PAT GitHub fine-grained créé à la main, dépôts publics en lecture seule | page `/today/` au build (commits par mois, GraphQL `contributionsCollection`) et `src/_data/githubRepos.js` (étoiles des projets, limite d'API relevée) |
 | `SITE_SETLISTFM_API_KEY` | variables `SETLISTFM_API_KEY` (secret) et `SETLISTFM_USER` (en clair, nom public du profil) du projet Pages, en production | page `/concerts/` du site au build |
 | `SITE_CF_ANALYTICS_TOKEN` | variables `CF_ANALYTICS_TOKEN` (secret), `CF_ACCOUNT_ID` et `CF_ANALYTICS_SITE_TAG` (production) du projet Pages | `src/_data/popularPaths.js` au build (« les plus lus ») |
 
@@ -166,7 +168,7 @@ Elle est tenue à la main, dans une PR, parce que Dawarich compte aussi les pays
 
 ## Cache de build
 
-`build_caching = true` (`cloudflare.tf`) : Pages garde `.cache/` d'un build au suivant, donc les réponses des API que le site lit au build, chacune pour la durée que le site lui fixe (`src/_data/`). Deux conséquences : ces réponses, celle de TREK comprise (dernier et prochain voyage, non publiés), sont conservées chez Cloudflare jusqu'à sept jours après le dernier build ; et une donnée corrigée à la source n'apparaît qu'une fois sa durée de cache écoulée. Pour forcer une lecture fraîche : *Workers & Pages → sylvain-dev → Settings → Build → Build cache → Clear cache*, puis un nouveau déploiement.
+`build_caching = true` (`cloudflare.tf`) : Pages garde `.cache/` d'un build au suivant, donc les réponses des API que le site lit au build, chacune pour la durée que le site lui fixe (`src/_data/`). Deux conséquences : ces réponses, celles de TREK (dernier et prochain voyage, non publiés) et de Dawarich (statistiques du compte, dont le mois en cours, non publié) comprises, sont conservées chez Cloudflare jusqu'à sept jours après le dernier build ; et une donnée corrigée à la source n'apparaît qu'une fois sa durée de cache écoulée. Pour forcer une lecture fraîche : *Workers & Pages → sylvain-dev → Settings → Build → Build cache → Clear cache*, puis un nouveau déploiement.
 
 ## Vérifications
 

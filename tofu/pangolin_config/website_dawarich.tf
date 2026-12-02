@@ -82,3 +82,34 @@ output "uptime_backup_dawarich_url" {
   value       = local.backup_push_urls["dawarich"]
   sensitive   = true
 }
+
+# The distance, city and country stats of the /today/ page of sylvain.dev,
+# fetched by its build on Cloudflare, which is not in FR or DE: same pattern
+# as trek_site_stats (website_trek.tf). A PASS on this one route skips the
+# country rules but keeps Pangolin's authentication, here the token below.
+# Dawarich then wants an API key (SOPS `SITE_DAWARICH_API_KEY`), and Dawarich
+# 1.24.0 has no scoped key: it opens the whole account, location history
+# included (tofu/site/README.md). Exact path, no wildcard, priority 3 so it
+# ties with none of the share ACCEPTs at 4.
+resource "pangolin_resource_rule" "dawarich_site_stats" {
+  resource_id = pangolin_resource.website["dawarich"].id
+  action      = "PASS"
+  match       = "PATH"
+  value       = "/api/v1/stats"
+  priority    = 3
+  enabled     = true
+}
+
+resource "pangolin_resource_access_token" "dawarich_site_build" {
+  resource_id = pangolin_resource.website["dawarich"].id
+  title       = "${pangolin_resource.website["dawarich"].name} site build"
+}
+
+output "dawarich_site_build_access_token" {
+  description = "DAWARICH - En-têtes Pangolin du build de sylvain.dev (statistiques de déplacement)"
+  value = {
+    "P-Access-Token-Id" = tostring(pangolin_resource_access_token.dawarich_site_build.id)
+    "P-Access-Token"    = pangolin_resource_access_token.dawarich_site_build.token
+  }
+  sensitive = true
+}

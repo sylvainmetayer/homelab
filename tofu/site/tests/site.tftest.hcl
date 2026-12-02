@@ -603,6 +603,101 @@ run "cle_voyages_sans_jeton_pangolin" {
   }
 }
 
+# Avec la clé d'API (SOPS) et le jeton Pangolin (tofu/pangolin_config), les
+# variables DAWARICH_* existent en production seulement ; une clé seule n'en
+# crée aucune.
+run "today_dawarich_en_production_seulement" {
+  command = plan
+
+  override_data {
+    target = data.sops_file.secrets
+    values = {
+      data = {
+        CLOUDFLARE_API_TOKEN   = "fake-cloudflare-token"
+        CLOUDFLARE_ACCOUNT_ID  = "0123456789abcdef0123456789abcdef"
+        SITE_PAGES_DEPLOY_HOOK = "https://example.invalid/fake-deploy-hook"
+        SITE_DAWARICH_API_KEY  = "fake-dawarich-key"
+      }
+    }
+  }
+
+  override_data {
+    target = data.terraform_remote_state.pangolin_config
+    values = {
+      outputs = {
+        dawarich_site_build_access_token = { "P-Access-Token-Id" = "fake-dawarich-id", "P-Access-Token" = "fake-dawarich-token" }
+      }
+    }
+  }
+
+  assert {
+    condition = alltrue([
+      for name in ["DAWARICH_API_KEY", "DAWARICH_ACCESS_TOKEN_ID", "DAWARICH_ACCESS_TOKEN"] :
+      cloudflare_pages_project.site.deployment_configs.production.env_vars[name].type == "secret_text"
+      ]) && (
+      cloudflare_pages_project.site.deployment_configs.production.env_vars["DAWARICH_ACCESS_TOKEN"].value == "fake-dawarich-token" &&
+      cloudflare_pages_project.site.deployment_configs.production.env_vars["DAWARICH_URL"].value == "https://tracks.sylvain.cloud"
+    )
+    error_message = "La production doit recevoir la clé et le jeton de Dawarich en secret, et son adresse."
+  }
+
+  assert {
+    condition     = try(length(cloudflare_pages_project.site.deployment_configs.preview.env_vars), 0) == 0
+    error_message = "Les previews ne doivent recevoir aucune clé ni aucun jeton de Dawarich."
+  }
+}
+
+run "cle_dawarich_sans_jeton_pangolin" {
+  command = plan
+
+  override_data {
+    target = data.sops_file.secrets
+    values = {
+      data = {
+        CLOUDFLARE_API_TOKEN   = "fake-cloudflare-token"
+        CLOUDFLARE_ACCOUNT_ID  = "0123456789abcdef0123456789abcdef"
+        SITE_PAGES_DEPLOY_HOOK = "https://example.invalid/fake-deploy-hook"
+        SITE_DAWARICH_API_KEY  = "fake-dawarich-key"
+      }
+    }
+  }
+
+  assert {
+    condition     = local.production_env_vars == {}
+    error_message = "Sans les jetons Pangolin, aucune variable DAWARICH_*."
+  }
+}
+
+# Le PAT GitHub va en secret à la production seulement.
+run "github_token_en_production_seulement" {
+  command = plan
+
+  override_data {
+    target = data.sops_file.secrets
+    values = {
+      data = {
+        CLOUDFLARE_API_TOKEN   = "fake-cloudflare-token"
+        CLOUDFLARE_ACCOUNT_ID  = "0123456789abcdef0123456789abcdef"
+        SITE_PAGES_DEPLOY_HOOK = "https://example.invalid/fake-deploy-hook"
+        SITE_GITHUB_TOKEN      = "fake-github-pat"
+      }
+    }
+  }
+
+  assert {
+    condition = (
+      cloudflare_pages_project.site.deployment_configs.production.env_vars["GITHUB_TOKEN"].type == "secret_text" &&
+      cloudflare_pages_project.site.deployment_configs.production.env_vars["GITHUB_TOKEN"].value == "fake-github-pat"
+    )
+    error_message = "La production doit recevoir le PAT GitHub en secret."
+  }
+
+  assert {
+    condition     = try(length(cloudflare_pages_project.site.deployment_configs.preview.env_vars), 0) == 0
+    error_message = "Les previews ne doivent recevoir aucun jeton GitHub."
+  }
+}
+
 # Avec la clé d'API (SOPS) et la sortie de tofu/pangolin_config (liste et
 # jeton), les variables KARAKEEP_* existent en production seulement ; une clé
 # seule n'en crée aucune.

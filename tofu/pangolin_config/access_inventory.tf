@@ -89,6 +89,7 @@ locals {
     [for token in pangolin_resource_access_token.log_agents : tostring(token.id)],
     [tostring(pangolin_resource_access_token.rss_site_build.id)],
     [tostring(pangolin_resource_access_token.trek_site_build.id)],
+    [tostring(pangolin_resource_access_token.dawarich_site_build.id)],
     [for token in pangolin_resource_access_token.karakeep_site_build : tostring(token.id)],
   ))
 

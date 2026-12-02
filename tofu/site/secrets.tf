@@ -62,4 +62,15 @@ locals {
   # pas de variables, la page n'affiche que les liens du CMS (cloudflare.tf).
   karakeep_api_key    = try(data.sops_file.secrets.data["SITE_KARAKEEP_API_KEY"], null)
   karakeep_site_build = try(data.terraform_remote_state.pangolin_config.outputs.karakeep_site_build, null)
+
+  # Page /today/ du site, lue au build chez Dawarich (GET /api/v1/stats) : la
+  # clé d'API de Dawarich (SOPS), qui vaut le compte entier (Dawarich 1.24.0
+  # n'a pas de clé à portée réduite), et les en-têtes Pangolin de
+  # tofu/pangolin_config. L'une des deux absente = pas de variables DAWARICH_*.
+  dawarich_api_key      = try(data.sops_file.secrets.data["SITE_DAWARICH_API_KEY"], null)
+  dawarich_access_token = try(data.terraform_remote_state.pangolin_config.outputs.dawarich_site_build_access_token, null)
+
+  # Page /today/ : PAT GitHub fine-grained, dépôts publics en lecture seule,
+  # pour le graphique des commits par mois et les étoiles des projets.
+  github_token = try(data.sops_file.secrets.data["SITE_GITHUB_TOKEN"], null)
 }

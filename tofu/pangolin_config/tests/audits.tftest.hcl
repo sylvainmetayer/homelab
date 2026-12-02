@@ -238,6 +238,16 @@ override_resource {
 }
 
 override_resource {
+  target = pangolin_resource_rule.dawarich_site_stats
+  values = { id = 2018 }
+}
+
+override_resource {
+  target = pangolin_resource_access_token.dawarich_site_build
+  values = { id = "tok-dawarich-build", token = "jeton-dawarich-build" }
+}
+
+override_resource {
   target = pangolin_resource_rule.karakeep_site_links
   values = { id = 2017 }
 }

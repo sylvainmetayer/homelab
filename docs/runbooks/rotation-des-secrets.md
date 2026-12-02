@@ -927,6 +927,21 @@ recréée dans Karakeep, la nouvelle valeur se pose dans cette clé, puis `apply
 `tofu/pangolin_config` (la règle prend le nouveau chemin), de `tofu/site`, et un
 nouveau déploiement Pages.
 
+`SITE_DAWARICH_API_KEY` (fichier racine, `tofu/site` : secret Pages
+`DAWARICH_API_KEY` de production, lu par la page `/today/`) : nouvelle clé dans
+Dawarich (régénérée depuis le compte ; elle vaut le compte entier, historique de
+localisation compris), `sops set`, `apply` de `tofu/site`, puis un nouveau
+déploiement Pages. Le jeton d'accès Pangolin (`dawarich_site_build_access_token`)
+se renouvelle à part : `tofu apply
+-replace=pangolin_resource_access_token.dawarich_site_build` dans
+`tofu/pangolin_config`, puis `apply` de `tofu/site`.
+
+`SITE_GITHUB_TOKEN` (fichier racine, `tofu/site` : secret Pages `GITHUB_TOKEN`
+de production, lu par la page `/today/` et `src/_data/githubRepos.js`) : PAT
+GitHub fine-grained recréé à la main (dépôts publics, lecture seule), `sops
+set`, `apply` de `tofu/site`, puis un nouveau déploiement Pages, et révoquer
+l'ancien jeton.
+
 `SITE_SETLISTFM_API_KEY` (fichier racine, `tofu/site` : secret Pages
 `SETLISTFM_API_KEY` de production, lu par la page `/concerts/`) : nouvelle clé
 sur <https://www.setlist.fm/settings/api>, `sops set`, `apply` de `tofu/site`,
