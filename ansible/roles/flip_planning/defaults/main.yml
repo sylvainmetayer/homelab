@@ -166,8 +166,7 @@ flip_planning_session_encryption_key: ""
 # redone, so it is also kept in the vault.
 # Sensitive: passed by flip.yml (prod_planning_instance_secret_key; the public
 # demo has none: its demo mode refuses any change to a second factor, and its
-# webhooks are off);
-# never a flip_planning_* key in secrets/ansible.sops.yaml,
+# webhooks are off); never a flip_planning_* key in secrets/ansible.sops.yaml,
 # which would beat that override.
 flip_planning_instance_secret_key: ""
 # Failed logins from one client address before the form answers 429 to that
