@@ -168,7 +168,7 @@ consumer key va de la réponse de l'API à l'entrée standard de
 forme inattendue fait échouer la commande sans rien révoquer.
 
 **Règles du jeton de Tofu.** Elles sont dans `access_rules()` du script,
-relues en PR. Ce sont les routes que le provider `ovh` 2.24.0 appelle pour
+relues en PR. Ce sont les routes que le provider `ovh` 2.26.0 appelle pour
 les ressources des modules, lues dans son source :
 
 - `GET /auth/details`, appelée au démarrage du provider (`ovh/config.go`,
@@ -371,7 +371,11 @@ réelle :
   le provider appelle par exemple `…/region/<r>/storage/<b>?…` et
   `…/object?withVersions=true` sous la règle `…/region/*` ;
 - qu'un `*` couvre plusieurs segments de chemin (`/me/api/credential/*`
-  pour `…/<id>/application`, `…/region/*` pour les buckets).
+  pour `…/<id>/application`, `…/region/*` pour les buckets) ;
+- que `…/bucket/*/lifecycle` (joker au milieu du chemin, API v2) couvre
+  `GET` et `PUT` du cycle de vie (la destruction de la ressource passe
+  aussi par `PUT`, lu dans le source 2.26.0) : au premier `plan` après la
+  migration, un 403 se lit ici.
 
 Reste manuel : `OVH_APPLICATION_KEY` et `OVH_APPLICATION_SECRET`. L'API ne
 crée pas d'application (`/me/api/application` ne fait que `GET` et
