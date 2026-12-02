@@ -69,8 +69,4 @@ locals {
   # tofu/pangolin_config. L'une des deux absente = pas de variables DAWARICH_*.
   dawarich_api_key      = try(data.sops_file.secrets.data["SITE_DAWARICH_API_KEY"], null)
   dawarich_access_token = try(data.terraform_remote_state.pangolin_config.outputs.dawarich_site_build_access_token, null)
-
-  # Page /today/ : PAT GitHub fine-grained, dépôts publics en lecture seule,
-  # pour le graphique des commits par mois et les étoiles des projets.
-  github_token = try(data.sops_file.secrets.data["SITE_GITHUB_TOKEN"], null)
 }
