@@ -32,7 +32,7 @@ cycle de vie filtrée. Une policy toute neuve peut mettre quelques minutes à s'
 CLI, dans cet ordre. Le bucket n'est pas touché ; il reste sur `ovh_cloud_project_storage`, déprécié lui aussi et
 volontairement laissé de côté (Object Lock : une erreur de traduction le recréerait).
 
-1. Régénérer le jeton de Tofu, dont les règles couvrent maintenant `GET`/`PUT /publicCloud/project/<projet>/storage/object/bucket/<REGION>_<nom>/lifecycle` (la règle ne porte pas `/v2` : écrite ainsi, elle n'accorde rien)
+1. Régénérer le jeton de Tofu, dont les règles couvrent maintenant `GET`/`PUT /publicCloud/project/<projet>/storage/object/bucket/<REGION>_<nom>/lifecycle` (la règle ne porte pas `/v2` : écrite avec `/v2`, elle n'accorde rien)
    (`mise exec -- python3 -I .github/scripts/ovh_credentials.py renew`, puis la procédure
    « OVH » de [rotation-des-secrets.md](../../docs/runbooks/rotation-des-secrets.md)).
 2. Oublier l'ancienne ressource : sa destruction supprimerait les règles du bucket. Le bloc `removed` de `storage.tf`
