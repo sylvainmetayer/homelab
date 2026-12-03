@@ -1,9 +1,10 @@
 # openpost
 
-[OpenPost](https://github.com/getopenpost/openpost) (v7.45.0) sur
+[OpenPost](https://github.com/getopenpost/openpost) (v9.0.2) sur
 **https://posts.sylvain.cloud** : planification de publications sur les réseaux
 sociaux, pour le foyer. Hôte **flip**, `dc@openpost`, un seul conteneur
-`openpost` (binaire Go, SQLite et médias sous `./data`, réseau `newt`).
+`openpost` (binaire Go, PostgreSQL 17 embarqué depuis la v8 et médias sous
+`./data`, réseau `newt`).
 Derrière le SSO de Pangolin (rôle `openpost`, groupe Pocket ID du même nom),
 puis le login d'OpenPost.
 
@@ -52,7 +53,8 @@ e-mail vérifié exigé. Non documenté en amont : lu dans le code
 - **Ne pas passer le SSO en « obligatoire »** dans les réglages de
   l'organisation sans identité liée : tout l'espace de travail répond alors 403
   (vécu le 2026-11-11). Sortie : sur flip,
-  `docker exec openpost sqlite3 /data/db/openpost.db "update organization_sso_policies set mode = 'disabled'"`.
+  la requête `update organization_sso_policies set mode = 'disabled'` par le
+  `psql` de « Base de données » plus bas.
   `OPENPOST_SSO_BREAK_GLASS_EMAILS` (non posé) exempte des comptes de cette
   obligation.
 - Les fournisseurs créés à la main dans l'organisation (SSO d'organisation)
@@ -66,7 +68,7 @@ si Pocket ID est en panne, avec « mot de passe oublié » par mail.
 Instagram, Threads, Facebook et TikTok téléchargent le média depuis leurs
 serveurs : Pangolin ouvre `/media/*` sans SSO et depuis tout pays
 (`tofu/pangolin_config/website_openpost.tf`), comme le demande la doc amont.
-OpenPost garde la porte derrière (`handlers/media_serving.go`, v7.45.0) : un média
+OpenPost garde la porte derrière (`handlers/media_serving.go`, v9.0.2) : un média
 (`/media/<uuid>`) ne sort qu'avec une session qui a accès à l'espace de
 travail, ou par un lien signé à durée limitée (`sig`, `exp`), celui qu'il
 remet aux réseaux. Sans l'un ni l'autre : 401. Relu à chaque montée de
@@ -184,14 +186,45 @@ Compte Infomaniak partagé (`pangolin_smtp_*`, `OPENPOST_SMTP_*` du `.env`) :
 mot de passe oublié, invitations, notifications. Changer `pangolin_smtp_pass` :
 relancer aussi `flip.yml --tags openpost`.
 
+## Base de données
+
+Depuis la v8, OpenPost ne tourne plus que sur PostgreSQL : l'image lance son
+propre PostgreSQL 17 (`./data/postgres`, processus fils d'OpenPost,
+`bundledpg.go`), qui n'écoute que sur un socket Unix du conteneur
+(`/tmp/openpost-pg-*`). Rôle et base `openpost`, mot de passe généré dans
+`./data/postgres/openpost-password`. Une requête à la main, sur flip :
+
+    docker exec -it openpost sh -c 'PGPASSWORD="$(cat /data/postgres/openpost-password)" psql -h "$(echo /tmp/openpost-pg-*)" -U openpost openpost'
+
+Passage de la v7 (SQLite) à la v9 le 2026-12-03 : au premier démarrage,
+OpenPost a importé `data/db/openpost.db` dans PostgreSQL, en a gardé une copie
+(`openpost.db.pre-v8-backup`) et l'a renommé `openpost.db.migrated-to-postgres`.
+Ces deux fichiers sont le retour arrière vers la v7.45.0 (guide amont
+« Upgrade to v8 », « Roll back » : ce qui a été créé depuis n'y est pas, et la
+v7 republie les posts échus entre-temps) ; à supprimer une fois la v9 éprouvée.
+
 ## Sauvegarde
 
-Borg `openpost` (sous-compte Storage Box de flip) : `data` (médias), la copie
-SQLite d'`openpost.db`, `compose.yaml` et `.env`. Le `.env` porte
-`OPENPOST_ENCRYPTION_KEY` (dérivée d'`app_secrets_seed`) : sans elle, les
-identifiants des réseaux enregistrés dans la base ne se relisent pas.
+Borg `openpost` (sous-compte Storage Box de flip) : `data` (médias),
+`compose.yaml` et `.env`. La base passe par un `pg_dump` lancé avant borg dans
+le conteneur (`openpost_backup_dump_command`, format custom), écrit dans
+`data/backup/openpost.dump` ; le dossier vivant `data/postgres` est exclu. Le
+`.env` porte `OPENPOST_ENCRYPTION_KEY` (dérivée d'`app_secrets_seed`) : sans
+elle, les identifiants des réseaux enregistrés dans la base ne se relisent pas.
+
+Restaurer : remettre `data/` (sans `postgres/`) et le `.env`, démarrer
+OpenPost (il crée un PostgreSQL vide et son schéma), puis rejouer le dump et
+redémarrer :
+
+    docker exec openpost sh -c 'PGPASSWORD="$(cat /data/postgres/openpost-password)" pg_restore -h "$(echo /tmp/openpost-pg-*)" -U openpost -d openpost --clean --if-exists /data/backup/openpost.dump'
+    systemctl --user restart dc@openpost
+
+Pas encore rejoué en vrai. Le test de restauration de la CI ne vérifie que la
+présence du dump dans l'archive (`apps.json`, `expected_path`), plus le contenu
+des tables comme du temps de SQLite.
 
 ## Mémoire
 
-Plafond de 768 Mio, **non mesuré** (à recaler sur `mem_report`). ffmpeg tourne
-dans le conteneur pour les vidéos.
+Plafond de 1280 Mio, **non mesuré** (à recaler sur `mem_report`) : 768 Mio
+avant la v8, relevé pour le PostgreSQL embarqué. ffmpeg tourne dans le
+conteneur pour les vidéos.

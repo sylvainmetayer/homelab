@@ -109,9 +109,10 @@ Hetzner est le seul accès hors réseau.
      `pg_restore` ; `compose.yaml` est déjà reposé par
      l'étape 4, ne pas les recopier de l'archive ;
    - redémarrer l'appli, puis vérifier avec les animateurs et le planning réels.
-   - **OpenPost** : remettre `data/` et la copie SQLite d'`openpost.db`
-     (`data/db/`), avec le `.env` de l'archive si `app_secrets_seed` a changé
-     (`ansible/roles/openpost/README.md`, « Sauvegarde »). Base vide (restauration
+   - **OpenPost** : remettre `data/`, avec le `.env` de l'archive si
+     `app_secrets_seed` a changé, puis rejouer `data/backup/openpost.dump`
+     dans le PostgreSQL embarqué (`ansible/roles/openpost/README.md`,
+     « Sauvegarde »). Base vide (restauration
      pas encore rejouée) : le premier compte créé devient administrateur,
      restaurer avant de laisser le foyer s'y connecter.
 
