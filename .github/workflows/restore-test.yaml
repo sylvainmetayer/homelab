@@ -86,11 +86,14 @@ jobs:
             || { echo "::error::paused doit être un booléen"; exit 1; }
           jq -e 'all(.[]; .databases | type == "array" and all(IN("postgresql", "mysql", "sqlite")))' .github/restore-test/apps.json \
             || { echo "::error::databases doit être une liste parmi postgresql, mysql, sqlite"; exit 1; }
-          jq -e 'all(.[]; (.databases | length > 0) == ((.expected_tables // {}) | length > 0)
+          jq -e 'all(.[]; ((.databases | length > 0) or (.dump_file != null)) == ((.expected_tables // {}) | length > 0)
                  and ((.expected_tables // {}) | type == "object"
                       and all(.[]; type == "array" and length > 0 and all(type == "string" and length > 0))))' .github/restore-test/apps.json \
             || { echo "::error::expected_tables doit donner, pour chaque app qui a une base, { base : [tables] }"; exit 1; }
-          for role in $(jq -r '.[].role' .github/restore-test/apps.json); do
+          jq -e 'all(.[]; .dump_file == null or (.dump_file | type == "object"
+                 and all(.path, .name, .image_role; type == "string" and length > 0)))' .github/restore-test/apps.json \
+            || { echo "::error::dump_file doit donner { path, name, image_role }"; exit 1; }
+          for role in $(jq -r '.[] | .role, (.dump_file.image_role // empty)' .github/restore-test/apps.json); do
             test -d "ansible/roles/$role" || { echo "::error::rôle $role absent"; exit 1; }
           done
 

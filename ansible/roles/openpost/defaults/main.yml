@@ -62,9 +62,10 @@ openpost_backup_healthcheck_url: ""
 # Dump de la base avant borg, dans ./data/backup (format custom, pour
 # pg_restore). Le socket est dans /tmp/openpost-pg-<uid>-<empreinte de
 # /data/postgres> (bundledpg.go, socketDirectory) : un seul dans le conteneur.
-# pg_restore -l relit le dump avant qu'il ne remplace le précédent : le test
-# de restauration de la CI ne le rejoue pas. Socket et fichier du mot de passe
-# sont des détails de l'image, à relire si le hook casse après une montée.
+# pg_restore -l relit le dump avant qu'il ne remplace le précédent ; le test de
+# restauration de la CI le rejoue ensuite (apps.json, dump_file). Socket et
+# fichier du mot de passe sont des détails de l'image, à relire si le hook
+# casse après une montée.
 # Le mot de passe est lu dans le fichier que l'image génère : rien d'écrit ici.
 openpost_backup_dump_password_env: 'PGPASSWORD="$(cat /data/postgres/openpost-password)"' # NOSONAR
 openpost_backup_dump_command: >-
