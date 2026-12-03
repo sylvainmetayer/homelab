@@ -126,5 +126,5 @@
           - >-
             openpost_borgmatic.commands | selectattr('before', 'defined')
             | selectattr('before', 'equalto', 'action') | map(attribute='run') | flatten
-            | select('search', 'docker exec openpost .*pg_dump .*/data/backup/openpost.dump') | list | length == 1
-        fail_msg: "Configuration borgmatic d'openpost inattendue : {{ openpost_borgmatic.source_directories }}"
+            | select('search', 'docker exec openpost .*pg_dump .* -Fc .*pg_restore -l .*mv .*/data/backup/openpost\\.dump') | list | length == 1
+        fail_msg: "Configuration borgmatic d'openpost inattendue : {{ openpost_borgmatic.source_directories }} {{ openpost_borgmatic.commands }}"
