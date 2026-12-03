@@ -45,7 +45,7 @@ services:
     cpu_shares: 512
     mem_limit: 1g
     # Upstream ne publie que release/latest pour cette image, pas de tag versionné.
-    image: ghcr.io/karakeep-app/karakeep-chrome:release@sha256:00fb4fa9c37aa74c58e74d0bdd16c4e3b81dddb5f264917c879f9579c3b3ad95
+    image: ghcr.io/karakeep-app/karakeep-chrome:release@sha256:c3c6c4c0ec25cc0a843bbf3bc92f51f6c4ba0bbf2bbcbef97854fc83cf88196d
     container_name: karakeep-chrome
     # Déjà l'utilisateur de l'image, répété ici (automerge Renovate) : cap_drop
     # en dépend, et une image repassée en root planterait sans moniteur pour le dire.
