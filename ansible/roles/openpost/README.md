@@ -219,9 +219,10 @@ redémarrer :
     docker exec openpost sh -c 'PGPASSWORD="$(cat /data/postgres/openpost-password)" pg_restore -h "$(echo /tmp/openpost-pg-*)" -U openpost -d openpost --clean --if-exists /data/backup/openpost.dump'
     systemctl --user restart dc@openpost
 
-Pas encore rejoué en vrai. Le test de restauration de la CI ne vérifie que la
-présence du dump dans l'archive (`apps.json`, `expected_path`), plus le contenu
-des tables comme du temps de SQLite.
+Pas encore rejoué en vrai sur l'app. Le test de restauration de la CI rejoue le
+dump (`apps.json`, `dump_file`) par `pg_restore` dans un PostgreSQL 17 jetable
+et exige `users` et `schema_versions` non vides ; il ne prouve pas qu'OpenPost
+redémarre dessus.
 
 ## Mémoire
 
