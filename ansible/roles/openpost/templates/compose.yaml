@@ -8,7 +8,7 @@ services:
     mem_limit: 768m
     # Digest : l'image amont n'est ni signée ni attestée, un tag republié ne
     # doit pas passer.
-    image: ghcr.io/getopenpost/openpost:v7.42.5@sha256:f6c92cbe6a1795049ad81c7b9a646b4e163145bbc46e35e55e539b1ede16c0d6
+    image: ghcr.io/getopenpost/openpost:v7.45.0@sha256:55a1050e2e7b70505d79f8432988e4adf3e12dab37bb2a01d087fd240dc22a38
     container_name: openpost
     # Déjà l'utilisateur de l'image (uid 1000), répété ici : cap_drop en dépend.
     user: "1000:1000"
