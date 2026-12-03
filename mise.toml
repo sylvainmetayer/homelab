@@ -10,7 +10,7 @@ python = "3.14.10"
 'aqua:hadolint/hadolint' = '2.15.1'
 'aqua:gitleaks/gitleaks' = '8.30.1'
 # Lu par actionlint pour les scripts run: des workflows, comme sur le runner.
-'aqua:koalaman/shellcheck' = '0.11.0'
+'aqua:koalaman/shellcheck' = '0.12.0'
 # `mise run ssh-audit` ; même version que l'image Molecule (_shared/Dockerfile).
 'pipx:ssh-audit' = '3.9.0'
 
