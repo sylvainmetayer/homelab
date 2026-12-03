@@ -28,10 +28,10 @@ class MermaidError(Exception):
 
 
 MERMAID_VERSION = "12.4.1"
-MERMAID_SHA256 = "c0891e4c0413d0710ad193b431d8cbbe9d031636e51c467d11daa4721ba22094"
+MERMAID_SHA256 = "9b5293fd4b93ee841010d1089147c585d2a29a7f9605070d2a0d8d3c32f90820"
 # La version dont MERMAID_SHA256 est l'empreinte : Renovate ne touche que
 # MERMAID_VERSION, l'écart dit que le sha256 reste à recalculer.
-MERMAID_SHA256_OF = "12.4.0"
+MERMAID_SHA256_OF = "12.4.1"
 MERMAID_URL = f"https://cdn.jsdelivr.net/npm/mermaid@{MERMAID_VERSION}/dist/mermaid.min.js"
 # Chemin dans le site.
 SITE_PATH = "javascripts/mermaid.min.js"
