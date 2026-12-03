@@ -9,7 +9,7 @@ là-bas à la main (`ansible/roles/immich_ml/README.md`).
 ## Immich Kiosk (`kiosk.sylvain.cloud`)
 
 Cadre photo plein écran de [damongolding/immich-kiosk](https://github.com/damongolding/immich-kiosk),
-image `ghcr.io/damongolding/immich-kiosk:0.47.1` (binaire Go, distroless,
+image `ghcr.io/damongolding/immich-kiosk:0.48.1` (binaire Go, distroless,
 utilisateur `nonroot`). Dans ce rôle et pas dans un rôle à part : comme Swipe,
 il appelle `immich-server` par le réseau `immich` du projet compose, et
 Immich reste sur le Pi ([ADR 0020](../../../docs/adr/0020-garder-le-raspberry-pi-pour-immich.md)).
