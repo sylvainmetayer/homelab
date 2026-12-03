@@ -168,6 +168,37 @@ class RestoreEngines(unittest.TestCase):
         self.assertNotIn("oc_a", self.shown(printed))
 
 
+class RestoreDumpFile(unittest.TestCase):
+    """The "dump_file" of an entry: a custom-format file of the archive, replayed like a dump."""
+    ENTRY = {"host": "flip", "repo": "openpost", "role": "openpost", "databases": [],
+             "dump_file": {"path": "opt/apps/openpost/data/backup/openpost.dump", "name": "openpost",
+                           "image_role": "mediamanager"},
+             "expected_tables": {"openpost": ["users"]}}
+
+    def run_restore(self, files):
+        listing = "".join(f"- {size} {path}\0" for size, path in files)
+        archive = {"name": "a", "time": "2999-01-01T00:00:00"}
+        with tempfile.TemporaryDirectory() as tmp, \
+                mock.patch.dict("os.environ", {"BORG_REPO_BASE": "ssh://x"}), \
+                mock.patch.object(rt, "latest_archive", return_value=archive), \
+                mock.patch.object(rt, "borg", return_value=subprocess.CompletedProcess([], 0, listing, "")) as borg, \
+                mock.patch.object(rt, "role_image", return_value="postgres:17") as image, \
+                mock.patch.object(rt, "restore_postgresql", return_value={"users": True}) as replay, \
+                mock.patch("builtins.print"):
+            return rt.restore(self.ENTRY, pathlib.Path(tmp)), borg, image, replay
+
+    def test_dump_replayed_in_the_image_of_the_named_role(self):
+        report, borg, image, replay = self.run_restore([(9, "opt/apps/openpost/data/backup/openpost.dump")])
+        image.assert_called_once_with("mediamanager", "postgresql")
+        self.assertEqual(replay.call_args.args[:2], ("postgres:17", "openpost"))
+        self.assertIn("postgresql openpost : 1 tables, 1 non vides", report)
+        self.assertIn("opt/apps/openpost/data/backup/openpost.dump", borg.call_args.args)
+
+    def test_dump_missing_from_the_archive_fails(self):
+        with self.assertRaisesRegex(rt.RestoreError, "dump_file absent"):
+            self.run_restore([(9, "opt/apps/openpost/data/backup/other.txt")])
+
+
 class CheckExpectedPath(unittest.TestCase):
     FILES = [(10, "opt/apps/immich/compose.yaml"), (5, "opt/apps/immich/library/upload/a.jpg")]
 
@@ -201,7 +232,7 @@ class Manifest(unittest.TestCase):
         for app, entry in MANIFEST.items():
             with self.subTest(app=app):
                 expected = entry.get("expected_tables")
-                self.assertEqual(bool(expected), bool(entry["databases"]))
+                self.assertEqual(bool(expected), bool(entry["databases"] or entry.get("dump_file")))
                 for key, tables in (expected or {}).items():
                     self.assertTrue(key)
                     # A list: a bare string would pass, its characters being strings.

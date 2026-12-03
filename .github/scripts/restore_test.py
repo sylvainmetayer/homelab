@@ -22,6 +22,8 @@ Steps, on the latest archive:
   3. replay every PostgreSQL / MySQL dump in a throwaway container of the
      role's database image;
   4. run PRAGMA integrity_check on every SQLite copy;
+  4b. replay the "dump_file" of the entry, a pg_dump custom-format file that
+     a hook wrote into the data folder (OpenPost), the same way as 3;
   5. check the content of each database of steps 3 and 4: every table of the
      entry's expected_tables exists and holds a row, and some table holds one
      (unless the database is listed in the entry's allow_empty_databases). A
@@ -356,14 +358,18 @@ def restore(entry, workdir):
     dumps = [(m.group(1), m.group(2), path) for _, path in files if (m := DUMP_RE.search(path))]
     sqlite = [path for _, path in files if path.startswith(SQLITE_STAGING + entry["repo"] + "/")]
     check_databases(entry, dumps, sqlite)
-    check_expected_present(entry, [name for _, name, _ in dumps] + [pathlib.PurePosixPath(path).name for path in sqlite])
+    dump_file = entry.get("dump_file")
+    if dump_file and not any(path == dump_file["path"] for _, path in files):
+        raise RestoreError("dump_file absent de l'archive (le hook de sauvegarde n'a plus rien écrit)")
+    check_expected_present(entry, [name for _, name, _ in dumps] + [pathlib.PurePosixPath(path).name for path in sqlite]
+                           + ([dump_file["name"]] if dump_file else []))
     check_expected_path(entry, files)
     candidates = [path for size, path in files
                   if 0 < size <= SAMPLE_MAX_BYTES and not DUMP_RE.search(path)
-                  and not path.startswith(SQLITE_STAGING)]
+                  and not path.startswith(SQLITE_STAGING) and not (dump_file and path == dump_file["path"])]
     # Random, not the head of the listing: every run reads other chunks.
     sample = secrets.SystemRandom().sample(candidates, min(SAMPLE_FILES, len(candidates)))
-    if not sample and not dumps and not sqlite:
+    if not sample and not dumps and not sqlite and not dump_file:
         raise RestoreError(f"{archive} ne contient aucun fichier")
 
     if sample:
@@ -373,6 +379,16 @@ def restore(entry, workdir):
 
     if dumps or sqlite:
         borg("extract", location, *[path for _, _, path in dumps], *sqlite, cwd=workdir, quiet=True)
+
+    if dump_file:
+        name = dump_file["name"]
+        if not SAFE_NAME.fullmatch(name):
+            raise RestoreError(f"nom de base inattendu : {name!r}")
+        borg("extract", location, dump_file["path"], cwd=workdir, quiet=True)
+        # The image comes from another role's compose.yaml, which Renovate follows.
+        image = role_image(dump_file["image_role"], "postgresql")
+        report.append(check_content(entry, name, f"postgresql {name}",
+                                    restore_postgresql(image, name, workdir / dump_file["path"])))
 
     for engine, name, path in dumps:
         if not SAFE_NAME.fullmatch(name):

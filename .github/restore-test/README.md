@@ -116,6 +116,15 @@ passée à `true`, elle le redevient.
   n'a plus les données alors que le dump et `compose.yaml` passent. Posé là où
   le dossier de données porte des fichiers autres que la base SQLite (dont la
   copie vivante est exclue) ;
+- `dump_file` (facultatif, `{path, name, image_role}`) : un dump `pg_dump -Fc`
+  que l'app écrit elle-même dans son dossier de données avant borg (hook
+  `before`, OpenPost), donc archivé comme simple fichier et non vu par
+  `postgresql_databases`. `path` : chemin dans l'archive ; `name` : nom de la
+  base (clé d'`expected_tables`) ; `image_role` : rôle dont le `compose.yaml`
+  donne l'image PostgreSQL (celle de `mediamanager`, suivie par Renovate :
+  OpenPost embarque un PostgreSQL 17). Le fichier est rejoué par `pg_restore`
+  dans un conteneur jetable, comme un dump borgmatic, et `expected_tables` est
+  exigé comme pour une base ;
 - `allow_empty_databases` (facultatif, liste de bases, mêmes noms) : une base
   listée peut n'avoir aucune table ou aucune ligne sans faire échouer l'app ;
   ses `expected_tables` éventuelles restent exigées, et les autres bases de
