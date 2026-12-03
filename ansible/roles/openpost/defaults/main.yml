@@ -65,9 +65,11 @@ openpost_backup_healthcheck_url: ""
 # pg_restore -l relit le dump avant qu'il ne remplace le précédent : le test
 # de restauration de la CI ne le rejoue pas. Socket et fichier du mot de passe
 # sont des détails de l'image, à relire si le hook casse après une montée.
+# Le mot de passe est lu dans le fichier que l'image génère : rien d'écrit ici.
+openpost_backup_dump_password_env: 'PGPASSWORD="$(cat /data/postgres/openpost-password)"' # NOSONAR
 openpost_backup_dump_command: >-
   docker exec openpost sh -c 'umask 077 && mkdir -p /data/backup
-  && PGPASSWORD="$(cat /data/postgres/openpost-password)"
+  && {{ openpost_backup_dump_password_env }}
   pg_dump -h "$(echo /tmp/openpost-pg-*)" -U openpost -Fc
   -f /data/backup/openpost.dump.tmp openpost
   && pg_restore -l /data/backup/openpost.dump.tmp > /dev/null
