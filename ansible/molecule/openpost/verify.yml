@@ -120,4 +120,11 @@
         that:
           - "'/opt/apps/openpost/data' in openpost_borgmatic.source_directories"
           - "'/opt/apps/openpost/.env' in openpost_borgmatic.source_directories"
+          # PostgreSQL embarqué (v8) : dump par le pg_dump du conteneur avant
+          # borg, jamais le dossier vivant.
+          - "'/opt/apps/openpost/data/postgres' in openpost_borgmatic.exclude_patterns"
+          - >-
+            openpost_borgmatic.commands | selectattr('before', 'defined')
+            | selectattr('before', 'equalto', 'action') | map(attribute='run') | flatten
+            | select('search', 'docker exec openpost .*pg_dump .*/data/backup/openpost.dump') | list | length == 1
         fail_msg: "Configuration borgmatic d'openpost inattendue : {{ openpost_borgmatic.source_directories }}"

@@ -60,9 +60,15 @@
       - "{{ openpost_base_path }}/data"
       - "{{ openpost_base_path }}/compose.yaml"
       - "{{ openpost_base_path }}/.env"
-    # openpost.db, en WAL (database.go).
-    borgmatic_app_sqlite_databases:
-      - "{{ openpost_base_path }}/data/db/*.db"
+    # PostgreSQL embarqué (v8) : jamais son dossier vivant. Il n'écoute que sur
+    # un socket Unix du conteneur, mot de passe dans un fichier de ./data :
+    # hors de portée de borgmatic_app_postgresql_databases, d'où ce dump par
+    # le pg_dump de l'image, que borg archive avec ./data. Un échec arrête la
+    # sauvegarde.
+    borgmatic_app_exclude_patterns:
+      - "{{ openpost_base_path }}/data/postgres"
+    borgmatic_app_before_commands:
+      - "{{ openpost_backup_dump_command }}"
 
 - name: Remove the borgmatic configuration of the paused openpost
   when: not openpost_enabled | bool

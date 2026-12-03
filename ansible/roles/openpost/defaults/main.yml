@@ -59,3 +59,12 @@ openpost_backup_enabled: true
 openpost_backup_borgmatic_target: "{{ backup_storage_box_url }}/openpost"
 openpost_backup_encryption_passphrase: "{{ backup_passphrase }}"
 openpost_backup_healthcheck_url: ""
+# Dump de la base avant borg, dans ./data/backup (format custom, pour
+# pg_restore). Le socket est dans /tmp/openpost-pg-<uid>-<empreinte de
+# /data/postgres> (bundledpg.go, socketDirectory) : un seul dans le conteneur.
+openpost_backup_dump_command: >-
+  docker exec openpost sh -c 'umask 077 && mkdir -p /data/backup
+  && PGPASSWORD="$(cat /data/postgres/openpost-password)"
+  pg_dump -h "$(echo /tmp/openpost-pg-*)" -U openpost -Fc
+  -f /data/backup/openpost.dump.tmp openpost
+  && mv /data/backup/openpost.dump.tmp /data/backup/openpost.dump'
