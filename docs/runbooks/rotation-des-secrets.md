@@ -907,7 +907,7 @@ Pangolin (`rss_site_build_access_token`) se renouvelle à part : `tofu apply
 
 `SITE_TREK_API_KEY` (fichier racine, `tofu/site` : secret Pages
 `TREK_API_KEY` de production, lu par la page `/voyages/`) : nouvelle clé dans
-TREK (Settings > Integrations > API Keys, portée « stats » seule), `sops set`,
+TREK (Settings > Integrations > API Keys, portées « stats », « trips » et « places »), `sops set`,
 `apply` de `tofu/site`, puis un nouveau déploiement Pages. Le jeton d'accès
 Pangolin (`trek_site_build_access_token`) se renouvelle à part : `tofu apply
 -replace=pangolin_resource_access_token.trek_site_build` dans
