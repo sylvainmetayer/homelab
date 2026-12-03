@@ -93,17 +93,3 @@ variable "pangolin_config_state_passphrase" {
   sensitive   = true
 }
 
-# Page /pays/ du site : les pays visités, relus par Sylvain avant publication.
-# Dawarich les calcule à partir des points GPS et compte aussi un pays
-# seulement traversé (train, autoroute, escale) : d'où une liste tenue ici à la
-# main, dans une PR, plutôt qu'un appel à Dawarich au build. Aucune clé
-# Dawarich ne quitte donc le homelab. Mise à jour : README, « Pays visités ».
-variable "visited_countries" {
-  description = "Pays visités, noms en anglais tels que Dawarich les renvoie (champ name de GET /api/v1/countries/visited) ; vide = pas de page /pays/."
-  type        = list(string)
-  default     = []
-  validation {
-    condition     = length(var.visited_countries) == length(distinct([for name in var.visited_countries : lower(name)])) && alltrue([for name in var.visited_countries : trimspace(name) == name && name != ""])
-    error_message = "Chaque pays une seule fois (casse ignorée), sans nom vide ni espace autour."
-  }
-}

@@ -100,6 +100,17 @@ resource "pangolin_resource_rule" "dawarich_site_stats" {
   enabled     = true
 }
 
+# The /pays/ page of the same site: the visited countries, same token and key.
+# Exact path; the start_at/end_at query string is not part of Pangolin's match.
+resource "pangolin_resource_rule" "dawarich_site_countries" {
+  resource_id = pangolin_resource.website["dawarich"].id
+  action      = "PASS"
+  match       = "PATH"
+  value       = "/api/v1/countries/visited"
+  priority    = 3
+  enabled     = true
+}
+
 resource "pangolin_resource_access_token" "dawarich_site_build" {
   resource_id = pangolin_resource.website["dawarich"].id
   title       = "${pangolin_resource.website["dawarich"].name} site build"

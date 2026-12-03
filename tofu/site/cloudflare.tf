@@ -96,10 +96,6 @@ locals {
       DAWARICH_ACCESS_TOKEN_ID = { type = "secret_text", value = local.dawarich_access_token["P-Access-Token-Id"] }
       DAWARICH_ACCESS_TOKEN    = { type = "secret_text", value = local.dawarich_access_token["P-Access-Token"] }
     },
-    # Page /pays/ : pays visités, liste publique tenue dans variables.tf.
-    length(var.visited_countries) == 0 ? {} : {
-      VISITED_COUNTRIES = { type = "plain_text", value = jsonencode(var.visited_countries) }
-    },
   )
 }
 
