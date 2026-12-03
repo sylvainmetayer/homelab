@@ -233,6 +233,16 @@ override_resource {
 }
 
 override_resource {
+  target = pangolin_resource_rule.trek_site_trips
+  values = { id = 2019 }
+}
+
+override_resource {
+  target = pangolin_resource_rule.trek_site_trip
+  values = { id = 2020 }
+}
+
+override_resource {
   target = pangolin_resource_access_token.trek_site_build
   values = { id = "tok-trek-build", token = "jeton-trek-build" }
 }

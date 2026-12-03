@@ -207,14 +207,44 @@ output "uptime_backup_trek_url" {
 # The trip statistics of the /voyages/ page of sylvain.dev, fetched by its
 # build on Cloudflare, which is not in FR or DE: a PASS on this one route skips
 # the country rules but keeps Pangolin's authentication, here the token below.
-# TREK then wants its own API key, created with the `stats` scope alone
-# (Settings > Integrations > API Keys, SOPS `SITE_TREK_API_KEY`). Exact path, no
-# wildcard: nothing else of the API is reached around the country rules.
+# TREK then wants its own API key, created with the `stats`, `trips` and
+# `places` scopes (Settings > Integrations > API Keys, SOPS
+# `SITE_TREK_API_KEY`). Exact path, no wildcard: nothing else of the API is
+# reached around the country rules but the two trip routes below.
 resource "pangolin_resource_rule" "trek_site_stats" {
   resource_id = pangolin_resource.website["trek"].id
   action      = "PASS"
   match       = "PATH"
   value       = "/api/v1/stats"
+  priority    = 3
+  enabled     = true
+}
+
+# The trip timeline of the same page: the list of trips, then each trip with
+# its places (`?include=places`; Pangolin matches the path alone, the query
+# string is not part of it). The key then also needs the `trips` and `places`
+# scopes. `/api/v1/trips/**` is a one-segment glob: a bare `*` segment would
+# match zero or more segments (server/lib/pathMatch.ts) and open every route
+# under a trip, while a segment that merely contains `*` matches exactly one,
+# here the trip id (`?` is refused by Pangolin's pattern validator).
+# Pangolin does not filter the HTTP method, but TREK 5.2.1's /api/v1 has only
+# GET routes (public-api.controller.ts: `trips`, `trips/:id`, `bucket-list`;
+# writes are left out on purpose): re-read that controller at a TREK bump, a
+# new one-segment route under /api/v1/trips opens with this rule.
+resource "pangolin_resource_rule" "trek_site_trips" {
+  resource_id = pangolin_resource.website["trek"].id
+  action      = "PASS"
+  match       = "PATH"
+  value       = "/api/v1/trips"
+  priority    = 3
+  enabled     = true
+}
+
+resource "pangolin_resource_rule" "trek_site_trip" {
+  resource_id = pangolin_resource.website["trek"].id
+  action      = "PASS"
+  match       = "PATH"
+  value       = "/api/v1/trips/**"
   priority    = 3
   enabled     = true
 }

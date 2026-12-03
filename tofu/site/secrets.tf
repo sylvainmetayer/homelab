@@ -47,9 +47,10 @@ locals {
   freshrss_opml_url     = try(data.sops_file.secrets.data["SITE_FRESHRSS_OPML_URL"], null)
   freshrss_access_token = try(data.terraform_remote_state.pangolin_config.outputs.rss_site_build_access_token, null)
 
-  # Page /voyages/ du site, lue au build chez TREK (GET /api/v1/stats) : la clé
-  # d'API de TREK (SOPS), créée avec la seule portée « stats », et les en-têtes
-  # Pangolin de tofu/pangolin_config. L'une des deux absente = pas de
+  # Page /voyages/ du site, lue au build chez TREK (GET /api/v1/stats et
+  # /api/v1/trips) : la clé d'API de TREK (SOPS), créée avec les portées
+  # « stats », « trips » et « places », et les en-têtes Pangolin de
+  # tofu/pangolin_config. L'une des deux absente = pas de
   # variables, la page n'est pas publiée (cloudflare.tf).
   trek_api_key      = try(data.sops_file.secrets.data["SITE_TREK_API_KEY"], null)
   trek_access_token = try(data.terraform_remote_state.pangolin_config.outputs.trek_site_build_access_token, null)
