@@ -253,6 +253,11 @@ override_resource {
 }
 
 override_resource {
+  target = pangolin_resource_rule.dawarich_site_countries
+  values = { id = 2021 }
+}
+
+override_resource {
   target = pangolin_resource_access_token.dawarich_site_build
   values = { id = "tok-dawarich-build", token = "jeton-dawarich-build" }
 }
