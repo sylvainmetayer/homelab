@@ -8,6 +8,8 @@ services:
     # de 128 Mo, bundledpg.go) et ffmpeg quand il traite une vidéo. 768m avant
     # la v8, sans PostgreSQL. À recaler sur memory.peak (mem_report).
     mem_limit: 1280m
+    # Le conteneur porte sa base : son cache de pages est protégé.
+    mem_reservation: 384m
     # Digest : l'image amont n'est ni signée ni attestée, un tag republié ne
     # doit pas passer.
     image: ghcr.io/getopenpost/openpost:v9.0.2@sha256:f80704d7664049a97916399a4eb2065bef64e62cc6f8f2fc8d60e9de23bb4b84
