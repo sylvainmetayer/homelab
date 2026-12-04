@@ -674,11 +674,6 @@ override_resource {
 }
 
 override_resource {
-  target = pangolin_resource.website["neonova_aide"]
-  values = { id = 99 }
-}
-
-override_resource {
   target = pangolin_resource.website["neonova_apercu"]
   values = { id = 100 }
 }
@@ -4058,7 +4053,8 @@ run "org_domains_are_the_imported_wildcards" {
 
 # Redirections de domaine (redirects.tf), autrefois dans le Traefik du rôle
 # pangolin : sylvain.dev en permanente avec son chemin, le mémoire en
-# temporaire vers le PDF quel que soit le chemin.
+# temporaire vers le PDF quel que soit le chemin, l'ancien site d'aide de
+# Neonova en temporaire vers /fiches/ du site d'outils.
 run "domain_redirects_keep_their_behaviour" {
   command = plan
 
@@ -4071,11 +4067,18 @@ run "domain_redirects_keep_their_behaviour" {
       && !pangolin_redirect.domain["memoire_epsi"].permanent
       && pangolin_redirect.domain["memoire_epsi"].rewrite_path_type == "exact"
       && endswith(pangolin_redirect.domain["memoire_epsi"].rewrite_path, ".pdf")
+      && pangolin_redirect.domain["neonova_aide"].subdomain == "aide-neonova"
+      && pangolin_redirect.domain["neonova_aide"].destination_host == "https://outils-neonova.sylvain.dev"
+      && !pangolin_redirect.domain["neonova_aide"].permanent
+      && pangolin_redirect.domain["neonova_aide"].path_match_type == "prefix"
+      && pangolin_redirect.domain["neonova_aide"].match_path == "/"
+      && pangolin_redirect.domain["neonova_aide"].rewrite_path_type == "prefix"
+      && pangolin_redirect.domain["neonova_aide"].rewrite_path == "/fiches/"
       && pangolin_domain.memoire_epsi.base_domain == "memoire.epsi.sylvainmetayer.fr"
       && pangolin_domain.memoire_epsi.type == "wildcard"
       && alltrue([for r in pangolin_redirect.domain : r.enabled && r.ssl])
     )
-    error_message = "Redirections de domaine : sylvain.dev en 301 vers www avec le chemin, le mémoire en 302 vers son PDF, toutes actives en HTTPS."
+    error_message = "Redirections de domaine : sylvain.dev en 301 vers www avec le chemin, le mémoire en 302 vers son PDF, aide-neonova en 302 vers /fiches/ des outils (/x devient /fiches/x), toutes actives en HTTPS."
   }
 }
 

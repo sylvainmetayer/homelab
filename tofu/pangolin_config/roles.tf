@@ -7,7 +7,6 @@ locals {
   apps = [
     "immich",
     "neonova",
-    "neonova-aide",
     "neonova-apercu",
     "neonova-outils",
     "vitrine-asso",
