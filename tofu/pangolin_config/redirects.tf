@@ -29,6 +29,8 @@ locals {
     sylvain_dev_apex = {
       name              = "sylvain.dev vers www"
       domain_id         = local.domain_ids["sylvain.dev"]
+      subdomain         = null
+      match_path        = null
       destination_host  = "https://www.sylvain.dev"
       permanent         = true
       rewrite_path_type = null
@@ -39,10 +41,26 @@ locals {
     memoire_epsi = {
       name              = "Mémoire EPSI vers son PDF"
       domain_id         = pangolin_domain.memoire_epsi.id
+      subdomain         = null
+      match_path        = null
       destination_host  = "https://github.com"
       permanent         = false
       rewrite_path_type = "exact"
       rewrite_path      = "/sylvainmetayer/epsi-memoire/releases/download/v1.1.1/M19_SYLVAINMETAYER.pdf"
+    }
+    # Ancien site d'aide de Neonova (ressource et conteneur retirés) : ses
+    # fiches sont sous /fiches/ du site d'outils, chemin conservé (/x devient
+    # /fiches/x). Un lien vers l'ancienne adresse est parti par mail. Temporaire :
+    # les outils changeront d'hébergeur. La destination garde son SSO et son PIN.
+    neonova_aide = {
+      name              = "Aide Neonova vers les fiches"
+      domain_id         = local.domain_ids["sylvain.dev"]
+      subdomain         = "aide-neonova"
+      match_path        = "/"
+      destination_host  = "https://outils-neonova.sylvain.dev"
+      permanent         = false
+      rewrite_path_type = "prefix"
+      rewrite_path      = "/fiches/"
     }
   }
 }
@@ -52,6 +70,8 @@ resource "pangolin_redirect" "domain" {
 
   name              = each.value.name
   domain_id         = each.value.domain_id
+  subdomain         = each.value.subdomain
+  match_path        = each.value.match_path
   destination_host  = each.value.destination_host
   permanent         = each.value.permanent
   rewrite_path_type = each.value.rewrite_path_type
@@ -60,5 +80,5 @@ resource "pangolin_redirect" "domain" {
   enabled         = true
   ssl             = true
   priority        = 100
-  path_match_type = "regex"
+  path_match_type = each.value.match_path == null ? "regex" : "prefix"
 }
