@@ -6,11 +6,11 @@ La version de travail du site (brouillons compris) est construite par la CI du d
 
 Aucune donnée, aucune sauvegarde. L'image suit le tag `main`, sans digest ni Renovate (règle `enabled: false`) : à la fin de chaque build, le workflow `image-demo.yml` de ce dépôt lance `deploy-docker-app` (`playbook=docker`, `tags=neonova`) avec le jeton `HOMELAB_DEPLOY_TOKEN`, et le rôle redémarre `dc@neonova`, qui retélécharge l'image. Sans ce jeton, ou s'il a expiré, la démo garde sa version et le build finit en échec.
 
-Le même projet compose sert le site d'aide (`aide-neonova.sylvain.dev`, conteneur `neonova-aide`, tag `aide` du même package) : le dossier `aide/` du dépôt construit par Zensical. Même SSO, même PIN, même déploiement.
+L'ancien site d'aide (`aide-neonova.sylvain.dev`, conteneur `neonova-aide`, tag `aide`) est retiré (décembre 2026) : ses fiches sont sous `/fiches/` du site d'outils, et l'adresse est une redirection de Pangolin qui garde le chemin (`tofu/pangolin_config/redirects.tf`).
 
-Un quatrième conteneur sert le site d'outils (`outils-neonova.sylvain.dev`, conteneur `neonova-outils`, tag `outils` du même package). Même SSO, même PIN, même déploiement ; son rôle SSO est `neonova-outils`. Les quatre partagent `dc@neonova` : un tag absent de GHCR arrête les quatre sites, ne déployer qu'une fois le tag publié.
+Un troisième conteneur sert le site d'outils (`outils-neonova.sylvain.dev`, conteneur `neonova-outils`, tag `outils` du même package). Même SSO, même PIN, même déploiement ; son rôle SSO est `neonova-outils`. Les trois partagent `dc@neonova` : un tag absent de GHCR arrête les trois sites, ne déployer qu'une fois le tag publié.
 
-Un troisième conteneur sert l'aperçu de production (`apercu-neonova.sylvain.dev`, conteneur `neonova-apercu`, tag `apercu-prod` du même package) : le même site que la démo, brouillons exclus. Même SSO, même PIN, même déploiement.
+Un deuxième conteneur sert l'aperçu de production (`apercu-neonova.sylvain.dev`, conteneur `neonova-apercu`, tag `apercu-prod` du même package) : le même site que la démo, brouillons exclus. Même SSO, même PIN, même déploiement.
 
 ## Identifiant GHCR
 
