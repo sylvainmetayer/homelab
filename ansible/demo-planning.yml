@@ -108,7 +108,9 @@
         # V192 delete data and cannot go back under a 5.x image; the demo's
         # database is restored from its dump every 30 min, production's is
         # not. Renovate does not follow this pin: bump it by hand, and go back
-        # to flip_planning_image_release once production runs 6.x.
+        # to flip_planning_image_release once production runs 6.x. The reference
+        # dump is migrated at every reset: redo it with
+        # `/opt/apps/demo_planning_reset/dump.sh 6.0.0` after the deploy.
         flip_planning_image: "ghcr.io/sylvainmetayer/planning-equipes:6.0.0@sha256:6eb9a8fd01fddb1dbe0fcd051afd03d02513808ee657666f378458e037d39e3d"
         flip_planning_sentry_environment: demo
         # Its own Bugsink project (host_vars/demo-planning).
