@@ -1,0 +1,84 @@
+---
+# Sans les clés, Guestroll démarrerait en stockage local (defaults/main.yml).
+- name: Fail clearly when the bucket keys are missing
+  ansible.builtin.assert:
+    that:
+      - guestroll_s3_access_key_id | length > 0
+      - guestroll_s3_secret_access_key | length > 0
+    fail_msg: >-
+      guestroll_bucket_access_key_id / guestroll_bucket_secret_access_key are
+      missing from secrets/ansible.sops.yaml: apply tofu/guestroll_storage and
+      copy its outputs there (README of the guestroll role).
+    quiet: true
+
+- name: Ensure Guestroll app folders exist
+  loop:
+    - "{{ guestroll_base_path }}"
+    - "{{ guestroll_base_path }}/data"
+  # Privés : data/ porte la base SQLite (empreintes des mots de passe,
+  # coordonnées laissées par les invités). Le conteneur tourne
+  # sous l'utilisateur du déploiement (compose.yaml), à qui ils appartiennent.
+  ansible.builtin.file:
+    mode: "0700"
+    path: "{{ item }}"
+    state: directory
+    owner: "{{ ansible_facts['user_id'] }}"
+    group: "{{ ansible_facts['user_gid'] }}"
+
+- name: Template compose configuration
+  diff: false
+  notify: Restart guestroll
+  ansible.builtin.template:
+    src: "templates/compose.yaml"
+    dest: "{{ guestroll_base_path }}/compose.yaml"
+    owner: "{{ ansible_facts['user_id'] }}"
+    group: "{{ ansible_facts['user_gid'] }}"
+    mode: "0600"
+
+- name: Template environment configuration
+  diff: false
+  notify: Restart guestroll
+  ansible.builtin.template:
+    src: "templates/env.j2"
+    dest: "{{ guestroll_base_path }}/.env"
+    owner: "{{ ansible_facts['user_id'] }}"
+    group: "{{ ansible_facts['user_gid'] }}"
+    mode: "0600"
+
+# Borgmatic backup configuration (rôle borgmatic, tasks/app.yml)
+- name: Configure borgmatic backup for Guestroll
+  when: guestroll_backup_enabled
+  tags: backup
+  ansible.builtin.include_role:
+    name: borgmatic
+    tasks_from: app.yml
+    apply:
+      tags: backup
+  vars:
+    borgmatic_app_name: guestroll
+    borgmatic_app_title: Guestroll
+    borgmatic_app_target: "{{ guestroll_backup_borgmatic_target }}"
+    borgmatic_app_passphrase: "{{ guestroll_backup_encryption_passphrase }}"
+    borgmatic_app_healthcheck_url: "{{ guestroll_backup_healthcheck_url }}"
+    borgmatic_app_source_directories:
+      # La base seule : photos, vidéos, logos et messages vocaux sont dans
+      # le bucket (versionné, tofu/guestroll_storage), hors de Borg.
+      - "{{ guestroll_base_path }}/data"
+      - "{{ guestroll_base_path }}/compose.yaml"
+      - "{{ guestroll_base_path }}/.env"
+    # Une vidéo en cours d'envoi est d'abord écrite sous data/incoming
+    # (src/lib/video/receive.ts : <uuid>.part, jusqu'à MAX_VIDEO_MB chacune,
+    # balayée après une heure) avant de partir dans le bucket : jamais dans Borg.
+    borgmatic_app_exclude_patterns:
+      - "{{ guestroll_base_path }}/data/incoming"
+    # guestroll.db (src/lib/config.ts : DATA_DIR/guestroll.db, en WAL).
+    borgmatic_app_sqlite_databases:
+      - "{{ guestroll_base_path }}/data/*.db"
+
+- name: Make sure guestroll service is running
+  ansible.builtin.systemd:
+    state: started
+    daemon_reload: true
+    name: dc@guestroll
+    scope: user
+    enabled: true

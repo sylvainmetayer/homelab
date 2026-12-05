@@ -87,8 +87,10 @@ PROVIDER_INIT = (("GET", "/auth/details"),)
 #                            GET, PUT /v2/publicCloud/project/{p}/storage/object/bucket/{id}/lifecycle
 #                            (règle écrite sans /v2 : les règles OVH ne portent pas la version)
 # Identifiants v2 (<REGION>_<nom>) des buckets dont Tofu gère le cycle de vie :
-# tofu/keepass_backup (region_name, bucket_name), vérifié par les tests.
-LIFECYCLE_BUCKETS = ("EU-WEST-PAR_keepass-backup-sylvain",)
+# tofu/keepass_backup et tofu/guestroll_storage (region_name, bucket_name de
+# leur terraform.tfvars), vérifié par les tests. Un bucket ajouté ici demande
+# un jeton renouvelé (`renew`) avant le premier plan de son module.
+LIFECYCLE_BUCKETS = ("EU-WEST-PAR_keepass-backup-sylvain", "EU-WEST-PAR_guestroll-sylvain")
 COVERED_RESOURCES = {
     "ovh_domain_zone_record",
     "ovh_domain_zone_redirection",

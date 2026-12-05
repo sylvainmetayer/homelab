@@ -3,6 +3,17 @@
   hosts: all
   vars_files:
     - ../../group_vars/all/variables.yml
+  # Les paquets de la seconde application du rôle, posés avant le filtre de
+  # sortie : une fois chargé, il coupe les réseaux privés, donc le résolveur
+  # du conteneur quand celui du runner en est un (10.x : « Temporary failure
+  # resolving deb.debian.org », vu en CI le 05/12/2026). Sur l'hôte réel les
+  # résolveurs sont publics (flip_planning_demo_dns_servers).
+  pre_tasks:
+    - name: Install the packages of the reset before the egress filter is loaded
+      become: true
+      ansible.builtin.apt:
+        name: [curl, git, jq]
+        state: present
   roles:
     # Lingering et répertoire des unités user, que le timer suppose.
     - role: docker_service
@@ -14,6 +25,8 @@
         flip_planning_demo_pangolin_ip: 203.0.113.7
         # Résolu sans réseau : vérifie la règle HTTPS des noms autorisés.
         flip_planning_demo_https_hosts: [localhost]
+        # Idem pour la règle SSH de l'hôte (la Storage Box des sauvegardes).
+        flip_planning_demo_host_ssh_hosts: [localhost]
     - role: flip_planning_demo
       vars:
         flip_planning_demo_egress_enabled: false

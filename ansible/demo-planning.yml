@@ -8,6 +8,12 @@
 # 30 min, sans sauvegarde, sortie filtrée. SSH ouvert à Pangolin seul, par où
 # Ansible rebondit (host_vars/demo-planning).
 #
+# Depuis décembre 2026 il porte aussi Guestroll (photos d'événement par QR
+# code, ADR 0039) : ses fichiers dans un bucket S3 d'OVH, sa base SQLite
+# sauvegardée par borgmatic, seule sauvegarde de cet hôte. Le jour d'un
+# événement, la démo se coupe à la main pour lui laisser la machine (README
+# du rôle guestroll).
+#
 # Jamais lancé par la CI : à la main, `ansible-playbook demo-planning.yml`.
 #
 # Ordre au premier déploiement :
@@ -47,6 +53,7 @@
       ansible.builtin.set_fact:
         newt_client_id: "{{ terraform_outputs.demo_planning_newt_id.value | default('') }}"
         newt_client_secret: "{{ terraform_outputs.demo_planning_newt_secret.value | default('') }}"
+        guestroll_backup_healthcheck_url: "{{ terraform_outputs.uptime_backup_guestroll_url.value | default('') }}"
         # Jetons d'accès Pangolin des agents Beszel et de journaux.
         beszel_agent_hub_headers: "{{ terraform_outputs.beszel_agent_hub_headers.value[inventory_hostname] | default('') }}"
         log_agent_pangolin_token_id: "{{ terraform_outputs.log_agent_access_tokens.value[inventory_hostname].id | default('') }}"
@@ -63,6 +70,18 @@
           pangolin_config state: apply tofu/pangolin_config
           (pangolin_site.demo_planning) first.
 
+    # Guestroll needs two things only Sylvain can put in SOPS: the Storage Box
+    # subaccount of this host and the keys of its bucket. Until then the demo
+    # deploys as before, without it (host_vars/demo-planning).
+    - name: Say why Guestroll and its backup are skipped
+      tags: always
+      when: not (demo_planning_guestroll_ready | bool)
+      ansible.builtin.debug:
+        msg: >-
+          Guestroll skipped: backup_storage_box_subaccounts['demo-planning'] or
+          guestroll_bucket_access_key_id / guestroll_bucket_secret_access_key
+          is missing from secrets/ansible.sops.yaml (README of the guestroll role).
+
   roles:
     # Before Docker: no container gets out before the filter is in place.
     - role: flip_planning_demo
@@ -72,6 +91,11 @@
         flip_planning_demo_pangolin_ip: "{{ hostvars['pangolin'].ansible_host }}"
         flip_planning_demo_proxy_enabled: false
         flip_planning_demo_dns_servers: "{{ demo_planning_dns_servers }}"
+        # Bugsink (the demo's errors) and Guestroll's bucket: the only names a
+        # container reaches besides Pangolin.
+        flip_planning_demo_https_hosts: "{{ demo_planning_https_hosts }}"
+        # The host itself: SSH to the Storage Box, for borgmatic.
+        flip_planning_demo_host_ssh_hosts: "{{ demo_planning_ssh_hosts }}"
     - role: geerlingguy.docker
       become: true
       tags: setup
@@ -92,6 +116,12 @@
     - role: security
       become: true
       tags: security,setup
+    # Root's key and borgmatic itself, for Guestroll's database only: the demo
+    # is restored from its dump, nothing of it is backed up. After it,
+    # `ansible-playbook backup.yaml` puts the key on the subaccount.
+    - role: borgmatic
+      tags: backup,setup
+      when: demo_planning_guestroll_ready | bool
     - role: newt
       tags: newt,setup
     # The demo: the same role as production on flip, its own secrets
@@ -141,6 +171,12 @@
         flip_planning_mcp_api_key: "{{ demo_planning_mcp_api_key }}"
         # Reset every 30 min from the reference dump: nothing to back up.
         flip_planning_backup_enabled: false
+    # Event photos sent by guests from a QR code (guestroll.sylvain.cloud,
+    # behind the SSO except the guest paths; role guestroll, README.md). On the
+    # same `newt` network as the demo: a public, account-less demo next to it.
+    - role: guestroll
+      tags: guestroll,app
+      when: demo_planning_guestroll_ready | bool
     # Supervision et journaux, comme flip : vers le hub Beszel et VictoriaLogs
     # par leurs ressources publiques (PASS sur le chemin de l'agent, jeton
     # d'accès Pangolin en en-têtes). Réseau de l'hôte, dont le filtre de sortie

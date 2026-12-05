@@ -1,0 +1,63 @@
+# Un seul utilisateur S3, celui de l'appli : il lit, écrit, liste et supprime
+# dans ce bucket et nulle part ailleurs (Guestroll supprime une photo retirée
+# par un invité ou un album entier). Il ne peut ni défaire le versioning ou le
+# cycle de vie, ni supprimer le bucket, ni lister les versions. Chez OVH,
+# s3:DeleteObject couvre aussi la suppression d'une version nommée (pas
+# d'action s3:DeleteObjectVersion à refuser, tofu/keepass_backup) : ce qui
+# protège une version, c'est que cette clé ne peut pas en lire l'identifiant.
+# Une suppression par l'appli, ou par une clé volée, pose donc un delete
+# marker, et la version reste var.noncurrent_days jours.
+locals {
+  bucket_arn  = "arn:aws:s3:::${ovh_cloud_project_storage.guestroll.name}"
+  objects_arn = "${local.bucket_arn}/*"
+}
+
+resource "ovh_cloud_project_user" "app" {
+  service_name = local.ovh_service_name
+  description  = "guestroll_app"
+  role_name    = "objectstore_operator"
+}
+
+resource "ovh_cloud_project_user_s3_credential" "app" {
+  service_name = local.ovh_service_name
+  user_id      = ovh_cloud_project_user.app.id
+}
+
+resource "ovh_cloud_project_user_s3_policy" "app" {
+  service_name = local.ovh_service_name
+  user_id      = ovh_cloud_project_user.app.id
+  policy = jsonencode({
+    "Statement" : [
+      {
+        # Ce que Guestroll 0.6.2 appelle (src/lib/storage/s3.ts) : GET, PUT,
+        # DELETE, liste, et l'envoi en plusieurs morceaux des gros fichiers.
+        "Sid" : "GuestrollReadWriteDelete",
+        "Effect" : "Allow",
+        "Action" : [
+          "s3:GetObject",
+          "s3:PutObject",
+          "s3:DeleteObject",
+          "s3:ListBucket",
+          "s3:GetBucketLocation",
+          "s3:ListMultipartUploadParts",
+          "s3:ListBucketMultipartUploads",
+          "s3:AbortMultipartUpload",
+        ],
+        "Resource" : [local.bucket_arn, local.objects_arn],
+      },
+      {
+        # Refus explicite : chez OVH, le refus implicite ne s'applique pas au
+        # propriétaire du bucket. Celui-ci prime même si l'appli l'était.
+        "Sid" : "GuestrollNeverReconfigureBucket",
+        "Effect" : "Deny",
+        "Action" : [
+          "s3:DeleteBucket",
+          "s3:PutBucketVersioning",
+          "s3:PutLifecycleConfiguration",
+          "s3:ListBucketVersions",
+        ],
+        "Resource" : [local.bucket_arn],
+      },
+    ]
+  })
+}

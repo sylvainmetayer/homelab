@@ -1,0 +1,26 @@
+---
+- name: Converge
+  hosts: all
+  # Guestroll tourne sur demo-planning (ADR 0039) ; ses host_vars lisent des
+  # clés SOPS absentes ici, celles de docker suffisent au rôle (sous-compte
+  # Storage Box factice).
+  vars_files:
+    - ../../group_vars/all/variables.yml
+    - ../../host_vars/docker/variables.yaml
+  vars:
+    # Sorties de tofu/pangolin_config (pocket_id.tf) que les pré-tâches des
+    # playbooks posent dans terraform_outputs : le client OIDC de Guestroll.
+    terraform_outputs:
+      pocket_id_issuer:
+        value: https://idp.example.invalid
+      pocket_id_guestroll_client_id:
+        value: molecule-pocket-id-guestroll-client-id
+      pocket_id_guestroll_client_secret:
+        value: molecule-pocket-id-guestroll-client-secret
+  pre_tasks:
+    - name: Load the fake secrets as the playbooks load secrets/ansible.sops.yaml
+      ansible.builtin.import_tasks: ../_shared/tasks/load_fake_secrets.yml
+
+  roles:
+    - role: docker_service
+    - role: guestroll

@@ -188,6 +188,13 @@ conteneur ni routeur (`pangolin.yaml` la saute en le disant).
      rappel `/api/v1/auth/oidc/instance/callback`). Pas de liaison par
      e-mail : un compte existant lie son identité depuis son profil. Mot de
      passe local gardé (README du rôle).
+   - **Guestroll** (le foyer, groupe `guestroll`) : rien à saisir, le rôle
+     `guestroll` pose `OIDC_*` depuis les sorties Tofu (PKCE, rappel
+     `/api/admin/oidc/callback`, derrière le mur). Aucun groupe lu : les
+     rôles restent dans l'appli. Première connexion : compte organisateur
+     sans événement ; le propriétaire local `admin` lie son identité depuis
+     sa page « Compte » (jamais par e-mail). Login local gardé (README du
+     rôle).
    - **Flip Planning** (groupe `flip-planning`, sur flip) : pas l'appli, le
      realm Keycloak `planning` fédère Pocket ID (bouton « Pocket ID », IdP
      `pocket-id` de `tofu/keycloak_planning`), secret passé de state à state.

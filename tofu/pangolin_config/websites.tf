@@ -69,6 +69,7 @@ locals {
     enclosed                = local.enclosed_website
     flip_planning           = local.flip_planning_website
     grocy                   = local.grocy_website
+    guestroll               = local.guestroll_website
     healthlog               = local.healthlog_website
     homebox                 = local.homebox_website
     homepage                = local.homepage_website

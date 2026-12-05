@@ -1,0 +1,46 @@
+---
+services:
+  app:
+    # Pas encore mesuré : un serveur Next.js (Node 22) et sharp. La doc annonce
+    # ~256 Mo au repos et ~150 Mo par photo en cours de traitement ; l'appli
+    # garde jusqu'à 768 Mio de corps d'envoi en mémoire avant de répondre
+    # « occupé » (uploadMemory, src/lib/security/limiters.ts) : à 1g, un afflux
+    # d'invités la ferait tuer avant. À recaler sur memory.peak après un
+    # premier événement.
+    mem_limit: 2g
+    image: ghcr.io/achedon12/guestroll:0.6.2
+    container_name: guestroll
+    # L'utilisateur du déploiement, à qui data/ appartient : l'entrypoint de
+    # l'image, lancé ainsi, ne fait ni chown ni su-exec (docker/entrypoint.sh),
+    # donc aucune capacité n'est nécessaire. PUID/PGID ne servent que lancé en
+    # root.
+    user: "{{ ansible_facts['user_uid'] }}:{{ ansible_facts['user_gid'] }}"
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    env_file:
+      - .env
+    volumes:
+      # guestroll.db (SQLite) ; les fichiers sont dans le bucket S3.
+      - ./data:/data
+    restart: unless-stopped
+    # La route de santé du HEALTHCHECK de l'image (503 si la base ne se lit
+    # plus), qui répond sans compte.
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000/api/health').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    # Seul conteneur du projet : pas de réseau privé, newt suffit.
+    networks:
+      - newt
+
+networks:
+  newt:
+    external: true

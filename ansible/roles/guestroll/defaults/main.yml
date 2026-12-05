@@ -1,0 +1,63 @@
+---
+guestroll_base_path: "{{ docker_base_path }}/guestroll"
+guestroll_domain: guestroll.sylvain.cloud
+# Langue des pages quand le navigateur de l'invité n'en annonce aucune de
+# connue (en, fr, it, es, de) ; chaque album peut fixer la sienne.
+guestroll_default_locale: fr
+
+# Plafonds d'un envoi (Mo, secondes) : les valeurs par défaut de l'image. Une
+# vidéo passe entière par Pangolin puis part telle quelle (jamais réencodée)
+# dans le bucket.
+guestroll_max_upload_mb: 25
+guestroll_max_video_mb: 200
+guestroll_max_video_seconds: 60
+
+# Le compte propriétaire local, le secours si Pocket ID tombe. Guestroll
+# recale son mot de passe sur ADMIN_PASSWORD à chaque démarrage (et le remet
+# propriétaire) : il ne se change pas dans l'interface. Dérivé de
+# app_secrets_seed comme les secrets de Homebox ou TREK : pas d'entrée SOPS ;
+# il se lit sur l'hôte, dans le .env (README du rôle).
+guestroll_admin_username: admin
+guestroll_admin_password: "{{ (app_secrets_seed ~ '-guestroll-admin') | hash('sha256') }}"
+# Clé des cookies de session (invités, liens de galerie, admin), au moins
+# 32 caractères. La changer déconnecte tout le monde : un invité redevient
+# anonyme (ses envois restent dans l'album, il ne peut plus retirer les siens).
+guestroll_session_secret: "{{ (app_secrets_seed ~ '-guestroll-session') | hash('sha256') }}"
+
+# Photos, vidéos, logos et messages vocaux dans un bucket S3 privé d'OVH
+# (tofu/guestroll_storage) : Guestroll sert chaque fichier lui-même, après
+# contrôle d'accès. La base SQLite reste sous data/. Les deux clés viennent de
+# SOPS (guestroll_bucket_*, recopiées des sorties du module ; noms différents
+# des variables du rôle, que SOPS masquerait). Sans elles le rôle s'arrête :
+# un démarrage en stockage local, puis un passage au bucket, laisserait les
+# premiers fichiers introuvables.
+guestroll_s3_endpoint: https://s3.eu-west-par.io.cloud.ovh.net
+guestroll_s3_region: eu-west-par
+guestroll_s3_bucket: guestroll-sylvain
+guestroll_s3_access_key_id: "{{ guestroll_bucket_access_key_id | default('') }}"
+guestroll_s3_secret_access_key: "{{ guestroll_bucket_secret_access_key | default('') }}"
+
+# Tâches de fond (fins d'événement, alertes, file des courriels et des
+# webhooks réglés dans l'interface), toutes les N secondes ; 0 les coupe.
+guestroll_scheduler_interval_seconds: 60
+
+# Connexion OIDC par Pocket ID (ADR 0030, docs/runbooks/pocket-id.md). Le
+# client est déclaré par tofu/pangolin_config/pocket_id.tf ; ses sorties
+# arrivent par terraform_outputs (pré-tâches communes des playbooks). Rendue
+# seulement quand elles existent (après l'apply). Le login local reste
+# toujours ouvert : Guestroll n'a pas de réglage pour le fermer.
+guestroll_oidc_client_id: "{{ terraform_outputs.pocket_id_guestroll_client_id.value | default('') }}"
+guestroll_oidc_client_secret: "{{ terraform_outputs.pocket_id_guestroll_client_secret.value | default('') }}"
+guestroll_oidc_issuer: "{{ terraform_outputs.pocket_id_issuer.value | default('') }}"
+guestroll_oidc_enabled: "{{ guestroll_oidc_client_id | length > 0 and guestroll_oidc_client_secret | length > 0 and guestroll_oidc_issuer | length > 0 }}"
+# Une personne du groupe Pocket ID `guestroll` (seul groupe autorisé du client)
+# qui se connecte pour la première fois reçoit un compte « organisateur » sans
+# événement ; le propriétaire lui en confie ensuite. Guestroll ne lit aucun
+# groupe : les rôles restent dans l'appli.
+guestroll_oidc_auto_create: true
+
+# Borgmatic backup configuration
+guestroll_backup_enabled: true
+guestroll_backup_borgmatic_target: "{{ backup_storage_box_url }}/guestroll"
+guestroll_backup_encryption_passphrase: "{{ backup_passphrase }}"
+guestroll_backup_healthcheck_url: ""
