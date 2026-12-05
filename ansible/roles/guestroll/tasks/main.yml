@@ -1,10 +1,22 @@
 ---
+# Sans les clés, Guestroll démarrerait en stockage local (defaults/main.yml).
+- name: Fail clearly when the bucket keys are missing
+  ansible.builtin.assert:
+    that:
+      - guestroll_s3_access_key_id | length > 0
+      - guestroll_s3_secret_access_key | length > 0
+    fail_msg: >-
+      guestroll_bucket_access_key_id / guestroll_bucket_secret_access_key are
+      missing from secrets/ansible.sops.yaml: apply tofu/guestroll_storage and
+      copy its outputs there (README of the guestroll role).
+    quiet: true
+
 - name: Ensure Guestroll app folders exist
   loop:
     - "{{ guestroll_base_path }}"
     - "{{ guestroll_base_path }}/data"
   # Privés : data/ porte la base SQLite (empreintes des mots de passe,
-  # coordonnées laissées par les invités) et les photos. Le conteneur tourne
+  # coordonnées laissées par les invités). Le conteneur tourne
   # sous l'utilisateur du déploiement (compose.yaml), à qui ils appartiennent.
   ansible.builtin.file:
     mode: "0700"
@@ -49,8 +61,8 @@
     borgmatic_app_passphrase: "{{ guestroll_backup_encryption_passphrase }}"
     borgmatic_app_healthcheck_url: "{{ guestroll_backup_healthcheck_url }}"
     borgmatic_app_source_directories:
-      # guestroll.db et uploads/<événement>/ (photos, vidéos, logos, messages
-      # vocaux).
+      # La base seule : photos, vidéos, logos et messages vocaux sont dans
+      # le bucket (versionné, tofu/guestroll_storage), hors de Borg.
       - "{{ guestroll_base_path }}/data"
       - "{{ guestroll_base_path }}/compose.yaml"
       - "{{ guestroll_base_path }}/.env"

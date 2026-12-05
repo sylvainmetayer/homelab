@@ -421,21 +421,26 @@ class Repository(unittest.TestCase):
         self.assertLessEqual(refs, ZONE_REFS, "a new form of `zone =`: teach this test where its value comes from")
         self.assertEqual(found, set(oc.ZONES))
 
-    def test_lifecycle_buckets_match_keepass_backup(self):
-        tfvars = (TOFU / "keepass_backup" / "terraform.tfvars").read_text(encoding="utf-8")
-        values = dict(re.findall(r'^(region_name|bucket_name)\s*=\s*"([^"]+)"', tfvars, re.MULTILINE))
-        self.assertEqual(set(values), {"region_name", "bucket_name"}, "keepass_backup/terraform.tfvars: teach this test where the bucket comes from")
-        # Un autre module avec un cycle de vie aurait un 403 : LIFECYCLE_BUCKETS ne le lirait pas.
+    def test_lifecycle_buckets_match_their_modules(self):
+        # Un module avec un cycle de vie hors de cette liste aurait un 403 : LIFECYCLE_BUCKETS ne le lirait pas.
+        modules = ("keepass_backup", "guestroll_storage")
         users = {
             m.name
             for m in ovh_modules()
             if any(re.search(r'^resource "ovh_cloud_storage_object_bucket_lifecycle"', f.read_text(encoding="utf-8"), re.MULTILINE) for f in m.glob("*.tf"))
         }
-        self.assertEqual(users, {"keepass_backup"}, "a new bucket lifecycle: add its <REGION>_<nom> to LIFECYCLE_BUCKETS and extend this test")
-        self.assertEqual(oc.LIFECYCLE_BUCKETS, (f"{values['region_name']}_{values['bucket_name']}",))
+        self.assertEqual(users, set(modules), "a new bucket lifecycle: add its <REGION>_<nom> to LIFECYCLE_BUCKETS and extend this test")
+        expected = []
+        for module in modules:
+            tfvars = (TOFU / module / "terraform.tfvars").read_text(encoding="utf-8")
+            values = dict(re.findall(r'^(region_name|bucket_name)\s*=\s*"([^"]+)"', tfvars, re.MULTILINE))
+            self.assertEqual(set(values), {"region_name", "bucket_name"}, f"{module}/terraform.tfvars: teach this test where the bucket comes from")
+            expected.append(f"{values['region_name']}_{values['bucket_name']}")
+        self.assertEqual(oc.LIFECYCLE_BUCKETS, tuple(expected))
         rules = {(r["method"], r["path"]) for r in oc.access_rules("p")}
-        path = f"/publicCloud/project/p/storage/object/bucket/{oc.LIFECYCLE_BUCKETS[0]}/lifecycle"
-        self.assertLessEqual({("GET", path), ("PUT", path)}, rules)
+        for bucket in oc.LIFECYCLE_BUCKETS:
+            path = f"/publicCloud/project/p/storage/object/bucket/{bucket}/lifecycle"
+            self.assertLessEqual({("GET", path), ("PUT", path)}, rules)
         self.assertFalse([p for _, p in rules if p.startswith("/v2/")], "an OVH access rule carries no API version: /v2/… grants nothing")
         self.assertFalse([p for _, p in rules if "*" in p.rstrip("*")], "keep `*` at the end: a `*` inside a path is untested")
 

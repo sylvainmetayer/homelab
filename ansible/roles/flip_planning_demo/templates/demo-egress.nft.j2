@@ -10,7 +10,8 @@ table inet demo_egress {
   set host_udp { type inet_service; elements = { {{ flip_planning_demo_host_udp_ports | join(', ') }} } }
   set pangolin_udp { type inet_service; elements = { {{ flip_planning_demo_pangolin_udp_ports | join(', ') }} } }
 
-  # L'hôte : apt, images, DNS, NTP. Rien vers les réseaux privés ; les
+  # L'hôte : apt, images, DNS, NTP, et SSH vers la seule Storage Box des
+  # sauvegardes quand elle est nommée. Rien vers les réseaux privés ; les
   # réponses SSH à Pangolin (le rebond d'Ansible) sont `established`.
   chain output {
     type filter hook output priority filter; policy drop;
@@ -24,13 +25,21 @@ table inet demo_egress {
     ip daddr { {{ flip_planning_demo_private_networks | join(', ') }} } drop
     tcp dport @host_tcp accept
     udp dport @host_udp accept
+{% if flip_planning_demo_ssh_ips | default([]) | length > 0 %}
+    # {{ flip_planning_demo_host_ssh_hosts | join(', ') }} (defaults/main.yml).
+    ip daddr { {{ flip_planning_demo_ssh_ips | join(', ') }} } tcp dport {{ flip_planning_demo_host_ssh_port }} accept
+{% endif %}
+{% if flip_planning_demo_ssh_ip6s | default([]) | length > 0 %}
+    ip6 daddr { {{ flip_planning_demo_ssh_ip6s | join(', ') }} } tcp dport {{ flip_planning_demo_host_ssh_port }} accept
+{% endif %}
   }
 
   # Les conteneurs : entre eux (ponts Docker), vers les résolveurs DNS (le DNS
   # embarqué de Docker interroge depuis l'espace de noms du conteneur : sans
   # cette règle le newt ne résout pas Pangolin), et vers Pangolin seul — le
   # newt, en HTTPS et en WireGuard (gerbil), plus HTTPS vers les seuls noms de
-  # flip_planning_demo_https_hosts (Bugsink). L'appli n'atteint rien d'autre :
+  # flip_planning_demo_https_hosts (Bugsink, le bucket de Guestroll). Aucun
+  # conteneur n'atteint rien d'autre :
   # ni SMTP, ni webhook, ni API tierce, quoi que dise son environnement.
   chain forward {
     type filter hook forward priority filter; policy drop;

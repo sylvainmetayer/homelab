@@ -73,8 +73,8 @@
         path: /opt/apps/guestroll/data
       register: guestroll_data
 
-    # Base (empreintes de mots de passe, coordonnées d'invités) et photos :
-    # jamais lisibles par d'autres comptes de l'hôte.
+    # La base (empreintes de mots de passe, coordonnées d'invités) : jamais
+    # lisible par d'autres comptes de l'hôte. Les fichiers sont dans le bucket.
     - name: Assert the guestroll data folder is private
       ansible.builtin.assert:
         that:
@@ -87,7 +87,8 @@
         path: /opt/apps/guestroll/.env
       register: guestroll_env
 
-    # Il porte le mot de passe du compte de secours et la clé des sessions.
+    # Il porte le mot de passe du compte de secours, la clé des sessions et
+    # les clés du bucket.
     - name: Assert the guestroll environment file is private
       ansible.builtin.assert:
         that:
@@ -117,6 +118,24 @@
           - guestroll_env_lines | select('match', '^ADMIN_PASSWORD=[0-9a-f]{64}$') | list | length == 1
           - guestroll_env_lines | select('match', '^SESSION_SECRET=[0-9a-f]{64}$') | list | length == 1
           - guestroll_env_text is not search('(?m)^(SMTP_HOST|UPDATER_URL|WEBHOOK_ALLOW_PRIVATE|CLOUD_ALLOW_PRIVATE|DEMO_MODE|METRICS_TOKEN)=')
+        quiet: true
+
+    # Les fichiers partent dans le bucket d'OVH (tofu/guestroll_storage), en
+    # chemin : un seul nom d'hôte à ouvrir dans le filtre de sortie de
+    # demo-planning. Les clés sont celles de SOPS (guestroll_bucket_*, ici les
+    # factices de fake_secrets.yml).
+    - name: Assert guestroll stores its files in the OVH bucket
+      vars:
+        guestroll_env_lines: "{{ (guestroll_env_content.content | b64decode).splitlines() }}"
+      ansible.builtin.assert:
+        that:
+          - "'STORAGE_DRIVER=s3' in guestroll_env_lines"
+          - "'S3_ENDPOINT=https://s3.eu-west-par.io.cloud.ovh.net' in guestroll_env_lines"
+          - "'S3_REGION=eu-west-par' in guestroll_env_lines"
+          - "'S3_BUCKET=guestroll-sylvain' in guestroll_env_lines"
+          - "'S3_FORCE_PATH_STYLE=true' in guestroll_env_lines"
+          - guestroll_env_lines | select('match', '^S3_ACCESS_KEY_ID=molecule-guestroll-bucket-.+$') | list | length == 1
+          - guestroll_env_lines | select('match', '^S3_SECRET_ACCESS_KEY=molecule-guestroll-bucket-.+$') | list | length == 1
         quiet: true
 
     # Pocket ID (ADR 0030) : le client vient des sorties Tofu ; un compte

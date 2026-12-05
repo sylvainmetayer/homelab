@@ -83,3 +83,4 @@ au plus :
 | [0036](0036-verrou-des-actions-github.md) | Verrou des actions GitHub (`actions.lock`, `gh actions-lock`) en plus des SHA en ligne, actions locales laissées en `./` | acceptée |
 | [0037](0037-ntfy-sur-la-vm-pangolin.md) | ntfy sur la VM Pangolin, hors de la maison : cible sur le site local, sans sonde Pangolin | acceptée |
 | [0038](0038-demo-planning-publique.md) | Démo publique de Flip Planning sur son propre serveur, ouverte au monde, remise à zéro toutes les 30 min | acceptée |
+| [0039](0039-guestroll-sur-demo-planning.md) | Guestroll sur le VPS de la démo, ses fichiers dans un bucket S3 d'OVH versionné, sa base dans Borg | acceptée |

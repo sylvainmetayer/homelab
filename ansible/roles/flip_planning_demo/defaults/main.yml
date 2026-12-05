@@ -30,6 +30,11 @@ flip_planning_demo_host_tcp_ports: [53, 80, 443]
 # egress : une IP changée entre deux runs perd les envois jusqu'au suivant.
 flip_planning_demo_https_hosts: [sylvainmetayer.bugsink.com]
 flip_planning_demo_host_udp_ports: [53, 123]
+# Seule exception pour l'hôte : SSH vers ces noms, sur ce port (la Storage Box
+# des sauvegardes borgmatic, port 23 ; vide : aucune). Résolus sur l'hôte à
+# chaque run du tag egress, IPv4 et IPv6.
+flip_planning_demo_host_ssh_hosts: []
+flip_planning_demo_host_ssh_port: 23
 
 # --- Remise à zéro ---
 flip_planning_demo_reset_enabled: true
