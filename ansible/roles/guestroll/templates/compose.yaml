@@ -3,9 +3,11 @@ services:
   app:
     # Pas encore mesuré : un serveur Next.js (Node 22) et sharp. La doc annonce
     # ~256 Mo au repos et ~150 Mo par photo en cours de traitement ; l'appli
-    # borne elle-même les corps d'envoi gardés en mémoire. À recaler sur
-    # memory.peak après un premier événement.
-    mem_limit: 1g
+    # garde jusqu'à 768 Mio de corps d'envoi en mémoire avant de répondre
+    # « occupé » (uploadMemory, src/lib/security/limiters.ts) : à 1g, un afflux
+    # d'invités la ferait tuer avant. À recaler sur memory.peak après un
+    # premier événement.
+    mem_limit: 2g
     image: ghcr.io/achedon12/guestroll:0.6.2
     container_name: guestroll
     # L'utilisateur du déploiement, à qui data/ appartient : l'entrypoint de
