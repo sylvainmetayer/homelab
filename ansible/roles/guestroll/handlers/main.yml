@@ -1,0 +1,6 @@
+---
+- name: Restart guestroll
+  ansible.builtin.systemd:
+    name: dc@guestroll
+    scope: user
+    state: restarted

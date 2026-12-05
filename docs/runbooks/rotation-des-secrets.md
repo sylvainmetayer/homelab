@@ -1019,6 +1019,8 @@ demanderait un second fichier SOPS : non fait.
 | healthlog | `healthlog_encryption_key` | `-healthlog-encryption` | **données illisibles** (jetons Withings, intégrations, coffre de documents), HealthLog refuse de démarrer : figer d'abord |
 | healthlog | `healthlog_api_token_hmac_key` | `-healthlog-api-token-hmac` | tous les jetons d'API `hlk_…` invalidés |
 | healthlog | `healthlog_withings_webhook_secret` | `-healthlog-withings-webhook` | URL du webhook changée : déconnecter Withings avant, reconnecter après |
+| guestroll | `guestroll_admin_password` | `-guestroll-admin` | mot de passe du compte local `admin` (secours) recalé au redémarrage ; le relire dans le `.env` |
+| guestroll | `guestroll_session_secret` | `-guestroll-session` | sessions perdues, invités compris (ils ne peuvent plus retirer leurs envois) : pas pendant un événement |
 | homebox | `homebox_api_key_pepper` | `-homebox-api-key-pepper` | clés d'API émises invalidées |
 | jellystat | `jellystat_db_password` | `-jellystat-db` | `ALTER USER` avant |
 | jellystat | `jellystat_jwt_secret` | `-jellystat-jwt` | déconnexion seulement |

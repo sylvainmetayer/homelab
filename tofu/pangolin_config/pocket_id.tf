@@ -101,7 +101,7 @@ output "uptime_backup_pocket_id_url" {
 # pouvoir toucher au compte administrateur. Sylvain s'ajoute au groupe
 # homebox dans l'interface (l'appartenance se règle sur l'utilisateur).
 resource "random_password" "pocket_id_client" {
-  for_each = toset(["pangolin", "homebox", "trek", "healthlog", "beszel", "dawarich", "immich", "wishlist", "karakeep", "papra", "yamtrack", "openwebui", "mediamanager", "nextcloud", "proxmox", "victoria-logs", "rss", "wiki", "actual", "jellyfin", "mediamanager-tools", "openpost", "flip-planning"])
+  for_each = toset(["pangolin", "homebox", "trek", "healthlog", "beszel", "dawarich", "immich", "wishlist", "karakeep", "papra", "yamtrack", "openwebui", "mediamanager", "nextcloud", "proxmox", "victoria-logs", "rss", "wiki", "actual", "jellyfin", "mediamanager-tools", "openpost", "flip-planning", "guestroll"])
 
   length  = 48
   special = false
@@ -378,6 +378,26 @@ resource "pocketid_client" "openpost" {
   is_public           = false
 }
 
+# Guestroll (le foyer) : OIDC_* du rôle guestroll. Rappel
+# PUBLIC_URL/api/admin/oidc/callback, PKCE S256 envoyé, client_secret_basic
+# (src/lib/auth/oidc.ts, v0.6.2). Guestroll ne lit aucun groupe : le groupe
+# autorisé ferme l'accès, les rôles (propriétaire, organisateur) restent dans
+# l'appli. Première connexion : un compte organisateur sans événement
+# (OIDC_AUTO_CREATE) ; le propriétaire local lie le sien depuis sa page
+# « Compte ». Jamais de liaison par e-mail. Logo : celui de l'amont, à la
+# version de l'image.
+resource "pocketid_client" "guestroll" {
+  name                = "Guestroll"
+  client_id           = "guestroll"
+  client_secret       = random_password.pocket_id_client["guestroll"].result
+  callback_urls       = ["https://guestroll.sylvain.cloud/api/admin/oidc/callback"]
+  allowed_user_groups = [pocketid_group.pangolin_role["guestroll"].id]
+  launch_url          = "https://guestroll.sylvain.cloud/admin"
+  logo_url            = "https://cdn.jsdelivr.net/gh/achedon12/guestroll@v0.6.2/src/app/icon.svg"
+  pkce_enabled        = true
+  is_public           = false
+}
+
 # Flip Planning (prod, sur flip) : Pocket ID n'est pas le fournisseur de
 # l'appli mais un fournisseur FÉDÉRÉ du realm Keycloak `planning`
 # (tofu/keycloak_planning, identity provider `pocket-id`), pour répéter la
@@ -560,6 +580,17 @@ output "pocket_id_karakeep_client_id" {
 output "pocket_id_karakeep_client_secret" {
   description = "POCKET ID - secret du client OIDC de Karakeep"
   value       = random_password.pocket_id_client["karakeep"].result
+  sensitive   = true
+}
+
+output "pocket_id_guestroll_client_id" {
+  description = "POCKET ID - identifiant du client OIDC de Guestroll"
+  value       = pocketid_client.guestroll.client_id
+}
+
+output "pocket_id_guestroll_client_secret" {
+  description = "POCKET ID - secret du client OIDC de Guestroll"
+  value       = random_password.pocket_id_client["guestroll"].result
   sensitive   = true
 }
 
@@ -804,7 +835,7 @@ locals {
   pocket_id_oidc_roles = toset([
     "homebox", "trek", "healthlog", "beszel", "dawarich", "immich", "wishlist",
     "karakeep", "papra", "yamtrack", "openwebui", "nextcloud", "victoria-logs", "rss", "wiki", "openpost",
-    "flip-planning",
+    "flip-planning", "guestroll",
   ])
 
   pocket_id_launchers = {
