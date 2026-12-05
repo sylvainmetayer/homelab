@@ -267,6 +267,7 @@ le test de restauration de la CI). Les applis sans dépôt Borg (`bentopdf`,
 | dawarich | postgresql | `dawarich-app:3000/api/v1/health` | `dawarich` : `users`, `points` |
 | grocy | sqlite | `grocy:80/` (302) | `grocy.db` : `users` |
 | healthlog | postgresql | exclu (jetons Withings) | non vérifié sur la copie : test de la CI et restauration d'essai de [healthlog.md](healthlog.md) |
+| guestroll | sqlite | `guestroll:3000/api/health` | `guestroll.db` : `accounts` ; tâches de fond coupées sur la copie (`SCHEDULER_INTERVAL_SECONDS=0`) |
 | homebox | sqlite | `homebox:7745/api/v1/status` | `homebox.db` : `users`, `groups` |
 | jellystat | postgresql | `jellystat:3000/auth/isconfigured` | `jellystat` : `app_config` |
 | karakeep | sqlite | `karakeep:3000/api/health` | `db.db` : `user`, `bookmarks` |

@@ -81,6 +81,7 @@ dans la maison. Toutes les applis de ce tableau y sont, sauf mention.
 | TREK (voyages) | 2 | Borg : `data`, `uploads` + copie SQLite | oui | ~30 min (est.) | CI | — |
 | BookStack (wiki) | 2 | Borg : `config` + dump MariaDB | oui | ~30 min (est.) | CI | — |
 | Wishlist (listes de cadeaux de la famille) | 2 | Borg : `data`, `uploads` + copie SQLite | oui | ~30 min (est.) | CI | — |
+| Guestroll (photos et vidéos d'événement envoyées par les invités) | 2 | Borg : `data` (base, photos, vidéos) + copie SQLite (`VACUUM INTO`) + `compose.yaml` + `.env` | oui | ~30 min (est.), plus long après un gros événement | CI | les photos des invités n'existent nulle part ailleurs tant que l'album n'est pas exporté |
 | FreshRSS | 2 | Borg : `freshrss_data`, `extensions` + copies SQLite par utilisateur | oui | ~30 min (est.) | CI | cache exclu |
 | Bétisier | 3 | Borg : `config`, `dump.sql` + dump MariaDB | oui | ~30 min (est.) | CI | — |
 | Beszel (hub de supervision) | 3 | Borg : `beszel_data` + copies SQLite | oui | ~30 min (est.) | CI | — |

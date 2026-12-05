@@ -15,6 +15,14 @@
     "reread": "packages/app-server/src/index.node.ts, modules/app/server.ts, modules/notes/notes.routes.ts (no new route under /api/notes/<id> but GETs, POST /api/notes unchanged), shared/utils/random.ts (note ids still ULIDs starting with 0), packages/app-client/src/routes.tsx, modules/notes/notes.services.ts, the Vite build output dir (assets/); @enclosed/lib in ansible/roles/enclosed/files/cli/package.json moves with it",
     "releases": "https://github.com/CorentinTh/enclosed/releases"
   },
+  "Guestroll": {
+    "image": "ghcr.io/achedon12/guestroll",
+    "version": "0.6.2",
+    "compose": "ansible/roles/guestroll/templates/compose.yaml",
+    "paths": "tofu/pangolin_config/website_guestroll.tf (guestroll_guest_paths)",
+    "reread": "src/app (every route.ts and page.tsx: a new route under /e, /g, /api/e, /api/g, /api/media or /api/messages is opened by the existing ACCEPTs; a new guest route elsewhere needs its own), src/proxy.ts (static files outside the matcher), src/lib/policy.ts (canViewPhoto, canViewMessage still checked on every media request), src/lib/security/ids.ts (slug still ends with 8 random characters), src/lib/security/request.ts (isSameOrigin on guest writes)",
+    "releases": "https://github.com/achedon12/guestroll/releases"
+  },
   "HealthLog": {
     "image": "ghcr.io/mbombeck/healthlog",
     "version": "v1.49.0",

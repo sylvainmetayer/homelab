@@ -39,7 +39,8 @@ locals {
     "yamtrack",
     "openwebui",
     "healthlog",
-    "openpost"
+    "openpost",
+    "guestroll"
   ]
 
   # Optional+computed : non déclarés, un changement dans l'UI ne se voit pas au

@@ -55,6 +55,7 @@
         speedtest_tracker_backup_healthcheck_url: "{{ terraform_outputs.uptime_backup_speedtest_tracker_url.value | default('') }}"
         karakeep_backup_healthcheck_url: "{{ terraform_outputs.uptime_backup_karakeep_url.value | default('') }}"
         wishlist_backup_healthcheck_url: "{{ terraform_outputs.uptime_backup_wishlist_url.value | default('') }}"
+        guestroll_backup_healthcheck_url: "{{ terraform_outputs.uptime_backup_guestroll_url.value | default('') }}"
         beszel_backup_healthcheck_url: "{{ terraform_outputs.uptime_backup_beszel_url.value | default('') }}"
         update_notify_healthcheck_url: "{{ terraform_outputs.uptime_cron_docker_updates_url.value | default('') }}"
 
@@ -132,6 +133,10 @@
       tags: karakeep,app
     - role: wishlist
       tags: wishlist,app
+    # Photos d'événement envoyées par les invités depuis un QR code
+    # (guestroll.sylvain.cloud ; rôle guestroll, README.md).
+    - role: guestroll
+      tags: guestroll,app
     - role: homebox
       tags: homebox,app
     - role: papra

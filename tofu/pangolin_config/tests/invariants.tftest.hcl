@@ -729,6 +729,11 @@ override_resource {
 }
 
 override_resource {
+  target = pangolin_resource.website["guestroll"]
+  values = { id = 86, full_domain = "guestroll.sylvain.cloud" }
+}
+
+override_resource {
   target = pangolin_resource.website["rss"]
   values = { id = 32 }
 }
@@ -990,6 +995,11 @@ override_resource {
 override_resource {
   target = uptimekuma_monitor_push.backup["openpost"]
   values = { push_token = "push-openpost" }
+}
+
+override_resource {
+  target = uptimekuma_monitor_push.backup["guestroll"]
+  values = { push_token = "push-guestroll" }
 }
 
 override_resource {
@@ -1706,6 +1716,16 @@ run "path_bypasses_open_exactly_the_reviewed_paths" {
       "Flip Planning /mcp/*",
       "Flip Planning /auth/realms/planning/*",
       "Flip Planning /auth/resources/*",
+      "Guestroll /e/*",
+      "Guestroll /g/*",
+      "Guestroll /api/e/*",
+      "Guestroll /api/g/*",
+      "Guestroll /api/media/*",
+      "Guestroll /api/messages/*/audio",
+      "Guestroll /_next/static/*",
+      "Guestroll /favicon.ico",
+      "Guestroll /icon.svg",
+      "Guestroll /apple-icon.png",
       "HealthLog /api/withings/webhook/**",
       "Karakeep /public/lists/*",
       "Karakeep /_next/static/*",
@@ -2567,6 +2587,7 @@ run "outputs_read_by_ansible_point_at_their_own_push_monitor" {
         uptime_backup_beszel_url            = output.uptime_backup_beszel_url
         uptime_backup_papra_url             = output.uptime_backup_papra_url
         uptime_backup_grocy_url             = output.uptime_backup_grocy_url
+        uptime_backup_guestroll_url         = output.uptime_backup_guestroll_url
         uptime_backup_jellystat_url         = output.uptime_backup_jellystat_url
         uptime_backup_yamtrack_url          = output.uptime_backup_yamtrack_url
         uptime_backup_openwebui_url         = output.uptime_backup_openwebui_url
@@ -3864,7 +3885,7 @@ run "pocket_id_stays_outside_the_sso_wall_and_maps_groups_to_roles" {
   # Chaque client a son logo, jamais servi par une appli derrière le mur.
   assert {
     condition = alltrue([
-      for client in [pocketid_client.homebox, pocketid_client.pangolin, pocketid_client.trek, pocketid_client.healthlog, pocketid_client.beszel, pocketid_client.dawarich, pocketid_client.immich, pocketid_client.wishlist, pocketid_client.karakeep, pocketid_client.papra, pocketid_client.yamtrack, pocketid_client.openwebui, pocketid_client.mediamanager, pocketid_client.nextcloud, pocketid_client.proxmox, pocketid_client.victoria_logs, pocketid_client.rss, pocketid_client.wiki, pocketid_client.actual, pocketid_client.jellyfin, pocketid_client.mediamanager_tools, pocketid_client.openpost, pocketid_client.flip_planning] :
+      for client in [pocketid_client.homebox, pocketid_client.pangolin, pocketid_client.trek, pocketid_client.healthlog, pocketid_client.beszel, pocketid_client.dawarich, pocketid_client.immich, pocketid_client.wishlist, pocketid_client.karakeep, pocketid_client.papra, pocketid_client.yamtrack, pocketid_client.openwebui, pocketid_client.mediamanager, pocketid_client.nextcloud, pocketid_client.proxmox, pocketid_client.victoria_logs, pocketid_client.rss, pocketid_client.wiki, pocketid_client.actual, pocketid_client.jellyfin, pocketid_client.mediamanager_tools, pocketid_client.openpost, pocketid_client.flip_planning, pocketid_client.guestroll] :
       startswith(coalesce(client.logo_url, "absent"), "https://") && !strcontains(coalesce(client.logo_url, "absent"), "sylvain.cloud")
     ])
     error_message = "Chaque pocketid_client doit avoir un logo_url hors des applis du homelab (pocket_id.tf)."
@@ -3993,6 +4014,14 @@ run "pocket_id_stays_outside_the_sso_wall_and_maps_groups_to_roles" {
       && pocketid_client.openpost.callback_urls == tolist(["https://posts.sylvain.cloud/api/v1/auth/oidc/instance/callback"])
       && toset(pocketid_client.openpost.allowed_user_groups) == toset([pocketid_group.pangolin_role["openpost"].id])
       && strcontains(file("${path.module}/../../ansible/roles/openpost/defaults/main.yml"), "terraform_outputs.pocket_id_openpost_client_secret.value")
+      # Guestroll : confidentiel, PKCE, réservé à son groupe ; rappel sous
+      # /api/admin (derrière le mur), lu par le rôle.
+      && pocketid_client.guestroll.is_public == false
+      && pocketid_client.guestroll.pkce_enabled == true
+      && pocketid_client.guestroll.callback_urls == tolist(["https://guestroll.sylvain.cloud/api/admin/oidc/callback"])
+      && toset(pocketid_client.guestroll.allowed_user_groups) == toset([pocketid_group.pangolin_role["guestroll"].id])
+      && strcontains(file("${path.module}/../../ansible/roles/guestroll/defaults/main.yml"), "terraform_outputs.pocket_id_guestroll_client_secret.value")
+      && strcontains(file("${path.module}/../../ansible/roles/guestroll/defaults/main.yml"), "terraform_outputs.pocket_id_issuer.value")
       # Flip Planning : IdP fédéré du realm Keycloak, rappel = son endpoint
       # broker (alias pocket-id), lu par tofu/keycloak_planning.
       && pocketid_client.flip_planning.is_public == false
@@ -4001,7 +4030,7 @@ run "pocket_id_stays_outside_the_sso_wall_and_maps_groups_to_roles" {
       && toset(pocketid_client.flip_planning.allowed_user_groups) == toset([pocketid_group.pangolin_role["flip-planning"].id])
       && strcontains(file("${path.module}/../keycloak_planning/identity_provider.tf"), "outputs.pocket_id_flip_planning_client_secret")
     )
-    error_message = "Les clients OIDC Homebox, Pangolin, TREK, HealthLog, Beszel, Dawarich, Immich, Wishlist, Karakeep, Papra, Yamtrack, Open WebUI, MediaManager, Nextcloud, Proxmox, VictoriaLogs, Jellyfin, Prowlarr/qBittorrent, OpenPost et Flip Planning de Pocket ID (pocket_id.tf) doivent rester confidentiels, avec PKCE, leurs groupes déclarés, et lus par leur rôle (Beszel : saisi à la main dans PocketBase)."
+    error_message = "Les clients OIDC Homebox, Pangolin, TREK, HealthLog, Beszel, Dawarich, Immich, Wishlist, Karakeep, Papra, Yamtrack, Open WebUI, MediaManager, Nextcloud, Proxmox, VictoriaLogs, Jellyfin, Prowlarr/qBittorrent, OpenPost, Flip Planning et Guestroll de Pocket ID (pocket_id.tf) doivent rester confidentiels, avec PKCE, leurs groupes déclarés, et lus par leur rôle (Beszel : saisi à la main dans PocketBase)."
   }
   # Tuiles vitrine : chaque appli du mur (rôle, lien Homepage, active) a un
   # client, réel ou vitrine, jamais les deux ; une vitrine est publique,

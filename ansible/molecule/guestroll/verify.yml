@@ -1,0 +1,135 @@
+---
+- name: Verify
+  hosts: all
+  vars_files:
+    - ../../group_vars/all/variables.yml
+  tasks:
+    - name: Verify the guestroll deployment
+      ansible.builtin.include_tasks: ../_shared/tasks/verify_app.yml
+      vars:
+        verify_app_service: guestroll
+        verify_app_borgmatic_config: /etc/borgmatic.d/guestroll.yaml
+
+    - name: Verify the guestroll healthcheck
+      ansible.builtin.include_tasks: ../_shared/tasks/verify_compose_services.yml
+      vars:
+        verify_compose_service: guestroll
+        verify_compose_healthchecks:
+          - app
+
+    - name: Render the guestroll compose model
+      ansible.builtin.command: docker compose config --format json
+      args:
+        chdir: /opt/apps/guestroll
+      register: guestroll_compose_raw
+      changed_when: false
+
+    # Un seul conteneur, sans capacité, sous l'utilisateur du déploiement
+    # (jamais root : l'entrypoint ne fait alors ni chown ni su-exec) : rien à
+    # isoler sur un réseau privé, newt suffit. Son nom est la cible de
+    # Pangolin (website_guestroll.tf).
+    - name: Assert guestroll only joins newt, unprivileged, under its target name
+      vars:
+        guestroll_compose: "{{ guestroll_compose_raw.stdout | from_json }}"
+      ansible.builtin.assert:
+        that:
+          - guestroll_compose.services.app.container_name == 'guestroll'
+          - guestroll_compose.services.app.networks.keys() | list == ['newt']
+          - guestroll_compose.networks.keys() | list == ['newt']
+          - guestroll_compose.services.app.cap_drop == ['ALL']
+          - guestroll_compose.services.app.cap_add is not defined
+          - guestroll_compose.services.app.user is match('^[1-9][0-9]*:[1-9][0-9]*$')
+        fail_msg: "Service guestroll inattendu : {{ guestroll_compose.services.app }}"
+
+    - name: Read the guestroll borgmatic configuration
+      become: true
+      ansible.builtin.slurp:
+        src: /etc/borgmatic.d/guestroll.yaml
+      register: guestroll_borgmatic_raw
+
+    # prepare.yml a posé guestroll.db : copiée dans le dossier de staging
+    # archivé, sa copie vivante hors de l'archive. Jamais sqlite_databases :
+    # son « .dump » en flux bloque les écritures tout le temps de l'envoi.
+    - name: Assert the guestroll SQLite database is copied to the staging folder, not dumped or copied live
+      vars:
+        guestroll_borgmatic: "{{ guestroll_borgmatic_raw.content | b64decode | from_yaml }}"
+      ansible.builtin.assert:
+        that:
+          - guestroll_borgmatic.sqlite_databases is not defined
+          - "'/var/lib/borgmatic-sqlite/guestroll' in guestroll_borgmatic.source_directories"
+          - >-
+            guestroll_borgmatic.commands[0].run
+            | select('search', 'sqlite3 -bail .*/opt/apps/guestroll/data/guestroll\\.db ')
+            | select('search', '/var/lib/borgmatic-sqlite/guestroll/opt_apps_guestroll_data_guestroll\\.db')
+            | list | length == 1
+          - "'/opt/apps/guestroll/data/guestroll.db' in guestroll_borgmatic.exclude_patterns"
+          - "'/opt/apps/guestroll/data/guestroll.db-wal' in guestroll_borgmatic.exclude_patterns"
+          - "'/opt/apps/guestroll/data' in guestroll_borgmatic.source_directories"
+        fail_msg: "Configuration borgmatic de guestroll inattendue : {{ guestroll_borgmatic }}"
+
+    - name: Stat the guestroll data folder
+      become: true
+      ansible.builtin.stat:
+        path: /opt/apps/guestroll/data
+      register: guestroll_data
+
+    # Base (empreintes de mots de passe, coordonnées d'invités) et photos :
+    # jamais lisibles par d'autres comptes de l'hôte.
+    - name: Assert the guestroll data folder is private
+      ansible.builtin.assert:
+        that:
+          - guestroll_data.stat.isdir
+          - guestroll_data.stat.pw_name == 'sylvain'
+          - guestroll_data.stat.mode == '0700'
+
+    - name: Stat the guestroll environment file
+      ansible.builtin.stat:
+        path: /opt/apps/guestroll/.env
+      register: guestroll_env
+
+    # Il porte le mot de passe du compte de secours et la clé des sessions.
+    - name: Assert the guestroll environment file is private
+      ansible.builtin.assert:
+        that:
+          - guestroll_env.stat.exists
+          - guestroll_env.stat.mode == '0600'
+
+    - name: Read the guestroll environment file
+      ansible.builtin.slurp:
+        src: /opt/apps/guestroll/.env
+      register: guestroll_env_content
+
+    # Les chemins des invités passent sans le SSO de Pangolin
+    # (website_guestroll.tf) : l'URL publique est fixée, le compte de secours
+    # et la clé des sessions sont dérivés (jamais générés dans les journaux),
+    # rien ne part vers l'extérieur ni vers le réseau newt.
+    - name: Assert the guestroll environment is complete and sends nothing out
+      vars:
+        guestroll_env_text: "{{ guestroll_env_content.content | b64decode }}"
+        guestroll_env_lines: "{{ guestroll_env_text.splitlines() }}"
+      ansible.builtin.assert:
+        that:
+          - "'PUBLIC_URL=https://guestroll.sylvain.cloud' in guestroll_env_lines"
+          - "'TRUST_PROXY=true' in guestroll_env_lines"
+          - "'SECURE_COOKIES=true' in guestroll_env_lines"
+          - "'UPDATE_CHECK=false' in guestroll_env_lines"
+          - "'SCHEDULER_INTERVAL_SECONDS=60' in guestroll_env_lines"
+          - guestroll_env_lines | select('match', '^ADMIN_PASSWORD=[0-9a-f]{64}$') | list | length == 1
+          - guestroll_env_lines | select('match', '^SESSION_SECRET=[0-9a-f]{64}$') | list | length == 1
+          - guestroll_env_text is not search('(?m)^(SMTP_HOST|UPDATER_URL|WEBHOOK_ALLOW_PRIVATE|CLOUD_ALLOW_PRIVATE|DEMO_MODE|METRICS_TOKEN)=')
+        quiet: true
+
+    # Pocket ID (ADR 0030) : le client vient des sorties Tofu ; un compte
+    # existant ne se lie jamais par e-mail. Le login local reste (Guestroll
+    # n'a pas de réglage pour le fermer) : ADMIN_PASSWORD ci-dessus.
+    - name: Assert guestroll OIDC is configured without linking by email
+      vars:
+        guestroll_env_lines: "{{ (guestroll_env_content.content | b64decode).splitlines() }}"
+      ansible.builtin.assert:
+        that:
+          - "'OIDC_ISSUER=https://idp.example.invalid' in guestroll_env_lines"
+          - "'OIDC_CLIENT_ID=molecule-pocket-id-guestroll-client-id' in guestroll_env_lines"
+          - "'OIDC_CLIENT_SECRET=molecule-pocket-id-guestroll-client-secret' in guestroll_env_lines"
+          - "'OIDC_AUTO_CREATE=true' in guestroll_env_lines"
+          - "'OIDC_LINK_BY_EMAIL=false' in guestroll_env_lines"
+        quiet: true
