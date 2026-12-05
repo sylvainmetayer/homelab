@@ -6,8 +6,8 @@ guestroll_domain: guestroll.sylvain.cloud
 guestroll_default_locale: fr
 
 # Plafonds d'un envoi (Mo, secondes) : les valeurs par défaut de l'image. Une
-# vidéo passe entière par Pangolin, et occupe le disque de la VM telle quelle
-# (jamais réencodée).
+# vidéo passe entière par Pangolin puis part telle quelle (jamais réencodée)
+# dans le bucket.
 guestroll_max_upload_mb: 25
 guestroll_max_video_mb: 200
 guestroll_max_video_seconds: 60
@@ -24,10 +24,22 @@ guestroll_admin_password: "{{ (app_secrets_seed ~ '-guestroll-admin') | hash('sh
 # anonyme (ses envois restent dans l'album, il ne peut plus retirer les siens).
 guestroll_session_secret: "{{ (app_secrets_seed ~ '-guestroll-session') | hash('sha256') }}"
 
+# Photos, vidéos, logos et messages vocaux dans un bucket S3 privé d'OVH
+# (tofu/guestroll_storage) : Guestroll sert chaque fichier lui-même, après
+# contrôle d'accès. La base SQLite reste sous data/. Les deux clés viennent de
+# SOPS (guestroll_bucket_*, recopiées des sorties du module ; noms différents
+# des variables du rôle, que SOPS masquerait). Sans elles le rôle s'arrête :
+# un démarrage en stockage local, puis un passage au bucket, laisserait les
+# premiers fichiers introuvables.
+guestroll_s3_endpoint: https://s3.eu-west-par.io.cloud.ovh.net
+guestroll_s3_region: eu-west-par
+guestroll_s3_bucket: guestroll-sylvain
+guestroll_s3_access_key_id: "{{ guestroll_bucket_access_key_id | default('') }}"
+guestroll_s3_secret_access_key: "{{ guestroll_bucket_secret_access_key | default('') }}"
+
 # Tâches de fond (fins d'événement, alertes, file des courriels et des
-# webhooks réglés dans l'interface), toutes les N secondes ; 0 les coupe. Sur
-# la copie d'exercice, rien ne doit partir d'une base restaurée.
-guestroll_scheduler_interval_seconds: "{{ 0 if (drill_mode | default(false) | bool) else 60 }}"
+# webhooks réglés dans l'interface), toutes les N secondes ; 0 les coupe.
+guestroll_scheduler_interval_seconds: 60
 
 # Connexion OIDC par Pocket ID (ADR 0030, docs/runbooks/pocket-id.md). Le
 # client est déclaré par tofu/pangolin_config/pocket_id.tf ; ses sorties

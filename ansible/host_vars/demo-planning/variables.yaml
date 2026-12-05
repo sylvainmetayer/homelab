@@ -35,3 +35,26 @@ demo_planning_sentry_dsn: "https://1a0d3d326bae4313900a164f4e894125@sylvainmetay
 # Aucun courrier ne sort de cet hôte (filtre de sortie du rôle flip_planning_demo).
 security_mta_enabled: false
 security_unattended_reboot_time: "05:00"
+
+# Guestroll (rôle guestroll, ADR 0039) : ses fichiers partent dans un bucket
+# S3 d'OVH, seul nom ouvert aux conteneurs avec Bugsink (filtre de sortie).
+demo_planning_s3_host: s3.eu-west-par.io.cloud.ovh.net
+guestroll_s3_endpoint: "https://{{ demo_planning_s3_host }}"
+demo_planning_https_hosts:
+  - sylvainmetayer.bugsink.com
+  - "{{ demo_planning_s3_host }}"
+
+# Sous-compte Storage Box de cet hôte (sauvegarde borgmatic de la base de
+# Guestroll, rien de la démo) : clé SOPS backup_storage_box_subaccounts,
+# recopiée de l'output storage_box_subaccounts de tofu/pangolin. Tant qu'elle
+# n'a pas d'entrée « demo-planning », ou que les clés du bucket manquent,
+# demo-planning.yml déploie la démo seule.
+demo_planning_guestroll_ready: >-
+  {{ 'demo-planning' in (backup_storage_box_subaccounts | default({}))
+     and (guestroll_bucket_access_key_id | default('') | length > 0)
+     and (guestroll_bucket_secret_access_key | default('') | length > 0) }}
+backup_storage_box_subaccount: "{{ backup_storage_box_subaccounts['demo-planning'] }}"
+# Le seul SSH sortant de l'hôte : la Storage Box, une fois le sous-compte connu.
+demo_planning_ssh_hosts: >-
+  {{ [backup_storage_box_subaccounts['demo-planning'].server]
+     if 'demo-planning' in (backup_storage_box_subaccounts | default({})) else [] }}

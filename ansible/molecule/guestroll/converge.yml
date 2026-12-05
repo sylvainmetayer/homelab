@@ -1,6 +1,9 @@
 ---
 - name: Converge
   hosts: all
+  # Guestroll tourne sur demo-planning (ADR 0039) ; ses host_vars lisent des
+  # clés SOPS absentes ici, celles de docker suffisent au rôle (sous-compte
+  # Storage Box factice).
   vars_files:
     - ../../group_vars/all/variables.yml
     - ../../host_vars/docker/variables.yaml

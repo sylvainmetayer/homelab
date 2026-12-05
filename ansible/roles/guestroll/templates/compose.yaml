@@ -20,7 +20,7 @@ services:
     env_file:
       - .env
     volumes:
-      # guestroll.db (SQLite) et uploads/.
+      # guestroll.db (SQLite) ; les fichiers sont dans le bucket S3.
       - ./data:/data
     restart: unless-stopped
     # La route de santé du HEALTHCHECK de l'image (503 si la base ne se lit

@@ -1,7 +1,9 @@
 # Resource, target and monitors: local.websites (websites.tf).
 #
-# /api/health is the image's own HEALTHCHECK route: 200 without an account,
-# 503 when the database cannot be read.
+# On the demo-planning VPS (site demo-planning, ADR 0039), next to the public
+# Flip Planning demo: a busy event takes nothing from the home VM nor from
+# production on flip. /api/health is the image's own HEALTHCHECK route: 200
+# without an account, 503 when the database cannot be read.
 locals {
   guestroll_website = {
     name      = "Guestroll"
@@ -18,7 +20,7 @@ locals {
     }
 
     target = {
-      site_id = pangolin_site.proxmox_docker.id
+      site_id = pangolin_site.demo_planning.id
       ip      = "guestroll"
       port    = 3000
       hc_path = "/api/health"

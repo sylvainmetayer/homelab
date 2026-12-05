@@ -2651,7 +2651,7 @@ run "outputs_read_by_ansible_point_at_their_own_push_monitor" {
         regexall("output \"(uptime_(?:backup|cron|health)_\\w+_url)\"", file("${path.module}/${f}"))
       ]) :
       anytrue([
-        for playbook in ["docker.yml", "flip.yml", "lxc.yml", "nas.yml", "pi.yml", "pangolin.yaml", "pve.yml"] :
+        for playbook in ["demo-planning.yml", "docker.yml", "flip.yml", "lxc.yml", "nas.yml", "pi.yml", "pangolin.yaml", "pve.yml"] :
         strcontains(file("${path.module}/../../ansible/${playbook}"), "terraform_outputs.${name}.value")
       ])
     ]) && output.uptime_backup_trek_url != ""
@@ -3046,6 +3046,13 @@ run "demo_and_production_planning_share_nothing" {
       if contains(["flip_planning", "demo_planning"], local.website_targets[key].website)
     ])
     error_message = "Une cible de Flip Planning n'est pas sur le site flip, ou une cible de la démo pas sur le site demo-planning."
+  }
+
+  # Guestroll tourne sur le VPS de la démo (ADR 0039) : sa cible suit, sinon
+  # Pangolin chercherait le conteneur sur un Newt qui ne le voit pas.
+  assert {
+    condition     = pangolin_target.website["guestroll"].site_id == pangolin_site.demo_planning.id && pangolin_target.website["guestroll"].ip == "guestroll"
+    error_message = "La cible de Guestroll doit rester sur le site demo-planning, vers le conteneur guestroll."
   }
 
   assert {

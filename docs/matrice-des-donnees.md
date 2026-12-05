@@ -81,7 +81,6 @@ dans la maison. Toutes les applis de ce tableau y sont, sauf mention.
 | TREK (voyages) | 2 | Borg : `data`, `uploads` + copie SQLite | oui | ~30 min (est.) | CI | — |
 | BookStack (wiki) | 2 | Borg : `config` + dump MariaDB | oui | ~30 min (est.) | CI | — |
 | Wishlist (listes de cadeaux de la famille) | 2 | Borg : `data`, `uploads` + copie SQLite | oui | ~30 min (est.) | CI | — |
-| Guestroll (photos et vidéos d'événement envoyées par les invités) | 2 | Borg : `data` (base, photos, vidéos) + copie SQLite (`VACUUM INTO`) + `compose.yaml` + `.env` | oui | ~30 min (est.), plus long après un gros événement | CI | les photos des invités n'existent nulle part ailleurs tant que l'album n'est pas exporté |
 | FreshRSS | 2 | Borg : `freshrss_data`, `extensions` + copies SQLite par utilisateur | oui | ~30 min (est.) | CI | cache exclu |
 | Bétisier | 3 | Borg : `config`, `dump.sql` + dump MariaDB | oui | ~30 min (est.) | CI | — |
 | Beszel (hub de supervision) | 3 | Borg : `beszel_data` + copies SQLite | oui | ~30 min (est.) | CI | — |
@@ -128,6 +127,8 @@ par `smart_check` (alerte hebdomadaire de `nas.yml`, déployée : dernier passag
 |---|---|---|---|---|---|---|
 | Flip Planning, production | 2 | Borg `flip_planning` : `compose.yaml` + dumps PostgreSQL (appli et Keycloak) ; pas d'image Hetzner (`backups = false`) | oui | ~1 h (est.), plus la reconstruction de la VM | CI | — |
 | Flip Planning, démo publique (VPS netcup) | 3 | aucune : base remise au dump de référence toutes les 30 min (ADR 0038) | sans objet | le temps d'un `demo-planning.yml` | non | rien (données fictives) |
+| Guestroll (VPS netcup de la démo, ADR 0039) : base (albums, comptes, qui a envoyé quoi) | 2 | Borg `guestroll` (sous-compte `demo-planning`) : copie SQLite (`VACUUM INTO`) + `compose.yaml` + `.env` | oui | ~30 min (est.), plus un VPS à commander si l'hôte est perdu | CI | envois depuis la dernière nuit : les fichiers restent dans le bucket, sans leur album |
+| Guestroll : photos, vidéos, messages vocaux des invités | 3 | bucket S3 OVH `guestroll-sylvain` (3 zones, Paris), versionné : une suppression se rattrape 30 jours ; **hors Borg** | oui | sans objet (rien à restaurer tant que le bucket existe) | non | la perte du bucket ou du projet OVH : exporter (zip) les albums qui comptent |
 | Promptoramix | 3 | aucune ; son volume est un journal de coups, hors sauvegarde | non | sans objet | non | ce journal |
 | OpenPost (publications planifiées) | 3 | Borg `openpost` : `data` (médias et `backup/openpost.dump`, le `pg_dump` du PostgreSQL embarqué), `compose.yaml`, `.env` | oui | ~30 min (est.) | CI | publications planifiées depuis la dernière nuit |
 
@@ -210,7 +211,8 @@ proposé ici.
    les colonnes chiffrées de HealthLog et Dawarich.
 7. **Données sans sauvegarde** : démo publique de Flip Planning (remise au
    dump de référence, ADR 0038), journal de Promptoramix, miroir kDrive
-   (hors Borg).
+   (hors Borg), fichiers de Guestroll (bucket OVH versionné, une seule
+   copie, ADR 0039).
 8. **Le test de restauration ne prouve pas l'appli** : pas de démarrage, pas
    de comparaison au vivant, échantillon de 20 fichiers ≤ 5 Mio, aucun
    contrôle de tous les blocs ; la clé de chiffrement de HealthLog n'est pas

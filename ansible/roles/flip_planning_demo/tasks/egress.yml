@@ -23,6 +23,26 @@
          | map('split') | map('first') | unique | sort }}
   when: flip_planning_demo_egress_enabled | bool
 
+# ahostsv6 rend l'IPv4 d'un nom sans AAAA sous la forme ::ffff:a.b.c.d,
+# écartée plus bas ; un nom sans aucune adresse échoue, comme ci-dessus.
+- name: Resolve the SSH hosts the host may reach
+  ansible.builtin.command: getent {{ item.1 }} {{ item.0 }}
+  loop: "{{ flip_planning_demo_host_ssh_hosts | product(['ahostsv4', 'ahostsv6']) | list }}"
+  register: flip_planning_demo_ssh_resolved
+  changed_when: false
+  failed_when: item.1 == 'ahostsv4' and flip_planning_demo_ssh_resolved.rc != 0
+  when: flip_planning_demo_egress_enabled | bool
+
+- name: Keep their addresses
+  vars:
+    flip_planning_demo_ssh_addresses: >-
+      {{ flip_planning_demo_ssh_resolved.results | default([]) | map(attribute='stdout_lines', default=[]) | flatten
+         | map('split') | map('first') | unique | sort }}
+  ansible.builtin.set_fact:
+    flip_planning_demo_ssh_ips: "{{ flip_planning_demo_ssh_addresses | reject('search', ':') | list }}"
+    flip_planning_demo_ssh_ip6s: "{{ flip_planning_demo_ssh_addresses | select('search', ':') | reject('match', '::ffff:') | list }}"
+  when: flip_planning_demo_egress_enabled | bool
+
 - name: Write the egress rules
   become: true
   ansible.builtin.template:
