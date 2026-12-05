@@ -181,9 +181,12 @@ de stockage dans les journaux) jusqu'au prochain passage.
   vidéos pèse plusieurs Gio **dans le bucket** (facturés au Gio par OVH,
   versions supprimées comprises pendant 30 jours), rien de durable sur le
   disque de l'hôte. Un album clos s'exporte (zip) puis se supprime.
-- `mem_limit: 1g`, pas encore mesuré : à recaler sur `memory.peak` après un
-  premier événement (`docs/conventions/resource-limits.md`). Avec la démo
-  allumée (2 Go) et le reste de l'hôte, il ne reste presque rien des 4 Go.
+- `mem_limit: 2g`, pas encore mesuré : ~256 Mo au repos, plus les 768 Mio de
+  corps d'envoi que l'appli s'autorise en mémoire, plus sharp. À recaler sur
+  `memory.peak` après un premier événement
+  (`docs/conventions/resource-limits.md`). Avec la démo allumée (2 Go elle
+  aussi), les deux limites dépassent les 4 Go de l'hôte : une raison de plus
+  de la couper le jour d'un événement.
 
 ## Sauvegarde
 
