@@ -3,6 +3,17 @@
   hosts: all
   vars_files:
     - ../../group_vars/all/variables.yml
+  # Les paquets de la seconde application du rôle, posés avant le filtre de
+  # sortie : une fois chargé, il coupe les réseaux privés, donc le résolveur
+  # du conteneur quand celui du runner en est un (10.x : « Temporary failure
+  # resolving deb.debian.org », vu en CI le 05/12/2026). Sur l'hôte réel les
+  # résolveurs sont publics (flip_planning_demo_dns_servers).
+  pre_tasks:
+    - name: Install the packages of the reset before the egress filter is loaded
+      become: true
+      ansible.builtin.apt:
+        name: [curl, git, jq]
+        state: present
   roles:
     # Lingering et répertoire des unités user, que le timer suppose.
     - role: docker_service
