@@ -40,6 +40,7 @@ Tant que les clés du bucket et le sous-compte ne sont pas dans SOPS, le playboo
 - Bon : le disque de l'hôte ne porte que la base ; la place suit l'usage, payée au Gio.
 - Bon : l'hôte perdu se reconstruit par le playbook et une restauration de la base, les fichiers n'ont pas bougé.
 - Mauvais : demo-planning n'est plus un hôte sans donnée. Il porte une base avec des empreintes de mots de passe et les clés d'un bucket de photos privées, à côté d'une démo publique, sans compte, ouverte au monde. Les deux partagent le réseau `newt` ; ce qui les sépare : les conteneurs sans capacité, le refus des adresses privées par Guestroll, et le filtre de sortie.
+- Mauvais : comme tout hôte sauvegardé, il porte désormais `backup_passphrase` (`/etc/borgmatic.d/guestroll.yaml`), la phrase commune à tous les dépôts Borg, sur l'hôte le plus exposé du homelab. Son sous-compte Storage Box ne lit que son propre dossier, mais la phrase lue là ouvrirait les dépôts des autres hôtes à qui en obtiendrait aussi les fichiers. Une phrase propre à cet hôte reste à décider (le test de restauration devrait la connaître).
 - Mauvais : la perte du bucket ou du projet OVH emporte tous les fichiers. Les albums qui comptent s'exportent.
 - Mauvais : la base et les fichiers se sauvegardent séparément ; une base restaurée plus ancienne que le bucket laisse des fichiers orphelins.
 - Mauvais : couper et rallumer la démo est un geste manuel, à ne pas oublier dans les deux sens ; le redémarrage nocturne de l'hôte la rallume.

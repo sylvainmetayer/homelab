@@ -64,6 +64,8 @@
             | list | length == 1
           - "'/opt/apps/guestroll/data/guestroll.db' in guestroll_borgmatic.exclude_patterns"
           - "'/opt/apps/guestroll/data/guestroll.db-wal' in guestroll_borgmatic.exclude_patterns"
+          # Les vidéos en cours d'envoi (data/incoming/*.part) : hors de Borg.
+          - "'/opt/apps/guestroll/data/incoming' in guestroll_borgmatic.exclude_patterns"
           - "'/opt/apps/guestroll/data' in guestroll_borgmatic.source_directories"
         fail_msg: "Configuration borgmatic de guestroll inattendue : {{ guestroll_borgmatic }}"
 

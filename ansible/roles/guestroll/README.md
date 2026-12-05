@@ -60,10 +60,19 @@ clés du bucket, `demo-planning.yml` déploie la démo seule et le dit
 4. **Hôte**, depuis `ansible/` :
 
    ```bash
-   ansible-playbook demo-planning.yml --tags egress,backup   # filtre de sortie (bucket, Storage Box), clé de root, borgmatic
+   ansible-playbook demo-planning.yml --tags egress,setup    # filtre de sortie (bucket, Storage Box), clé de root, borgmatic
    ansible-playbook backup.yaml                                # pose la clé de root sur le sous-compte
-   ansible-playbook demo-planning.yml --tags guestroll
+   ansible-playbook demo-planning.yml --tags guestroll         # premier démarrage : guestroll.db est créée
+   ansible-playbook demo-planning.yml --tags guestroll         # second passage, conteneur « healthy » : la base est prise par borgmatic
    ```
+
+   Pas `--tags backup` au premier passage : il lancerait aussi le
+   `repo-create` de Guestroll, qui échoue tant que `backup.yaml` n'a pas posé
+   la clé sur le sous-compte (en-tête de `ansible/backup.yaml`). Le second
+   passage de `--tags guestroll` compte : le rôle `borgmatic` ne cherche
+   `guestroll.db` qu'au déploiement, et la CI ne rejoue jamais ce playbook.
+   Sans lui, la copie vivante de la base part telle quelle dans Borg et le
+   test de restauration échoue (« aucun dump ni copie sqlite »).
 
 5. Dans Pocket ID, ajouter au groupe `guestroll` les personnes du foyer qui
    organisent (il ouvre à la fois le mur Pangolin et le client OIDC).
@@ -76,6 +85,10 @@ clés du bucket, `demo-planning.yml` déploie la démo seule et le dit
    (`OIDC_AUTO_CREATE`) : le propriétaire lui confie des événements, ou la
    passe propriétaire, dans Réglages, Équipe.
 8. `ansible-playbook docker.yml --tags homepage` pour le lien sur Homepage.
+9. Après la première sauvegarde de la nuit : ajouter `demo-planning` à
+   `log_alerts_borgmatic_hosts` (`ansible/roles/log_alerts/README.md` : un
+   nouvel hôte sauvegardé s'y ajoute). Pas avant : la règle `borgmatic-absent`
+   sonnerait tant que l'hôte n'a pas écrit une ligne.
 
 ## Le jour d'un événement : couper la démo
 
@@ -159,11 +172,15 @@ de stockage dans les journaux) jusqu'au prochain passage.
 
 - Photo : 25 Mo ; vidéo : 200 Mo et 60 s, gardée telle quelle
   (`guestroll_max_*`). Tout passe par Pangolin, Newt, puis de l'hôte au
-  bucket : un envoi traverse le conteneur, pas son disque.
+  bucket. Une photo traverse le conteneur en mémoire ; une vidéo est d'abord
+  écrite sur le disque de l'hôte, sous `data/incoming/<uuid>.part`
+  (`src/lib/video/receive.ts`), puis envoyée au bucket et supprimée (un
+  reste d'envoi coupé est balayé après une heure). Ce dossier est exclu de
+  Borg (`tasks/main.yml`).
 - ~3 Mo par photo d'après l'amont : un mariage de 1 000 photos et quelques
   vidéos pèse plusieurs Gio **dans le bucket** (facturés au Gio par OVH,
-  versions supprimées comprises pendant 30 jours), rien sur le disque de
-  l'hôte. Un album clos s'exporte (zip) puis se supprime.
+  versions supprimées comprises pendant 30 jours), rien de durable sur le
+  disque de l'hôte. Un album clos s'exporte (zip) puis se supprime.
 - `mem_limit: 1g`, pas encore mesuré : à recaler sur `memory.peak` après un
   premier événement (`docs/conventions/resource-limits.md`). Avec la démo
   allumée (2 Go) et le reste de l'hôte, il ne reste presque rien des 4 Go.
