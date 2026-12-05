@@ -404,7 +404,7 @@ run "storage_box_backups" {
 
   assert {
     condition     = toset(keys(hcloud_storage_box_subaccount.backup)) == toset(["docker", "pi", "pangolin", "flip", "nas", "pve", "demo-planning"])
-    error_message = "Chaque hôte sauvegardé (docker, pi, pangolin, flip, nas, pve) doit avoir son sous-compte."
+    error_message = "Chaque hôte sauvegardé (docker, pi, pangolin, flip, nas, pve, demo-planning) doit avoir son sous-compte."
   }
 
   assert {

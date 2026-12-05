@@ -66,6 +66,11 @@
       - "{{ guestroll_base_path }}/data"
       - "{{ guestroll_base_path }}/compose.yaml"
       - "{{ guestroll_base_path }}/.env"
+    # Une vidéo en cours d'envoi est d'abord écrite sous data/incoming
+    # (src/lib/video/receive.ts : <uuid>.part, jusqu'à MAX_VIDEO_MB chacune,
+    # balayée après une heure) avant de partir dans le bucket : jamais dans Borg.
+    borgmatic_app_exclude_patterns:
+      - "{{ guestroll_base_path }}/data/incoming"
     # guestroll.db (src/lib/config.ts : DATA_DIR/guestroll.db, en WAL).
     borgmatic_app_sqlite_databases:
       - "{{ guestroll_base_path }}/data/*.db"

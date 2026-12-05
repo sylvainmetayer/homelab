@@ -117,8 +117,9 @@ application key / application secret / consumer key :
 
 - `OVH_APPLICATION_KEY`, `OVH_APPLICATION_SECRET`, `OVH_CONSUMER_KEY`
   (fichier racine) : le provider ovh de `tofu/dns`, `tofu/s3_state`,
-  `tofu/keepass_backup`, `tofu/pangolin` (déclaré, sans ressource),
-  `tofu/ref`, `tofu/site`, `tofu/1y` et `tofu/planning`. Pour
+  `tofu/keepass_backup`, `tofu/guestroll_storage`, `tofu/pangolin`
+  (déclaré, sans ressource), `tofu/ref`, `tofu/site`, `tofu/1y` et
+  `tofu/planning`. Pour
   `OVH_CONSUMER_KEY`, voir « Consumer key de Tofu » ci-dessous.
 - `nas_ovh_application_key`, `nas_ovh_application_secret`,
   `nas_ovh_consumer_key` (fichier Ansible) : le défi DNS-01 de Let's Encrypt
@@ -310,7 +311,7 @@ sans modification (`git -C secrets status`) :
    - `mise run plan-ref` et `mise run plan-planning`, `GITHUB_TOKEN`
      exporté avant (`export GITHUB_TOKEN="$(gh auth token)"`) ;
    - `mise exec -- tofu -chdir=tofu/<module> plan` pour `dns`, `s3_state`,
-     `keepass_backup`, `site` et `1y`.
+     `keepass_backup`, `guestroll_storage`, `site` et `1y`.
 5. Prouver les écritures avant de toucher à l'ancien identifiant : un plan
    ne teste que les lectures, pas `PUT`, `DELETE` ni le rafraîchissement de
    zone. Faire un `apply` anodin et réversible dans `tofu/dns`, par exemple
