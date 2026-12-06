@@ -19,15 +19,16 @@ Les trois arrivent au même résultat. Les noms des boutons sont ceux de la
 version française de Pocket ID 2.19 ; les fenêtres du téléphone ou du
 navigateur changent un peu d'une version à l'autre.
 
-!!! warning "Les trois règles, quel que soit le parcours"
-    1. Ouvrir le lien dans un **vrai navigateur** (Chrome, Safari, Firefox,
-       Edge), jamais dans la fenêtre intégrée de Messenger, WhatsApp,
-       Instagram ou Facebook.
-    2. Ne jamais choisir « **Ignorer pour le moment** » à l'étape de la clé
-       d'accès : sans clé, le compte se referme à la fin de la session et ne
-       se rouvre pas seul (Sylvain doit renvoyer un code de connexion).
-    3. Le lien ne sert qu'un nombre limité de fois et expire au bout de
-       quelques jours : ne pas le transférer, et s'en servir sans attendre.
+> **Les trois règles, quel que soit le parcours**
+>
+> 1. Ouvrir le lien dans un **vrai navigateur** (Chrome, Safari, Firefox,
+>    Edge), jamais dans la fenêtre intégrée de Messenger, WhatsApp,
+>    Instagram ou Facebook.
+> 2. Ne jamais choisir « **Ignorer pour le moment** » à l'étape de la clé
+>    d'accès : sans clé, le compte se referme à la fin de la session et ne
+>    se rouvre pas seul (Sylvain doit renvoyer un code de connexion).
+> 3. Le lien ne sert qu'un nombre limité de fois et expire au bout de
+>    quelques jours : ne pas le transférer, et s'en servir sans attendre.
 
 ## A. Pas à pas sur téléphone
 
@@ -55,12 +56,13 @@ clé d'accès n'y fonctionne pas : le compte serait créé, puis bloqué.
 2. Un menu apparaît : touchez **Copier** (parfois « Copier le lien » ou
    « Copier le texte »).
 
-!!! tip "Le lien s'est déjà ouvert ?"
-    Regardez le haut de l'écran. Si vous voyez une croix ✕ ou le nom de la
-    messagerie, vous êtes dans la fenêtre intégrée. **Ne remplissez rien.**
-    Touchez les trois points (⋮ ou ⋯) en haut à droite, puis « Ouvrir dans
-    Chrome », « Ouvrir dans Safari » ou « Ouvrir dans le navigateur ». Si ce
-    choix n'existe pas, fermez la fenêtre et reprenez à l'étape 1 ci-dessus.
+> **Le lien s'est déjà ouvert ?**
+>
+> Regardez le haut de l'écran. Si vous voyez une croix ✕ ou le nom de la
+> messagerie, vous êtes dans la fenêtre intégrée. **Ne remplissez rien.**
+> Touchez les trois points (⋮ ou ⋯) en haut à droite, puis « Ouvrir dans
+> Chrome », « Ouvrir dans Safari » ou « Ouvrir dans le navigateur ». Si ce
+> choix n'existe pas, fermez la fenêtre et reprenez à l'étape 1 ci-dessus.
 
 ### A.3 Coller le lien dans le navigateur
 
@@ -257,8 +259,9 @@ de supprimer les anciennes. Côté administrateur :
 
 ## Pour Sylvain : le message qui accompagne le lien
 
-Ce site est derrière le SSO : un invité ne peut pas lire cette page avant
-d'avoir son compte. L'essentiel doit donc partir **avec** le lien
+Tant que ce site est derrière le SSO, un invité ne peut pas lire cette page
+avant d'avoir son compte (une fois le site public, joindre aussi son adresse).
+L'essentiel part de toute façon **avec** le lien
 ([création du lien](runbooks/pocket-id.md#inviter-le-foyer-lien-dinscription)).
 Message type pour un parcours A, **en deux messages séparés** : « Copier » sur
 un message copie tout son texte, il faut donc que le lien soit seul dans le
