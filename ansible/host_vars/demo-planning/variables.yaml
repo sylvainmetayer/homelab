@@ -54,6 +54,11 @@ guestroll_smtp_host: "{{ demo_planning_smtp_host }}"
 demo_planning_smtp_hosts:
   - "{{ demo_planning_smtp_host }}"
 
+# Newt porte tous les envois de Guestroll : 221 Mio mesurés avec 60 invités et
+# trois vidéos de 470 Mo en même temps (07/12/2026), pour 256 par défaut. Un
+# Newt tué coupe Guestroll et la démo.
+newt_mem_limit: 512m
+
 # Sous-compte Storage Box de cet hôte (sauvegarde borgmatic de la base de
 # Guestroll, rien de la démo) : clé SOPS backup_storage_box_subaccounts,
 # recopiée de l'output storage_box_subaccounts de tofu/pangolin. Tant qu'elle

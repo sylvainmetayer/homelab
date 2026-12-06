@@ -52,6 +52,10 @@ guestroll_scheduler_interval_seconds: 60
 # prévient les propriétaires. Le nom doit être ouvert dans le filtre de sortie
 # de l'hôte (demo_planning_https_hosts).
 guestroll_update_check: true
+# Réglages de Node contre les 502 et 500 sous charge (templates/env.j2) : le
+# keep-alive doit dépasser les 90 s de Traefik.
+guestroll_keep_alive_timeout_ms: 120000
+guestroll_connect_attempt_timeout_ms: 5000
 
 # Courriels (alertes, résumés de fin d'événement, sauvegarde échouée) par le
 # compte Infomaniak des autres applis (pangolin_smtp_*), en STARTTLS. Rendu

@@ -1,14 +1,12 @@
 ---
 services:
   app:
-    # Pas encore mesuré : un serveur Next.js (Node 22) et sharp. La doc annonce
-    # ~256 Mo au repos et ~150 Mo par photo en cours de traitement ; l'appli
-    # garde jusqu'à 768 Mio de corps d'envoi en mémoire avant de répondre
-    # « occupé » (uploadMemory, src/lib/security/limiters.ts) : à 1g, un afflux
-    # d'invités la ferait tuer avant. Ce budget est fixe : avec des photos de
-    # 50 Mo (MAX_UPLOAD_MB, trois copies chacune), il sert cinq envois de
-    # taille maximale à la fois au lieu de dix. À recaler sur memory.peak
-    # après un premier événement.
+    # Mesuré le 07/12/2026 (README, « Capacité mesurée ») : memory.peak à
+    # 649 Mio avec 60 invités simultanés et des photos de téléphone (3 200 px),
+    # mais au plafond des 2 Gio, sans arrêt du conteneur, avec huit images de
+    # 76 mégapixels à la fois (ce qu'un navigateur de bureau envoie sans
+    # réduire). L'appli traite trois images à la fois et garde jusqu'à 768 Mio
+    # de corps d'envoi (src/lib/images/process.ts, uploadMemory).
     mem_limit: 2g
     image: ghcr.io/achedon12/guestroll:0.6.2
     container_name: guestroll
