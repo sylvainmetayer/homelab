@@ -24,7 +24,8 @@ navigateur changent un peu d'une version à l'autre.
        Edge), jamais dans la fenêtre intégrée de Messenger, WhatsApp,
        Instagram ou Facebook.
     2. Ne jamais choisir « **Ignorer pour le moment** » à l'étape de la clé
-       d'accès : sans clé, le compte se referme tout seul et ne se rouvre plus.
+       d'accès : sans clé, le compte se referme à la fin de la session et ne
+       se rouvre pas seul (Sylvain doit renvoyer un code de connexion).
     3. Le lien ne sert qu'un nombre limité de fois et expire au bout de
        quelques jours : ne pas le transférer, et s'en servir sans attendre.
 
@@ -259,16 +260,24 @@ de supprimer les anciennes. Côté administrateur :
 Ce site est derrière le SSO : un invité ne peut pas lire cette page avant
 d'avoir son compte. L'essentiel doit donc partir **avec** le lien
 ([création du lien](runbooks/pocket-id.md#inviter-le-foyer-lien-dinscription)).
-Message type pour un parcours A :
+Message type pour un parcours A, **en deux messages séparés** : « Copier » sur
+un message copie tout son texte, il faut donc que le lien soit seul dans le
+sien, sans quoi l'invité colle les consignes dans la barre d'adresse.
 
 ```text
-Voici le lien pour créer ton compte. Important :
-1. Ne clique pas dessus ici. Reste appuyé sur ce message, puis « Copier ».
+Voici comment créer ton compte. Important :
+1. Ne clique pas sur le lien du message suivant. Reste appuyé dessus,
+   puis « Copier ».
 2. Ouvre Chrome (Android) ou Safari (iPhone), colle le lien dans la barre
    d'adresse, valide.
 3. Remplis la fiche, puis touche « Ajouter une clé d'accès » (pas « Ignorer »)
    et pose ton doigt comme pour déverrouiller le téléphone.
 Appelle-moi si ça coince.
+```
+
+Second message, le lien seul :
+
+```text
 <lien>
 ```
 
