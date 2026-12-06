@@ -40,7 +40,7 @@ mise run secrets-scan      # gitleaks over the whole history
 mise run test-cle-secours <keyfile>  # quarterly secours age key test, sets dernier_test (docs/runbooks/test-cle-secours.md)
 ```
 
-`mise run lint` validates the same modules as the `OpenTofu lint` job (pangolin, proxmox, pangolin_config, dns, github, ref, s3_state, keepass_backup, guestroll_storage, site, 1y, keycloak_planning, planning), without touching any state. Modules with no plan task (`pangolin_config`, `dns`, `github`…): `mise exec -- tofu -chdir=tofu/<module> plan`. CI script tests: `python -I -m unittest discover -s .github/scripts -p 'test_*.py'`.
+`mise run lint` validates the same modules as the `OpenTofu lint` job (pangolin, proxmox, pangolin_config, dns, github, ref, s3_state, keepass_backup, guestroll_storage, site, 1y, keycloak_planning, planning, docs), without touching any state. Modules with no plan task (`pangolin_config`, `dns`, `github`…): `mise exec -- tofu -chdir=tofu/<module> plan`. CI script tests: `python -I -m unittest discover -s .github/scripts -p 'test_*.py'`.
 
 There is no mise task running a playbook and no `site.yml`: from `ansible/`, run the playbook of the host group you change (`00-setup.yaml`, `docker.yml`, `flip.yml`, `demo-planning.yml`, `pangolin.yaml`, `pi.yml`, `lxc.yml`, `nas.yml`, `pve.yml`, `backup.yaml`, `pc-nas.yml`, `pc-support.yml`), with `--check`, `--tags <role>`, `-v`. **No `-i`**: `ansible.cfg` sets `inventory = ./inventory` (`proxmox.py`, `hetzner.py` and `hosts` together); `-i inventory/hosts` alone would only know the static hosts (Pi, LXC, NAS, Proxmox host). Every run is logged to `ansible/run.log`. Detail (inventory, flip's bastion jump, the host table): `docs/conventions/ansible.md`.
 
@@ -139,13 +139,13 @@ There is no mise task running a playbook and no `site.yml`: from `ansible/`, run
 | Guestroll (event photos by QR code, on demo-planning: guest paths without SSO, Pocket ID, break glass, S3 bucket, stopping the demo on an event day) | `ansible/roles/guestroll/README.md` |
 | Open WebUI (chat, AI Gateway key, Pocket ID, break glass) | `ansible/roles/openwebui/README.md` |
 | MediaManager trial (NAS, VPN, sandbox) | `ansible/roles/mediamanager/README.md` |
-| Docs site (docs.sylvain.cloud, Zensical): build, deploy, links out of `docs/` | `ansible/roles/docs_site/README.md` |
+| Docs site (docs.sylvain.cloud): public Eleventy site of `docs/` on Cloudflare Pages (links, anchors, cut-over from the Zensical site behind the SSO, still deployed by `docs_site` until its removal) | `docs-site/README.md`, `tofu/docs/README.md`, `ansible/roles/docs_site/README.md` |
 | Proxmox VM, LXC, vzdump job | `tofu/proxmox/README.md` |
 | Hetzner VMs, NAT, Storage Box; Pangolin server rebuild | `tofu/pangolin/README.md` (+ `STORAGE_BOX_SETUP.md`) |
 | Pangolin config: resources, rules, path bypasses, private resources, bindings | `tofu/pangolin_config/README.md` |
 | DNS, mail authentication, CAA | `tofu/dns/README.md`, `docs/runbooks/dmarc.md` |
 | GitHub repos, rulesets, Actions environments | `tofu/github/README.md` |
-| Pages sites | `tofu/site/README.md`, `tofu/ref/README.md`, `tofu/1y/README.md`, `tofu/planning/README.md` |
+| Pages sites | `tofu/site/README.md`, `tofu/ref/README.md`, `tofu/1y/README.md`, `tofu/planning/README.md`, `tofu/docs/README.md` |
 | KeePass restic bucket | `tofu/keepass_backup/README.md` |
 | Guestroll S3 bucket (OVH, versioned), its S3 user | `tofu/guestroll_storage/README.md` |
 | Restore test | `.github/restore-test/README.md` |

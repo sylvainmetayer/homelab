@@ -1,0 +1,18 @@
+/* Mise en page minimale, en attendant la phase de design. */
+:root { color-scheme: light dark; font-family: system-ui, sans-serif; line-height: 1.55; }
+body { margin: 0; }
+header { padding: .75rem 1rem; border-bottom: 1px solid color-mix(in srgb, currentColor 20%, transparent); font-weight: 700; }
+.skip { position: absolute; left: -999rem; }
+.skip:focus { left: 1rem; top: .5rem; }
+.page { display: flex; flex-wrap: wrap; gap: 2rem; padding: 1rem; }
+nav { flex: 0 0 17rem; font-size: .9rem; }
+nav ul { list-style: none; padding-left: .5rem; margin: .25rem 0 .75rem; }
+nav summary { cursor: pointer; font-weight: 600; }
+nav [aria-current] { font-weight: 700; }
+main { flex: 1 1 30rem; min-width: 0; max-width: 60rem; }
+main img { max-width: 100%; height: auto; }
+table { display: block; overflow-x: auto; border-collapse: collapse; }
+th, td { border: 1px solid color-mix(in srgb, currentColor 25%, transparent); padding: .3rem .6rem; text-align: left; vertical-align: top; }
+pre { overflow-x: auto; padding: .75rem; background: color-mix(in srgb, currentColor 8%, transparent); }
+code { font-size: .9em; }
+blockquote { margin-left: 0; padding-left: 1rem; border-left: .25rem solid color-mix(in srgb, currentColor 30%, transparent); }

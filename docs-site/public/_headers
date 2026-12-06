@@ -1,0 +1,8 @@
+# Lisible par qui a le lien, absent des moteurs de recherche : l'en-tête vaut
+# aussi pour les SVG et pour les aperçus *.pages.dev. Pas de robots.txt qui
+# interdirait l'exploration : un moteur qui ne lit pas la page ne voit pas
+# noindex et peut encore lister l'URL.
+/*
+  X-Robots-Tag: noindex
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin

@@ -14,11 +14,11 @@
 #   CNAME vers sylvainmetayer.github.io, dont le CAA (digicert, letsencrypt,
 #   sectigo) s'applique à leur place (RFC 8659 §3, le CNAME est suivi).
 # - Cloudflare Pages (ref, www, r et planning.sylvain.dev : tofu/ref, tofu/site,
-#   tofu/1y, tofu/planning) :
+#   tofu/1y, tofu/planning ; docs.sylvain.cloud : tofu/docs) :
 #   Google Trust Services aujourd'hui (WE1), mais Cloudflare choisit seul entre
 #   Let's Encrypt, Google Trust Services et SSL.com et peut changer au
 #   renouvellement. Ces noms sont des CNAME vers *.pages.dev, qui ne publie
-#   aucun CAA : la recherche remonte à l'apex sylvain.dev (RFC 8659 §3), dont
+#   aucun CAA : la recherche remonte à l'apex de leur zone (RFC 8659 §3), dont
 #   le CAA doit donc autoriser les trois, sinon le renouvellement échoue.
 # - Ni les redirections web OVH (HTTP seulement) ni autodiscover/autoconfig
 #   (CNAME vers infomaniak.com, certificat au nom d'Infomaniak) ne demandent
@@ -39,7 +39,7 @@ locals {
     "sylvainmetayer.fr" = ["letsencrypt.org"]
     "sylvain.dev"       = local.cloudflare_pages_cas
     "metayer.dev"       = ["letsencrypt.org"]
-    "sylvain.cloud"     = ["letsencrypt.org"]
+    "sylvain.cloud"     = local.cloudflare_pages_cas
   }
 
   # Comptes ACME (Registration.uri d'acme.json) : résolveur letsencrypt-dns de

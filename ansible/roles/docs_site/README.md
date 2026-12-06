@@ -1,5 +1,11 @@
 # docs_site
 
+> **En cours de remplacement.** `docs.sylvain.cloud` passe en public sur
+> Cloudflare Pages, construit par Eleventy ([docs-site/](../../../docs-site/README.md),
+> [tofu/docs](../../../tofu/docs/README.md)). Une fois le CNAME de `tofu/docs`
+> appliqué, ce conteneur ne reçoit plus de trafic ; ce rôle, `mkdocs.yml` et
+> Zensical partent dans la PR suivante.
+
 Le dossier `docs/` du dépôt (architecture, runbooks, ADR, conventions,
 applis) publié en site statique sur **https://docs.sylvain.cloud**, derrière
 le SSO Pangolin : lire un runbook depuis un téléphone pendant une panne. VM

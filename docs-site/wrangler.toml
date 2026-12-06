@@ -1,0 +1,11 @@
+# Cloudflare Pages lit ce fichier dans le dossier racine du projet
+# (docs-site/) ; le projet, son domaine et ses réglages de build sont dans
+# tofu/docs (commande `npm run build`, sortie `_site`). Avec un wrangler.toml,
+# Pages ignore les variables du tableau de bord : la version de Node du build
+# vient de [vars].
+name = "homelab-docs"
+pages_build_output_dir = "_site"
+compatibility_date = "2026-12-01"
+
+[vars]
+NODE_VERSION = "26.14.0"
