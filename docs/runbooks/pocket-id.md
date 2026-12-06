@@ -306,7 +306,8 @@ Inscription par lien seulement (`ALLOW_USER_SIGNUPS=withToken`, rôle
 1. Administration → Users → Add User → **Create Signup Token** : expiration
    courte (7 jours), autant d'utilisations que de personnes, groupes des applis
    à ouvrir (`trek`, `dawarich`…).
-2. Envoyer le lien. Chacun crée son compte et son passkey, déjà dans les
+2. Envoyer le lien, avec le message type de [creer-son-compte.md](../creer-son-compte.md)
+   (le tutoriel des invités, trois niveaux). Chacun crée son compte et son passkey, déjà dans les
    groupes ; l'e-mail de vérification part tout seul (`EMAIL_VERIFICATION=optional`),
    « E-mail vérifié » se coche au clic, plus à la main.
 3. « View Active Signup Tokens » : révoquer le lien une fois tout le monde inscrit.
