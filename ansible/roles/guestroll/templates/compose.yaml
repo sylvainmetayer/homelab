@@ -3,9 +3,9 @@ services:
   app:
     # Mesuré le 07/12/2026 (README, « Capacité mesurée ») : memory.peak à
     # 649 Mio avec 60 invités simultanés et des photos de téléphone (3 200 px),
-    # mais au plafond des 2 Gio, sans arrêt du conteneur, avec huit images de
-    # 76 mégapixels à la fois (ce qu'un navigateur de bureau envoie sans
-    # réduire) : aucune marge mesurée pour ce cas.
+    # 1 846 Mio avec huit images de 54 mégapixels à la fois (ce qu'un
+    # navigateur de bureau envoie sans réduire), d'où MAX_IMAGE_MEGAPIXELS=55 :
+    # à 76 mégapixels la mémoire touchait le plafond des 2 Gio.
     # L'appli traite trois images à la fois et garde jusqu'à 768 Mio
     # de corps d'envoi (src/lib/images/process.ts, uploadMemory).
     mem_limit: 2g
