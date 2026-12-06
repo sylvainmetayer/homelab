@@ -491,8 +491,8 @@ jobs:
       # pangolin, then flip, in sequence and alone. docker and pi are
       # different hosts reached through the OLM tunnel, sharing nothing (facts
       # cache: one file per host; ControlPath sockets: per host; run.log:
-      # appended line by line, lines may interleave; no play reads another host's hostvars). pangolin is
-      # the OLM server and flip's ProxyJump: its handlers restart sshd, ufw,
+      # appended line by line, lines may interleave; no play reads another
+      # host's hostvars). pangolin is the OLM server and flip's ProxyJump: its handlers restart sshd, ufw,
       # fail2ban, nat-gateway (flip's egress), docker and the Pangolin stack,
       # which would cut the tunnel or the jump under a play still running (it
       # was third before, with only flip after it); flip follows it for the
@@ -582,7 +582,7 @@ jobs:
 
       - name: No matching role changed
         if: steps.resolve-tags.outputs.any_tags != 'true'
-        run: echo "No change to a role, playbook, host_vars, shared file or docs mapped to a docker.yml, pi.yml, pangolin.yaml, or flip.yml tag, nothing to deploy."
+        run: echo "No change to a role, playbook, host_vars or shared file mapped to a docker.yml, pi.yml, pangolin.yaml, or flip.yml tag, nothing to deploy."
 
       - name: Cleanup
         if: always()
