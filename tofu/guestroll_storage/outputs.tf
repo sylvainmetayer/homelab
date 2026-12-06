@@ -34,6 +34,11 @@ check "owner_is_not_the_app_user" {
     condition     = tostring(ovh_cloud_project_storage.guestroll.owner_id) != ovh_cloud_project_user.app.id
     error_message = "Le propriétaire du bucket est l'utilisateur de l'appli : le Deny explicite reste en place, mais vérifie la console OVH."
   }
+
+  assert {
+    condition     = tostring(ovh_cloud_project_storage.backup.owner_id) != ovh_cloud_project_user.app.id
+    error_message = "Le propriétaire du bucket des sauvegardes est l'utilisateur de l'appli : le Deny explicite reste en place, mais vérifie la console OVH."
+  }
 }
 
 output "backup_bucket_name" {
