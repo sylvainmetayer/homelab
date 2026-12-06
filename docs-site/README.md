@@ -44,7 +44,8 @@ module tofu) reste relatif dans le Markdown et devient une URL GitHub
 Cloudflare Pages construit chaque push qui touche `docs/` ou `docs-site/` :
 `main` part en production, chaque branche a son aperçu (lien commenté sur la
 PR, lui aussi `noindex`). Un build en échec laisse la version précédente en
-ligne et marque la PR. Aucun workflow GitHub ici.
+ligne et marque la PR. Le Lint (`lint.yaml`) lance le même `npm run build` :
+un lien cassé échoue dans un check requis, avant le merge.
 
 Mermaid (`node_modules/mermaid/dist/mermaid.min.js`, version de
 `package-lock.json`, suivie par Renovate) est servi par le site et chargé par
@@ -52,7 +53,4 @@ les seules pages qui ont un diagramme : rien ne vient d'un autre domaine.
 
 ## Pas encore là
 
-Recherche, coloration du code, design : phase suivante. L'ancien site
-(Zensical, rôle [`docs_site`](../ansible/roles/docs_site/README.md),
-`mkdocs.yml`) reste construit et contrôlé par le Lint jusqu'à son retrait :
-d'ici là une page s'ajoute encore à `nav:` de `mkdocs.yml`.
+Recherche, coloration du code, design : phase suivante.

@@ -21,11 +21,6 @@ on:
       - ansible/group_vars/all/**
       - ansible/tasks/**
       - ansible/requirements.yml
-      # Construits par le rôle docs_site (docs.sylvain.cloud) : son tag sur
-      # docker (resolve_docker_tags.py, ROLE_SOURCES).
-      - docs/**
-      - mkdocs.yml
-      - .github/scripts/mkdocs_*.py
   # Fenêtre de calme (ADR 0029) : un push entre 19:00 et 08:00 (Paris) est
   # annulé par le job `window`, et ces crons déploient le lendemain ce qu'il a
   # retenu. 06:00 et 07:00 UTC : 08:00 Paris l'été, puis l'hiver ; l'autre
@@ -245,8 +240,7 @@ jobs:
         with:
           python-version: "3.14"
 
-      # ansible-core, boto3, passlib, pyyaml (lu par resolve_docker_tags.py) et
-      # Zensical (le rôle docs_site construit le site sur le runner)
+      # ansible-core, boto3, passlib et pyyaml (lu par resolve_docker_tags.py)
       # aux versions d'uv.lock, comme test.yaml et lint.yaml : Renovate ne
       # bumpe que le lock. 2.21+ est requis par community.sops.load_vars
       # `return_method: vars-only`. Le vieux crash "argument -o: expected one
@@ -358,18 +352,6 @@ jobs:
             ansible/galaxy_roles
             ansible/collections
           key: ${{ runner.os }}-ansible-galaxy-${{ hashFiles('ansible/requirements.yml') }}
-
-      # mermaid.min.js de mkdocs_mermaid.py, que le rôle docs_site
-      # construit sur ce runner : en cache sous l'empreinte du hook, comme dans
-      # lint.yaml (le hook revérifie le sha256). docs_site n'est que dans
-      # docker.yml : un déploiement sans docker ne crée pas le dossier, et
-      # l'enregistrement du cache avertirait d'un chemin absent.
-      - name: Cache Mermaid
-        if: steps.resolve-tags.outputs.docker_tags != ''
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.cache/homelab-mkdocs
-          key: mermaid-${{ hashFiles('.github/scripts/mkdocs_mermaid.py') }}
 
       - name: Install ansible roles and collections
         if: steps.resolve-tags.outputs.any_tags == 'true'
@@ -509,8 +491,7 @@ jobs:
       # pangolin, then flip, in sequence and alone. docker and pi are
       # different hosts reached through the OLM tunnel, sharing nothing (facts
       # cache: one file per host; ControlPath sockets: per host; run.log:
-      # appended line by line, lines may interleave; docs_site builds in a
-      # fresh tempfile; no play reads another host's hostvars). pangolin is
+      # appended line by line, lines may interleave; no play reads another host's hostvars). pangolin is
       # the OLM server and flip's ProxyJump: its handlers restart sshd, ufw,
       # fail2ban, nat-gateway (flip's egress), docker and the Pangolin stack,
       # which would cut the tunnel or the jump under a play still running (it

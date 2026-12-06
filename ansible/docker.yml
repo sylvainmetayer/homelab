@@ -242,8 +242,3 @@
       vars:
         # Le StateDirectory de cost-report.service (rôle cost_report).
         homepage_costs_dir: /var/lib/cost-report
-    # Le dossier docs/ en site statique (docs.sylvain.cloud), construit sur le
-    # contrôleur. Un merge qui touche docs/ ou mkdocs.yml redéploie ce tag
-    # (resolve_docker_tags.py).
-    - role: docs_site
-      tags: docs_site,app

@@ -258,7 +258,7 @@ matrice.
 `drill-check` fait les deux premières colonnes de chaque ligne (sonde HTTP sur
 l'IP du conteneur, sans suivre de redirection, 200 à 399 ; tables non vides, comme
 le test de restauration de la CI). Les applis sans dépôt Borg (`bentopdf`,
-`enclosed`, `pairdrop`, `docs_site`) n'ont que la sonde.
+`enclosed`, `pairdrop`) n'ont que la sonde.
 
 | Appli (dépôt) | Bases | Sonde (conteneur:port chemin) | Preuve des données |
 |---|---|---|---|

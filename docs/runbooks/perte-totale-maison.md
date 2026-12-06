@@ -228,8 +228,8 @@ en **arrêtant l'appli avant** de rejouer son dump. Proposition d'ordre :
    et dump MariaDB), puis **HealthLog** (sa clé de chiffrement dérive de
    `backup_passphrase` : la même phrase de passe, sinon les colonnes
    chiffrées ne s'ouvrent pas), **Dawarich**, **Papra**.
-3. Le **site de documentation** (`docs_site`) revient avec la pile. ntfy
-   n'est pas concerné : il tourne sur la VM Pangolin et n'a pas cessé d'alerter.
+3. Ni le **site de documentation** (Cloudflare Pages) ni ntfy (VM Pangolin)
+   ne sont concernés : ils n'ont pas cessé de répondre.
 4. **Second passage Ansible, une fois les données restaurées** :
    `ansible-playbook docker.yml --tags backup` (idem `pi.yml --tags backup`
    pour le Pi et `nas.yml --tags backup` pour le NAS, à la main). Ansible ne

@@ -90,8 +90,8 @@ mise exec -- tofu -chdir=tofu/pangolin_config test -no-color -compact-warnings
 Then a **full** plan with the `pangolin-config-plan` skill: it must be empty,
 or show exactly what the fix is meant to change (e.g. a false recreation that
 disappears). A change you cannot explain blocks the PR. Say in the PR body
-what the plan showed and that `docs/adr/` makes the merge rebuild the docs
-site (`docs_site` tag); nothing else deploys. Review, merge; no apply is
+what the plan showed and that the merge deploys nothing on the hosts
+(`docs/adr/` only makes Cloudflare Pages rebuild the docs site). Review, merge; no apply is
 needed for a provider bump with an empty plan.
 
 ## 4. After

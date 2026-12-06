@@ -66,7 +66,6 @@ STATELESS = {
     "bentopdf": ("bentopdf", 8080, "/", None),
     "enclosed": ("enclosed", 8787, "/api/ping", None),
     "pairdrop": ("pairdrop", 3000, "/", None),
-    "docs_site": ("docs-site", 8080, "/", None),
 }
 
 failures = 0

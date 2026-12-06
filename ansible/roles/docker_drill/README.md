@@ -32,7 +32,6 @@ groupe). `-e docker_drill_key_file=<fichier>` donne la clé du sous-compte
 | `00-setup.yaml` (donc `ssh_login_notify`, `canary`) | **`!drill`** | Telegram, jetons pièges : jamais déclenchés par la copie ; l'utilisateur et la clé viennent de cloud-init |
 | `security` | joué ; SSH ouvert à toute adresse côté `ufw` | le pare-feu Hetzner filtre ; `security_mta_enabled` reste à `false` : pas de relais de courrier |
 | applis (`rss`, `nextcloud`…) | jouées, démarrent à vide, puis `drill-restore-app` | URL push vides, OIDC et clés IA vides : connexion locale, aucune dépense |
-| `docs_site` | joué | sans état, rien ne sort |
 
 Hors de ce rôle : le pare-feu Hetzner (`tofu/pangolin/drill.tf`) n'ouvre que SSH
 en entrée et ne laisse sortir que DNS, NTP, HTTP(S) et le port 23 de la Storage

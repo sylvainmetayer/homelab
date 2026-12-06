@@ -31,13 +31,10 @@ mise run tofu docs plan
 mise run tofu docs apply
 ```
 
-## Ordre des opérations (bascule depuis le site derrière le SSO)
+## Mise en place (faite le 2026-12-07)
 
-1. **Merger la PR** qui apporte `docs-site/` : le projet Pages a besoin du dossier sur `main` pour son premier build.
-2. **`tofu/dns` d'abord** : `mise exec -- tofu -chdir=tofu/dns plan` puis `apply`. Deux CAA de plus sur `sylvain.cloud` (`pki.goog`, `ssl.com`) : Cloudflare choisit seul son autorité, et tant que la zone n'autorise que Let's Encrypt le certificat de `docs.sylvain.cloud` peut ne jamais sortir.
-3. **Le projet seul, sans toucher au DNS** : `mise run tofu docs plan -target=cloudflare_pages_project.docs`, lire le plan (le projet, et l'accès de l'app GitHub s'il est demandé ; ni CNAME ni domaine), puis `apply` avec la même cible. Lancer le premier build depuis le tableau de bord s'il ne part pas seul, et ouvrir `https://<pages_subdomain>` (sortie du module).
-   **Le point à vérifier ici** : le dépôt porte le sous-module privé `secrets/` (URL SSH), et Pages clone les sous-modules avant de construire. Si le build échoue sur « error occurred while updating repository submodules », s'arrêter là : rien n'a bougé pour `docs.sylvain.cloud`. Ne **pas** ouvrir `homelab-secrets` à l'app Cloudflare ; la suite est alors un build dans un workflow GitHub envoyé à Pages (`wrangler pages deploy`), dans une autre PR. Non essayé avant le premier apply.
-4. **La bascule** : `plan` complet (le CNAME et le domaine), `apply`. Dès que le CNAME se propage (TTL du joker), `docs.sylvain.cloud` quitte Pangolin. Le temps que Cloudflare valide le domaine et sorte le certificat (quelques minutes), le nom répond en erreur TLS. Vérifier : `https://docs.sylvain.cloud` s'ouvre sans login, en navigation privée ; `curl -sI https://docs.sylvain.cloud | grep -i x-robots-tag` rend `noindex`.
-5. **Ensuite, dans une autre PR** : retrait de l'ancien site (rôle `docs_site` et son conteneur, `mkdocs.yml`, Zensical, ressource Pangolin `docs`, son rôle et son moniteur). D'ici là ils tournent pour rien, sans gêner : la ressource Pangolin ne reçoit plus de trafic, et son moniteur Uptime Kuma interroge désormais Pages.
+`docs.sylvain.cloud` était servi par la VM docker (Zensical, rôle `docs_site`) derrière le SSO de Pangolin. Bascule : deux CAA de plus sur `sylvain.cloud` (`tofu/dns`), le projet Pages créé seul (`-target=cloudflare_pages_project.docs`) pour vérifier son build sur `pages.dev`, puis le CNAME et le domaine ; l'ancien site, sa ressource Pangolin et son rôle ont été retirés ensuite.
 
-**Retour arrière** : `tofu destroy` de ce module (ou seulement `-target=ovh_domain_zone_record.docs`, en lisant le plan : un apply ciblé emmène ses dépendances) rend le nom au joker, donc à Pangolin et au conteneur `docs-site`, tant que la PR de retrait n'est pas appliquée.
+Le dépôt porte le sous-module privé `secrets/` (URL SSH), que Pages tente de cloner avant de construire. Ne jamais ouvrir `homelab-secrets` à l'app GitHub de Cloudflare.
+
+Recréer le module de zéro : même ordre, le projet d'abord, le CNAME une fois le site visible sur `https://<pages_subdomain>`. Le temps que Cloudflare valide le domaine et sorte le certificat (quelques minutes), le nom répond en erreur TLS.

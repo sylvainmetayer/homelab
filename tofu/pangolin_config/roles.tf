@@ -31,7 +31,6 @@ locals {
     "grocy",
     "beszel",
     "victoria-logs",
-    "docs",
     "enclosed",
     "pairdrop",
     "bentopdf",
