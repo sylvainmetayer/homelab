@@ -24,7 +24,7 @@ qui restent justes sur GitHub. Tout ce qui est propre au site est ici.
 
 ```bash
 cd docs-site
-npm ci
+npm ci --ignore-scripts   # comme le Lint : aucun script d'installation des dépendances
 npm run build   # tests, Eleventy, puis contrôle des liens ; sortie _site/
 npm start       # aperçu sur http://localhost:8080
 ```
