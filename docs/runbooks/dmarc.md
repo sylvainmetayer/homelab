@@ -182,8 +182,8 @@ laquelle pouvait.
 
 | Zone | `issue` | Pourquoi |
 |---|---|---|
-| sylvainmetayer.fr, metayer.dev, sylvain.cloud | `letsencrypt.org` | Traefik de Pangolin (DNS-01 pour les jokers, HTTP-01 pour les rares certificats par nom qui restent : apex sylvain.cloud et sylvain.dev, memoire.epsi, et print, bbox-internal, nas-internal dont les routeurs de ressources privées demandent encore le résolveur HTTP-01 ; les autres ont été retirés d'`acme.json` le 13/11/2026), Traefik du NAS (DNS-01, media et nas.sylvain.cloud), PikaPods (budget.sylvain.cloud, CNAME hors Tofu vers `*.pikapod.net`, sans CAA) |
-| sylvain.dev | `letsencrypt.org`, `pki.goog`, `ssl.com` | Pangolin et Cloudflare Pages (ref, www, r, planning) |
+| sylvainmetayer.fr, metayer.dev | `letsencrypt.org` | Traefik de Pangolin (DNS-01 pour les jokers, HTTP-01 pour les rares certificats par nom qui restent : apex sylvain.cloud et sylvain.dev, memoire.epsi, et print, bbox-internal, nas-internal dont les routeurs de ressources privées demandent encore le résolveur HTTP-01 ; les autres ont été retirés d'`acme.json` le 13/11/2026), Traefik du NAS (DNS-01, media et nas.sylvain.cloud), PikaPods (budget.sylvain.cloud, CNAME hors Tofu vers `*.pikapod.net`, sans CAA) |
+| sylvain.dev, sylvain.cloud | `letsencrypt.org`, `pki.goog`, `ssl.com` | Pangolin, Traefik du NAS, PikaPods (voir la ligne du dessus) et Cloudflare Pages (ref, www, r, planning sur sylvain.dev ; docs sur sylvain.cloud) |
 
 Les `*.talks.sylvain.dev` (GitHub Pages) n'en dépendent pas : CNAME vers
 `sylvainmetayer.github.io`, dont le CAA s'applique à leur place.

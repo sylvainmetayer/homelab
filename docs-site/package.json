@@ -1,0 +1,19 @@
+{
+  "name": "homelab-docs",
+  "private": true,
+  "description": "docs.sylvain.cloud : le dossier docs/ du dépôt homelab en site statique (Eleventy)",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "eleventy --serve",
+    "build": "npm test && eleventy && node scripts/check-links.mjs _site",
+    "test": "node --test \"tests/**/*.test.js\""
+  },
+  "devDependencies": {
+    "@11ty/eleventy": "^3.1.8",
+    "markdown-it-anchor": "^10.1.0",
+    "mermaid": "^12.4.1"
+  }
+}

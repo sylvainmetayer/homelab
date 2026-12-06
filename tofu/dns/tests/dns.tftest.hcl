@@ -449,7 +449,7 @@ run "sylvain_cloud_mx_nul" {
 }
 
 # CAA (caa.tf) : Let's Encrypt partout, plus les autorités de Cloudflare
-# Pages sur sylvain.dev, aucun joker, rapports à l'adresse DMARC.
+# Pages sur sylvain.dev et sylvain.cloud, aucun joker, rapports à l'adresse DMARC.
 run "caa_sur_chaque_zone" {
   command = plan
 
@@ -475,25 +475,26 @@ run "caa_sur_chaque_zone" {
     error_message = "Chaque zone : issue letsencrypt.org et iodef vers dmarc_report_address ; issuewild \";\" (aucun joker) hors sylvain.cloud et sylvain.dev."
   }
 
-  # Seul sylvain.dev porte des noms Cloudflare Pages : ailleurs, Let's Encrypt seul.
+  # Seuls sylvain.dev et sylvain.cloud (docs) portent des noms Cloudflare Pages :
+  # ailleurs, Let's Encrypt seul.
   assert {
     condition = toset([
       for k, r in ovh_domain_zone_record.caa : k
       if startswith(r.target, "0 issue ") && r.target != "0 issue \"letsencrypt.org\""
-    ]) == toset(["sylvain.dev issue pki.goog", "sylvain.dev issue ssl.com"])
-    error_message = "Hors Let's Encrypt, seules les autorités de Cloudflare Pages (pki.goog, ssl.com) sont autorisées, et seulement sur sylvain.dev."
+    ]) == toset(["sylvain.dev issue pki.goog", "sylvain.dev issue ssl.com", "sylvain.cloud issue pki.goog", "sylvain.cloud issue ssl.com"])
+    error_message = "Hors Let's Encrypt, seules les autorités de Cloudflare Pages (pki.goog, ssl.com) sont autorisées, et seulement sur sylvain.dev et sylvain.cloud."
   }
 
   # Les CNAME de Pages visent *.pages.dev, sans CAA : la recherche remonte à
   # l'apex de leur zone, qui doit autoriser les trois autorités de Cloudflare.
   assert {
     condition = alltrue(flatten([
-      for m in ["ref", "site", "1y"] : [
+      for m in ["ref", "site", "1y", "planning", "docs"] : [
         for ca in ["letsencrypt.org", "pki.goog", "ssl.com"] :
         contains(keys(ovh_domain_zone_record.caa), "${regex("variable \"domain_zone\"[^}]*default\\s*=\\s*\"([^\"]+)\"", file("${path.module}/../${m}/variables.tf"))[0]} issue ${ca}")
       ]
     ]))
-    error_message = "La zone des domaines Cloudflare Pages (tofu/ref, site, 1y) doit autoriser letsencrypt.org, pki.goog et ssl.com, sinon leurs certificats ne se renouvellent plus."
+    error_message = "La zone des domaines Cloudflare Pages (tofu/ref, site, 1y, planning, docs) doit autoriser letsencrypt.org, pki.goog et ssl.com, sinon leurs certificats ne se renouvellent plus."
   }
 
   # Jokers de Pangolin et du NAS (ADR 0031) : Let's Encrypt en DNS-01 seulement,

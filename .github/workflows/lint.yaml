@@ -256,6 +256,7 @@ jobs:
             tofu/1y
             tofu/keycloak_planning
             tofu/planning
+            tofu/docs
           )
 
           for module in "${modules[@]}"; do
