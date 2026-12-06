@@ -49,9 +49,6 @@ issue.md
 __pycache__/
 *.py[cod]
 
-# site de doc (mkdocs.yml, rôle docs_site)
-/site/
-
 # Provider Pangolin du fork, téléchargé par mise run provider-fork (ADR 0021)
 **/terraform.d/
 

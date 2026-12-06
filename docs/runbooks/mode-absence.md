@@ -67,8 +67,8 @@ actif) :
    `main`. Au retour, le
    premier run déploie tout ce qui a changé depuis le dernier run **réussi**
    (`conventions/ci.md`), rien n'est perdu.
-4. Ne **pas** merger de PR qui touche `docs/**` : cela déploie aussi (tag
-   `docs_site`).
+4. Une PR qui ne touche que `docs/**` ne déploie rien sur les hôtes :
+   Cloudflare Pages reconstruit `docs.sylvain.cloud`, sans risque pour eux.
 
 Les tâches planifiées de GitHub (lundi) restent actives : ce sont elles qui
 alertent. GitHub désactive un workflow planifié après 60 jours sans activité

@@ -9,7 +9,6 @@ dependencies = [
     "ansible-lint>=26.10.1",
     "boto3>=1.43.24",
     "botocore>=1.43.24",
-    "zensical>=0.0.74",
     "passlib>=1.7.4",
     "mitogen>=0.3.54",
 ]

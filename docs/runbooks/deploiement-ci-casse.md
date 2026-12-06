@@ -5,9 +5,8 @@ Rappels :
 - `deploy-docker-app.yaml` part à chaque **push sur `main`** qui touche
   `ansible/roles/**`, un playbook d'hôte (`docker.yml`, `pi.yml`,
   `pangolin.yaml`, `flip.yml`), `ansible/host_vars/` de ces hôtes,
-  `ansible/group_vars/all/**`, `ansible/tasks/**`, `ansible/requirements.yml`,
-  ou les sources du site de docs (`docs/**`, `mkdocs.yml`,
-  `.github/scripts/mkdocs_*.py`). Il déduit les tags des fichiers modifiés
+  `ansible/group_vars/all/**`, `ansible/tasks/**` ou `ansible/requirements.yml`
+  (pas `docs/**` : le site de docs est construit par Cloudflare Pages). Il déduit les tags des fichiers modifiés
   (`.github/scripts/resolve_docker_tags.py`), ouvre le tunnel OLM vers
   Pangolin, puis lance les playbooks concernés.
 - Il tourne dans l'environnement GitHub `production` : ses secrets

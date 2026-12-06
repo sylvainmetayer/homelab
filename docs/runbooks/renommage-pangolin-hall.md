@@ -50,7 +50,7 @@ la durée réelle de la coupure.
 1. **Merger la PR 2** (`gh pr merge --rebase --delete-branch`). Le push lance
    `deploy-docker-app` (hors 19:00-08:00, sinon il est annulé : un
    `workflow_dispatch` est immédiat). Il déploie : le play `pangolin` entier
-   (`host_vars/pangolin` change), `homepage` et `docs_site` sur docker.
+   (`host_vars/pangolin` change) et `homepage` sur docker (`docs_site` aussi à l'époque : le site de docs était encore sur la VM docker).
 2. Dans le play `pangolin`, le rôle écrit `dynamic_config.yml` (Traefik le
    relit sans redémarrer : les routeurs de hall apparaissent d'abord), puis
    `config.yml` et force le handler `Restart Pangolin service` :

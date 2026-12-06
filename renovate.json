@@ -432,21 +432,6 @@
       ]
     },
     {
-      "description": "Mermaid of the docs site build (custom manager below): its own PR, never grouped (the weekly digest and patch PR would stay red until the hand-made sha256 commit) and never automerged. allowedVersions keeps the major Zensical 0.0.x expects (12); a new major waits for a Zensical that loads it. The PR note says what to commit before the merge",
-      "matchDepNames": [
-        "mermaid"
-      ],
-      "matchManagers": [
-        "custom.regex"
-      ],
-      "groupName": "mermaid",
-      "allowedVersions": "<13",
-      "automerge": false,
-      "prBodyNotes": [
-        "**sha256 à recalculer** : Renovate ne monte que `MERMAID_VERSION` de `.github/scripts/mkdocs_mermaid.py`. Sur cette branche, `curl -sL https://cdn.jsdelivr.net/npm/mermaid@<version>/dist/mermaid.min.js | sha256sum`, puis mettre `MERMAID_SHA256` et `MERMAID_SHA256_OF` à jour : `test_mkdocs_mermaid.py` et le build du site (Lint) échouent jusque-là. Le merge reconstruit docs.sylvain.cloud (tag `docs_site`)."
-      ]
-    },
-    {
       "description": "uv of mise.toml (aqua) and uv of the workflows (`pip install uv==X`, custom manager) are one tool: one PR moves both, or CI and local drift apart",
       "matchDepNames": [
         "uv"
@@ -495,18 +480,6 @@
     }
   ],
   "customManagers": [
-    {
-      "customType": "regex",
-      "description": "The Mermaid build pinned in the docs site build (docs.sylvain.cloud, ansible/roles/docs_site/README.md). Renovate bumps MERMAID_VERSION only: MERMAID_SHA256 and MERMAID_SHA256_OF are updated by hand on the PR branch (curl -sL <url> | sha256sum), test_mkdocs_mermaid.py and the Lint docs build fail until then",
-      "managerFilePatterns": [
-        "/^\\.github/scripts/mkdocs_mermaid\\.py$/"
-      ],
-      "matchStrings": [
-        "MERMAID_VERSION = \"(?<currentValue>[^\"]+)\""
-      ],
-      "depNameTemplate": "mermaid",
-      "datasourceTemplate": "npm"
-    },
     {
       "customType": "regex",
       "description": "Track the planning-equipes images pinned in the Ansible role defaults (plain vars, no manager covers them); the variable suffix becomes the depType: release",

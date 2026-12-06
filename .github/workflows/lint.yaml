@@ -20,7 +20,7 @@ on:
       - .sops.yaml
       # docs/runbooks/test-cle-secours.md (dernier_test) et le site de doc.
       - docs/**
-      - mkdocs.yml
+      - docs-site/**
   workflow_dispatch:
 
 # Pas de paths-ignore pour la documentation : Ansible lint, OpenTofu lint et
@@ -142,22 +142,13 @@ jobs:
         if: ${{ !cancelled() }}
         run: python -I .github/scripts/check_restore_coverage.py
 
-      # mermaid.min.js de mkdocs_mermaid.py, en cache sous l'empreinte du
-      # script (qui porte la version et le sha256 épinglés) : le build ne dépend
-      # pas de jsDelivr à chaque run (le script revérifie le sha256 du fichier
-      # restauré).
-      - name: Cache Mermaid
-        if: ${{ !cancelled() }}
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.cache/homelab-mkdocs
-          key: mermaid-${{ hashFiles('.github/scripts/mkdocs_mermaid.py') }}
-
-      # Le site docs.sylvain.cloud (rôle docs_site) : un lien cassé ou une
-      # page absente de nav: échoue ici, pas au déploiement après le merge.
+      # Le site docs.sylvain.cloud (docs-site/, Eleventy, servi par Cloudflare
+      # Pages) : un lien ou une ancre cassés échouent ici, dans un check
+      # requis, pas seulement au build Pages après le merge. Node du runner.
       - name: Build the documentation site
         if: ${{ !cancelled() }}
-        run: python .github/scripts/mkdocs_build.py --site-dir "$RUNNER_TEMP/site"
+        working-directory: docs-site
+        run: npm ci && npm run build
 
       # resolve_docker_tags.py choisit ce qu'un merge déploie sur les hôtes.
       - name: Test the CI scripts
