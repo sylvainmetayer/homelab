@@ -199,7 +199,8 @@ Deux moitiés, qui ne se restaurent pas l'une sans l'autre :
   dump). Test de restauration : entrée `guestroll` de
   `.github/restore-test/apps.json` (table `accounts`).
 - **Les fichiers** : pas dans Borg. Le bucket est versionné, une suppression
-  se rattrape 30 jours (`tofu/guestroll_storage/README.md`). Rien ne protège
+  faite dans l'appli se rattrape 30 jours (`tofu/guestroll_storage/README.md`) ;
+  une clé du bucket volée peut supprimer pour de bon. Rien ne protège
   de la perte du bucket lui-même : exporter les albums qui comptent.
 
 Restaurer la base : arrêter `dc@guestroll`, remettre la copie sous

@@ -18,7 +18,7 @@ Deux VPS existent : flip (production de Flip Planning, OpenPost, Promptoramix, s
 **Deux protections, une par moitié :**
 
 - la base SQLite (albums, comptes, qui a envoyé quoi) par borgmatic, vers un sous-compte Storage Box de l'hôte. C'est la première sauvegarde de demo-planning : la démo, elle, se restaure toujours de son dump ;
-- les fichiers par le **versioning du bucket** : une suppression pose un delete marker, la version reste 30 jours. Ils ne passent pas par Borg.
+- les fichiers par le **versioning du bucket** : une suppression faite par l'appli pose un delete marker, la version reste 30 jours. Ils ne passent pas par Borg. Une clé de l'appli volée n'est pas couverte : elle lit l'identifiant de la version courante de chaque fichier et peut la supprimer pour de bon (`tofu/guestroll_storage/README.md`).
 
 **Le filtre de sortie de l'hôte s'ouvre de deux noms**, résolus quand le rôle passe : l'endpoint S3 d'OVH pour les conteneurs (HTTPS), et la Storage Box pour l'hôte seul (SSH, port 23). Aucun conteneur ne gagne de SSH sortant, ni d'autre destination.
 
