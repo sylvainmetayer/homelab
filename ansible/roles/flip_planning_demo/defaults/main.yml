@@ -12,7 +12,8 @@ flip_planning_demo_db_name: festival
 # --- Filtre de sortie (nftables, table inet demo_egress) ---
 # L'hôte : DNS, NTP, HTTP(S) (apt, images). Les conteneurs : Pangolin seul
 # (newt, HTTPS et WireGuard de gerbil) et leurs résolveurs. Personne : les
-# réseaux privés, SMTP, IMAP, SSH sortant.
+# réseaux privés, SMTP, IMAP, SSH sortant (sauf l'hôte vers
+# flip_planning_demo_host_ssh_hosts, plus bas).
 flip_planning_demo_egress_enabled: true
 # IP publique de Pangolin, la seule que joignent les conteneurs (newt_endpoint).
 # Lue dans l'inventaire (hetzner.py) par le playbook.

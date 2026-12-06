@@ -16,10 +16,12 @@ Pas d'Object Lock, contrairement à `tofu/keepass_backup` : un album clos doit p
 
 Les fichiers ne passent pas par Borg : le versioning est leur seule protection.
 
-- Une photo supprimée (par un invité, un organisateur, un album effacé par erreur, ou une clé volée) : la suppression
-  ne pose qu'un delete marker, la version reste **30 jours**. La clé de l'appli ne peut pas lister les versions, donc
-  pas en supprimer une (chez OVH, `s3:DeleteObject` couvrirait la suppression d'une version dont on connaît
-  l'identifiant).
+- Une photo supprimée par l'appli (un invité, un organisateur, un album effacé par erreur) : la suppression ne pose
+  qu'un delete marker, la version reste **30 jours**.
+- **Pas une clé de l'appli volée** : chez OVH, `s3:DeleteObject` couvre la suppression d'une version dont on connaît
+  l'identifiant, et un simple GET rend celui de la version courante (`x-amz-version-id`). Qui tient la clé peut donc
+  supprimer pour de bon tout fichier encore visible. Le refus de lister les versions ne lui cache que les versions
+  déjà supprimées. Seul un Object Lock ou une seconde copie l'empêcherait (écartés, ADR 0039).
 - La perte du projet OVH, ou du bucket : rien d'autre. Un album qui compte s'exporte (zip, depuis l'admin) après
   l'événement.
 - La base perdue sans sauvegarde : les fichiers restent dans le bucket, mais sans leur album ni leur auteur.

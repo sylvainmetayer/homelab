@@ -3,10 +3,12 @@
 # par un invité ou un album entier). Il ne peut ni défaire le versioning ou le
 # cycle de vie, ni supprimer le bucket, ni lister les versions. Chez OVH,
 # s3:DeleteObject couvre aussi la suppression d'une version nommée (pas
-# d'action s3:DeleteObjectVersion à refuser, tofu/keepass_backup) : ce qui
-# protège une version, c'est que cette clé ne peut pas en lire l'identifiant.
-# Une suppression par l'appli, ou par une clé volée, pose donc un delete
-# marker, et la version reste var.noncurrent_days jours.
+# d'action s3:DeleteObjectVersion à refuser, tofu/keepass_backup). L'appli ne
+# nomme jamais de version : ses suppressions posent un delete marker, et la
+# version reste var.noncurrent_days jours. Une clé volée n'est pas couverte :
+# un GET rend l'identifiant de la version courante (x-amz-version-id), qui
+# suffit à la supprimer pour de bon. Le refus de lister les versions ne cache
+# que les versions déjà supprimées.
 locals {
   bucket_arn  = "arn:aws:s3:::${ovh_cloud_project_storage.guestroll.name}"
   objects_arn = "${local.bucket_arn}/*"

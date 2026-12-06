@@ -4,10 +4,11 @@
 # d'accès. La base SQLite n'y est pas (borgmatic).
 #
 # Versionné, sans Object Lock : c'est la seule protection des fichiers, qui ne
-# passent pas par Borg. Une suppression (un invité, un organisateur, ou la clé
-# de l'appli si elle fuit) ne pose qu'un delete marker, et la version reste
-# var.noncurrent_days jours. Pas de verrou : un album clos doit pouvoir être
-# supprimé, et l'espace rendu.
+# passent pas par Borg. Une suppression par l'appli (un invité, un
+# organisateur) ne pose qu'un delete marker, et la version reste
+# var.noncurrent_days jours. Une clé de l'appli volée n'est pas couverte
+# (user.tf). Pas de verrou : un album clos doit pouvoir être supprimé, et
+# l'espace rendu.
 resource "ovh_cloud_project_storage" "guestroll" {
   service_name = local.ovh_service_name
   region_name  = var.region_name
