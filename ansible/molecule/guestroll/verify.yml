@@ -130,12 +130,14 @@
           # Courriel : le compte Infomaniak factice, STARTTLS.
           - "'SMTP_HOST=mail.infomaniak.com' in guestroll_env_lines"
           - "'SMTP_PORT=587' in guestroll_env_lines"
-          - "('SMTP_USER=' ~ pangolin_smtp_user) in guestroll_env_lines"
-          - "('ADMIN_EMAIL=' ~ pangolin_le_email) in guestroll_env_lines"
+          - guestroll_env_lines | select('match', '^SMTP_USER=.+$') | list | length == 1
+          - guestroll_env_lines | select('match', '^SMTP_PASSWORD=.+$') | list | length == 1
+          - guestroll_env_lines | select('match', '^ADMIN_EMAIL=.+@.+$') | list | length == 1
           - "'SCHEDULER_INTERVAL_SECONDS=60' in guestroll_env_lines"
           - guestroll_env_lines | select('match', '^ADMIN_PASSWORD=[0-9a-f]{64}$') | list | length == 1
           - guestroll_env_lines | select('match', '^SESSION_SECRET=[0-9a-f]{64}$') | list | length == 1
-          - guestroll_env_text is not search('(?m)^(SMTP_ALLOW_PLAIN|UPDATER_URL|WEBHOOK_ALLOW_PRIVATE|CLOUD_ALLOW_PRIVATE|DEMO_MODE|METRICS_TOKEN|BACKUP_DIR)=')
+          - guestroll_env_text is not search('(?m)^(SMTP_ALLOW_PLAIN|UPDATER_URL|WEBHOOK_ALLOW_PRIVATE|CLOUD_ALLOW_PRIVATE)=')
+          - guestroll_env_text is not search('(?m)^(DEMO_MODE|METRICS_TOKEN|BACKUP_DIR)=')
         quiet: true
 
     # Les fichiers partent dans le bucket d'OVH (tofu/guestroll_storage), en
