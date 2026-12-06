@@ -144,7 +144,9 @@ jobs:
 
       # Le site docs.sylvain.cloud (docs-site/, Eleventy, servi par Cloudflare
       # Pages) : un lien ou une ancre cassés échouent ici, dans un check
-      # requis, pas seulement au build Pages après le merge. Node du runner.
+      # requis, pas seulement au build Pages après le merge. Node du runner ;
+      # --ignore-scripts : aucun script d'installation d'une dépendance npm
+      # ne tourne ici (le build n'en a pas besoin).
       - name: Build the documentation site
         if: ${{ !cancelled() }}
         working-directory: docs-site
