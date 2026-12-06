@@ -118,6 +118,8 @@
           - "'TRUST_PROXY=true' in guestroll_env_lines"
           - "'SECURE_COOKIES=true' in guestroll_env_lines"
           - "'UPDATE_CHECK=true' in guestroll_env_lines"
+          - "'KEEP_ALIVE_TIMEOUT=120000' in guestroll_env_lines"
+          - "'NODE_OPTIONS=--network-family-autoselection-attempt-timeout=5000' in guestroll_env_lines"
           - "'MAX_UPLOAD_MB=50' in guestroll_env_lines"
           - "'MAX_VIDEO_MB=500' in guestroll_env_lines"
           - "'MAX_VIDEO_SECONDS=180' in guestroll_env_lines"

@@ -193,8 +193,8 @@ journaux) jusqu'au prochain passage.
 - Photo : 50 Mo ; vidéo : 500 Mo et 3 min, gardée telle quelle
   (`guestroll_max_*`) ; 60 envois par minute et par invité ; les nouveaux
   événements proposent l'appareil photo et la galerie
-  (`guestroll_default_capture_mode`). Un envoi de 500 Mo à travers Pangolin
-  et Newt n'a pas été essayé. Tout passe par Pangolin, Newt, puis de l'hôte au
+  (`guestroll_default_capture_mode`). Une vidéo de 470 Mo passe par Pangolin
+  et Newt (essayée le 07/12/2026). Tout passe par Pangolin, Newt, puis de l'hôte au
   bucket. Une photo traverse le conteneur en mémoire ; une vidéo est d'abord
   écrite sur le disque de l'hôte, sous `data/incoming/<uuid>.part`
   (`src/lib/video/receive.ts`), puis envoyée au bucket et supprimée (un
@@ -204,12 +204,50 @@ journaux) jusqu'au prochain passage.
   vidéos pèse plusieurs Gio **dans le bucket** (facturés au Gio par OVH,
   versions supprimées comprises pendant 30 jours), rien de durable sur le
   disque de l'hôte. Un album clos s'exporte (zip) puis se supprime.
-- `mem_limit: 2g`, pas encore mesuré : ~256 Mo au repos, plus les 768 Mio de
-  corps d'envoi que l'appli s'autorise en mémoire, plus sharp. À recaler sur
-  `memory.peak` après un premier événement
-  (`docs/conventions/resource-limits.md`). Avec la démo allumée (2 Go elle
-  aussi), les deux limites dépassent les 4 Go de l'hôte : une raison de plus
-  de la couper le jour d'un événement.
+- `mem_limit: 2g` : `memory.peak` à 649 Mio avec des photos de téléphone,
+  au plafond sans arrêt avec des images de 76 mégapixels (« Capacité
+  mesurée »). Avec la démo allumée (2 Go elle aussi), les deux limites
+  dépassent les 4 Go de l'hôte : une raison de plus de la couper le jour
+  d'un événement.
+
+## Capacité mesurée
+
+Tirs du 07/12/2026 contre l'URL publique, démo éteinte, par un script qui se
+comporte comme le client web (un envoi à la fois par invité, sur 429 attente
+de 4 à 8 s sans limite d'essais, trois essais sur une autre erreur). Photos
+de 2 à 3,4 Mo en 3 200 px, la taille à laquelle le téléphone réduit avant
+l'envoi (`src/components/upload/useUploadQueue.ts`).
+
+| Scénario | Acceptés | Envois ayant reçu un 429 | Attente médiane / max |
+|---|---|---|---|
+| 25 invités arrivant sur 3 min, 100 photos et 4 vidéos de 60 Mo | 104/104 | 0 | 12 s / 24 s |
+| 25 invités au même instant, 100 photos et 4 vidéos de 60 Mo | 104/104 | 55 | 48 s / 3 min 24 |
+| 15 invités au même instant, 45 photos | 45/45 | 0 | 32 s / 36 s |
+| 18 invités au même instant, 54 photos | 54/54 | 14 | 36 s / 1 min 24 |
+| 40 invités au même instant, 120 photos | 120/120 | 89 | 79 s / 4 min 54 |
+| 60 invités au même instant, 180 photos et 3 vidéos de 470 Mo | 183/183 | 152 | 2 min 34 / 11 min 53 |
+
+Ce qu'il faut en retenir :
+
+- **Le débit est borné par le CPU** : environ 4,4 s de CPU par photo (l'appli
+  ré-encode l'original en JPEG mozjpeg puis fait deux WebP), soit ~26 photos
+  par minute sur les 2 vCPU. Rien ne se règle : la qualité et la file sont
+  écrites en dur.
+- **Le 429 vient de l'appli, pas de Pangolin** : elle traite 3 images à la
+  fois et en garde 12 en attente (`MAX_CONCURRENT`, `MAX_WAITING` de
+  `src/lib/images/process.ts`) ; la seizième reçoit « occupé ». Jusqu'à 15
+  invités qui envoient au même instant, aucun 429. Le client web ne le montre
+  pas : il attend et renvoie, l'invité voit « envoi en cours » plus
+  longtemps. Chaque renvoi repasse la photo entière sur le réseau du lieu.
+- **Les erreurs qu'un invité peut voir étaient les 502 et les 500**, que le
+  client n'essaie que trois fois : 6 sur ~920 requêtes à 40 invités, 26 à 60
+  invités. `KEEP_ALIVE_TIMEOUT` et `NODE_OPTIONS` (`templates/env.j2`) les
+  suppriment : 0 sur ~920 au même tir.
+- **Rien n'a fait tomber le conteneur**, ni 60 invités, ni trois vidéos de
+  470 Mo à la fois, ni huit images de 76 mégapixels. Newt est monté à
+  221 Mio : sa limite sur cet hôte est à 512 Mio (`host_vars/demo-planning`).
+- Les limites par adresse (240 envois par minute, tout un lieu partage
+  l'adresse de son Wi-Fi) et par événement (600) sont au-dessus de ce débit.
 
 ## Sauvegarde
 
