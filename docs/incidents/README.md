@@ -29,8 +29,7 @@ Ce qui a été fait (avec la PR, le fichier) et ce qui reste à faire.
 Sources : fichiers et PR du dépôt.
 ```
 
-Ajouter la page à `nav:` de `mkdocs.yml` (le build échoue sinon) et au tableau
-ci-dessous.
+Ajouter la page au tableau ci-dessous (le site de docs la prend d'après `docs/`, sans `nav:`).
 
 ## Pannes documentées
 
