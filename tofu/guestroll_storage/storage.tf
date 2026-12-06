@@ -60,3 +60,25 @@ resource "ovh_cloud_storage_object_bucket_lifecycle" "guestroll" {
     },
   ]
 }
+
+# Second bucket : les sauvegardes planifiées de Guestroll (BACKUP_CRON du
+# rôle), un ZIP par nuit de la base et de tous les fichiers. L'amont demande
+# un autre bucket que celui des photos. Ni versioning ni cycle de vie :
+# Guestroll ne garde que les BACKUP_KEEP derniers et supprime les autres, et
+# un cycle de vie demanderait un jeton OVH renouvelé (LIFECYCLE_BUCKETS de
+# ovh_credentials.py). Même projet OVH, même région et même clé que les
+# photos : il rattrape un album effacé depuis plus de var.noncurrent_days
+# jours ou un bucket de photos perdu, pas une clé volée ni la perte du projet.
+resource "ovh_cloud_project_storage" "backup" {
+  service_name = local.ovh_service_name
+  region_name  = var.region_name
+  name         = var.backup_bucket_name
+
+  encryption = {
+    sse_algorithm = "AES256"
+  }
+
+  lifecycle {
+    prevent_destroy = true
+  }
+}

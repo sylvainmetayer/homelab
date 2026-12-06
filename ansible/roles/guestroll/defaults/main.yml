@@ -5,12 +5,19 @@ guestroll_domain: guestroll.sylvain.cloud
 # connue (en, fr, it, es, de) ; chaque album peut fixer la sienne.
 guestroll_default_locale: fr
 
-# Plafonds d'un envoi (Mo, secondes) : les valeurs par défaut de l'image. Une
-# vidéo passe entière par Pangolin puis part telle quelle (jamais réencodée)
-# dans le bucket.
-guestroll_max_upload_mb: 25
-guestroll_max_video_mb: 200
-guestroll_max_video_seconds: 60
+# Plafonds d'un envoi (Mo, secondes), au-dessus des valeurs par défaut de
+# l'image (25, 200, 60) : photos d'appareil, discours filmés. Une vidéo passe
+# entière par Pangolin puis part telle quelle (jamais réencodée) dans le
+# bucket ; un téléphone filme ~2 Mo par seconde en 1080p, 6 en 4K.
+guestroll_max_upload_mb: 50
+guestroll_max_video_mb: 500
+guestroll_max_video_seconds: 180
+# Envois par minute et par invité (30 dans l'image) : le mode galerie laisse
+# envoyer un lot de photos déjà prises.
+guestroll_rate_limit_uploads_per_minute: 60
+# Mode de capture présélectionné des nouveaux événements : camera, picker
+# (galerie) ou both. Chaque événement garde le sien.
+guestroll_default_capture_mode: both
 
 # Le compte propriétaire local, le secours si Pocket ID tombe. Guestroll
 # recale son mot de passe sur ADMIN_PASSWORD à chaque démarrage (et le remet
@@ -40,6 +47,37 @@ guestroll_s3_secret_access_key: "{{ guestroll_bucket_secret_access_key | default
 # Tâches de fond (fins d'événement, alertes, file des courriels et des
 # webhooks réglés dans l'interface), toutes les N secondes ; 0 les coupe.
 guestroll_scheduler_interval_seconds: 60
+
+# Guestroll demande à api.github.com, toutes les 12 h, la dernière version et
+# prévient les propriétaires. Le nom doit être ouvert dans le filtre de sortie
+# de l'hôte (demo_planning_https_hosts).
+guestroll_update_check: true
+
+# Courriels (alertes, résumés de fin d'événement, sauvegarde échouée) par le
+# compte Infomaniak des autres applis (pangolin_smtp_*), en STARTTLS. Rendu
+# seulement quand le compte existe ; SMTP_HOST posé, le formulaire SMTP de
+# l'admin passe en lecture seule. Infomaniak refuse un expéditeur autre que
+# le compte. L'hôte doit ouvrir ce serveur aux conteneurs
+# (demo_planning_smtp_hosts).
+guestroll_smtp_host: mail.infomaniak.com
+guestroll_smtp_port: 587
+guestroll_smtp_user: "{{ pangolin_smtp_user | default('') }}"
+guestroll_smtp_password: "{{ pangolin_smtp_pass | default('') }}"
+guestroll_smtp_from: "Guestroll <{{ guestroll_smtp_user }}>"
+guestroll_smtp_enabled: "{{ guestroll_smtp_user | length > 0 and guestroll_smtp_password | length > 0 }}"
+# Où partent les alertes et les résumés.
+guestroll_admin_email: "{{ pangolin_le_email | default('') }}"
+
+# Sauvegarde planifiée par l'appli elle-même, en plus de borgmatic : chaque
+# nuit un ZIP de la base ET de tous les fichiers, envoyé dans un second
+# bucket (tofu/guestroll_storage, même clé), les N derniers gardés. C'est la
+# seule seconde copie des photos. Chaque ZIP pèse tout l'album : N fois le
+# bucket des photos, facturé. Le ZIP est d'abord écrit sous
+# data/.scheduled-backup-<id>.tmp (src/lib/backup.ts), exclu de Borg. Après
+# borgmatic (01:00), avant le redémarrage de l'hôte (05:00). Cron vide : coupé.
+guestroll_app_backup_cron: "0 3 * * *"
+guestroll_app_backup_keep: 3
+guestroll_app_backup_s3_bucket: guestroll-backup-sylvain
 
 # Connexion OIDC par Pocket ID (ADR 0030, docs/runbooks/pocket-id.md). Le
 # client est déclaré par tofu/pangolin_config/pocket_id.tf ; ses sorties

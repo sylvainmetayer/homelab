@@ -23,3 +23,9 @@ variable "state_encryption_passphrase" {
   type        = string
   sensitive   = true
 }
+
+variable "backup_bucket_name" {
+  description = "Bucket S3 OVH des sauvegardes planifiées de Guestroll (guestroll_app_backup_s3_bucket du rôle Ansible guestroll)"
+  type        = string
+  default     = "guestroll-backup-sylvain"
+}

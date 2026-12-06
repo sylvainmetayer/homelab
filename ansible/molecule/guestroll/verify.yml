@@ -66,6 +66,8 @@
           - "'/opt/apps/guestroll/data/guestroll.db-wal' in guestroll_borgmatic.exclude_patterns"
           # Les vidéos en cours d'envoi (data/incoming/*.part) : hors de Borg.
           - "'/opt/apps/guestroll/data/incoming' in guestroll_borgmatic.exclude_patterns"
+          # Le ZIP d'une sauvegarde planifiée de l'appli, avant son envoi.
+          - "'/opt/apps/guestroll/data/.*.tmp' in guestroll_borgmatic.exclude_patterns"
           - "'/opt/apps/guestroll/data' in guestroll_borgmatic.source_directories"
         fail_msg: "Configuration borgmatic de guestroll inattendue : {{ guestroll_borgmatic }}"
 
@@ -115,11 +117,25 @@
           - "'PUBLIC_URL=https://guestroll.sylvain.cloud' in guestroll_env_lines"
           - "'TRUST_PROXY=true' in guestroll_env_lines"
           - "'SECURE_COOKIES=true' in guestroll_env_lines"
-          - "'UPDATE_CHECK=false' in guestroll_env_lines"
+          - "'UPDATE_CHECK=true' in guestroll_env_lines"
+          - "'MAX_UPLOAD_MB=50' in guestroll_env_lines"
+          - "'MAX_VIDEO_MB=500' in guestroll_env_lines"
+          - "'MAX_VIDEO_SECONDS=180' in guestroll_env_lines"
+          - "'RATE_LIMIT_UPLOADS_PER_MINUTE=60' in guestroll_env_lines"
+          - "'DEFAULT_CAPTURE_MODE=both' in guestroll_env_lines"
+          # Sauvegarde planifiée de l'appli : un autre bucket que les photos.
+          - "'BACKUP_CRON=0 3 * * *' in guestroll_env_lines"
+          - "'BACKUP_S3_BUCKET=guestroll-backup-sylvain' in guestroll_env_lines"
+          - "'S3_BUCKET=guestroll-sylvain' in guestroll_env_lines"
+          # Courriel : le compte Infomaniak factice, STARTTLS.
+          - "'SMTP_HOST=mail.infomaniak.com' in guestroll_env_lines"
+          - "'SMTP_PORT=587' in guestroll_env_lines"
+          - "('SMTP_USER=' ~ pangolin_smtp_user) in guestroll_env_lines"
+          - "('ADMIN_EMAIL=' ~ pangolin_le_email) in guestroll_env_lines"
           - "'SCHEDULER_INTERVAL_SECONDS=60' in guestroll_env_lines"
           - guestroll_env_lines | select('match', '^ADMIN_PASSWORD=[0-9a-f]{64}$') | list | length == 1
           - guestroll_env_lines | select('match', '^SESSION_SECRET=[0-9a-f]{64}$') | list | length == 1
-          - guestroll_env_text is not search('(?m)^(SMTP_HOST|UPDATER_URL|WEBHOOK_ALLOW_PRIVATE|CLOUD_ALLOW_PRIVATE|DEMO_MODE|METRICS_TOKEN)=')
+          - guestroll_env_text is not search('(?m)^(SMTP_ALLOW_PLAIN|UPDATER_URL|WEBHOOK_ALLOW_PRIVATE|CLOUD_ALLOW_PRIVATE|DEMO_MODE|METRICS_TOKEN|BACKUP_DIR)=')
         quiet: true
 
     # Les fichiers partent dans le bucket d'OVH (tofu/guestroll_storage), en

@@ -13,8 +13,9 @@ The host side of the public Flip Planning demo (`ansible/demo-planning.yml`, ADR
   - blocked: the private network, and any other SSH. The SSH replies to the bastion are `established`.
 - **Containers (forward chain):**
   - allowed: the Docker bridges, the DNS resolvers `flip_planning_demo_dns_servers` (Docker's embedded DNS queries from the container's namespace, so Newt could not resolve Pangolin without them), and Pangolin's public IP on TCP 443 and on gerbil's UDP ports. That is what Newt uses.
-  - containers, HTTPS to `flip_planning_demo_https_hosts` (Bugsink, for the demo's errors; `demo-planning.yml` adds the OVH S3 endpoint of Guestroll's bucket), resolved to IPv4 on the host at each `--tags egress` run: a changed IP loses the events (or fails Guestroll's uploads) until the next run;
-  - blocked: everything else. Whatever the app's environment says, no SMTP, webhook or third-party API gets out.
+  - containers, HTTPS to `flip_planning_demo_https_hosts` (Bugsink, for the demo's errors; `demo-planning.yml` adds the OVH S3 endpoint of Guestroll's buckets and `api.github.com` for its update notice), resolved to IPv4 on the host at each `--tags egress` run: a changed IP loses the events (or fails Guestroll's uploads) until the next run;
+  - containers, TCP `flip_planning_demo_smtp_port` (587) to `flip_planning_demo_smtp_hosts` (empty by default; `demo-planning.yml` gives it Infomaniak, for Guestroll's mail), resolved the same way. The rule is by destination: every container of the host reaches that server, only the one holding an account sends;
+  - blocked: everything else. Whatever the app's environment says, no other SMTP, webhook or third-party API gets out.
 - **Pangolin's IP** comes from the inventory (`hostvars['pangolin'].ansible_host`). After a Pangolin rebuild with a new IP, rerun `--tags egress`.
 - **To check it:** `sudo nft list table inet demo_egress`.
 

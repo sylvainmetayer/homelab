@@ -26,6 +26,7 @@ run "bucket_is_versioned_encrypted_and_follows_the_role" {
     condition = (
       strcontains(file("${path.module}/../../ansible/roles/guestroll/defaults/main.yml"), "\nguestroll_s3_bucket: ${ovh_cloud_project_storage.guestroll.name}\n") &&
       strcontains(file("${path.module}/../../ansible/roles/guestroll/defaults/main.yml"), "\nguestroll_s3_region: ${lower(ovh_cloud_project_storage.guestroll.region_name)}\n") &&
+      strcontains(file("${path.module}/../../ansible/roles/guestroll/defaults/main.yml"), "\nguestroll_app_backup_s3_bucket: ${ovh_cloud_project_storage.backup.name}\n") &&
       strcontains(file("${path.module}/../../ansible/host_vars/demo-planning/variables.yaml"), "\ndemo_planning_s3_host: ${trimprefix(output.s3_endpoint, "https://")}\n")
     )
     error_message = "Bucket, région ou endpoint ne sont plus ceux du rôle guestroll (defaults/main.yml) ou du filtre de sortie (host_vars/demo-planning)."
@@ -84,10 +85,13 @@ run "app_user_is_limited_to_its_bucket" {
     condition = alltrue([
       for st in jsondecode(ovh_cloud_project_user_s3_policy.app.policy).Statement :
       can(tolist(st.Action)) && alltrue([
-        for r in st.Resource : r == "arn:aws:s3:::guestroll-sylvain" || r == "arn:aws:s3:::guestroll-sylvain/*"
+        for r in st.Resource : contains([
+          "arn:aws:s3:::guestroll-sylvain", "arn:aws:s3:::guestroll-sylvain/*",
+          "arn:aws:s3:::guestroll-backup-sylvain", "arn:aws:s3:::guestroll-backup-sylvain/*",
+        ], r)
       ])
     ])
-    error_message = "La policy de l'appli ne doit nommer que son bucket et ses objets."
+    error_message = "La policy de l'appli ne doit nommer que ses deux buckets et leurs objets."
   }
 
   assert {
@@ -98,11 +102,13 @@ run "app_user_is_limited_to_its_bucket" {
     error_message = "La policy de l'appli n'autorise ni joker ni reconfiguration du bucket."
   }
 
-  # Le refus explicite tient même si l'utilisateur devenait propriétaire.
+  # Le refus explicite tient même si l'utilisateur devenait propriétaire, sur
+  # les deux buckets.
   assert {
     condition = anytrue([
       for st in jsondecode(ovh_cloud_project_user_s3_policy.app.policy).Statement :
-      st.Effect == "Deny" && alltrue([for a in ["s3:DeleteBucket", "s3:PutBucketVersioning", "s3:PutLifecycleConfiguration", "s3:ListBucketVersions"] : contains(st.Action, a)])
+      st.Effect == "Deny" && alltrue([for a in ["s3:DeleteBucket", "s3:PutBucketVersioning", "s3:PutLifecycleConfiguration", "s3:ListBucketVersions"] : contains(st.Action, a)]) &&
+      contains(st.Resource, "arn:aws:s3:::guestroll-sylvain") && contains(st.Resource, "arn:aws:s3:::guestroll-backup-sylvain")
     ])
     error_message = "La policy de l'appli doit refuser la suppression du bucket, la reconfiguration du versioning et du cycle de vie, et la liste des versions (qui en donnerait les identifiants à supprimer)."
   }

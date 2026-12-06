@@ -150,28 +150,51 @@ leurs). Voir `docs/runbooks/rotation-des-secrets.md`.
 ## Ce qui sort, ce qui ne sort pas
 
 L'hôte filtre sa sortie (nftables, rôle `flip_planning_demo`) : les
-conteneurs ne joignent que Pangolin, Bugsink et l'endpoint S3 d'OVH
-(`demo_planning_https_hosts`). Les adresses de l'endpoint sont résolues **au
-passage de `--tags egress`** : si OVH les change, les envois échouent (erreur
-de stockage dans les journaux) jusqu'au prochain passage.
+conteneurs ne joignent que Pangolin, et les noms de
+`demo_planning_https_hosts` (Bugsink, l'endpoint S3 d'OVH, `api.github.com`)
+en HTTPS, plus `demo_planning_smtp_hosts` (Infomaniak) sur le port 587. Les
+adresses sont résolues **au passage de `--tags egress`** : si OVH change
+celles de l'endpoint, les envois échouent (erreur de stockage dans les
+journaux) jusqu'au prochain passage.
 
-- Rien d'autre par défaut : pas de SMTP (`SMTP_HOST` absent), vérification
-  des mises à jour coupée (`UPDATE_CHECK=false`), pas de conteneur « updater »
-  (il monterait le socket Docker), télémétrie Next.js coupée dans l'image.
-- Réglables **dans l'interface** par un propriétaire, donc dans la base :
-  SMTP, webhooks (ntfy, Discord, Slack, JSON), export WebDAV, sauvegardes
-  internes. **Sur cet hôte ils n'aboutissent pas** : le filtre bloque tout
-  SMTP et tout HTTPS hors de la liste. Un webhook vers ntfy passe (servi par
-  la VM Pangolin) ; pour autre chose, ajouter le nom à
-  `demo_planning_https_hosts` et rejouer `--tags egress`.
+- **Courriel** : réglé par l'environnement (`guestroll_smtp_*`, le compte
+  Infomaniak `pangolin_smtp_*` des autres applis, STARTTLS), donc en lecture
+  seule dans l'admin. Alertes et résumés partent à `guestroll_admin_email`.
+  Réglages, Courriel, « Envoyer un test » le vérifie. La règle du filtre
+  porte sur la destination : la démo, sur le même hôte, joint aussi ce
+  serveur, mais n'a pas de compte.
+- **ntfy** : Guestroll n'a pas de variable pour ça. Le producteur `guestroll`
+  (topic `guestroll`, écriture seule, clé SOPS `ntfy_guestroll_token`) est
+  déclaré par le rôle `ntfy`. Dans Réglages, Webhooks : type ntfy, URL
+  `https://ntfy.sylvain.cloud/guestroll?auth=<jeton>`, où `<jeton>` est
+  `Bearer tk_…` en base64 URL sans `=` (Guestroll n'envoie pas d'en-tête
+  d'authentification) :
+
+  ```bash
+  # depuis la racine du dépôt, dans son propre terminal
+  printf 'Bearer %s' "$(sops -d --extract '["ntfy_guestroll_token"]' secrets/ansible.sops.yaml)" | base64 -w0 | tr '+/' '-_' | tr -d '='
+  ```
+
+  Puis « Test ». ntfy est servi par la VM Pangolin, déjà ouverte.
+- **Avis de mise à jour** (`UPDATE_CHECK`) : `api.github.com` toutes les
+  12 h. GitHub fait tourner ses adresses, une vérification peut donc échouer
+  entre deux passages de `--tags egress` : l'avis arrive en retard, Renovate
+  propose de toute façon la montée. Pas de conteneur « updater » (il
+  monterait le socket Docker).
+- Toujours fermés : tout autre SMTP, les webhooks Discord, Slack ou JSON et
+  l'export WebDAV réglés dans l'interface (ajouter le nom à
+  `demo_planning_https_hosts` et rejouer `--tags egress`).
 - Les adresses privées sont refusées par l'appli (`WEBHOOK_ALLOW_PRIVATE` et
   `CLOUD_ALLOW_PRIVATE` à false) : rien ne vise les autres conteneurs du
   réseau `newt`, où tourne une démo publique sans compte.
 
 ## Limites et place
 
-- Photo : 25 Mo ; vidéo : 200 Mo et 60 s, gardée telle quelle
-  (`guestroll_max_*`). Tout passe par Pangolin, Newt, puis de l'hôte au
+- Photo : 50 Mo ; vidéo : 500 Mo et 3 min, gardée telle quelle
+  (`guestroll_max_*`) ; 60 envois par minute et par invité ; les nouveaux
+  événements proposent l'appareil photo et la galerie
+  (`guestroll_default_capture_mode`). Un envoi de 500 Mo à travers Pangolin
+  et Newt n'a pas été essayé. Tout passe par Pangolin, Newt, puis de l'hôte au
   bucket. Une photo traverse le conteneur en mémoire ; une vidéo est d'abord
   écrite sur le disque de l'hôte, sous `data/incoming/<uuid>.part`
   (`src/lib/video/receive.ts`), puis envoyée au bucket et supprimée (un
@@ -190,7 +213,8 @@ de stockage dans les journaux) jusqu'au prochain passage.
 
 ## Sauvegarde
 
-Deux moitiés, qui ne se restaurent pas l'une sans l'autre :
+Deux moitiés, qui ne se restaurent pas l'une sans l'autre, et une
+sauvegarde complète faite par l'appli :
 
 - **La base** : rôle `borgmatic` (`tasks_from: app.yml`), dépôt `guestroll` du
   sous-compte Storage Box de `demo-planning` : `guestroll.db` copiée par
@@ -202,6 +226,17 @@ Deux moitiés, qui ne se restaurent pas l'une sans l'autre :
   faite dans l'appli se rattrape 30 jours (`tofu/guestroll_storage/README.md`) ;
   une clé du bucket volée peut supprimer pour de bon. Rien ne protège
   de la perte du bucket lui-même : exporter les albums qui comptent.
+
+- **Le tout, par l'appli** (`guestroll_app_backup_*`, `BACKUP_CRON`) :
+  chaque nuit à 03:00 un ZIP de la base et de tous les fichiers part dans le
+  bucket `guestroll-backup-sylvain`, les 3 derniers gardés. C'est la seule
+  seconde copie des photos ; elle coûte jusqu'à trois fois le bucket des
+  photos. Même projet OVH et même clé : elle rattrape un album effacé depuis
+  plus de 30 jours ou le bucket des photos perdu, pas une clé volée ni la
+  perte du projet. Le ZIP est d'abord écrit sur le disque de l'hôte
+  (`data/.scheduled-backup-<id>.tmp`, exclu de Borg) : il lui faut la place
+  de tout l'album. Un échec envoie un courriel et le webhook « sauvegarde
+  échouée ». Restaurer : Réglages, Données, dans l'admin.
 
 Restaurer la base : arrêter `dc@guestroll`, remettre la copie sous
 `data/guestroll.db` (sans `-wal` ni `-shm`), relancer

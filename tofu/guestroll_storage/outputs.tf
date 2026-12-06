@@ -35,3 +35,8 @@ check "owner_is_not_the_app_user" {
     error_message = "Le propriétaire du bucket est l'utilisateur de l'appli : le Deny explicite reste en place, mais vérifie la console OVH."
   }
 }
+
+output "backup_bucket_name" {
+  description = "Nom du bucket des sauvegardes planifiées de Guestroll (guestroll_app_backup_s3_bucket du rôle)"
+  value       = ovh_cloud_project_storage.backup.name
+}

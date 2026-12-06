@@ -1791,6 +1791,7 @@ run "path_bypasses_open_exactly_the_reviewed_paths" {
       "ntfy /canary",
       "ntfy /healthlog",
       "ntfy /mediamanager",
+      "ntfy /guestroll",
       "OpenPost /media/*",
       "Promptoramix /coup",
       "Promptoramix /health",

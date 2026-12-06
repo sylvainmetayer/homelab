@@ -673,7 +673,7 @@ Les comptes et jetons sont déclarés dans `server.yml` (rôle `ntfy`), que
 ntfy relit à chaque démarrage : aucune commande dans l'appli.
 
 - Jeton d'un producteur (`ntfy_scripts_token`,
-  `ntfy_github_token`, `ntfy_canary_token`, `ntfy_healthlog_token`, `ntfy_mediamanager_token` dans `secrets/ansible.sops.yaml`, `ntfy_uptime_kuma_token` dans le fichier
+  `ntfy_github_token`, `ntfy_canary_token`, `ntfy_healthlog_token`, `ntfy_mediamanager_token`, `ntfy_guestroll_token` dans `secrets/ansible.sops.yaml`, `ntfy_uptime_kuma_token` dans le fichier
   racine) : `printf 'tk_%s' "$(openssl rand -hex 15 | cut -c1-29)"`, puis
   `sops set --value-stdin` (valeur en JSON). Pour `ntfy_uptime_kuma_token`,
   `tofu apply` dans `tofu/pangolin_config` d'abord (la notification Uptime
@@ -750,6 +750,9 @@ ntfy relit à chaque démarrage : aucune commande dans l'appli.
 - `ntfy_mediamanager_token` est rendu dans le `config.toml` de MediaManager :
   après sa rotation, déployer `pangolin.yaml --tags ntfy` puis
   `nas.yml --tags mediamanager`.
+- `ntfy_guestroll_token` est aussi saisi dans Guestroll (Réglages, Webhooks,
+  dans l'URL en `?auth=`) : après sa rotation, `pangolin.yaml --tags ntfy`,
+  puis y recoller l'URL (`ansible/roles/guestroll/README.md`) et « Test ».
 
 ### Jetons pièges
 
@@ -795,7 +798,8 @@ depuis `ansible/` :
   `pangolin.yaml`, `pi.yml` et `lxc.yml` avec `--tags security` ;
 - `pangolin.yaml --tags pangolin,pocket_id` (config de Pangolin, Pocket ID) ;
 - `docker.yml --tags monica,dawarich,healthlog,karakeep,wishlist,papra` ;
-- `flip.yml --tags openpost`.
+- `flip.yml --tags openpost` ;
+- `demo-planning.yml --tags guestroll`, à la main.
 
 Aucun `apply` de `pangolin_config` n'est nécessaire : aucun `.tf` ne lit
 `pangolin_smtp_pass`. Vérifier par un envoi de test sur

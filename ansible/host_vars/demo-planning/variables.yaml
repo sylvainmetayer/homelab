@@ -40,9 +40,19 @@ security_unattended_reboot_time: "05:00"
 # S3 d'OVH, seul nom ouvert aux conteneurs avec Bugsink (filtre de sortie).
 demo_planning_s3_host: s3.eu-west-par.io.cloud.ovh.net
 guestroll_s3_endpoint: "https://{{ demo_planning_s3_host }}"
+# api.github.com : l'avis de nouvelle version de Guestroll (UPDATE_CHECK).
+# GitHub fait tourner ses adresses : une vérification peut échouer entre deux
+# passages de --tags egress, sans autre effet qu'un avis en retard.
 demo_planning_https_hosts:
   - sylvainmetayer.bugsink.com
   - "{{ demo_planning_s3_host }}"
+  - api.github.com
+# Le seul SMTP ouvert aux conteneurs : le compte Infomaniak de Guestroll
+# (alertes, résumés d'événement). Rien d'autre n'envoie de courriel d'ici.
+demo_planning_smtp_host: mail.infomaniak.com
+guestroll_smtp_host: "{{ demo_planning_smtp_host }}"
+demo_planning_smtp_hosts:
+  - "{{ demo_planning_smtp_host }}"
 
 # Sous-compte Storage Box de cet hôte (sauvegarde borgmatic de la base de
 # Guestroll, rien de la démo) : clé SOPS backup_storage_box_subaccounts,

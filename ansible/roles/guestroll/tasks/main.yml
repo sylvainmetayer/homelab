@@ -69,8 +69,12 @@
     # Une vidéo en cours d'envoi est d'abord écrite sous data/incoming
     # (src/lib/video/receive.ts : <uuid>.part, jusqu'à MAX_VIDEO_MB chacune,
     # balayée après une heure) avant de partir dans le bucket : jamais dans Borg.
+    # Idem le ZIP d'une sauvegarde planifiée de l'appli avant son envoi
+    # (data/.scheduled-backup-<id>.tmp, tout l'album) et les autres fichiers
+    # temporaires de src/lib/backup.ts.
     borgmatic_app_exclude_patterns:
       - "{{ guestroll_base_path }}/data/incoming"
+      - "{{ guestroll_base_path }}/data/.*.tmp"
     # guestroll.db (src/lib/config.ts : DATA_DIR/guestroll.db, en WAL).
     borgmatic_app_sqlite_databases:
       - "{{ guestroll_base_path }}/data/*.db"
