@@ -231,7 +231,8 @@ sauvegarde complète faite par l'appli :
   chaque nuit à 03:00 un ZIP de la base et de tous les fichiers part dans le
   bucket `guestroll-backup-sylvain`, les 3 derniers gardés. C'est la seule
   seconde copie des photos ; elle coûte jusqu'à trois fois le bucket des
-  photos. Même projet OVH et même clé : elle rattrape un album effacé depuis
+  photos, et relit chaque nuit tout l'album depuis OVH, même inchangé
+  (`guestroll_app_backup_cron` vide la coupe hors saison). Même projet OVH et même clé : elle rattrape un album effacé depuis
   plus de 30 jours ou le bucket des photos perdu, pas une clé volée ni la
   perte du projet. Le ZIP est d'abord écrit sur le disque de l'hôte
   (`data/.scheduled-backup-<id>.tmp`, exclu de Borg) : il lui faut la place

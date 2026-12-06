@@ -43,6 +43,11 @@ run "bucket_is_versioned_encrypted_and_follows_the_role" {
   }
 
   assert {
+    condition     = ovh_cloud_project_storage.backup.encryption.sse_algorithm == "AES256"
+    error_message = "Le bucket des sauvegardes planifiées doit rester chiffré (SSE-OMK)."
+  }
+
+  assert {
     condition = alltrue([
       ovh_cloud_project_storage.guestroll.service_name == "fake-ovh-project-id",
       ovh_cloud_project_user.app.service_name == "fake-ovh-project-id",

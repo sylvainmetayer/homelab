@@ -30,7 +30,7 @@
   changed_when: false
   when: flip_planning_demo_egress_enabled | bool
 
-- name: Keep their IPv4 addresses
+- name: Keep the IPv4 addresses of the SMTP hosts
   ansible.builtin.set_fact:
     flip_planning_demo_smtp_ips: >-
       {{ flip_planning_demo_smtp_resolved.results | default([]) | map(attribute='stdout_lines', default=[]) | flatten
