@@ -148,7 +148,7 @@ jobs:
       - name: Build the documentation site
         if: ${{ !cancelled() }}
         working-directory: docs-site
-        run: npm ci && npm run build
+        run: npm ci --ignore-scripts && npm run build
 
       # resolve_docker_tags.py choisit ce qu'un merge déploie sur les hôtes.
       - name: Test the CI scripts
