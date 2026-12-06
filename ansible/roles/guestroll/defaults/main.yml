@@ -55,6 +55,11 @@ guestroll_update_check: true
 # Réglages de Node contre les 502 et 500 sous charge (templates/env.j2) : le
 # keep-alive doit dépasser les 90 s de Traefik.
 guestroll_keep_alive_timeout_ms: 120000
+# Image refusée au-delà (défaut amont : 80). Un téléphone réduit à 3 200 px
+# avant l'envoi ; seul un navigateur qui ne sait pas décoder le fichier envoie
+# l'original. 55 laisse passer un capteur de 50 Mpx et garde huit de ces images
+# à la fois sous les 2 Gio du conteneur (1 846 Mio mesurés, README).
+guestroll_max_image_megapixels: 55
 guestroll_connect_attempt_timeout_ms: 5000
 
 # Courriels (alertes, résumés de fin d'événement, sauvegarde échouée) par le

@@ -206,8 +206,10 @@ journaux) jusqu'au prochain passage.
   disque de l'hôte. Un album clos s'exporte (zip) puis se supprime.
 - `mem_limit: 2g` : `memory.peak` à 649 Mio avec des photos de téléphone,
   au plafond sans arrêt avec des images de 76 mégapixels (« Capacité
-  mesurée ») : aucune marge mesurée pour ce second cas, un navigateur de
-  bureau qui envoie des photos non réduites peut faire tuer le conteneur.
+  mesurée »). Ce second cas, un navigateur de bureau qui envoie des photos
+  non réduites, est borné par `guestroll_max_image_megapixels: 55` : huit
+  images de 54 mégapixels à la fois montent à 1 846 Mio, une image plus
+  grande est refusée (415).
   Avec la démo allumée (2 Go elle aussi) et Newt (512 Mio), les limites
   dépassent les 4 Go de l'hôte : une raison de plus de la couper le jour
   d'un événement, sinon le noyau peut tuer Newt, donc tout l'hôte.
@@ -246,7 +248,8 @@ Ce qu'il faut en retenir :
   invités. `KEEP_ALIVE_TIMEOUT` et `NODE_OPTIONS` (`templates/env.j2`) les
   suppriment : 0 sur ~920 au même tir.
 - **Rien n'a fait tomber le conteneur**, ni 60 invités, ni trois vidéos de
-  470 Mo à la fois, ni huit images de 76 mégapixels. Newt est monté à
+  470 Mo à la fois, ni huit images de 76 mégapixels (mémoire au plafond
+  toutefois, d'où le plafond à 55 mégapixels). Newt est monté à
   221 Mio : sa limite sur cet hôte est à 512 Mio (`host_vars/demo-planning`).
 - Les limites par adresse (240 envois par minute, tout un lieu partage
   l'adresse de son Wi-Fi) et par événement (600) sont au-dessus de ce débit.
