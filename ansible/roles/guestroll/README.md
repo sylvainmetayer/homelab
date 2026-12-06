@@ -193,9 +193,9 @@ journaux) jusqu'au prochain passage.
 - Photo : 50 Mo ; vidéo : 500 Mo et 3 min, gardée telle quelle
   (`guestroll_max_*`) ; 60 envois par minute et par invité ; les nouveaux
   événements proposent l'appareil photo et la galerie
-  (`guestroll_default_capture_mode`). Une vidéo de 470 Mo passe par Pangolin
-  et Newt (essayée le 07/12/2026). Tout passe par Pangolin, Newt, puis de l'hôte au
-  bucket. Une photo traverse le conteneur en mémoire ; une vidéo est d'abord
+  (`guestroll_default_capture_mode`). Une vidéo de 470 Mo passe par
+  Pangolin et Newt (essayée le 07/12/2026). Tout passe par Pangolin, Newt,
+  puis de l'hôte au bucket. Une photo traverse le conteneur en mémoire ; une vidéo est d'abord
   écrite sur le disque de l'hôte, sous `data/incoming/<uuid>.part`
   (`src/lib/video/receive.ts`), puis envoyée au bucket et supprimée (un
   reste d'envoi coupé est balayé après une heure). Ce dossier est exclu de
@@ -206,9 +206,11 @@ journaux) jusqu'au prochain passage.
   disque de l'hôte. Un album clos s'exporte (zip) puis se supprime.
 - `mem_limit: 2g` : `memory.peak` à 649 Mio avec des photos de téléphone,
   au plafond sans arrêt avec des images de 76 mégapixels (« Capacité
-  mesurée »). Avec la démo allumée (2 Go elle aussi), les deux limites
+  mesurée ») : aucune marge mesurée pour ce second cas, un navigateur de
+  bureau qui envoie des photos non réduites peut faire tuer le conteneur.
+  Avec la démo allumée (2 Go elle aussi) et Newt (512 Mio), les limites
   dépassent les 4 Go de l'hôte : une raison de plus de la couper le jour
-  d'un événement.
+  d'un événement, sinon le noyau peut tuer Newt, donc tout l'hôte.
 
 ## Capacité mesurée
 
