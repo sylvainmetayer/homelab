@@ -25,7 +25,7 @@ Le rôle `flip_planning` s'y applique avec le mode démo de l'application (`DEMO
 **Sortie filtrée sur l'hôte** (nftables, table `demo_egress`, chargée avant Docker) :
 - les conteneurs ne joignent que Pangolin (Newt, HTTPS et WireGuard) : tous, pas seulement newt, donc aussi ce que la VM Pangolin sert en HTTPS (tableau de bord, Pocket ID, ntfy) ;
 - l'hôte ne joint que DNS, NTP et HTTP(S) ;
-- personne ne joint les réseaux privés (10/8, 192.168/16), ni SMTP, IMAP ou SSH sortant.
+- personne ne joint les réseaux privés (10/8, 192.168/16), ni SMTP, IMAP ou SSH sortant (depuis l'ADR 0039 : l'hôte joint la Storage Box en SSH, les conteneurs le SMTP d'Infomaniak pour Guestroll).
 
 Le filtre est sur l'hôte, en plus du pare-feu d'entrée (ufw) : un conteneur compromis ne doit rien pouvoir envoyer.
 

@@ -94,6 +94,8 @@
         # Bugsink (the demo's errors) and Guestroll's bucket: the only names a
         # container reaches besides Pangolin.
         flip_planning_demo_https_hosts: "{{ demo_planning_https_hosts }}"
+        # Guestroll's mail: the one SMTP server a container reaches.
+        flip_planning_demo_smtp_hosts: "{{ demo_planning_smtp_hosts }}"
         # The host itself: SSH to the Storage Box, for borgmatic.
         flip_planning_demo_host_ssh_hosts: "{{ demo_planning_ssh_hosts }}"
     - role: geerlingguy.docker

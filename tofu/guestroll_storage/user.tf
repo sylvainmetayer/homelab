@@ -9,9 +9,13 @@
 # un GET rend l'identifiant de la version courante (x-amz-version-id), qui
 # suffit à la supprimer pour de bon. Le refus de lister les versions ne cache
 # que les versions déjà supprimées.
+#
+# La même clé écrit les sauvegardes planifiées dans le second bucket
+# (storage.tf), avec les mêmes droits : Guestroll y envoie un ZIP, liste, et
+# supprime les plus anciens.
 locals {
-  bucket_arn  = "arn:aws:s3:::${ovh_cloud_project_storage.guestroll.name}"
-  objects_arn = "${local.bucket_arn}/*"
+  bucket_arns  = [for b in [ovh_cloud_project_storage.guestroll, ovh_cloud_project_storage.backup] : "arn:aws:s3:::${b.name}"]
+  objects_arns = [for arn in local.bucket_arns : "${arn}/*"]
 }
 
 resource "ovh_cloud_project_user" "app" {
@@ -45,7 +49,7 @@ resource "ovh_cloud_project_user_s3_policy" "app" {
           "s3:ListBucketMultipartUploads",
           "s3:AbortMultipartUpload",
         ],
-        "Resource" : [local.bucket_arn, local.objects_arn],
+        "Resource" : concat(local.bucket_arns, local.objects_arns),
       },
       {
         # Refus explicite : chez OVH, le refus implicite ne s'applique pas au
@@ -58,7 +62,7 @@ resource "ovh_cloud_project_user_s3_policy" "app" {
           "s3:PutLifecycleConfiguration",
           "s3:ListBucketVersions",
         ],
-        "Resource" : [local.bucket_arn],
+        "Resource" : local.bucket_arns,
       },
     ]
   })

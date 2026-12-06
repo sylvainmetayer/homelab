@@ -45,7 +45,8 @@ Tant que les clés du bucket et le sous-compte ne sont pas dans SOPS, le playboo
 - Mauvais : la base et les fichiers se sauvegardent séparément ; une base restaurée plus ancienne que le bucket laisse des fichiers orphelins.
 - Mauvais : couper et rallumer la démo est un geste manuel, à ne pas oublier dans les deux sens ; le redémarrage nocturne de l'hôte la rallume.
 - Mauvais : les adresses de l'endpoint S3 sont figées dans le filtre au passage du rôle ; un changement chez OVH casse les envois jusqu'au prochain `--tags egress`.
-- Mauvais : SMTP, webhooks et export WebDAV réglés dans l'interface de Guestroll n'aboutissent pas sur cet hôte, sauf vers ce que sert la VM Pangolin (ntfy).
+- Mauvais : webhooks et export WebDAV réglés dans l'interface de Guestroll n'aboutissent pas sur cet hôte, sauf vers ce que sert la VM Pangolin (ntfy).
+- Amendé le 06/12/2026 : le filtre de sortie s'ouvre aussi au SMTP d'Infomaniak (port 587) pour les courriels de Guestroll, et à `api.github.com` pour son avis de mise à jour. L'ADR 0038 disait qu'aucun SMTP ne sort de cet hôte : la règle porte sur la destination, donc la démo joint elle aussi ce serveur, sans compte pour y envoyer. Guestroll envoie chaque nuit une sauvegarde complète (base et fichiers) dans un second bucket du même projet OVH : une seconde copie des photos, qui ne protège ni d'une clé volée ni de la perte du projet.
 - L'ADR 0038 disait l'hôte « sans sauvegarde » et sa sortie fermée à tout SSH : vrai pour la démo, plus pour l'hôte.
 
 ## Liens

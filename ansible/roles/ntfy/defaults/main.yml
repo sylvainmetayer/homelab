@@ -86,6 +86,14 @@ ntfy_publishers:
   - name: mediamanager
     topic: mediamanager
     token: "{{ ntfy_mediamanager_token | default('') }}"
+  # Webhook ntfy de Guestroll (demo-planning : fin d'événement, photos à
+  # modérer, livre d'or, sauvegarde échouée), réglé dans son interface :
+  # Guestroll n'envoie pas d'en-tête d'authentification, le jeton passe donc
+  # dans l'URL (?auth=) ; écriture seule sur ce topic. Clé SOPS
+  # ntfy_guestroll_token.
+  - name: guestroll
+    topic: guestroll
+    token: "{{ ntfy_guestroll_token | default('') }}"
 
 # --- Alerte « aucun abonné » (ntfy-subscribers-check.timer) ------------------
 # Détail dans README.md (« Alerte : aucun abonné »). Toutes les

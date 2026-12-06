@@ -8,7 +8,8 @@ base SQLite n'y est pas : elle reste sur l'hôte, sauvegardée par borgmatic.
 |---|---|
 | `ovh_cloud_project_storage.guestroll` | Bucket privé `guestroll-sylvain`, EU-WEST-PAR (3 AZ), **versionné**, SSE-OMK, `prevent_destroy` |
 | `ovh_cloud_storage_object_bucket_lifecycle.guestroll` | Versions non courantes expirées après 30 jours (`noncurrent_days`), envois en plusieurs morceaux abandonnés après 2 jours, delete markers orphelins retirés |
-| `ovh_cloud_project_user.app` + credential + policy | La clé de l'appli : lire, écrire, lister, supprimer dans ce bucket seul ; refus explicite de supprimer le bucket, de toucher au versioning ou au cycle de vie, et de lister les versions |
+| `ovh_cloud_project_storage.backup` | Bucket privé `guestroll-backup-sylvain`, même région, SSE-OMK, `prevent_destroy`, **ni versioning ni cycle de vie** : les sauvegardes planifiées de l'appli (un ZIP par nuit de la base et de tous les fichiers, les 3 derniers gardés par Guestroll) |
+| `ovh_cloud_project_user.app` + credential + policy | La clé de l'appli : lire, écrire, lister, supprimer dans ces deux buckets seuls ; refus explicite de supprimer le bucket, de toucher au versioning ou au cycle de vie, et de lister les versions |
 
 Pas d'Object Lock, contrairement à `tofu/keepass_backup` : un album clos doit pouvoir être supprimé et l'espace rendu.
 
@@ -22,7 +23,9 @@ Les fichiers ne passent pas par Borg : le versioning est leur seule protection.
   l'identifiant, et un simple GET rend celui de la version courante (`x-amz-version-id`). Qui tient la clé peut donc
   supprimer pour de bon tout fichier encore visible. Le refus de lister les versions ne lui cache que les versions
   déjà supprimées. Seul un Object Lock ou une seconde copie l'empêcherait (écartés, ADR 0039).
-- La perte du projet OVH, ou du bucket : rien d'autre. Un album qui compte s'exporte (zip, depuis l'admin) après
+- Le bucket des photos perdu, ou un album effacé depuis plus de 30 jours : la sauvegarde planifiée de l'appli, dans
+  le second bucket (trois nuits). Même projet et même clé : elle ne couvre ni la clé volée ni la perte du projet.
+- La perte du projet OVH : rien d'autre. Un album qui compte s'exporte (zip, depuis l'admin) après
   l'événement.
 - La base perdue sans sauvegarde : les fichiers restent dans le bucket, mais sans leur album ni leur auteur.
 
