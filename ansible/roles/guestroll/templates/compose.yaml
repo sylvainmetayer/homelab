@@ -5,7 +5,8 @@ services:
     # 649 Mio avec 60 invités simultanés et des photos de téléphone (3 200 px),
     # mais au plafond des 2 Gio, sans arrêt du conteneur, avec huit images de
     # 76 mégapixels à la fois (ce qu'un navigateur de bureau envoie sans
-    # réduire). L'appli traite trois images à la fois et garde jusqu'à 768 Mio
+    # réduire) : aucune marge mesurée pour ce cas.
+    # L'appli traite trois images à la fois et garde jusqu'à 768 Mio
     # de corps d'envoi (src/lib/images/process.ts, uploadMemory).
     mem_limit: 2g
     image: ghcr.io/achedon12/guestroll:0.6.2
