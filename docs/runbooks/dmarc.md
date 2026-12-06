@@ -197,12 +197,12 @@ L'URI d'un compte se lit dans `acme.json` (`jq -r '."letsencrypt-dns".Account.Re
 sur Pangolin, `.letsencrypt.Account.Registration.uri` au NAS) ; un compte
 recréé (`acme.json` perdu) bloque le joker jusqu'à la mise à jour du CAA.
 
-Pourquoi trois CA sur sylvain.dev : Cloudflare Pages choisit seul l'autorité
+Pourquoi trois CA sur sylvain.dev et sylvain.cloud (docs) : Cloudflare Pages choisit seul l'autorité
 de ses domaines personnalisés, entre Let's Encrypt, Google Trust Services
 (`pki.goog`) et SSL.com, et peut en changer au renouvellement (aujourd'hui
 ref, www et r ont un certificat Google Trust Services WE1). Ces noms sont des
 CNAME vers `*.pages.dev`, qui ne publie aucun CAA : la CA remonte alors à
-l'apex sylvain.dev. Retirer `pki.goog` ou `ssl.com` ne casse rien tout de
+l'apex de leur zone. Retirer `pki.goog` ou `ssl.com` ne casse rien tout de
 suite, mais fait échouer le prochain renouvellement, sans alerte. La liste
 vient de developers.cloudflare.com/ssl/reference/certificate-authorities :
 la relire si Cloudflare annonce un changement d'autorités.
