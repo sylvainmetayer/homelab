@@ -15,7 +15,7 @@ Le dump borgmatic de la nuit tombe avec elle :
 D'où l'ordre : **d'abord la base (`ALTER`), ensuite SOPS et le redéploiement**, coup sur coup. Entre les deux, les connexions déjà ouvertes par l'appli continuent de marcher (ni Postgres ni MariaDB ne coupent une session quand son mot de passe change), seules les nouvelles échouent.
 
 ```mermaid
-flowchart LR
+flowchart TD
     A[1. ALTER en base] --> B[2. fichiers à la main, puis SOPS]
     B --> C[3. redéployer l'appli]
     C --> D[4. pousser SOPS et le bump du sous-module]

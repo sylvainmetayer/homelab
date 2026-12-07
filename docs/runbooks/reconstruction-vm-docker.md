@@ -21,7 +21,7 @@ quelques heures. La destruction du serveur fait partie de la procédure, et se
 vérifie (« Destruction »).
 
 ```mermaid
-flowchart LR
+flowchart TD
     T0[T0 créer le serveur] --> T1[T1 clé d'hôte, inventaire]
     T1 --> T2[T2 base : --tags setup]
     T2 --> T3[T3 applis à vide, drill-check grocy, --tags app]

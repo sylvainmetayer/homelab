@@ -3,14 +3,14 @@
 Qui se connecte comment, et ce que chaque appli sait faire avec OIDC. Fournisseur : **Pocket ID** ([ADR 0030](adr/0030-pocket-id-fournisseur-identite-pilote.md), qui remplace Authelia, ADR 0016 remplacée) ; il n'a ni mot de passe ni TOTP. Toutes les applis marquées « branché » ci-dessous l'utilisent, le foyer compris. Les groupes autorisés se règlent dans le client Pocket ID ; le claim `groups` exige le scope `groups` et porte les noms internes des groupes ([runbooks/pocket-id.md](runbooks/pocket-id.md)).
 
 ```mermaid
-flowchart LR
+flowchart TD
   user([Navigateur]) --> wall["Mur Pangolin<br/>(règles, pays, SSO)"]
   wall -- "saute directement" --> pid["Pocket ID<br/>id.sylvain.cloud, passkey"]
   pid -- "groupes = rôles Pangolin<br/>(réécrits à chaque login)" --> wall
   wall --> app["Appli derrière le mur"]
   app -- "OIDC natif (Immich, TREK, Nextcloud…)" --> pid
   app -. "en-tête Remote-User (Grocy)<br/>oauth2-proxy (Prowlarr, qBittorrent)<br/>mod_auth_openidc (FreshRSS)" .-> pid
-  app -. "secours : mot de passe local<br/>(sauf Grocy, BookStack, FreshRSS : réglage à basculer)" .-> app
+  app -. "secours" .-> local["mot de passe local<br/>(sauf Grocy, BookStack, FreshRSS :<br/>réglage à basculer)"]
   nas["NAS, Jellyfin<br/>(hors mur, client Pangolin)"] -- "greffon SSO-Auth (Jellyfin)" --> pid
 ```
 

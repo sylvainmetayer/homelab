@@ -79,7 +79,7 @@ The inventory is dynamic plus one static file.
 `00-setup.yaml`, `docker.yml`, `flip.yml`, `lxc.yml`, `nas.yml`, `pve.yml`, `demo-planning.yml`, `pc-support.yml` and `pangolin.yaml`/`pi.yml` all read the outputs of the `tofu/pangolin_config` module (Uptime Kuma healthcheck-push URLs, Newt and OIDC credentials…), then pass them into the relevant roles.
 
 ```mermaid
-flowchart LR
+flowchart TD
     ST["tofu state of proxmox and pangolin<br/>(encrypted, S3)"] -- "tofu show -json" --> INV["inventory<br/>proxmox.py, hetzner.py, hosts"]
     SOPS["secrets/ansible.sops.yaml"] -- "community.sops.load_vars<br/>vars-only" --> PT
     PC["tofu/pangolin_config state<br/>(encrypted, S3, read-only keys)"] -- "tofu output -json" --> PT["first pre_tasks:<br/>tasks/pangolin_config_outputs.yml"]
