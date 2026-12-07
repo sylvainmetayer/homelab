@@ -14,15 +14,52 @@ compte Instagram de test) et **Personnel** (LinkedIn, Bluesky, dev/null,
 Mastodon, X). Vérifier lequel est ouvert, en haut à gauche, avant de
 connecter un compte.
 
-Réseaux branchés à ce jour : depuis le 2026-11-12, **Facebook (une page)** et
-**Instagram** (un compte professionnel lié à cette page), par la même app
-Meta ; depuis le 2026-11-20, le profil **LinkedIn** et **Mastodon**
-(`@sylvain@bdx.town`). X est prêt côté OpenPost, pas encore connecté (crédits
-à acheter).
+## Une publication échoue : premier réflexe
 
-[TikTok](#tiktok) et [YouTube](#youtube) sont écrits le 2026-11-16 d'après les
-guides amont, **pas encore essayés** : ce qui y est marqué « à confirmer » se
-corrige au premier branchement, et cette phrase s'en va.
+Journal, sur flip (jamais par `flip.internal`, voir
+[flip-injoignable.md](flip-injoignable.md)) :
+
+```bash
+docker logs --since 15m openpost
+```
+
+Il nomme l'opération, le code HTTP et le code d'erreur de Meta, sans jeton ni
+contenu. Ensuite, la table « Si ça ne marche pas » du réseau concerné
+([Facebook et Instagram](#si-ca-ne-marche-pas-facebook-instagram),
+[TikTok](#si-ca-ne-marche-pas-tiktok), [YouTube](#si-ca-ne-marche-pas-youtube),
+[LinkedIn](#si-ca-ne-marche-pas-linkedin), [X](#si-ca-ne-marche-pas-x)).
+
+```mermaid
+flowchart TD
+    A[Publication en échec ou compte à reconnecter] --> B[docker logs --since 15m openpost sur flip]
+    B --> C{Réseau}
+    C -->|Facebook, Instagram| D[Table Facebook et Instagram :<br>redirect, page cochée, scopes, jeton révoqué]
+    C -->|TikTok, YouTube| E[Tables TikTok, YouTube :<br>domaine vérifié, jeton de 7 jours]
+    C -->|LinkedIn, X| F[Tables LinkedIn, X :<br>clés dans le .env, crédits, jeton de 2 mois]
+    C -->|Mastodon| G[Reconnecter : section Mastodon]
+    D --> H{Texte passe, image non ?}
+    H -->|oui| I[curl -sI sur /media/uuid : doit répondre 401 d'OpenPost]
+```
+
+### Après une restauration
+
+La sauvegarde Borg `openpost` porte la base et le `.env` : les identifiants de
+l'app et les connexions (page, compte Instagram) reviennent avec eux. Si la clé
+`OPENPOST_ENCRYPTION_KEY` a changé (`app_secrets_seed` différent), la base ne
+se relit plus : refaire les étapes 2 et 3 de Facebook et la partie
+« OpenPost » d'Instagram, de TikTok et de YouTube ; les apps chez Meta, TikTok
+et Google, elles, n'ont pas bougé.
+
+## État des réseaux
+
+| Réseau | État | Depuis |
+|---|---|---|
+| Facebook (une page) | branché | 2026-11-12 |
+| Instagram (compte professionnel lié à cette page, même app Meta) | branché | 2026-11-12 |
+| LinkedIn (profil) | branché | 2026-11-20 |
+| Mastodon (`@sylvain@bdx.town`) | branché | 2026-11-20 |
+| X | prêt côté OpenPost, pas encore connecté (crédits à acheter) | |
+| TikTok, YouTube | écrits le 2026-11-16 d'après les guides amont, **pas encore essayés** : ce qui y est marqué « à confirmer » se corrige au premier branchement, et cette ligne s'en va | |
 
 Guides amont, à relire si un écran ne correspond plus :
 <https://openpo.st/docs/self-hosting/integrations/facebook>,
@@ -494,13 +531,15 @@ serveur. Compte visé : `@sylvain@bdx.town`, espace **Personnel**.
    **Connecter le compte**.
 4. Vérification : un pouet court, le voir sur bdx.town, le supprimer.
 
-**Défaut d'OpenPost v7.42.2, vu le 2026-11-20 (corrigé en amont dans la v7.42.5, « resolve instance URL before exchange readiness » : à vérifier au prochain compte Mastodon, le contournement ci-dessous ne devrait plus servir)** : l'étape 3 répond « provider
-operation is not ready: needs_configuration » (409 sur
-`/api/v1/accounts/mastodon/exchange` dans les logs du conteneur). La page
-envoie le serveur sans `https://` (`bdx.town`), alors qu'OpenPost l'a
-enregistré sous `https://bdx.town` ; le saisir avec `https://` n'y change
-rien, l'interface l'enlève. Contournement, sur la page où l'on colle le code,
-dans la console du navigateur, puis recharger la page :
+**Défaut d'OpenPost v7.42.2** (vu le 2026-11-20 ; corrigé en amont dans la
+v7.42.5, « resolve instance URL before exchange readiness » ; l'image est
+aujourd'hui en v9.0.2, le contournement ne devrait plus servir, à vérifier au
+prochain compte Mastodon) : l'étape 3 répond « provider operation is not ready:
+needs_configuration » (409 sur `/api/v1/accounts/mastodon/exchange` dans les
+logs du conteneur). La page envoie le serveur sans `https://` (`bdx.town`),
+alors qu'OpenPost l'a enregistré sous `https://bdx.town` ; le saisir avec
+`https://` n'y change rien, l'interface l'enlève. Contournement, sur la page où
+l'on colle le code, dans la console du navigateur, puis recharger la page :
 
 ```js
 localStorage.setItem('oauth_fediverse_instance_url', 'https://bdx.town')
@@ -512,13 +551,14 @@ juste avant de coller le code. Signalé en amont
 (<https://github.com/getopenpost/openpost/issues/514>) : à retirer d'ici quand
 une version corrige.
 
-Le compte a été connecté le 2026-11-20, code collé à la main. Le
-contournement avait été vérifié par un appel à l'API avec un faux code ; il
-n'est pas établi qu'il était encore en place au moment de la connexion
-aboutie (clé effacée entre-temps par une relance de l'étape 1).
+Le compte a été connecté le 2026-11-20, code collé à la main. Le contournement
+avait été vérifié par un appel à l'API avec un faux code ; il n'est pas établi
+qu'il était encore en place au moment de la connexion aboutie (clé effacée
+entre-temps par une relance de l'étape 1).
 
 L'accès se retire côté serveur dans les préférences du compte, applications
 autorisées.
+
 
 ## Si ça ne marche pas (Facebook, Instagram)
 
@@ -533,22 +573,3 @@ autorisées.
 | Instagram : « exige un compte Business ou Créateur lié à une Page Facebook » | Meta ne renvoie aucun compte rattaché aux pages. Dans l'[explorateur de l'API Graph](https://developers.facebook.com/tools/explorer/), `me/accounts?fields=name,instagram_business_account` : page sans `instagram_business_account` = compte pas professionnel ou pas lié à la page ; avec = il n'a pas été coché au consentement (« Modifier l'accès », ou retirer l'app des intégrations professionnelles du profil, ce qui débranche aussi la page Facebook) ; page absente = accès à la page, portefeuille d'entreprise |
 | Instagram montre le post, OpenPost annonce un échec | **ne pas republier** : OpenPost revérifie seul le conteneur déjà créé |
 | Tout marchait, puis « reconnecter le compte » | jeton révoqué (mot de passe Facebook changé, app retirée du profil) : refaire l'étape 3 (Instagram : « Continue with Facebook ») |
-
-Journal, sur flip (jamais par `flip.internal`, voir
-[flip-injoignable.md](flip-injoignable.md)) :
-
-```bash
-docker logs --since 15m openpost
-```
-
-Il nomme l'opération, le code HTTP et le code d'erreur de Meta, sans jeton ni
-contenu.
-
-## Après une restauration
-
-La sauvegarde Borg `openpost` porte la base et le `.env` : les identifiants de
-l'app et les connexions (page, compte Instagram) reviennent avec eux. Si la clé
-`OPENPOST_ENCRYPTION_KEY` a changé (`app_secrets_seed` différent), la base ne
-se relit plus : refaire les étapes 2 et 3 de Facebook et la partie
-« OpenPost » d'Instagram, de TikTok et de YouTube ; les apps chez Meta, TikTok
-et Google, elles, n'ont pas bougé.
