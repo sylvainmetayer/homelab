@@ -7,7 +7,7 @@ trois vivent dans le dépôt privé `homelab-secrets`, monté en sous-module à
 `secrets/` ([ADR 0018](../adr/0018-secrets-depot-prive.md)). Sa nature
 (`kind`), la date de sa dernière rotation (`last_rotated`) et le lien vers
 ses étapes ci-dessous (`how`). Plus bas, « fichier racine » désigne
-`secrets/secrets.sops.yaml` (à la racine du dépôt jusqu'au 30/10/2026).
+`secrets/secrets.sops.yaml`.
 
 | Nature (`kind`) | Quoi | Rotation |
 |---|---|---|
@@ -16,6 +16,29 @@ ses étapes ci-dessous (`how`). Plus bas, « fichier racine » désigne
 | `database` | mots de passe de base Postgres, MariaDB, Redis | sur incident seulement |
 | `encryption` | clés qui chiffrent des données (passphrase borg, des states, clés de session, secrets serveur, clé age de la CI) | sur incident seulement |
 | `identifier` | identifiants, adresses, IP, mentions légales : pas des secrets | jamais |
+
+## Quelle rotation, dans quel ordre
+
+```mermaid
+flowchart TD
+    A[Un secret à tourner] --> B{Nature dans<br>secrets-rotation.yaml}
+    B -->|identifier| Z[Rien : pas un secret]
+    B -->|database| DB[mot-de-passe-base.md<br>ALTER USER avant le déploiement]
+    B -->|encryption| ENC{Fuite ou incident ?}
+    ENC -->|non| Z2[Ne pas tourner]
+    ENC -->|oui| ENC2[Section Clés de chiffrement<br>ou Graine des secrets d'appli]
+    B -->|provider ou application| C[1. Créer la nouvelle valeur chez le tiers]
+    C --> D[2. sops set, commit dans secrets/]
+    D --> E{Qui la lit ?}
+    E -->|Tofu| F[plan vide, puis apply si l'output change]
+    E -->|Ansible| G[playbook de l'hôte --tags rôle]
+    E -->|les deux| H[Tofu puis Ansible, même valeur]
+    F --> I[3. Vérifier l'usage réel]
+    G --> I
+    H --> I
+    I --> J[4. Révoquer l'ancienne valeur]
+    J --> K[5. last_rotated + estimated: false<br>bump du sous-module par PR]
+```
 
 ## Comment l'alerte arrive
 
@@ -35,14 +58,6 @@ ses étapes ci-dessous (`how`). Plus bas, « fichier racine » désigne
   aussi.
 - En local, depuis la racine : `python3 -I .github/scripts/check_secret_rotation.py --due`
   (sans `PUSH_URL`, rien n'est poussé).
-
-Les dates de la première version de l'inventaire (28/10/2026) sont
-**estimées** (`estimated: true`) : le dernier commit qui a changé la valeur
-chiffrée de la clé, sans compter les re-chiffrements complets d'un fichier
-(changement de destinataires suivi de `sops rotate`, le 05/08/2026 pour le
-fichier Ansible, le 22/10/2026 pour le fichier racine), qui changent toutes
-les valeurs chiffrées sans toucher aux secrets. Une clé jamais tournée
-depuis son ajout porte donc la date de son ajout.
 
 ## Règles communes
 
@@ -115,68 +130,202 @@ depuis son ajout porte donc la date de son ajout.
 Trois applications d'API distinctes, chacune un triplet
 application key / application secret / consumer key :
 
-- `OVH_APPLICATION_KEY`, `OVH_APPLICATION_SECRET`, `OVH_CONSUMER_KEY`
-  (fichier racine) : le provider ovh de `tofu/dns`, `tofu/s3_state`,
-  `tofu/keepass_backup`, `tofu/guestroll_storage`, `tofu/pangolin`
-  (déclaré, sans ressource), `tofu/ref`, `tofu/site`, `tofu/1y` et
-  `tofu/planning`. Pour
-  `OVH_CONSUMER_KEY`, voir « Consumer key de Tofu » ci-dessous.
-- `nas_ovh_application_key`, `nas_ovh_application_secret`,
-  `nas_ovh_consumer_key` (fichier Ansible) : le défi DNS-01 de Let's Encrypt
-  du Traefik du NAS (`nas_proxy`).
-- `pangolin_ovh_application_key`, `pangolin_ovh_application_secret`,
-  `pangolin_ovh_consumer_key` (fichier Ansible) : le défi DNS-01 des jokers
-  `*.sylvain.cloud` et `*.sylvain.dev` du Traefik de Pangolin (ADR 0031),
-  restreinte à `POST record`, `POST refresh` et `DELETE record/*` des deux
-  zones (lien `createToken` prérempli dans `ansible/roles/pangolin/defaults/main.yml`).
-  Après la rotation : `ansible-playbook pangolin.yaml --tags pangolin`
-  (redémarre la pile), puis révoquer l'ancienne. Elle ne sert qu'à l'émission
-  et au renouvellement : une clé cassée ne se voit qu'au renouvellement suivant
-  (`docker logs traefik 2>&1 | grep -i acme`).
+| Clés (fichier) | Sert à | Après la bascule |
+|---|---|---|
+| `OVH_APPLICATION_KEY`, `OVH_APPLICATION_SECRET`, `OVH_CONSUMER_KEY` (racine) | provider ovh de `tofu/dns`, `tofu/s3_state`, `tofu/keepass_backup`, `tofu/guestroll_storage`, `tofu/pangolin` (déclaré, sans ressource), `tofu/ref`, `tofu/site`, `tofu/1y`, `tofu/planning` | un `plan` vide dans chacun de ces modules |
+| `nas_ovh_application_key`, `nas_ovh_application_secret`, `nas_ovh_consumer_key` (Ansible) | défi DNS-01 de Let's Encrypt du Traefik du NAS (`nas_proxy`) | `ansible-playbook nas.yml --tags nas_proxy`, puis un renouvellement de certificat réussi dans les logs de `nas-proxy` |
+| `pangolin_ovh_application_key`, `pangolin_ovh_application_secret`, `pangolin_ovh_consumer_key` (Ansible) | défi DNS-01 des jokers `*.sylvain.cloud` et `*.sylvain.dev` du Traefik de Pangolin (ADR 0031) | `ansible-playbook pangolin.yaml --tags pangolin` (redémarre la pile), puis un renouvellement réussi : `docker logs traefik 2>&1 \| grep -i acme` |
 
-Seules la clé et le secret d'application restent à la main : l'API OVH ne
-crée pas d'application (voir « Reste manuel » plus bas). Créer une nouvelle
-application avec les **mêmes droits** que l'ancienne (les relire avant :
-console OVH, ou `GET /me/api/credential` dans la console d'API). La consumer
-key de Tofu (`OVH_CONSUMER_KEY`, seule clé que connaît le script) se renouvelle
-par `ovh_credentials.py` (« Pas à pas » plus bas), qui la range par `sops set`,
-sans passer par le terminal ; celles du NAS et de Pangolin se refont à la main
-par le lien `createToken` de `nas_proxy` ou `pangolin` (`defaults/main.yml`),
-puis `sops set`. Après la bascule : pour
-la première, un `plan` vide dans chacun des modules cités ; pour la seconde,
-`ansible-playbook nas.yml --tags nas_proxy` et un renouvellement de
-certificat réussi dans les logs de `nas-proxy` ; pour la troisième,
-`ansible-playbook pangolin.yaml --tags pangolin` et un renouvellement
-réussi (voir plus haut).
+L'application de Pangolin est restreinte à `POST record`, `POST refresh` et
+`DELETE record/*` des deux zones (lien `createToken` prérempli dans
+`ansible/roles/pangolin/defaults/main.yml`). Elle ne sert qu'à l'émission et au
+renouvellement : une clé cassée ne se voit qu'au renouvellement suivant.
 
-**Ne jamais révoquer** les applications des jokers TLS (`pangolin_ovh_*`,
-`nas_ovh_*`) ni celle du plugin ACME de Proxmox : leur suppression coupe
-l'émission des certificats. Leur ancien identifiant ne se révoque qu'une fois
-leur remplaçant validé par un renouvellement réussi, jamais pendant la
-rotation de Tofu.
-L'ancienne application de Tofu se supprime dans la console OVH une fois la
-nouvelle validée (voir « Reste manuel »).
+Rotation :
+
+1. Créer une nouvelle application avec les **mêmes droits** que l'ancienne
+   (les relire avant : console OVH, ou `GET /me/api/credential` dans la
+   console d'API). L'API OVH ne crée pas d'application
+   (`/me/api/application` ne fait que `GET` et `DELETE`) : clé et secret
+   d'application restent à la main, sur `https://eu.api.ovh.com/createApp/`.
+2. Pour Tofu, passer clé et secret d'application par `sops set`, puis
+   renouveler la consumer key par `ovh_credentials.py` (ci-dessous), qui la
+   range par `sops set` sans passer par le terminal. Pour le NAS et Pangolin,
+   refaire la consumer key à la main par le lien `createToken` de `nas_proxy`
+   ou `pangolin` (`defaults/main.yml`), puis `sops set`.
+3. Vérifier la bascule (colonne « Après la bascule »).
+4. Supprimer l'ancienne application dans la console OVH : cela révoque tous
+   ses identifiants.
+
+> **Ne jamais révoquer** les applications des jokers TLS (`pangolin_ovh_*`,
+> `nas_ovh_*`) ni celle du plugin ACME de Proxmox : leur suppression coupe
+> l'émission des certificats. Leur ancien identifiant ne se révoque qu'une
+> fois leur remplaçant validé par un renouvellement réussi, jamais pendant la
+> rotation de Tofu. L'ancienne application de Tofu, elle, se supprime une fois
+> la nouvelle validée.
+
+#### Applications du compte OVH hors rotation de Tofu
+
+- `pangolin_ovh_*` : DNS-01 des jokers sur Pangolin (jeton du 09/11/2026).
+- `nas_ovh_*` : DNS-01 du Traefik du NAS (jeton du 10/11/2026, PR #1355).
+- Le plugin ACME de Proxmox (certificat de `pve.sylvain.cloud`, « ACME DNS-01
+  OVH, configuré sur le nœud », `tofu/proxmox/provider.tf`), hors SOPS. Le
+  suivi du mainteneur cite une application `proxmox-acme`, et aussi l'usage de
+  `nas_ovh_*` par ce plugin. Le dépôt ne dit pas quel jeton il utilise : **à
+  vérifier sur le nœud avant toute révocation.**
+  1. Datacenter → ACME → Challenge Plugins, ouvrir le plugin OVH et relever
+     `OVH_AK`, l'application key (ce n'est pas le secret ; ne rien copier hors
+     du poste).
+  2. Dans la console OVH (identifiants d'API), la comparer aux applications
+     que `list` marque hors rotation.
+  3. **Si c'est l'application de Tofu** (`OVH_APPLICATION_KEY`), le garde-fou
+     « usage récent » ne protège pas Proxmox : l'ACME n'appelle l'API qu'au
+     renouvellement, environ tous les 60 jours, donc son dernier usage précède
+     la création du nouvel identifiant et `revoke` accepterait de le révoquer ;
+     le certificat de l'hôte casserait au renouvellement suivant. Ne révoquer
+     **aucun** ancien identifiant tant que celui de Proxmox n'est pas
+     identifié et que Proxmox n'est pas passé sur un identifiant dédié
+     (application séparée, droits DNS-01 seulement).
+- Le rapport des coûts (rôle `cost_report`) n'utilise plus OVH (clés
+  `costs_ovh_*` retirées) : rien à y chercher.
 
 #### Consumer key de Tofu : `ovh_credentials.py`
 
-Pour `OVH_CONSUMER_KEY`, `.github/scripts/ovh_credentials.py` fait le
-travail. Il lit `OVH_APPLICATION_KEY`, `OVH_APPLICATION_SECRET`,
-`OVH_CONSUMER_KEY`, `OVH_CLOUD_PROJECT_ID` et `home_ip` dans
-l'environnement que mise charge depuis le fichier racine. Il n'affiche,
-n'écrit sur disque ni ne passe en argument aucun secret. La nouvelle
-consumer key va de la réponse de l'API à l'entrée standard de
-`sops set --value-stdin`, sans passer par le terminal. Toute réponse de
-forme inattendue fait échouer la commande sans rien révoquer.
+`.github/scripts/ovh_credentials.py` lit `OVH_APPLICATION_KEY`,
+`OVH_APPLICATION_SECRET`, `OVH_CONSUMER_KEY`, `OVH_CLOUD_PROJECT_ID` et
+`home_ip` dans l'environnement que mise charge depuis le fichier racine. Il
+n'affiche, n'écrit sur disque ni ne passe en argument aucun secret : la
+nouvelle consumer key va de la réponse de l'API à l'entrée standard de
+`sops set --value-stdin`. Toute réponse de forme inattendue fait échouer la
+commande sans rien révoquer.
 
-**Règles du jeton de Tofu.** Elles sont dans `access_rules()` du script,
-relues en PR. Ce sont les routes que le provider `ovh` 2.26.0 appelle pour
-les ressources des modules, lues dans son source :
+Sous-commandes : `list`, `renew`, `revoke <id>`. `--allowed-ip` (répétable)
+vaut pour les trois.
+
+##### Pas à pas
+
+Depuis la racine de `homelab`, sous-module `secrets/` sur `main` à jour et
+sans modification (`git -C secrets status`) :
+
+1. Lister les identifiants :
+
+   ```bash
+   mise exec -- python3 -I .github/scripts/ovh_credentials.py list
+   ```
+
+   Valider l'identifiant temporaire. La liste donne l'application, l'état, les
+   dates, les IP et les règles de chaque identifiant. `*` marque celui en
+   cours : noter son id. Seuls les identifiants `[rotation]` sont concernés.
+   Sans `*`, voir « Première rotation ».
+2. Renouveler :
+
+   ```bash
+   mise exec -- python3 -I .github/scripts/ovh_credentials.py renew
+   ```
+
+   L'outil demande l'identifiant, range la consumer key dans
+   `secrets/secrets.sops.yaml` (`OVH_CONSUMER_KEY`, non commitée), puis affiche
+   l'URL de validation. Si `sops` échoue, l'URL n'est pas affichée :
+   l'identifiant reste en attente puis expire seul ; relancer `renew`.
+3. Ouvrir l'URL, se connecter au compte OVH, choisir la durée de validité
+   proposée et valider. Aucune API ne fait cette étape ; tant qu'elle n'est pas
+   faite, Tofu échoue avec la clé rangée.
+4. Vérifier qu'un plan est vide dans chaque module :
+   - `mise run plan-pangolin` (`tofu/pangolin` déclare le provider) ;
+   - `mise run plan-ref` et `mise run plan-planning`, `GITHUB_TOKEN` exporté
+     avant (`export GITHUB_TOKEN="$(gh auth token)"`) ;
+   - `mise exec -- tofu -chdir=tofu/<module> plan` pour `dns`, `s3_state`,
+     `keepass_backup`, `guestroll_storage`, `site` et `1y`.
+5. Prouver les écritures avant de toucher à l'ancien identifiant : un plan ne
+   teste que les lectures, pas `PUT`, `DELETE` ni le rafraîchissement de zone.
+   Faire un `apply` anodin et réversible dans `tofu/dns` : le `ttl` de
+   `ovh_domain_zone_record.memoire_epsi` (`redirect.tf`) de 300 à 301, apply,
+   puis remis à 300, apply, sans commit. Cela prouve `PUT record/*` et
+   `POST refresh` ; `DELETE` et les écritures du projet cloud ne sont prouvés
+   qu'au prochain changement réel.
+6. Relancer `list` : le nouvel identifiant doit porter `*` et être `validated`.
+7. Révoquer l'ancien :
+
+   ```bash
+   mise exec -- python3 -I .github/scripts/ovh_credentials.py revoke <ancien id>
+   ```
+
+   Valider l'identifiant temporaire (avec `DELETE`), puis taper l'id pour
+   confirmer (`--yes` saute cette confirmation). Si l'application de Proxmox
+   est celle de Tofu, ne rien révoquer (voir plus haut).
+8. Mettre la date de `OVH_CONSUMER_KEY` dans `secrets-rotation.yaml`, puis
+   faire le commit et le bump comme dans « Règles communes ».
+
+**Retour arrière** si un plan ou l'apply échoue (droit manquant, IP) :
+
+1. Toujours avec la nouvelle clé dans le fichier, lancer `list` : le nouvel
+   identifiant porte `*`, noter son id.
+2. Lancer `revoke <nouvel id> --force-current`, avant de toucher au fichier.
+   C'est la nouvelle clé qui lit l'identifiant en cours, et elle en a la règle,
+   ce que l'ancienne n'a peut-être pas. Si elle est refusée (IP fausse),
+   `list` n'a pas de `*` et `revoke` s'arrête : le nouvel identifiant est le
+   `[rotation]` créé à l'heure du `renew` ; le supprimer dans la console OVH.
+3. `git -C secrets restore secrets.sops.yaml` : rien n'est commité, le fichier
+   revient à l'ancienne clé, toujours valide chez OVH. Vérifier qu'un plan
+   repasse.
+4. Corriger `access_rules()` par PR avant de recommencer.
+
+##### Garde-fous de l'outil
+
+- `list` affiche tous les identifiants du compte, chacun avec le nom et la
+  description de son application. Ceux des autres applications sont marqués
+  `[AUTRE APPLICATION, hors rotation]`.
+- `revoke` refuse tout identifiant qui n'appartient pas à l'application de
+  `OVH_APPLICATION_KEY` (les deux `applicationId` doivent être des entiers ;
+  aucune option ne lève ce refus).
+- `revoke` refuse l'identifiant en cours, sans `--force-current`.
+- `revoke` refuse un identifiant dont la dernière utilisation est postérieure
+  à la création de l'identifiant en cours (un autre système s'en sert encore),
+  sans `--ignore-recent-use`.
+- `revoke` ne révoque qu'un identifiant à la fois.
+
+##### Identifiant temporaire
+
+Le jeton de Tofu n'a aucune route `/me/api/…` : il ne peut ni lister ni
+révoquer d'identifiant, donc ni ceux du NAS, de Pangolin ou de Proxmox. `list`
+et `revoke` demandent donc un **identifiant temporaire** (`POST
+/auth/credential`, non signé : la clé d'application suffit), restreint à
+`home_ip` comme le jeton. Ses règles :
+
+- pour `list` : `GET /auth/currentCredential`, `GET /me/api/credential`,
+  `GET /me/api/credential/*` et `POST /auth/logout` ;
+- pour `revoke <id>` : `GET /auth/currentCredential`, `GET` et `DELETE` du seul
+  `/me/api/credential/<id>`, et `POST /auth/logout`. Les garde-fous ne lisent
+  que l'identifiant visé et l'identifiant en cours.
+
+L'outil affiche l'URL de validation : la valider avec la durée la plus courte
+proposée, puis appuyer sur Entrée. Il lit alors l'id du temporaire. La clé
+reste en mémoire le temps de la commande, n'est écrite ni dans SOPS ni sur
+disque, et l'outil l'expire par `POST /auth/logout` à la fin, même après une
+erreur ou un Ctrl-C.
+
+Si ce logout échoue, l'outil affiche l'id du temporaire et la commande qui le
+supprime : `revoke <id> --ignore-recent-use` (l'option est nécessaire parce
+qu'il vient de servir). Dans une exécution suivante, `list` montre cet orphelin
+**sans marque**, comme un identifiant ordinaire : `t` ne désigne que le
+temporaire de la commande en cours. Si l'outil est tué avant d'avoir lu l'id :
+
+- un identifiant jamais validé expire seul ;
+- un identifiant validé vit jusqu'à la fin de la durée choisie. Le repérer dans
+  `list` (création à l'heure de la commande, règles `/me/api` seulement), puis
+  le supprimer par `revoke <id> --ignore-recent-use`.
+
+##### Règles du jeton de Tofu
+
+Elles sont dans `access_rules()` du script, relues en PR. Ce sont les routes
+que le provider `ovh` 2.26.0 appelle pour les ressources des modules, lues dans
+son source :
 
 - `GET /auth/details`, appelée au démarrage du provider (`ovh/config.go`,
-  `authenticate()`). Si elle est refusée, chaque `plan` échoue.
+  `authenticate()`) : si elle est refusée, chaque `plan` échoue.
   `GET /auth/time` est sans authentification et ne demande pas de règle.
-- `GET /auth/currentCredential` : le jeton lit son propre identifiant, et
-  le script sait ainsi lequel est en cours. Il ne lit rien d'autre.
+- `GET /auth/currentCredential` : le jeton lit son propre identifiant, et le
+  script sait ainsi lequel est en cours. Il ne lit rien d'autre.
 - Pour chacune des quatre zones (`sylvain.cloud`, `sylvain.dev`,
   `sylvainmetayer.fr`, `metayer.dev`) :
   - `/domain/zone/<zone>/record` en `GET` et `POST`, `record/*` en `GET`,
@@ -186,208 +335,74 @@ les ressources des modules, lues dans son source :
 - Pour le projet Public Cloud :
   - `GET /cloud/project/<projet>/role` ;
   - `/cloud/project/<projet>/user` en `GET` et `POST`, `user/*` en `GET`,
-    `POST`, `PUT` et `DELETE` (utilisateurs S3, leurs clés, leurs
-    politiques) ;
+    `POST`, `PUT` et `DELETE` (utilisateurs S3, leurs clés, leurs politiques) ;
   - `/cloud/project/<projet>/region/*` en `GET`, `POST`, `PUT` et `DELETE`
-    (buckets). C'est un joker par région : le projet n'a pas de route plus
-    étroite pour les buckets ;
+    (buckets) : un joker par région, le projet n'a pas de route plus étroite
+    pour les buckets ;
   - `GET` et `PUT /publicCloud/project/<projet>/storage/object/bucket/<REGION>_<nom>/lifecycle`
     pour chaque bucket de `LIFECYCLE_BUCKETS` (cycle de vie, API v2,
     `ovh_cloud_storage_object_bucket_lifecycle`). Une règle ne porte pas la
     version de l'API : écrite `/v2/…`, elle n'accorde rien (403 le
     02/12/2026) ; un test l'interdit.
 
-  Le jeton n'a aucun droit sur le reste du projet (instances, réseau,
-  facturation).
+Le jeton n'a aucun droit sur le reste du projet (instances, réseau,
+facturation). Le test échoue si un module touche une autre zone, prend une
+autre ressource ou data source `ovh`, ou change de version de provider : dans ce
+cas, relire les routes dans le source du provider avant de monter la version.
 
-Le test échoue si un module touche une autre zone, prend une autre
-ressource ou data source `ovh`, ou change de version de provider : dans ce
-cas, relire les routes dans le source du provider avant de monter la
-version.
+##### Restriction par IP
 
-Le jeton de Tofu n'a aucune route `/me/api/…` : il ne peut ni lister ni
-révoquer d'identifiant, donc ni ceux du NAS, de Pangolin ou de Proxmox. Pour
-cela, `list` et `revoke` demandent un **identifiant temporaire**
-(`POST /auth/credential`, non signé : la clé d'application suffit),
-restreint à `home_ip` comme le jeton (`--allowed-ip` vaut pour les trois
-sous-commandes). Ses règles :
-- pour `list` : `GET /auth/currentCredential`, `GET /me/api/credential`,
-  `GET /me/api/credential/*` et `POST /auth/logout` ;
-- pour `revoke <id>` : `GET /auth/currentCredential`, `GET` et `DELETE` du
-  seul `/me/api/credential/<id>`, et `POST /auth/logout`. Les garde-fous ne
-  lisent que l'identifiant visé et l'identifiant en cours.
+Le jeton est limité à l'IP de la maison (`allowedIPs`, `home_ip` en `/32`, ou
+`/128` en IPv6). Tofu ne tourne jamais en CI avec cette clé : un `plan` lancé
+ailleurs est refusé, il n'y a rien à passer au plan.
 
-L'outil affiche l'URL de validation : la valider avec la durée la plus
-courte proposée, puis appuyer sur Entrée. L'outil lit alors l'id du
-temporaire. La clé reste en mémoire le temps de la commande. Elle n'est
-écrite ni dans SOPS ni sur disque. À la fin, l'outil l'expire par
-`POST /auth/logout`, même après une erreur ou un Ctrl-C.
+- Travailler depuis un autre réseau : refaire un jeton par
+  `renew --allowed-ip <bloc>` (option répétable), puis valider, vérifier et
+  révoquer comme au pas à pas.
+- L'IP de la maison change (box remplacée, opérateur, maison perdue) : Tofu est
+  coupé. `renew` marche alors de n'importe où, puisqu'il ne demande que la clé
+  d'application : mettre `home_ip` à jour, ou passer `--allowed-ip`, puis suivre
+  le pas à pas.
 
-Si ce logout échoue, l'outil affiche l'id du temporaire et la commande qui
-le supprime : `revoke <id> --ignore-recent-use`. L'option est nécessaire
-parce qu'il vient de servir. Dans une exécution suivante, `list` montre cet
-orphelin **sans marque**, comme un identifiant ordinaire : `t` ne désigne
-que le temporaire de la commande en cours. Si l'outil est tué avant d'avoir
-lu l'id :
-- un identifiant jamais validé expire seul ;
-- un identifiant validé vit jusqu'à la fin de la durée choisie. Le repérer
-  dans `list` : création à l'heure de la commande, règles `/me/api`
-  seulement. Puis le supprimer par `revoke <id> --ignore-recent-use`.
-
-**Restriction par IP.** Le jeton est limité à l'IP de la maison
-(`allowedIPs`, `home_ip` en `/32`, ou `/128` en IPv6). Tofu ne tourne
-jamais en CI avec cette clé. Un `plan` lancé ailleurs est refusé : il n'y a
-rien à passer au plan. Pour travailler depuis un autre réseau, refaire un
-jeton par `renew --allowed-ip <bloc>` (option répétable), puis valider,
-vérifier et révoquer comme ci-dessous. Si l'IP de la maison change (box
-remplacée, opérateur, maison perdue), Tofu est coupé. `renew` marche alors
-de n'importe où, puisqu'il ne demande que la clé d'application : mettre
-`home_ip` à jour, ou passer `--allowed-ip`, puis suivre le pas à pas.
-([bbox-remplacee.md](bbox-remplacee.md),
-[perte-totale-maison.md](perte-totale-maison.md) renvoient ici.)
-
-##### Ne jamais révoquer
-
-Le compte OVH porte d'autres applications que celle de Tofu. Leurs
-identifiants n'ont rien à voir avec cette rotation :
-
-- `pangolin_ovh_*` : DNS-01 des jokers sur Pangolin (jeton du 09/11/2026) ;
-- `nas_ovh_*` : DNS-01 du Traefik du NAS (jeton du 10/11/2026, PR #1355) ;
-- le plugin ACME de Proxmox (certificat de `pve.sylvain.cloud`, « ACME
-  DNS-01 OVH, configuré sur le nœud », `tofu/proxmox/provider.tf`), hors
-  SOPS. Le suivi du mainteneur cite une application `proxmox-acme`, et
-  aussi l'usage de `nas_ovh_*` par ce plugin. Le dépôt ne dit pas quel
-  jeton il utilise : **à vérifier sur le nœud avant toute révocation.**
-  Dans Datacenter → ACME → Challenge Plugins, ouvrir le plugin OVH et
-  relever `OVH_AK`, l'application key : ce n'est pas le secret, mais ne
-  rien copier hors du poste. Dans la console OVH (identifiants d'API), la
-  comparer aux applications que `list` marque hors rotation.
-  **Si c'est l'application de Tofu** (`OVH_APPLICATION_KEY`), le
-  garde-fou « usage récent » ne protège pas Proxmox. L'ACME n'appelle l'API
-  qu'au renouvellement, environ tous les 60 jours : son dernier usage
-  précède la création du nouvel identifiant, donc `revoke` accepterait de
-  le révoquer, et le certificat de l'hôte casserait au renouvellement
-  suivant. Dans ce cas, ne révoquer **aucun** ancien identifiant tant que
-  celui de Proxmox n'est pas identifié et que Proxmox n'est pas passé sur
-  un identifiant dédié (application séparée, droits DNS-01 seulement).
-- le rapport des coûts (rôle `cost_report`) n'utilise plus OVH (clés
-  `costs_ovh_*` retirées) : rien à y chercher.
-
-Garde-fous de l'outil :
-- `list` affiche tous les identifiants du compte, chacun avec le nom et la
-  description de son application. Ceux des autres applications sont
-  marqués `[AUTRE APPLICATION, hors rotation]`.
-- `revoke` refuse tout identifiant qui n'appartient pas à l'application de
-  `OVH_APPLICATION_KEY`. Les deux `applicationId` doivent être des
-  entiers, et aucune option ne lève ce refus.
-- `revoke` refuse aussi, sans `--ignore-recent-use`, un identifiant dont la
-  dernière utilisation est postérieure à la création de l'identifiant en
-  cours : un autre système s'en sert encore.
-- `revoke` ne révoque qu'un identifiant à la fois.
-
-Les jetons des autres applications se tournent à la main, comme décrit plus
-haut.
-
-##### Pas à pas
-
-Depuis la racine de `homelab`, sous-module `secrets/` sur `main` à jour et
-sans modification (`git -C secrets status`) :
-
-1. Lancer `mise exec -- python3 -I .github/scripts/ovh_credentials.py list`
-   et valider l'identifiant temporaire. La liste donne l'application, l'état,
-   les dates, les IP et les règles de chaque identifiant. `*` marque celui
-   en cours : noter son id. Seuls les identifiants `[rotation]` sont
-   concernés. Sans `*`, voir « Première rotation » plus bas.
-2. Lancer `mise exec -- python3 -I .github/scripts/ovh_credentials.py renew`.
-   L'outil demande l'identifiant, range la consumer key dans
-   `secrets/secrets.sops.yaml` (`OVH_CONSUMER_KEY`, non commitée), puis
-   affiche l'URL de validation. Si `sops` échoue, l'URL n'est pas affichée :
-   l'identifiant reste en attente puis expire seul. Relancer `renew`.
-3. Ouvrir l'URL, se connecter au compte OVH, choisir la durée de validité
-   proposée et valider. Aucune API ne fait cette étape. Tant qu'elle n'est
-   pas faite, Tofu échoue avec la clé rangée.
-4. Vérifier qu'un plan est vide dans chaque module :
-   - `mise run plan-pangolin` (`tofu/pangolin` déclare le provider) ;
-   - `mise run plan-ref` et `mise run plan-planning`, `GITHUB_TOKEN`
-     exporté avant (`export GITHUB_TOKEN="$(gh auth token)"`) ;
-   - `mise exec -- tofu -chdir=tofu/<module> plan` pour `dns`, `s3_state`,
-     `keepass_backup`, `guestroll_storage`, `site` et `1y`.
-5. Prouver les écritures avant de toucher à l'ancien identifiant : un plan
-   ne teste que les lectures, pas `PUT`, `DELETE` ni le rafraîchissement de
-   zone. Faire un `apply` anodin et réversible dans `tofu/dns`, par exemple
-   le `ttl` de `ovh_domain_zone_record.memoire_epsi` (`redirect.tf`) passé
-   de 300 à 301, apply, puis remis à 300, apply, sans commit. Cela prouve
-   `PUT record/*` et `POST refresh`. `DELETE` et les écritures du projet
-   cloud ne sont prouvés qu'au prochain changement réel.
-6. **Retour arrière** si un plan ou l'apply échoue (droit manquant, IP) :
-   1. Toujours avec la nouvelle clé dans le fichier, lancer `list`. Le
-      nouvel identifiant porte `*` : noter son id.
-   2. Lancer `revoke <nouvel id> --force-current`, avant de toucher au
-      fichier. C'est la nouvelle clé qui lit l'identifiant en cours, et elle
-      en a la règle, ce que l'ancienne n'a peut-être pas. Si elle est
-      refusée (IP fausse), `list` n'a pas de `*` et `revoke` s'arrête : le
-      nouvel identifiant est le `[rotation]` créé à l'heure du `renew`. Le
-      supprimer dans la console OVH.
-   3. Lancer `git -C secrets restore secrets.sops.yaml`. Rien n'est encore
-      commité, donc le fichier revient à l'ancienne clé, toujours valide
-      chez OVH. Vérifier qu'un plan repasse.
-   4. Corriger `access_rules()` par PR avant de recommencer.
-7. Relancer `list` : le nouvel identifiant doit porter `*` et être
-   `validated`.
-8. Lancer `mise exec -- python3 -I .github/scripts/ovh_credentials.py revoke <ancien id>`,
-   valider l'identifiant temporaire (avec `DELETE`), puis taper l'id pour
-   confirmer (`--yes` saute cette confirmation). L'outil refuse :
-   - l'identifiant en cours, sans `--force-current` ;
-   - un identifiant utilisé après la création de l'actuel, sans
-     `--ignore-recent-use` ;
-   - un identifiant d'une autre application, toujours (« Ne jamais
-     révoquer »). Si l'application de Proxmox est celle de Tofu, ne rien
-     révoquer : voir « Ne jamais révoquer ».
-9. Mettre la date de `OVH_CONSUMER_KEY` dans `secrets-rotation.yaml`, puis
-   faire le commit et le bump comme dans « Règles communes ».
+[bbox-remplacee.md](bbox-remplacee.md) et
+[perte-totale-maison.md](perte-totale-maison.md) renvoient ici.
 
 ##### Première rotation
 
-Le jeton actuel a été créé à la main avant cet outil. Rien n'établit qu'il
-a la règle `GET /auth/currentCredential`. S'il ne l'a pas, `list` affiche
-« Identifiant en cours NON MARQUÉ » et aucun `*`. La portée `[rotation]`
-reste juste, puisqu'elle vient de l'application du temporaire. Reconnaître
-l'ancien identifiant parmi les `[rotation]` :
-- ses règles portent sur les zones DNS et le projet cloud, sans
-  `/me/api` ;
+Le jeton actuel a été créé à la main avant cet outil. Rien n'établit qu'il a la
+règle `GET /auth/currentCredential`. S'il ne l'a pas, `list` affiche
+« Identifiant en cours NON MARQUÉ » et aucun `*`. La portée `[rotation]` reste
+juste, puisqu'elle vient de l'application du temporaire. Reconnaître l'ancien
+identifiant parmi les `[rotation]` :
+
+- ses règles portent sur les zones DNS et le projet cloud, sans `/me/api` ;
 - ses IP autorisées (probablement « toutes ») ;
 - sa création est la plus ancienne ;
-- son dernier usage correspond au dernier `plan`. Lancer un plan juste avant
-  `list` pour le rendre évident.
+- son dernier usage correspond au dernier `plan` (en lancer un juste avant
+  `list` pour le rendre évident).
 
-Noter son id. Ce cas ne change que l'étape 1. Les étapes 6.2 et 8
-s'appuient sur la **nouvelle** clé, qui a la règle. `revoke` lancé avec
-l'ancienne clé s'arrête avant toute demande (« garde-fous impossibles »).
+Noter son id. Ce cas ne change que l'étape 1. Le retour arrière (étape 2) et
+la révocation (étape 7) s'appuient sur la **nouvelle** clé, qui a la règle :
+`revoke` lancé avec l'ancienne clé s'arrête avant toute demande (« garde-fous
+impossibles »).
 
 À contrôler à la première rotation, faute d'avoir pu le vérifier sans l'API
 réelle :
+
 - les durées proposées sur la page de validation (la plus courte pour le
   temporaire) ;
 - qu'un identifiant jamais validé expire bien seul ;
-- que `POST /auth/logout` expire bien le temporaire : il doit disparaître
-  du `list` suivant ;
-- qu'une règle sans chaîne de requête couvre une requête qui en porte une :
-  le provider appelle par exemple `…/region/<r>/storage/<b>?…` et
+- que `POST /auth/logout` expire bien le temporaire : il doit disparaître du
+  `list` suivant ;
+- qu'une règle sans chaîne de requête couvre une requête qui en porte une : le
+  provider appelle par exemple `…/region/<r>/storage/<b>?…` et
   `…/object?withVersions=true` sous la règle `…/region/*` ;
-- qu'un `*` couvre plusieurs segments de chemin (`/me/api/credential/*`
-  pour `…/<id>/application`, `…/region/*` pour les buckets) ;
-- que `/publicCloud/…/bucket/<REGION>_<nom>/lifecycle` (sans `/v2`) couvre `GET` et `PUT`
-  du cycle de vie (la destruction de la ressource passe aussi par `PUT`,
-  lu dans le source 2.26.0) : un 403 au `plan` de `tofu/keepass_backup`
+- qu'un `*` couvre plusieurs segments de chemin (`/me/api/credential/*` pour
+  `…/<id>/application`, `…/region/*` pour les buckets) ;
+- que `/publicCloud/…/bucket/<REGION>_<nom>/lifecycle` (sans `/v2`) couvre `GET`
+  et `PUT` du cycle de vie (la destruction de la ressource passe aussi par
+  `PUT`, lu dans le source 2.26.0) : un 403 au `plan` de `tofu/keepass_backup`
   se lit ici.
-
-Reste manuel : `OVH_APPLICATION_KEY` et `OVH_APPLICATION_SECRET`. L'API ne
-crée pas d'application (`/me/api/application` ne fait que `GET` et
-`DELETE`). Pour les tourner, créer une application sur
-`https://eu.api.ovh.com/createApp/`, passer les deux valeurs par `sops set`,
-lancer `renew`, faire les étapes 3 à 5, puis supprimer l'ancienne
-application dans la console OVH. Cette suppression révoque tous ses
-identifiants.
 
 ### Clés S3 des states
 
@@ -589,29 +604,79 @@ marcher au redémarrage) :
 Clés `homepage_*` de `secrets/ansible.sops.yaml`, lues par le rôle
 `homepage` (`defaults/main.yml`, `homepage_link_widgets_extra`). Chacune est
 facultative : absente ou vide, son widget n'est pas rendu, le reste de la
-page si. Création et rotation suivent le même chemin : créer la valeur dans
-l'application (privilège minimal ci-dessous), `sops set` par la commande des
-règles communes (`<fichier>` = `secrets/ansible.sops.yaml`), puis
-`ansible-playbook docker.yml --tags homepage` et vérifier la carte. Une
-clé ajoutée au fichier SOPS reçoit son entrée dans `secrets/secrets-rotation.yaml`
-dans le même commit (`how` : ce paragraphe) ; une rotation révoque l'ancienne
-valeur dans l'application une fois la carte vérifiée.
+page si. Création et rotation suivent le même chemin :
 
-| Clé | Widget | Où la créer, avec quels droits | `kind` |
-|---|---|---|---|
-| `homepage_proxmox_token_id`, `homepage_proxmox_token_secret` | Proxmox (lien Proxmox) et CPU/mémoire de la VM 100 et du LXC 200 (cartes d'hôte) | voir ci-dessous : utilisateur `homepage@pve`, jeton à séparation de privilèges, rôle `PVEAuditor` sur `/` | `identifier` (`_token_id`, inchangé par une rotation), `provider` (`_token_secret`) |
-| `homepage_pangolin_api_key` | Pangolin : sites et ressources | interface de Pangolin, organisation, API Keys : clé d'organisation avec **List Sites** et **List Resources** seulement | `provider` |
-| `homepage_speedtest_tracker_token` | Speedtest Tracker : dernier test | interface de Speedtest Tracker, API Tokens : capacité **results:read** seule | `application` |
-| `homepage_immich_api_key` | Immich : utilisateurs, photos, vidéos, stockage | Immich, compte **admin** (l'API `/api/server/statistics` l'exige), Account Settings → API Keys : permission **server.statistics** seule | `application` |
-| `homepage_jellyfin_api_key` | Jellyfin : médiathèque, lectures en cours | Jellyfin, Tableau de bord → Avancé → Clés API (clé d'administration : risque accepté, `docs/supervision.md`) | `application` |
-| `homepage_karakeep_api_key` | Karakeep : favoris, listes, étiquettes | Karakeep, compte dont on veut les compteurs, User Settings → API Keys (tous ses droits : risque accepté) | `application` |
-| `homepage_calendar_ics_url`, `homepage_calendar_top_nous_ics_url` | Agenda (iCal) : Perso, Top nous | Nextcloud, Agenda → l'agenda → Partager → lien public en lecture seule, puis « Copier le lien d'abonnement » : `webcal://…/remote.php/dav/public-calendars/<jeton>?export`, à enregistrer en `https://` | `application` |
-| `homepage_uptimekuma_api_key` | Supervision : Sondes en panne, Sauvegardes, Maintenance (lues par `kuma-summary` dans `/metrics`) | Uptime Kuma, Paramètres → Clés d'API → Ajouter : nom `homepage`, sans expiration ; la clé (`uk<id>_…`) n'est affichée qu'une fois. Une clé d'Uptime Kuma n'ouvre que `/metrics`, en lecture ; tant qu'il en existe une active, `/metrics` refuse le compte administrateur. Rotation : nouvelle clé, `sops set`, déploiement, puis désactiver et supprimer l'ancienne | `application` |
-| `homepage_grocy_api_key` | Grocy : à consommer, dates passées, manquants, tâches en retard (lus par `apps-summary`) | Grocy, en admin : Gérer les utilisateurs → Ajouter `homepage` (mot de passe `openssl rand -base64 32`, jamais utilisé), **toutes les permissions décochées** (la lecture de l'API n'en demande aucune) ; se connecter avec ce compte, menu ⚙ → Gérer les clés d'API → Ajouter, type `default`. La clé lit toute la base de Grocy, n'écrit rien | `application` |
-| `homepage_papra_api_key` | Papra : documents, ajoutés depuis 7 jours, sans étiquette (lus par `apps-summary`) | Papra, compte de Sylvain, Paramètres → Clés d'API → Créer : permissions **organizations:read** et **documents:read** seules, sans expiration ; la clé (`ppapi_…`) n'est affichée qu'une fois | `application` |
-| `homepage_dawarich_api_key` | Dawarich : km du mois, km et pays de l'année (lus par `apps-summary`) | Dawarich, compte de Sylvain, Paramètres → Compte → clé d'API (une seule par compte, qui écrit aussi des points : risque accepté) ; rotation : « Générer une nouvelle clé », puis reconfigurer l'appli mobile qui l'utilise | `application` |
-| `homepage_freshrss_api_password` | FreshRSS (lien FreshRSS) : non lus, abonnements | voir ci-dessous : mot de passe d'API du compte `homepage_freshrss_username` (`host_vars/docker`), puis l'API activée dans l'administration, dans cet ordre | `application` |
-| `homepage_victoria_logs_password` | Supervision : CrowdSec (alertes 24 h, IP bannies) et Blocky (requêtes et blocages 24 h, Pi et LXC), comptés dans VictoriaLogs | aucune interface : `openssl rand -base64 32` (32 caractères au moins). Le rôle `victoria_logs` en fait le compte vmauth `homepage` (route `/select/logsql/stats_query` seule, flux imposés : conteneur `crowdsec` de Pangolin, `blocky-check.service` du Pi et du LXC newt) : déployer `ansible-playbook docker.yml --tags victoria_logs,homepage`, le compte avant la carte | `application` |
+1. Créer la valeur dans l'application (privilège minimal ci-dessous).
+2. `sops set` par la commande des règles communes
+   (`<fichier>` = `secrets/ansible.sops.yaml`).
+3. `ansible-playbook docker.yml --tags homepage`, puis vérifier la carte.
+4. Révoquer l'ancienne valeur dans l'application.
+
+Une clé ajoutée au fichier SOPS reçoit son entrée dans
+`secrets/secrets-rotation.yaml` dans le même commit (`how` : ce paragraphe).
+Entre parenthèses, le `kind` de l'entrée.
+
+- `homepage_proxmox_token_id` (`identifier`, inchangé par une rotation),
+  `homepage_proxmox_token_secret` (`provider`) : widget Proxmox (lien Proxmox)
+  et CPU/mémoire de la VM 100 et du LXC 200 (cartes d'hôte). Utilisateur
+  `homepage@pve`, jeton à séparation de privilèges, rôle `PVEAuditor` sur `/` :
+  voir ci-dessous.
+- `homepage_pangolin_api_key` (`provider`) : Pangolin, sites et ressources.
+  Interface de Pangolin, organisation, API Keys : clé d'organisation avec
+  **List Sites** et **List Resources** seulement.
+- `homepage_speedtest_tracker_token` (`application`) : dernier test de Speedtest
+  Tracker. Interface de Speedtest Tracker, API Tokens : capacité
+  **results:read** seule.
+- `homepage_immich_api_key` (`application`) : utilisateurs, photos, vidéos,
+  stockage d'Immich. Compte **admin** (l'API `/api/server/statistics` l'exige),
+  Account Settings → API Keys : permission **server.statistics** seule.
+- `homepage_jellyfin_api_key` (`application`) : médiathèque et lectures en
+  cours. Jellyfin, Tableau de bord → Avancé → Clés API (clé d'administration :
+  risque accepté, `docs/supervision.md`).
+- `homepage_karakeep_api_key` (`application`) : favoris, listes, étiquettes.
+  Karakeep, compte dont on veut les compteurs, User Settings → API Keys (tous
+  ses droits : risque accepté).
+- `homepage_calendar_ics_url`, `homepage_calendar_top_nous_ics_url`
+  (`application`) : agendas iCal Perso et Top nous. Nextcloud, Agenda →
+  l'agenda → Partager → lien public en lecture seule, puis « Copier le lien
+  d'abonnement » : `webcal://…/remote.php/dav/public-calendars/<jeton>?export`, à
+  enregistrer en `https://`.
+- `homepage_uptimekuma_api_key` (`application`) : Supervision, Sondes en panne,
+  Sauvegardes, Maintenance (lues par `kuma-summary` dans `/metrics`). Uptime
+  Kuma, Paramètres → Clés d'API → Ajouter : nom `homepage`, sans expiration ; la
+  clé (`uk<id>_…`) n'est affichée qu'une fois. Une clé d'Uptime Kuma n'ouvre que
+  `/metrics`, en lecture ; tant qu'il en existe une active, `/metrics` refuse le
+  compte administrateur. Rotation : nouvelle clé, `sops set`, déploiement, puis
+  désactiver et supprimer l'ancienne.
+- `homepage_grocy_api_key` (`application`) : Grocy, à consommer, dates passées,
+  manquants, tâches en retard (lus par `apps-summary`). Grocy, en admin : Gérer
+  les utilisateurs → Ajouter `homepage` (mot de passe `openssl rand -base64 32`,
+  jamais utilisé), **toutes les permissions décochées** (la lecture de l'API
+  n'en demande aucune) ; se connecter avec ce compte, menu ⚙ → Gérer les clés
+  d'API → Ajouter, type `default`. La clé lit toute la base de Grocy, n'écrit
+  rien.
+- `homepage_papra_api_key` (`application`) : Papra, documents, ajoutés depuis
+  7 jours, sans étiquette (lus par `apps-summary`). Papra, compte de Sylvain,
+  Paramètres → Clés d'API → Créer : permissions **organizations:read** et
+  **documents:read** seules, sans expiration ; la clé (`ppapi_…`) n'est affichée
+  qu'une fois.
+- `homepage_dawarich_api_key` (`application`) : Dawarich, km du mois, km et pays
+  de l'année (lus par `apps-summary`). Dawarich, compte de Sylvain, Paramètres →
+  Compte → clé d'API (une seule par compte, qui écrit aussi des points : risque
+  accepté). Rotation : « Générer une nouvelle clé », puis reconfigurer l'appli
+  mobile qui l'utilise.
+- `homepage_freshrss_api_password` (`application`) : FreshRSS (lien FreshRSS),
+  non lus, abonnements. Mot de passe d'API du compte
+  `homepage_freshrss_username` (`host_vars/docker`), puis l'API activée dans
+  l'administration, dans cet ordre : voir ci-dessous.
+- `homepage_victoria_logs_password` (`application`) : Supervision, CrowdSec
+  (alertes 24 h, IP bannies) et Blocky (requêtes et blocages 24 h, Pi et LXC),
+  comptés dans VictoriaLogs. Aucune interface : `openssl rand -base64 32`
+  (32 caractères au moins). Le rôle `victoria_logs` en fait le compte vmauth
+  `homepage` (route `/select/logsql/stats_query` seule, flux imposés : conteneur
+  `crowdsec` de Pangolin, `blocky-check.service` du Pi et du LXC newt) :
+  déployer `ansible-playbook docker.yml --tags victoria_logs,homepage`, le compte
+  avant la carte.
 
 FreshRSS : le rôle `rss` coupe l'API à chaque passage tant que la clé
 `homepage_freshrss_api_password` n'existe pas (`rss_api_enabled`). Ordre :
@@ -697,34 +762,33 @@ ntfy relit à chaque démarrage : aucune commande dans l'appli.
   seulement.
 - Pocket ID ([pocket-id.md](pocket-id.md)) : `pocket_id_encryption_key`
   (`ansible.sops.yaml`, `encryption`, sur incident seulement) ne se tourne pas à
-  la légère, Pocket ID chiffre ses clés de signature avec :
-  `encryption-key-rotate` dans le conteneur d'abord, puis la clé SOPS, puis
-  `pangolin.yaml --tags pocket_id` (« Secours » de pocket-id.md). Les secrets des clients
-  OIDC (Homebox, Pangolin) ne sont pas dans SOPS : ce sont des
-  `random_password` de `tofu/pangolin_config/pocket_id.tf`. Les tourner :
-  `tofu apply -replace='random_password.pocket_id_client["homebox"]'` (ou
-  `["pangolin"]`), puis `docker.yml --tags homebox` pour Homebox ; Pangolin
-  reçoit le sien dans le même apply. Beszel (`["beszel"]`) : ressaisir le
-  secret dans l'admin PocketBase du hub (`pocket-id.md`), aucun rôle ne le
-  relit. Immich (`["immich"]`) et Wishlist (`["wishlist"]`) : idem, ressaisir
-  le secret (`tofu output -raw pocket_id_<appli>_client_secret`) dans leur
-  interface. Karakeep (`["karakeep"]`), Papra (`["papra"]`), Yamtrack
-  (`["yamtrack"]`) et Open WebUI (`["openwebui"]`) : `docker.yml --tags <appli>`, le rôle relit la sortie.
-  MediaManager (`["mediamanager"]`) : `nas.yml --tags mediamanager`, à la main
-  (jamais par la CI). Jellyfin (`["jellyfin"]`) : `nas.yml --tags jellyfin`, à la
-  main (le XML du greffon est réécrit, liens des comptes gardés). Nextcloud (`["nextcloud"]`) : `docker.yml --tags
-  nextcloud` (le rôle rejoue `occ user_oidc:provider`). Proxmox
-  (`["proxmox"]`) : `pve.yml --tags pve_oidc`, à la main (`pveum realm
-  modify` reposé à chaque passage). VictoriaLogs (`["victoria-logs"]`) :
-  `docker.yml --tags victoria_logs` (vmauth relit `auth.yml`) ; son secret de
-  cookie SSO est dérivé de `backup_passphrase` (pas de clé sops) : une rotation
-  de celle-ci ne coupe que les connexions en cours. FreshRSS (`["rss"]`) :
-  `docker.yml --tags rss` (clé de session dérivée de `backup_passphrase`).
-  Flip Planning (`["flip-planning"]`) : `tofu apply` de `pangolin_config`, puis
-  aussitôt celui de `tofu/keycloak_planning` (le secret de l'IdP `pocket-id`
-  du realm en vient par `terraform_remote_state`) ; entre les deux, le bouton
-  « Pocket ID » est refusé. BookStack (`["wiki"]`) : `docker.yml --tags wiki`. Actual Budget
-  (`["actual"]`) : ressaisir le secret dans son interface.
+  la légère, Pocket ID chiffre ses clés de signature avec : `encryption-key-rotate`
+  dans le conteneur d'abord, puis la clé SOPS, puis `pangolin.yaml --tags pocket_id`
+  (« Secours » de pocket-id.md).
+
+  Les secrets des clients OIDC (Homebox, Pangolin…) ne sont pas dans SOPS : ce
+  sont des `random_password` de `tofu/pangolin_config/pocket_id.tf`. Pour en
+  tourner un :
+  `tofu apply -replace='random_password.pocket_id_client["<appli>"]'` dans
+  `tofu/pangolin_config`, puis, selon l'appli :
+
+  | Client (`<appli>`) | Après l'apply |
+  |---|---|
+  | `homebox` | `docker.yml --tags homebox` |
+  | `pangolin` | rien : Pangolin reçoit le sien dans le même apply |
+  | `beszel` | ressaisir le secret dans l'admin PocketBase du hub ([pocket-id.md](pocket-id.md)) ; aucun rôle ne le relit |
+  | `immich`, `wishlist` | ressaisir le secret (`tofu output -raw pocket_id_<appli>_client_secret`) dans leur interface |
+  | `karakeep`, `papra`, `yamtrack`, `openwebui` | `docker.yml --tags <appli>` : le rôle relit la sortie |
+  | `mediamanager` | `nas.yml --tags mediamanager`, à la main (jamais par la CI) |
+  | `jellyfin` | `nas.yml --tags jellyfin`, à la main (le XML du greffon est réécrit, liens des comptes gardés) |
+  | `nextcloud` | `docker.yml --tags nextcloud` (le rôle rejoue `occ user_oidc:provider`) |
+  | `proxmox` | `pve.yml --tags pve_oidc`, à la main (`pveum realm modify` reposé à chaque passage) |
+  | `victoria-logs` | `docker.yml --tags victoria_logs` (vmauth relit `auth.yml`) ; son secret de cookie SSO est dérivé de `backup_passphrase` (pas de clé sops) : une rotation de celle-ci ne coupe que les connexions en cours |
+  | `rss` (FreshRSS) | `docker.yml --tags rss` (clé de session dérivée de `backup_passphrase`) |
+  | `flip-planning` | `tofu apply` de `pangolin_config`, puis aussitôt celui de `tofu/keycloak_planning` (le secret de l'IdP `pocket-id` du realm en vient par `terraform_remote_state`) ; entre les deux, le bouton « Pocket ID » est refusé |
+  | `wiki` (BookStack) | `docker.yml --tags wiki` |
+  | `actual` | ressaisir le secret dans son interface |
+
   Les tuiles vitrine n'ont pas de secret.
 - `ntfy_scripts_token` sert aussi au résumé CrowdSec hebdomadaire de Pangolin
   (`/etc/crowdsec-summary/env`) : après sa rotation,
@@ -1131,3 +1195,16 @@ déconnexion, et n'apporte rien sans fuite.
   passe au vert et le moniteur « Rotation des secrets » est « up ».
 - `git -C secrets log -p secrets-rotation.yaml` : chaque rotation a son commit, avec la
   date et `estimated: false`.
+
+## Historique
+
+- 28/10/2026 : première version de l'inventaire. Ses dates sont **estimées**
+  (`estimated: true`) : le dernier commit qui a changé la valeur chiffrée de la
+  clé, sans compter les re-chiffrements complets d'un fichier (changement de
+  destinataires suivi de `sops rotate`, le 05/08/2026 pour le fichier Ansible,
+  le 22/10/2026 pour le fichier racine), qui changent toutes les valeurs
+  chiffrées sans toucher aux secrets. Une clé jamais tournée depuis son ajout
+  porte donc la date de son ajout.
+- 30/10/2026 : le fichier racine `secrets.sops.yaml`, jusque-là à la racine du
+  dépôt, passe dans le sous-module `secrets/`.
+- 23/10/2026 : rotation des clés S3 des states par une seconde ressource (`tofu/s3_state/user.tf`), méthode reprise dans « Clés S3 des states ».
