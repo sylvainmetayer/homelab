@@ -38,7 +38,7 @@ Aucun autre rôle ne lance de Postgres ni de MariaDB.
 | Flip Planning, Keycloak de production | flip, `flip.yml`, `flip_planning` | `flip-planning-keycloak-db` | `keycloak`, `keycloak` | SOPS `prod_planning_keycloak_db_password` |
 | Betisier (`betisier`) | docker, `docker.yml`, `betisier` | `betisier_db` (`lscr.io/linuxserver/mariadb:11.8.10`) | `betisier` ; root a le même mot de passe | SOPS `betisier_db_password` |
 | Monica (`monica_v4`) | docker, `docker.yml`, **`monica`** | `monica_v4_db` (linuxserver 11.8.10) | `monica` ; root a le même mot de passe | SOPS `monica_v4_db_password` |
-| Monica 6 (`monica_crm`) | docker, `docker.yml`, `monica_crm` | `monica_crm_db` (linuxserver 11.8.10) | `monica` ; root a le même mot de passe | **dérivé** : `sha256(app_secrets_seed ~ '-monica-crm-db')` (`defaults/main.yml`) |
+| Monica 6 (`monica_crm`) | docker, `docker.yml`, `monica_crm` | `monica_crm_db` (`mariadb:12.3.3`, image officielle) | `monica` ; root a le même mot de passe | **dérivé** : `sha256(app_secrets_seed ~ '-monica-crm-db')` (`defaults/main.yml`) |
 | Nextcloud (`nextcloud`) | docker, `docker.yml`, `nextcloud` | `nextcloud_db` (`mariadb:12.3.3`, image officielle) | `nextcloud` ; root a le même mot de passe | SOPS `nextcloud_db_password` |
 | BookStack (`wiki`) | docker, `docker.yml`, `wiki` | `bookstack_db` (linuxserver 11.8.10) | `bookstack` ; root a le même mot de passe | SOPS `wiki_db_password` (le défaut du rôle, `wiki`, n'est jamais utilisé) |
 
@@ -53,7 +53,7 @@ Autres lecteurs du mot de passe, à changer aussi (les fichiers des applis elles
 - Keycloak de production : `compose.yaml` (`KC_DB_PASSWORD`, `POSTGRES_PASSWORD`, templaté).
 - Betisier : `/opt/apps/betisier/config/config.inc.php` (`DBPASSWD`, à la main).
 - Monica : `.env` (`DB_PASSWORD`, templaté).
-- Monica 6 : `.env` (`DB_PASSWORD`, templaté) ; compose (`MYSQL_ROOT_PASSWORD`, `MYSQL_PASSWORD`, lus à l'initdb seulement).
+- Monica 6 : `.env` (`DB_PASSWORD`, templaté) ; compose (`MARIADB_ROOT_PASSWORD`, `MARIADB_PASSWORD`, lus à l'initdb seulement).
 - Nextcloud : `config.php` de Nextcloud (`dbpassword`) ; le conteneur `nextcloud` ne reçoit aucune variable de base.
 - BookStack : `/opt/apps/wiki/config/www/.env` (`DB_PASSWORD`). Le `DB_PASS` du compose est ignoré : l'image actuelle ne lit que `DB_PASSWORD`, dans ce `.env`.
 
