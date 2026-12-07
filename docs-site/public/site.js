@@ -18,9 +18,10 @@ modeButtons.forEach((button) =>
 );
 labelMode();
 
-// La table des pages se referme à Échap.
+// La table des pages se referme à Échap ou d'un clic en dehors.
 const pages = document.querySelector(".pages");
 document.addEventListener("keydown", (event) => event.key === "Escape" && pages.open && ((pages.open = false), pages.querySelector("summary").focus()));
+document.addEventListener("click", (event) => pages.open && !pages.contains(event.target) && (pages.open = false));
 
 // Le sommaire est déplié quand il a sa colonne (même seuil que style.css).
 const toc = document.querySelector(".toc");
@@ -49,10 +50,14 @@ function openSearch() {
   pagefind.then(() => dialog.querySelector("input")?.focus());
 }
 document.querySelector("[data-search]").addEventListener("click", openSearch);
-dialog.addEventListener("click", (event) => event.target === dialog && dialog.close());
+// Un clic dans le remplissage du dialogue vise aussi `dialog` : on compare à son rectangle.
+dialog.addEventListener("click", (event) => {
+  const box = dialog.getBoundingClientRect();
+  if (event.target === dialog && (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom)) dialog.close();
+});
 document.addEventListener("keydown", (event) => {
   const typing = event.target.closest?.("input, textarea, select, [contenteditable]");
-  if ((event.key === "/" && !typing) || (event.key === "k" && (event.ctrlKey || event.metaKey))) {
+  if ((event.key === "/" && !typing && !event.ctrlKey && !event.metaKey && !event.altKey) || (event.key === "k" && (event.ctrlKey || event.metaKey))) {
     event.preventDefault();
     openSearch();
   }
