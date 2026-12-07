@@ -58,7 +58,8 @@ guestroll_keep_alive_timeout_ms: 120000
 # Image refusée au-delà (défaut amont : 80). Un téléphone réduit à 3 200 px
 # avant l'envoi ; seul un navigateur qui ne sait pas décoder le fichier envoie
 # l'original. 55 laisse passer un capteur de 50 Mpx et garde huit de ces images
-# à la fois sous les 2 Gio du conteneur (1 846 Mio mesurés, README).
+# à la fois sous les 2 Gio du conteneur (1 846 Mio mesurés, README) ; seize à
+# la fois touchent le plafond, sans arrêt du conteneur.
 guestroll_max_image_megapixels: 55
 guestroll_connect_attempt_timeout_ms: 5000
 
