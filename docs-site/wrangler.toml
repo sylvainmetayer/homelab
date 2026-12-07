@@ -2,7 +2,7 @@
 # (docs-site/) ; le projet, son domaine et ses réglages de build sont dans
 # tofu/docs (commande `npm run build`, sortie `_site`). Avec un wrangler.toml,
 # Pages ignore les variables du tableau de bord : la version de Node du build
-# vient de [vars].
+# vient de [vars] ; le Lint installe la même, Renovate la suit.
 name = "homelab-docs"
 pages_build_output_dir = "_site"
 compatibility_date = "2026-12-01"

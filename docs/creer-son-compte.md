@@ -259,9 +259,9 @@ de supprimer les anciennes. Côté administrateur :
 
 ## Pour Sylvain : le message qui accompagne le lien
 
-Tant que ce site est derrière le SSO, un invité ne peut pas lire cette page
-avant d'avoir son compte (une fois le site public, joindre aussi son adresse).
-L'essentiel part de toute façon **avec** le lien
+Ce site est public : l'invité peut lire cette page avant d'avoir son compte,
+son adresse est donc dans le message type. L'essentiel part quand même **avec**
+le lien, pour qui ne l'ouvrira pas
 ([création du lien](runbooks/pocket-id.md#inviter-le-foyer-lien-dinscription)).
 Message type pour un parcours A, **en deux messages séparés** : « Copier » sur
 un message copie tout son texte, il faut donc que le lien soit seul dans le
@@ -275,6 +275,8 @@ Voici comment créer ton compte. Important :
    d'adresse, valide.
 3. Remplis la fiche, puis touche « Ajouter une clé d'accès » (pas « Ignorer »)
    et pose ton doigt comme pour déverrouiller le téléphone.
+Le pas-à-pas complet (ce lien-ci, tu peux le toucher) :
+https://docs.sylvain.cloud/creer-son-compte/
 Appelle-moi si ça coince.
 ```
 
