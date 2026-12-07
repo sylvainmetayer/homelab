@@ -59,7 +59,7 @@ Autres lecteurs du mot de passe, à changer aussi (les fichiers des applis elles
 
 Sur les MariaDB, root et l'utilisateur de l'appli partagent la même clé SOPS (`MYSQL_ROOT_PASSWORD` et `MYSQL_PASSWORD` du compose) : on change les deux, sinon le SOPS ment sur root. Les comptes root diffèrent selon l'image :
 
-- **image officielle** (`mariadb:*`, Nextcloud) : `root@localhost` et `root@%` ont le mot de passe. On se connecte en root avec `MYSQL_ROOT_PASSWORD`, lu dans l'environnement du conteneur.
+- **image officielle** (`mariadb:*`, Nextcloud, Monica 6) : `root@localhost` et `root@%` ont le mot de passe. On se connecte en root avec `MYSQL_ROOT_PASSWORD` (Nextcloud) ou `MARIADB_ROOT_PASSWORD` (Monica 6), lu dans l'environnement du conteneur.
 - **linuxserver** (`lscr.io/linuxserver/mariadb`, Betisier, Monica, BookStack) : seul `root@%` a un mot de passe. `root@localhost` (socket du conteneur) n'en a **pas**, l'image le crée ainsi (`/etc/s6-overlay/s6-rc.d/init-mariadb-initdb/run`). On s'y connecte sans mot de passe et on ne touche pas à ce compte.
 
 ## Avant de commencer
@@ -121,6 +121,8 @@ hote=docker ctr=monica_v4_db user=monica
 racine='exec mariadb -u root'
 # image officielle (nextcloud) : mot de passe de root lu dans l'environnement
 # racine='MYSQL_PWD="$MYSQL_ROOT_PASSWORD" exec mariadb -u root'
+# image officielle (monica_crm) : la variable s'appelle MARIADB_ROOT_PASSWORD
+# racine='MYSQL_PWD="$MARIADB_ROOT_PASSWORD" exec mariadb -u root'
 
 # Les comptes à changer : l'appli et root, là où ils ont un mot de passe.
 echo "SELECT CONCAT(QUOTE(user), '@', QUOTE(host)) FROM mysql.user WHERE user IN ('$user', 'root') AND authentication_string <> '';" \

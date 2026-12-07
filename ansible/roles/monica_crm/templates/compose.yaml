@@ -111,10 +111,10 @@ services:
       - --innodb-autoextend-increment=1
       - --innodb-temp-data-file-path=ibtmp1:1M:autoextend
     environment:
-      MARIADB_ROOT_PASSWORD: {{ monica_crm_db_password }}
+      MARIADB_ROOT_PASSWORD: "{{ monica_crm_db_password }}"
       MARIADB_DATABASE: monica
       MARIADB_USER: monica
-      MARIADB_PASSWORD: {{ monica_crm_db_password }}
+      MARIADB_PASSWORD: "{{ monica_crm_db_password }}"
       # mariadb-upgrade au démarrage sur une nouvelle version (cf. nextcloud).
       MARIADB_AUTO_UPGRADE: "1"
     # Créé par Docker, repris par l'entrypoint de l'image (utilisateur mysql).
