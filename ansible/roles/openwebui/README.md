@@ -92,6 +92,34 @@ un compte créé par OIDC a un mot de passe aléatoire inconnu.
 3. Pangolin lui-même : le compte propriétaire interne de l'organisation
    (`docs/runbooks/pocket-id.md`, « Secours »).
 
+## Outil « Monica » : MCP de Monica 6, par OAuth
+
+Open WebUI appelle le serveur MCP de Monica (`crm.sylvain.cloud`, rôle
+`monica_crm`) par son URL publique : le jeton Pangolin `openwebui` passe le mur
+sur `/mcp` (dans l'URL, sortie `monica_crm_mcp_client_access_tokens` de
+`tofu/pangolin_config`), et Monica demande en plus un jeton OAuth, que chaque
+personne obtient avec son propre compte Monica (outil dans la conversation,
+page d'accord de Monica, « Autoriser »). Connexion sans `access_grants` :
+administrateurs seulement, comme les journaux.
+
+Le client OAuth d'Open WebUI chez Monica s'enregistre une fois, à la main, et
+son enregistrement (chiffré par Open WebUI avec `WEBUI_SECRET_KEY`, client
+public, sans secret) vit dans SOPS : `openwebui_monica_oauth_client_info`. Sans
+cette clé ou sans le jeton Pangolin, la connexion n'est pas rendue.
+
+À refaire si la base de Monica ou `WEBUI_SECRET_KEY` change (le client
+n'existe plus, ou l'enregistrement ne se déchiffre plus) :
+
+1. Open WebUI, panneau d'administration, Intégrations, « + » : type MCP, URL
+   `connector_url` du jeton `openwebui`, identifiant `monica` (il fait partie
+   de l'adresse de retour), authentification « OAuth 2.1 », « Enregistrer le
+   client », puis enregistrer.
+2. « Exporter » la connexion : la valeur de `info.oauth_client_info` va dans
+   SOPS (`openwebui_monica_oauth_client_info`), puis bump du sous-module et
+   `docker.yml --tags openwebui`.
+3. Chez Monica, l'ancien client se retire dans les réglages, sécurité,
+   applications connectées.
+
 ## Outil « journaux » : MCP de VictoriaLogs, pour Sylvain seul
 
 Open WebUI interroge les journaux du homelab en langage naturel par le serveur

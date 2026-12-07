@@ -66,6 +66,17 @@ openwebui_task_model: claude-haiku-5-5
 openwebui_mcp_victorialogs_enabled: true
 openwebui_mcp_victorialogs_url: http://mcp-victorialogs:8081/mcp
 
+# Outil « Monica » : le serveur MCP de Monica 6 (rôle monica_crm), par son URL
+# publique et OAuth 2.1 : chacun s'y connecte avec son propre compte Monica.
+# L'URL porte le jeton Pangolin `openwebui` (tofu/pangolin_config,
+# website_monica_crm.tf). Le client OAuth s'enregistre une fois à la main
+# (README) ; son enregistrement, chiffré par Open WebUI avec WEBUI_SECRET_KEY,
+# est la clé SOPS openwebui_monica_oauth_client_info. Rendu seulement quand
+# les deux existent.
+openwebui_mcp_monica_url: "{{ ((terraform_outputs.monica_crm_mcp_client_access_tokens.value | default({})).openwebui | default({})).connector_url | default('') }}"
+openwebui_mcp_monica_oauth_client_info: "{{ openwebui_monica_oauth_client_info | default('') }}"
+openwebui_mcp_monica_enabled: "{{ openwebui_mcp_monica_url | length > 0 and openwebui_mcp_monica_oauth_client_info | length > 0 }}"
+
 # Recherche web : un SearXNG privé dans le compose d'Open WebUI, sans aucune
 # exposition (ni ressource Pangolin, ni port publié, ni réseau newt) : il ne
 # sert qu'à Open WebUI, par un réseau interne partagé avec lui seul. Sans état :

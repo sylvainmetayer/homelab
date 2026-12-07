@@ -72,6 +72,8 @@ qui dit lesquels, pourquoi, et ce qui reste fermé.
   porte le jeton Pangolin). Monica ouvre sa page d'accord dans le navigateur
   (derrière le SSO) ; « Allow ». La connexion se retire dans les réglages,
   sécurité, applications connectées.
+- **Open WebUI** : jeton `openwebui` de la même sortie et OAuth, déclarés
+  par le rôle `openwebui` (son README, « Outil Monica »).
 - **Claude Code, scripts** : clé d'API Monica (réglages, sécurité, clés d'API)
   en `Authorization: Bearer`, plus les deux en-têtes Pangolin de la même
   sortie (`headers` de `claude-code`). Ces en-têtes passent le mur sur toute

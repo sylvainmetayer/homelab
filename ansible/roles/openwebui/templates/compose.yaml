@@ -25,7 +25,7 @@ services:
       - ALL
     env_file:
       - .env
-{% if openwebui_ai_api_key | length > 0 or openwebui_mcp_victorialogs_enabled | bool %}
+{% if openwebui_ai_api_key | length > 0 or openwebui_mcp_victorialogs_enabled | bool or openwebui_mcp_monica_enabled | bool %}
     environment:
 {% endif %}
 {% if openwebui_ai_api_key | length > 0 %}
@@ -35,11 +35,16 @@ services:
       # les apostrophes, podman non) : ici, en chaîne YAML.
       OPENAI_API_CONFIGS: {{ {'0': {'enable': true, 'model_ids': openwebui_ai_models}} | to_json | to_json }}
 {% endif %}
-{% if openwebui_mcp_victorialogs_enabled | bool %}
-      # Outil MCP des journaux, réservé aux administrateurs : sans access_grants,
+{% if openwebui_mcp_victorialogs_enabled | bool or openwebui_mcp_monica_enabled | bool %}
+      # Outils MCP, réservés aux administrateurs : sans access_grants,
       # has_connection_access refuse tout compte non admin. Ici et non dans le
       # .env, comme les modèles (un JSON dépend du lecteur de .env).
-      TOOL_SERVER_CONNECTIONS: {{ [{'type': 'mcp', 'url': openwebui_mcp_victorialogs_url, 'path': '', 'auth_type': 'none', 'key': '', 'config': {'enable': true, 'access_grants': []}, 'info': {'id': 'victorialogs', 'name': 'Journaux (VictoriaLogs)', 'description': 'Interroger les journaux du homelab en LogsQL'}}] | to_json | to_json }}
+      # Monica : l'id `monica` fait partie de l'adresse de retour enregistrée
+      # chez Monica (/oauth/clients/mcp:monica/callback), ne pas le changer.
+      TOOL_SERVER_CONNECTIONS: {{ (
+        ([{'type': 'mcp', 'url': openwebui_mcp_victorialogs_url, 'path': '', 'auth_type': 'none', 'key': '', 'config': {'enable': true, 'access_grants': []}, 'info': {'id': 'victorialogs', 'name': 'Journaux (VictoriaLogs)', 'description': 'Interroger les journaux du homelab en LogsQL'}}] if openwebui_mcp_victorialogs_enabled | bool else [])
+        + ([{'type': 'mcp', 'url': openwebui_mcp_monica_url, 'path': '', 'auth_type': 'oauth_2.1', 'key': '', 'config': {'enable': true, 'access_grants': []}, 'info': {'id': 'monica', 'name': 'Monica', 'description': 'Contacts et coffres de Monica (crm.sylvain.cloud)', 'oauth_client_info': openwebui_mcp_monica_oauth_client_info}}] if openwebui_mcp_monica_enabled | bool else [])
+        ) | to_json | to_json }}
 {% endif %}
     volumes:
       # webui.db (SQLite, WAL), uploads/ et cache/.
