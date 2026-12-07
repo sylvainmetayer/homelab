@@ -58,7 +58,7 @@ Trois cartes n'ont pas de service d'appoint, Homepage lit leur amont lui-même :
 
 Les cartes **Beszel** (le lien et le groupe Hôtes) lisent aussi le hub elles-mêmes, en superuser, depuis `172.16.97.3`.
 
-- « Erreur API » sur des cartes différentes à chaque rechargement : `429`, règle `_superusers:auth` absente du hub.
+- « Erreur API » sur des cartes différentes à chaque rechargement : `429`, règle `_superusers:auth` disparue du hub (elle est posée : la reposer, [supervision.md](../supervision.md#homepage-et-ses-widgets)).
 - Sur toutes, sans changement : `403`, adresse absente des « Superuser IPs ».
 - Réglages : [La supervision](../supervision.md#homepage-et-ses-widgets).
 

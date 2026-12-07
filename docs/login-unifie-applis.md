@@ -48,8 +48,3 @@ Le tableau reprend l'[ADR 0016](adr/0016-login-unifie-oidc.md) : support OIDC de
 | Monica 3.7.0, Speedtest Tracker 1.15.1, ntfy v2.34.0, Uptime Kuma 2.5.8 | aucun ([ntfy #1596](https://github.com/binwiederhier/ntfy/issues/1596), [Kuma #6539](https://github.com/louislam/uptime-kuma/issues/6539)) | code aux tags | — | **reste tel quel** : le mur Pangolin, puis leur compte |
 | Flip Planning (branché, via Keycloak) | pas l'appli : le realm Keycloak `planning` fédère Pocket ID (IdP `pocket-id`, `tofu/keycloak_planning`, [README](../tofu/keycloak_planning/README.md)) ; client `flip-planning` réservé au groupe `flip-planning` ; secret du client lu dans le state de `pangolin_config` : appliquer ce module d'abord | — | — | oui (comptes Keycloak) |
 | Betisier, Promptoramix | public, sans compte | — | — | **reste tel quel** : autres utilisateurs |
-
-## Historique
-
-- **2026-11-05** : pilote Pocket ID avec Homebox ; mur Pangolin (auto-provision, rôles depuis les groupes), puis Immich, TREK, Wishlist, Dawarich, Beszel, Nextcloud, Karakeep et les autres ; BookStack, FreshRSS et vmauth (OIDC exclusif) en dernier (05 et 06/11).
-- **2026-11-07** : pilote clos, Pocket ID remplace Authelia comme fournisseur.

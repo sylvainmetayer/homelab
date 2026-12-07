@@ -186,8 +186,8 @@ Notes :
 ## Les deux points tranchés
 
 1. **Originaux d'Immich : oui, dans Borg.** Le rôle `immich` met en sources `<immich_base_path>/library` (`UPLOAD_LOCATION=./library` dans `templates/env.j2`), `timelapse_output`, `timelapse_config`, `compose.yaml`, `.env`, et ajoute le dump PostgreSQL (`ansible/roles/immich/tasks/main.yml`). Seules exclusions : `*.log` et `*.tmp` (défauts de `borgmatic`). Ce que le test de restauration en prouve : voir la note du tableau du Pi ([restore-test/README.md](../.github/restore-test/README.md)).
-2. **`/etc/pve` : sauvegardé depuis le 10/11/2026** (rien ne le sauvegardait avant) : Borg `pve_config`, rôle `pve_config_backup` ; restauration écrite, jamais jouée.
-3. **Scrub Btrfs du NAS : aucun planifié par le dépôt, par choix** (UGOS n'est pas géré par Ansible : [sante-des-disques.md](runbooks/sante-des-disques.md), « Scrub Btrfs du NAS »). Rien ne montre un scrub planifié dans UGOS (relevés : [historique](#historique)). Le S.M.A.R.T. est lu par Beszel (verdict global) et par `smart_check` chaque lundi (secteurs et usure, alerte sur une hausse, #1207), déployé à la main par `pve.yml` et `nas.yml`, en place sur les deux.
+2. **`/etc/pve` : sauvegardé** : Borg `pve_config`, rôle `pve_config_backup` ; restauration écrite, jamais jouée.
+3. **Scrub Btrfs du NAS : aucun planifié par le dépôt, par choix** (UGOS n'est pas géré par Ansible : [sante-des-disques.md](runbooks/sante-des-disques.md), « Scrub Btrfs du NAS »). Rien ne montre un scrub planifié dans UGOS. Le S.M.A.R.T. est lu par Beszel (verdict global) et par `smart_check` chaque lundi (secteurs et usure, alerte sur une hausse, #1207), déployé à la main par `pve.yml` et `nas.yml`, en place sur les deux.
 
 ## Limites décidées (faits, pas des manques)
 
@@ -213,13 +213,3 @@ Ce que la matrice montre et qui n'est ni décidé ni couvert. Aucun achat propos
 | 10 | **Autres que Sylvain** : aucun document du dépôt ne s'adresse au foyer ou à la famille pour reprendre quoi que ce soit. Non vérifié ligne à ligne. |
 | 11 | **Jours sans nuit réussie** : un dépôt dont le dump échoue chaque nuit garde une vieille archive qui se restaure (cas de Nextcloud en octobre 2026) ; seuls le contrôle d'âge du test (28 h) et le moniteur le voient. |
 | 12 | **Classement** : les étages 1 à 3 de cette page sont une proposition ; le dépôt ne dit pas qui utilise quoi, sauf Immich, Wishlist et Jellyfin. |
-
-## Historique
-
-| Date | Fait |
-|---|---|
-| 2026-11-05 | Scrub Btrfs du NAS : aucun n'avait tourné (`btrfs scrub status` : « no stats available »). |
-| 2026-11-07 | Un scrub a tourné sur le NAS (3 h 18, aucune erreur) ; aucun depuis au relevé du 18/11. |
-| 2026-11-10 | `/etc/pve` sauvegardé par Borg (`pve_config`). |
-| 2026-11-16 | Dernier passage de `smart_check` sur le NAS et pve, relevé du 18/11 (timer `smart-check` vu sur les trois hôtes, le Pi par la CI). |
-| 2026-11-26 | `sdc` (USB) du NAS revu et ajouté à `nas.yml` (#1647). |

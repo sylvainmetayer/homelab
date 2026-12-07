@@ -90,7 +90,7 @@ Chacune se relit dans son `website_<app>.tf` ; la liste des chemins ouverts est 
 ### Redirections, support à distance, sites statiques
 
 - **Redirections de domaine** faites par Pangolin (`pangolin_redirect`, `tofu/pangolin_config/redirects.tf`, Pangolin 1.25, Badger v1.8.0) : `sylvain.dev` vers `https://www.sylvain.dev` (permanente, chemin conservé), `memoire.epsi.sylvainmetayer.fr` vers le PDF du mémoire (temporaire). Elles passent avant toute ressource et avant le SSO, sans règles de pays. Reste dans Traefik le service worker de retrait de `sylvain.dev` (`pangolin_service_worker_retirements`, à retirer après le 04/01/2027), en priorité 3000, au-dessus de la bande 1001-2000 des redirections de Pangolin.
-- **Support à distance** (POC du 08/11/2026) : prise en main d'un PC depuis un navigateur, par une ressource Pangolin publique en mode `vnc` (client web servi par Pangolin, pont fait par le Newt du site), derrière le SSO, le rôle `support` et les règles FR/DE (`tofu/pangolin_config/remote_support.tf`). Le PC n'ouvre aucun port : son Newt vise la boucle locale. Sur le poste de Sylvain (`ansible/pc-support.yml`), GNOME Remote Desktop n'offre que le TLS anonyme, que le client du navigateur ne négocie pas : le relais local `grd-vnc-relay` l'ouvre à sa place. Le RDP du navigateur est refusé par GNOME (pas de pipeline graphique). Ces sites ne sont pas dans l'alerte « Site hors ligne ». Mise en place et démontage : [runbooks/support-a-distance.md](runbooks/support-a-distance.md) ; PC de la famille (Debian, Windows), à la main : [runbooks/support-a-distance-famille.md](runbooks/support-a-distance-famille.md).
+- **Support à distance** (POC) : prise en main d'un PC depuis un navigateur, par une ressource Pangolin publique en mode `vnc` (client web servi par Pangolin, pont fait par le Newt du site), derrière le SSO, le rôle `support` et les règles FR/DE (`tofu/pangolin_config/remote_support.tf`). Le PC n'ouvre aucun port : son Newt vise la boucle locale. Sur le poste de Sylvain (`ansible/pc-support.yml`), GNOME Remote Desktop n'offre que le TLS anonyme, que le client du navigateur ne négocie pas : le relais local `grd-vnc-relay` l'ouvre à sa place. Le RDP du navigateur est refusé par GNOME (pas de pipeline graphique). Ces sites ne sont pas dans l'alerte « Site hors ligne ». Mise en place et démontage : [runbooks/support-a-distance.md](runbooks/support-a-distance.md) ; PC de la famille (Debian, Windows), à la main : [runbooks/support-a-distance-famille.md](runbooks/support-a-distance-famille.md).
 - **Cloudflare Pages**, hors Pangolin : `planning.sylvain.dev` (page produit de Planning Équipes, `tofu/planning`), comme `tofu/ref`, `tofu/site`, `tofu/1y` et `tofu/docs` (`docs.sylvain.cloud`, ce dossier `docs/` : [site README](../docs-site/README.md)). Leur CNAME prime sur le joker `*.sylvain.dev` (ou `*.sylvain.cloud`).
 
 ### Le NAS : privé partout
@@ -166,7 +166,7 @@ flowchart LR
 - **Où** : les deux fichiers SOPS et l'inventaire de rotation vivent dans le dépôt privé `homelab-secrets`, monté en sous-module à `secrets/` ([ADR 0018](adr/0018-secrets-depot-prive.md)) ; la CI le clone avec une clé de déploiement en lecture seule (`HOMELAB_SECRETS_SSH_KEY`).
 - **Destinataires age** (`.sops.yaml`, post-quantiques `age1pq1…`) : `perso`, `pro` et `secours` pour les deux fichiers ; `github-actions` pour `secrets/ansible.sops.yaml` seulement (la CI n'a pas les jetons cloud).
 - **States OpenTofu** : tous dans le bucket S3 `homelab-tf-state-sylvain` (OVH, `s3.eu-west-par.io.cloud.ovh.net`), tous **chiffrés** (`encryption.tf`, AES-GCM, passphrase `TF_VAR_state_encryption_passphrase` de `secrets/secrets.sops.yaml`), avec un verrou natif (`use_lockfile`) : un seul plan ou apply à la fois par module ([opentofu.md](conventions/opentofu.md)).
-  - `pangolin_config` a une passphrase dédiée (`TF_VAR_pangolin_config_state_passphrase`, migré le 12/11/2026) ; Ansible et la CI la lisent dans `secrets/ansible.sops.yaml`, clé `tofu_state_passphrase`.
+  - `pangolin_config` a une passphrase dédiée (`TF_VAR_pangolin_config_state_passphrase`) ; Ansible et la CI la lisent dans `secrets/ansible.sops.yaml`, clé `tofu_state_passphrase`.
   - Ansible lit les sorties de ce state par `tofu output` : un utilisateur S3 dédié (`tofu/s3_state/user_ansible.tf`) n'a le droit que de lire cet objet. Pour cette raison il ne lit ni `data sops_file` ni le state de `tofu/pangolin` (une data source est écrite en entier dans le state) : ses secrets arrivent en variables `TF_VAR_*` que `mise.toml` tire des clés SOPS.
 - **Ordre d'application** : `tofu/pangolin` d'abord (`pangolin_config` et `dns` lisent son state), puis `tofu/pangolin_config`, puis les playbooks.
 
@@ -223,13 +223,3 @@ Le détail est dans [supervision.md](supervision.md) :
 ## Les journaux (VictoriaLogs)
 
 VictoriaLogs (rôle `victoria_logs`, VM docker, [ADR 0011](adr/0011-journaux-victorialogs.md)) garde tous les journaux de tous les hôtes **30 jours**, interrogés en LogsQL sur `logs.sylvain.cloud/select/vmui/` (SSO Pangolin, puis SSO de vmauth par Pocket ID). Un agent Vector par hôte (`log_agent`) écrit sur le seul chemin `/insert/jsonline` de vmauth ; pas de sauvegarde, les journaux se reproduisent. Comptes, rétention (plafond de 5 Gio), agents par hôte, pertes, poids et retour arrière : [supervision.md](supervision.md#les-journaux-victorialogs).
-
-## Historique
-
-| Date | Fait |
-|---|---|
-| 2026-11-08 | POC du support à distance. |
-| 2026-11-12 | Migration du state de `pangolin_config` vers sa passphrase dédiée. |
-| 2026-11-30 | Fin de l'automerge de `planning-equipes`. |
-
-Historique de la supervision et des journaux : [supervision.md](supervision.md#historique).

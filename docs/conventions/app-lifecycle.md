@@ -20,7 +20,7 @@ stateDiagram-v2
 
 ## Running a second environment of an app
 
-`flip_planning` runs production (`flip-planning.sylvain.cloud`, `flip.yml`) and the public demo (`demo-planning.sylvain.dev`, on its own server since 2026-11-30, `demo-planning.yml`; both were entries of `flip.yml` until then). There is one role, not two: duplicating a role per environment is what leaves the copy behind on the next change.
+`flip_planning` runs production (`flip-planning.sylvain.cloud`, `flip.yml`) and the public demo (`demo-planning.sylvain.dev`, on its own server, `demo-planning.yml`). There is one role, not two: duplicating a role per environment is what leaves the copy behind on the next change.
 
 What makes a role instantiable is that everything two instances cannot share on one Docker host derives from two variables, set in `defaults/` and overridden as **role parameters** in the playbook:
 

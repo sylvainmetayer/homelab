@@ -262,7 +262,7 @@ The site docs.sylvain.cloud is `docs-site/` (Eleventy), built and served by Clou
 Renovate automerges through GitHub auto-merge once the `main` ruleset's four checks pass (so the merge deploys):
 
 - our own image `promptoramix`;
-- `planning-equipes` patch/minor: **paused** since 2026-11-30 (`automerge: false`); each release waits for a manual merge, which deploys it to production; Sylvain decides whether automerge comes back;
+- `planning-equipes` patch/minor: **paused** (`automerge: false`); each release waits for a manual merge, which deploys it to production; Sylvain decides whether automerge comes back;
 - the Monday PR « weekly stateless automerged updates »: digest and patch updates of an **allowlist** of stateless images (no DB of their own, no data migration: homepage, karakeep-chrome, nginx-unprivileged (`bentopdf`, `neonova`, `vitrine_asso`), and debian, the Molecule image's base), and patch updates of GitHub Actions `uses:` (depType `action`).
 
 Never in the allowlist:
@@ -293,9 +293,6 @@ Everything else: DB images, apps migrating their data or with a DB of their own,
 
 The fast path is not Renovate: GitHub vulnerability alerts, which Renovate would follow without delay nor schedule, are off on this repo and cover no image anyway. The Monday `trivy.yaml` ntfy alert lists each fixable CRITICAL with its fixed version, bumped by hand or forced from the Dependency Dashboard.
 
-## History
+## Decisions behind the above
 
-- 2026-10-29: Renovate cadence set (the three-day delay, the Monday windows, one PR per minor, majors approved on the dashboard), after 152 Renovate PRs merged in 30 days.
-- 2026-11-09: the four-host deploy measured at 58 min, which set the 120-minute `timeout-minutes` of `deploy`.
-- 2026-11-30: `planning-equipes` automerge paused.
-- Decisions behind the above: ADR 0024 (deploy on merge), ADR 0029 (quiet window), ADR 0036 (actions lock), ADR 0018 (secrets repository); `docs/adr/README.md` holds the index.
+ADR 0024 (deploy on merge), ADR 0029 (quiet window), ADR 0036 (actions lock), ADR 0018 (secrets repository); `docs/adr/README.md` holds the index.
