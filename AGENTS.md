@@ -122,6 +122,7 @@ There is no mise task running a playbook and no `site.yml`: from `ansible/`, run
 | Host tuning: zram, disk swap, journald cap, Pi kernel command line | `ansible/roles/host_tuning/README.md` |
 | Uptime Kuma pushes from scripts and units (`uptime-push`, options, worst case) | `ansible/roles/uptime_push/README.md` |
 | Homepage widgets | `ansible/roles/homepage/README.md` |
+| Monitoring, alerts, logs, Homepage widgets (FR: Beszel, Uptime Kuma probes, VictoriaLogs) | `docs/supervision.md` |
 | Monitoring (Beszel hub + agents) | `ansible/roles/beszel/README.md` |
 | Logs (VictoriaLogs + Vector) | `ansible/roles/victoria_logs/README.md` |
 | Weekly memory report | `ansible/roles/mem_report/README.md` |

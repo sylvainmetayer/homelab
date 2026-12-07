@@ -30,14 +30,20 @@ déchiffre que `ansible.sops.yaml`. Détail :
 [d'où vient chaque secret](architecture.md#dou-vient-chaque-secret),
 [ce que déploie la CI](architecture.md#ce-que-deploie-la-ci-et-quand).
 
+## Les sauvegardes
+
+[![Chaque hôte sauvegarde ses applis avec Borg vers la Storage Box de Hetzner, seule copie hors de la maison ; la VM docker et le LXC ont en plus un vzdump sur le NAS, dans la même maison ; films et séries n'ont que le RAID et les instantanés du NAS ; les bases KeePass partent par restic vers un bucket OVH.](schemas/sauvegardes.svg)](schemas/sauvegardes.svg)
+
+Une seule copie hors site pour les applis : la Storage Box. Ce qui n'y est pas (films et séries, archives vzdump, miroir de kDrive) ne survit pas à la perte de la maison. Détail par donnée, test et reprise : [matrice-des-donnees.md](matrice-des-donnees.md) ; mécanique : [architecture.md](architecture.md#les-sauvegardes), [backup-restore.md](backup-restore.md).
+
 ## Supervision et alertes
 
 [![Chaque hôte envoie ses mesures au hub Beszel, ses journaux à VictoriaLogs et ses push à Uptime Kuma, qui sonde aussi les applis ; les alertes partent par e-mail, ntfy et Telegram.](schemas/supervision.svg)](schemas/supervision.svg)
 
 Traits pleins : les mesures remontent. Tirets : les alertes partent. Uptime
 Kuma est le seul à vivre hors de la maison : c'est lui qui voit la VM docker
-tomber. Détail : [la supervision](architecture.md#la-supervision-beszel),
-[les journaux](architecture.md#les-journaux-victorialogs).
+tomber. Détail : [la supervision](supervision.md#la-supervision-beszel),
+[les journaux](supervision.md#les-journaux-victorialogs).
 
 ## Le DNS de la maison
 
