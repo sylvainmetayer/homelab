@@ -4,7 +4,7 @@ services:
     # Version légère (#79, ADR 0011) : un binaire Go dont les caches sont
     # bornés à 60 % de cette limite (-memory.allowedPercent, lu dans le
     # cgroup). Pas encore mesuré : memory.peak relu après une semaine
-    # (docs/architecture.md, « Les journaux »). Réservation : une base, son
+    # (docs/supervision.md, « Les journaux »). Réservation : une base, son
     # cache de pages protégé.
     mem_limit: 320m
     mem_reservation: 128m

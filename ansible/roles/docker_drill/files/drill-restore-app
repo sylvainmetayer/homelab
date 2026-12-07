@@ -14,8 +14,8 @@
 #   5. bases PostgreSQL / MariaDB : conteneur de la base seul démarré, borgmatic
 #      restore, arrêt ;
 #   6. démarrage de dc@<appli>.
-# Chaque étape écrit sa durée ; la dernière ligne, RESTORE-RESULT, va dans la
-# feuille de temps du runbook. Jamais borgmatic create : borg-readonly le refuse.
+# Chaque étape écrit sa durée ; la dernière ligne, RESTORE-RESULT, donne la
+# durée de l'appli (runbook reconstruction-vm-docker). Jamais borgmatic create : borg-readonly le refuse.
 set -euo pipefail
 
 app=${1:?usage: drill-restore-app <appli>}
