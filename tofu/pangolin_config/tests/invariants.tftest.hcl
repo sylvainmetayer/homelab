@@ -3482,6 +3482,22 @@ run "monitors_are_filed_and_alert" {
   }
 }
 
+# Certificats par nom des trois ressources privées (private_resources.tf) :
+# surveillés à l'expiration, faute de joker qui les couvre.
+run "private_resource_certificates_are_monitored" {
+  command = plan
+
+  assert {
+    condition = (
+      uptimekuma_monitor_http.private_cert["printer"].url == "https://print.sylvain.cloud"
+      && uptimekuma_monitor_http.private_cert["app_proxy"].url == "https://bbox-internal.sylvain.cloud"
+      && uptimekuma_monitor_http.private_cert["nas_web"].url == "https://nas-internal.sylvain.cloud"
+      && alltrue([for m in values(uptimekuma_monitor_http.private_cert) : m.expiry_notification == true])
+    )
+    error_message = "Les certificats de print, bbox-internal et nas-internal doivent avoir un moniteur HTTP avec expiry_notification."
+  }
+}
+
 # Un « down » poussé par un contrôle hebdomadaire ou bimensuel alerte tout de
 # suite (uptime_globals.tf, push_down_max_retries) : avec des retries, il ne
 # rend le moniteur que PENDING, et rien ne le revérifie avant la fin de sa
