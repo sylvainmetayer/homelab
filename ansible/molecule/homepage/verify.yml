@@ -260,7 +260,9 @@
           - homepage_card_names['Lecture'] == ['FreshRSS', 'Karakeep']
           - homepage_card_names['Photos et médias'] == ['Immich', 'Jellyfin', 'MediaManager']
           - homepage_card_names['Vie perso'] == ['Agenda', 'Bus 31 à CREPS', 'Dawarich', 'Grocy', 'Homebox']
-          - homepage_card_names['Administration'] == ['Beszel', 'Coûts', 'Documentation', 'Pangolin', 'Pocket ID', 'Proxmox', 'Speedtest Tracker', 'sylvain.dev']
+          - >-
+            homepage_card_names['Administration'] ==
+            ['Beszel', 'Coûts', 'Documentation', 'Pangolin', 'Pocket ID', 'Proxmox', 'Speedtest Tracker', 'sylvain.dev']
           - homepage_cards['Documents']['BookStack'].href == 'https://wiki.sylvain.cloud'
           - homepage_cards['Documents']['BookStack'].icon == 'bookstack'
           - homepage_cards['Documents']['BookStack'].widget is not defined
@@ -496,7 +498,7 @@
           - "'Hôtes' not in homepage_group_names"
           # Le bus TBM, sans clé, reste ; aucun autre widget.
           - homepage_card_names['Vie perso'] == ['Bus 31 à CREPS', 'Dawarich', 'Grocy', 'Homebox']
-          - homepage_card_names['Administration'] == ['Beszel', 'Pangolin', 'Pocket ID', 'Proxmox', 'Speedtest Tracker']
+          - homepage_card_names['Administration'] == ['Beszel', 'Documentation', 'Pangolin', 'Pocket ID', 'Proxmox', 'Speedtest Tracker']
           - >-
             homepage_all_cards | selectattr('widget', 'defined') | map(attribute='widget.url') | list
             == [homepage_apps_summary_url ~ '/tbm.json']
