@@ -11,9 +11,9 @@ couleurs suivent le thème du système, pas celui du site.
 
 ## Vue d'ensemble
 
-[![Tout le trafic public entre par la VM Pangolin ; chaque hôte de la maison et flip y ouvrent un tunnel WireGuard sortant ; chaque hôte sauvegarde vers la Storage Box.](schemas/carte-homelab.svg)](schemas/carte-homelab.svg)
+[![Tout le trafic public entre par la VM Pangolin ; chaque hôte de la maison, flip et le VPS netcup de la démo y ouvrent un tunnel WireGuard sortant ; chaque hôte sauvegarde vers la Storage Box ; Cloudflare Pages et PikaPods sont hors Pangolin.](schemas/carte-homelab.svg)](schemas/carte-homelab.svg)
 
-Tout le trafic public entre par la VM Pangolin. La maison et flip n'écoutent
+Tout le trafic public entre par la VM Pangolin. La maison, flip et le VPS netcup de la démo n'écoutent
 rien : leurs Newt ouvrent le tunnel vers Gerbil, et la requête redescend par
 ce tunnel jusqu'au conteneur. Détail :
 [le chemin d'une requête](architecture.md#le-chemin-dune-requete),

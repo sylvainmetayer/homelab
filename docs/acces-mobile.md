@@ -1,7 +1,8 @@
 # Accès sans le SSO : applis mobiles, flux, liens de partage
 
 Toutes les ressources publiques de Pangolin sont derrière le SSO (le « mur »
-de connexion Pangolin), sauf deux. Mais un téléphone qui synchronise ses
+de connexion Pangolin), sauf trois (Betisier, Promptoramix, la démo de Flip
+Planning : [Ressources sans SSO](#ressources-sans-sso)). Mais un téléphone qui synchronise ses
 contacts, une appli mobile, un assistant hébergé ou un visiteur qui ouvre un
 lien de partage n'a pas de session Pangolin. Ce document recense, appli par
 appli, ce qui passe **sans** le SSO, quel client s'en sert et ce qui protège
@@ -135,14 +136,19 @@ mais **restent soumis au filtre pays** (FR, DE et les pays de voyage) :
 
 ## Ressources sans SSO
 
-Le test `every_public_resource_applies_its_rules` épingle ces deux-là comme
+Le test `every_public_resource_applies_its_rules` épingle ces trois-là comme
 les seules. Les règles pays s'y appliquent quand même (`apply_rules = true`
-partout).
+partout), sauf là où une règle de chemin les lève.
 
 | Ressource | Client | Ce qui protège |
 |---|---|---|
 | Betisier (`betisier.sylvain.dev`) | navigateur (appli de TP, publique) | l'appli elle-même ; FR et DE seulement |
-| Promptoramix | serveurs du tournoi | HMAC ; et son `ACCEPT` de `/*` lève aussi le filtre pays |
+| Promptoramix | serveurs du tournoi | HMAC ; ses `ACCEPT` de `/coup` et `/health` lèvent aussi le filtre pays, le reste est refusé (`promptoramix_drop`, priorité 3) |
+| Demo Planning (`demo-planning.sylvain.dev`) | navigateur, tout visiteur | le mode démo de l'appli, base remise au dump de référence toutes les 30 min, sortie filtrée sur l'hôte ([ADR 0038](adr/0038-demo-planning-publique.md)) ; un `PASS` de `/*` en priorité 3 (`demo_planning_worldwide`) saute le filtre pays : ouverte à tous les pays |
+
+La passerelle IA `ia.sylvain.cloud` (mode `inference`) est à part : Pangolin n'y
+accepte aucune règle (ni pays ni chemin), l'accès se fait par des clés
+virtuelles à budget mensuel (`local.unruled_resources`).
 
 ### Pocket ID : hors Pangolin, et sans effet sur ces clients
 
@@ -246,7 +252,7 @@ qu'il cible. Une fiche par hôte, utilisateur `sylvain`, port 22 :
 ## Ajouter une ouverture
 
 Toujours la plus étroite possible : un chemin exact plutôt qu'un préfixe,
-jamais une appli entière (Promptoramix est l'exception assumée).
+jamais une appli entière.
 
 1. **Lire les routes** dans les sources de l'appli, à la version épinglée
    par son compose : chaque chemin que le client appelle vraiment, et pour

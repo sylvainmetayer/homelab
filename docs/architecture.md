@@ -1,17 +1,20 @@
 # Architecture du homelab
 
 La carte à garder en tête quand quelque chose casse (en schémas :
-[carte.md](carte.md)). Le détail des conventions
-est indexé par [AGENTS.md](../AGENTS.md) (rôles : leur README.md, transverses : [conventions/](https://github.com/sylvainmetayer/homelab/tree/main/docs/conventions)) ; les procédures d'incident dans
-[runbooks/](runbooks/README.md) ; le pourquoi des choix structurants dans
-[adr/](adr/README.md).
+[carte.md](carte.md)).
+
+| Pour | Aller à |
+|---|---|
+| Le détail des conventions | [AGENTS.md](../AGENTS.md) (index) ; rôles : leur README.md ; transverses : [conventions/](conventions/ansible.md) |
+| Une panne | [runbooks/](runbooks/README.md) |
+| Le pourquoi d'un choix | [adr/](adr/README.md) |
 
 ## Le chemin d'une requête
 
 ```mermaid
 flowchart LR
   user([Navigateur]) -- "HTTPS 443<br/>DNS OVH *.sylvain.cloud / *.sylvain.dev" --> traefik
-  user -. "planning.sylvain.dev, ref.…<br/>(CNAME, hors Pangolin)" .-> cfpages["Cloudflare Pages<br/>sites statiques"]
+  user -. "planning.sylvain.dev, docs.sylvain.cloud, ref.…<br/>(CNAME, hors Pangolin)" .-> cfpages["Cloudflare Pages<br/>sites statiques"]
 
   subgraph pangolin_vm["VM Pangolin (Hetzner, IP publique)"]
     direction TB
@@ -31,6 +34,7 @@ flowchart LR
   gerbil == tunnel ==> newt_flip
   gerbil == tunnel ==> newt_lxc
   gerbil == tunnel ==> newt_pc
+  gerbil == tunnel ==> newt_demo
 
   subgraph home["Maison (réseau local)"]
     subgraph docker_vm["VM docker (Proxmox, id 100)"]
@@ -51,6 +55,10 @@ flowchart LR
       traefik_nas -- "IP LAN, 9999" --> ugos[interface d'UGOS]
       traefik_nas -- "réseau mediamanager_proxy" --> mediamanager["mediamanager (à l'essai)<br/>qBittorrent, Prowlarr derrière gluetun"]
     end
+  end
+
+  subgraph netcup["VPS netcup demo-planning (IP dans SOPS)"]
+    newt_demo[newt] --> demo["démo Flip Planning (publique),<br/>Guestroll"]
   end
 
   subgraph hetzner_priv["Hetzner, réseau privé 10.0.0.0/16"]
@@ -126,8 +134,10 @@ famille (Debian, Windows), à la main :
 [runbooks/support-a-distance-famille.md](runbooks/support-a-distance-famille.md).
 
 Hors Pangolin : `planning.sylvain.dev` (la page produit de Planning Équipes,
-`tofu/planning`), comme `tofu/ref`, `tofu/site` et `tofu/1y`, est servi par
-Cloudflare Pages ; son CNAME prime sur le joker `*.sylvain.dev`.
+`tofu/planning`), comme `tofu/ref`, `tofu/site`, `tofu/1y` et `tofu/docs`
+(`docs.sylvain.cloud`, ce dossier `docs/` : [site README](../docs-site/README.md)),
+est servi par Cloudflare Pages ; son CNAME prime sur le joker
+`*.sylvain.dev` (ou `*.sylvain.cloud`).
 
 Une exception, Jellyfin sur le NAS, qui n'est pas public : une seule adresse,
 `https://media.sylvain.cloud`, sans rien exposer sur Internet. Le A public
@@ -203,6 +213,7 @@ gérés dans Pangolin. Procédure et secours :
 | `flip` | Hetzner Cloud (fsn1), **sans IP publique** | `tofu/pangolin/flip.tf` | `ansible/flip.yml` | Flip Planning (prod), Promptoramix, OpenPost |
 | `docker` | VM Proxmox 100 (3 cœurs, 12 Gio, sur le SSD M.2 SATA de l'hôte) | `tofu/proxmox` | `ansible/docker.yml` | toutes les autres applis |
 | `pi` | Raspberry Pi, réseau local | à la main | `ansible/pi.yml` | Immich (avec Immich Swipe, Kiosk, Power Tools et Selfie Timelapse), Blocky (DNS, conteneur) ; gardé hors de Proxmox pour isoler Immich ([ADR 0020](adr/0020-garder-le-raspberry-pi-pour-immich.md)) |
+| `demo-planning` | VPS netcup (VPS Lite 1), commandé dans la console netcup, hôte statique de l'inventaire (IP dans SOPS : `demo_planning_ansible_host`), SSH ouvert à Pangolin seul | à la main | `ansible/demo-planning.yml`, à la main seulement | démo publique de Flip Planning ([ADR 0038](adr/0038-demo-planning-publique.md)), Guestroll ([ADR 0039](adr/0039-guestroll-sur-demo-planning.md)), Newt du site `demo-planning`, borgmatic (sous-compte `demo-planning`), agents Beszel et de journaux |
 | LXC newt | conteneur Proxmox 200 | `tofu/proxmox` | `ansible/lxc.yml`, à la main seulement (rôles `security`, `newt_service`, `beszel_agent`, `log_agent`, `update_notify` et `blocky`, identifiants lus dans l'état `pangolin_config`) | le Newt du site `proxmox-lxc` : ressources privées du réseau local ; Blocky (DNS, binaire) |
 | NAS | Ugreen (UGOS Pro), réseau local, 192.168.1.137 | à la main | `ansible/nas.yml`, à la main seulement | exports NFS, Jellyfin, apprentissage automatique d'Immich (`immich_ml`), Traefik du NAS (`nas_proxy`), Newt du site `nas`, copie de kDrive, MediaManager (à l'essai), borgmatic en conteneur ; stockage des sauvegardes vzdump |
 | `pve` | hôte Proxmox VE, réseau local | à la main | `ansible/pve.yml`, à la main seulement | la VM docker et le LXC newt ; agent Beszel, agent de journaux, alerte de connexion SSH, test de restauration vzdump, avis de mises à jour, durcissement (rôle `pve_hardening` : SSH par clé seule, pare-feu PVE de l'hôte en DROP sauf le LAN sur 22 et 8006, dépôt sans abonnement, zone SDN inutile retirée ; secours : [runbook](runbooks/proxmox-injoignable-apres-durcissement.md)) |
@@ -291,15 +302,20 @@ flowchart LR
   `pro` et `secours` pour les deux fichiers ; `github-actions` pour `secrets/ansible.sops.yaml` seulement
   (la CI n'a pas les jetons cloud).
 - **States OpenTofu** : tous dans le bucket S3 `homelab-tf-state-sylvain`
-  (OVH, `s3.eu-west-par.io.cloud.ovh.net`). Tous sont **chiffrés** (`encryption.tf`, AES-GCM, passphrase
-  `TF_VAR_state_encryption_passphrase` de `secrets/secrets.sops.yaml`) dont celui de `pangolin_config`, avec une passphrase dédiée (`TF_VAR_pangolin_config_state_passphrase`, migré le 12/11/2026 ; Ansible lit ses sorties par `tofu output`)
-  ([opentofu.md](conventions/opentofu.md)). Verrou natif
-  (`use_lockfile`) sur tous : un seul plan ou apply à la fois par module.
-  Celui de `pangolin_config` est chiffré avec une passphrase dédiée (Ansible et la CI la lisent dans `secrets/ansible.sops.yaml`, clé `tofu_state_passphrase`) ; Ansible en lit les sorties par `tofu output` : un
-  utilisateur S3 dédié (`tofu/s3_state/user_ansible.tf`) n'a le droit que de
-  lire cet objet. Pour cette raison il ne lit ni `data sops_file` ni le state
-  de `tofu/pangolin` (une data source est écrite en entier dans le state) : ses
-  secrets arrivent en variables `TF_VAR_*` que `mise.toml` tire des clés SOPS.
+  (OVH, `s3.eu-west-par.io.cloud.ovh.net`), tous **chiffrés** (`encryption.tf`,
+  AES-GCM, passphrase `TF_VAR_state_encryption_passphrase` de
+  `secrets/secrets.sops.yaml`), avec un verrou natif (`use_lockfile`) : un seul
+  plan ou apply à la fois par module
+  ([opentofu.md](conventions/opentofu.md)).
+  - `pangolin_config` a une passphrase dédiée
+    (`TF_VAR_pangolin_config_state_passphrase`, migré le 12/11/2026) ; Ansible
+    et la CI la lisent dans `secrets/ansible.sops.yaml`, clé
+    `tofu_state_passphrase`.
+  - Ansible lit les sorties de ce state par `tofu output` : un utilisateur S3
+    dédié (`tofu/s3_state/user_ansible.tf`) n'a le droit que de lire cet
+    objet. Pour cette raison il ne lit ni `data sops_file` ni le state de
+    `tofu/pangolin` (une data source est écrite en entier dans le state) : ses
+    secrets arrivent en variables `TF_VAR_*` que `mise.toml` tire des clés SOPS.
 - **Ordre d'application** : `tofu/pangolin` d'abord (`pangolin_config` et
   `dns` lisent son state), puis `tofu/pangolin_config`, puis les playbooks.
 
@@ -307,11 +323,15 @@ flowchart LR
 
 | Workflow | Quand | Ce qu'il fait |
 |---|---|---|
-| `lint.yaml` | chaque PR | jobs `Ansible lint` (+ `check_sops_shadowing.py`), `OpenTofu lint`, `CI lint` (zizmor, actionlint, hadolint) |
+| `lint.yaml` | chaque PR | jobs `Ansible lint` (+ `check_sops_shadowing.py`), `OpenTofu lint`, `CI lint` (zizmor, actionlint, hadolint) ; le build de `docs-site/` (`npm run build` : un lien ou une ancre cassés de `docs/` échouent la PR) quand la PR touche `docs/` ou `docs-site/` |
 | `test.yaml` | chaque PR (sélection), le lundi et à la main (tout) | un job par scénario Molecule et par module Tofu atteint par la PR (`select_tests.py` ; label `full-tests` : tout), récapitulés dans `Tests` |
 | `codeql.yaml` | le lundi, à la main, PR et push sur `main` touchant `.github/scripts/**` | analyse CodeQL (`actions`, `python`) vers l'onglet Security ; la configuration par défaut de GitHub reste désactivée |
-| `deploy-docker-app.yaml` | **push sur `main`** touchant `ansible/roles/**`, un playbook d'hôte ; ou à la main | déduit les tags des rôles modifiés (`resolve_docker_tags.py`), monte le tunnel OLM, lance le(s) playbook(s) sur les vrais hôtes |
+| `deploy-docker-app.yaml` | **push sur `main`** touchant `ansible/roles/**`, un des quatre playbooks (`docker.yml`, `pi.yml`, `pangolin.yaml`, `flip.yml`), `host_vars/<hôte>/`, `group_vars/all/**`, `ansible/tasks/**` ou `requirements.yml` ; à la main ; le `schedule` rattrape les runs annulés de nuit ([conventions/ci.md](conventions/ci.md)) | déduit les tags des rôles modifiés (`resolve_docker_tags.py`), monte le tunnel OLM, lance le(s) playbook(s) sur les vrais hôtes |
 
+- **`docs/**` et `docs-site/**` ne déploient rien sur un hôte** : Cloudflare
+  Pages construit chaque push qui les touche (`main` en production, un aperçu
+  par branche), sans passer par `deploy-docker-app.yaml`
+  ([docs-site/README.md](../docs-site/README.md)).
 - **Merger = déployer.** Le ruleset `main` (`tofu/github/ruleset_homelab.tf`)
   exige une PR et les checks `Ansible lint`, `OpenTofu lint`, `Tests` et
   `CI lint` ; le rôle admin peut contourner (correctif urgent).
@@ -319,34 +339,36 @@ flowchart LR
   lisible depuis `main` seulement (`tofu/github/environments.tf`).
 - La CI ne lance **jamais** `tofu apply` : l'infra et le routage Pangolin
   s'appliquent à la main.
-- Renovate : épingle les images par digest, ne propose une version tierce
-  que 3 jours après sa publication (`minimumReleaseAge`), ne rebase une PR
-  que si elle est en conflit ; toute montée majeure (hors nos images)
-  attend une case cochée sur le Dependency Dashboard, l'issue #5 (la MariaDB officielle
-  de Nextcloud n'en voit aucune : elle reste sur la LTS 12.3, et son Redis
-  `-bookworm` sur la 8.2). Les digests et les correctifs (hors
-  `planning-equipes` et `promptoramix`) arrivent groupés le lundi avant 9 h,
-  en deux PR :
+- **Renovate** ([conventions/ci.md](conventions/ci.md)) : épingle les images
+  par digest, ne propose une version tierce que 3 jours après sa publication
+  (`minimumReleaseAge`), ne rebase une PR que si elle est en conflit. Toute
+  montée majeure (hors nos images) attend une case cochée sur le Dependency
+  Dashboard, l'issue #5 (la MariaDB officielle de Nextcloud n'en voit aucune :
+  elle reste sur la LTS 12.3, et son Redis `-bookworm` sur la 8.2). Les digests
+  et les correctifs arrivent groupés le lundi avant 9 h, en deux PR :
   - « weekly stateless automerged updates » **fusionne seule** (auto-merge
     GitHub, une fois les quatre checks du ruleset verts, donc déployée dans la
-    foulée) : les images sans base ni migration de données, sur liste
-    blanche (`homepage`, `nginx`,
-    `karakeep-chrome`, `rclone`, et `debian`, la base de l'image Molecule),
-    hors du rôle `flip_planning` (le redémarrage emporterait le planning de
-    production et sa base), et les correctifs des GitHub Actions
-    (`uses:` ; jamais un digest seul, signe d'un tag déplacé) ;
+    foulée) : les images sans base ni migration de données, sur liste blanche
+    (`homepage`, `karakeep-chrome`, `nginx-unprivileged`, et `debian`, la base
+    de l'image Molecule), hors du rôle `flip_planning` (le redémarrage
+    emporterait le planning de production et sa base), et les correctifs des
+    GitHub Actions (`uses:` ; jamais un digest seul, signe d'un tag déplacé).
+    `rclone` n'y est pas : son rôle (`kdrive_sync`) est sur le NAS, que le merge
+    ne déploie pas ;
   - « weekly digest and patch updates », tout le reste, à fusionner à la main.
 
   Les mineures arrivent dans la même fenêtre, une PR par paquet (pas de
   groupe : la migration de données de chaque appli se lit et se déploie à
   part), à la main (les groupes nommés, `beszel`,
   `pangolin-role-dependencies`…, gardent leur PR, le lundi aussi).
-  Fusionnent seules aussi, sans délai ni fenêtre du lundi : les versions de
-  `planning-equipes` (mineures et correctifs) et de `promptoramix`. Le chemin
-  rapide d'un correctif de sécurité d'image n'est pas Renovate : l'alerte
-  CRITICAL du lundi de `trivy.yaml`, puis un bump à la main. Rien de ce qui touche `path_bypass_images.json`
-  ne fusionne seul : la note de la PR demande de relire les sources listées
-  dans `reread` avant le merge à la main.
+  Fusionnent seuls, sans délai ni fenêtre du lundi : les digests de
+  `promptoramix`. Les versions de `planning-equipes` ne sont plus fusionnées
+  seules depuis le 30/11/2026 : chacune attend un merge à la main, qui la
+  déploie en production. Le chemin rapide d'un correctif de sécurité d'image
+  n'est pas Renovate : l'alerte CRITICAL du lundi de `trivy.yaml`, puis un bump
+  à la main. Rien de ce qui touche `path_bypass_images.json` ne fusionne seul :
+  la note de la PR demande de relire les sources listées dans `reread` avant le
+  merge à la main.
 
 ## Les sauvegardes
 
@@ -452,6 +474,8 @@ base SQLite. Les moniteurs push gardent leur propre intervalle. Côté
 Pangolin, Newt sonde chaque cible toutes les 60 s (10 s quand elle est en
 échec), pour la page de maintenance et le `check "target_health"` du plan ;
 la cible d'une appli en pause n'est plus sondée du tout.
+
+### Homepage et ses widgets
 
 Homepage (`home.sylvain.cloud`, rôle `homepage`) tourne avec trois conteneurs
 d'appoint dans son projet, tous décrits plus bas : `kuma-summary` (état des

@@ -9,7 +9,8 @@ Ce n'est pas une procédure : pour restaurer, voir
 [backup-restore.md](backup-restore.md).
 
 Rien ici n'a été lu sur les hôtes : tout vient du dépôt (état au 05/11/2026,
-revu le 10/11/2026).
+revu le 10/11/2026 ; des lignes ont été mises à jour depuis, leur date est dans
+la cellule).
 Ce que le dépôt ne dit pas est écrit « non trouvé dans le dépôt, à vérifier
 sur l'hôte », ce qui ne veut pas dire que c'est absent.
 
