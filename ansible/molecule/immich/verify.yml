@@ -180,9 +180,9 @@
       vars:
         power_tools: "{{ immich_compose.services['immich-power-tools'] }}"
 
-# Power Tools coupé : pas d'immich-power-tools dans le compose (le redémarrage de dc@immich, en
-# --remove-orphans, retire alors leurs conteneurs). Rendu hors de /opt/apps : le déploiement convergé n'est pas
-# touché.
+# Power Tools coupé : pas d'immich-power-tools dans le compose (le
+# redémarrage de dc@immich, en --remove-orphans, retire alors son conteneur).
+# Rendu hors de /opt/apps : le déploiement convergé n'est pas touché.
 - name: Verify the compose without the optional services
   hosts: all
   vars_files:
