@@ -3,8 +3,9 @@
 // servi par Cloudflare Pages (tofu/docs), dossier racine docs-site/.
 import fs from "node:fs";
 import path from "node:path";
+import syntaxHighlight from "@11ty/eleventy-plugin-syntaxhighlight";
 import anchor from "markdown-it-anchor";
-import { navTree, rewriteUrl, slugify } from "./lib.js";
+import { headings, navTree, rewriteUrl, slugify } from "./lib.js";
 
 const here = import.meta.dirname;
 const docsDir = path.resolve(here, "../docs");
@@ -23,6 +24,8 @@ function rewriteLinks(md) {
 }
 
 export default function (eleventyConfig) {
+  // Coloration du code au build (Prism) : aucun script côté lecteur.
+  eleventyConfig.addPlugin(syntaxHighlight);
   eleventyConfig.amendLibrary("md", (md) => {
     md.use(anchor, { slugify }).use(rewriteLinks);
     const fence = md.renderer.rules.fence;
@@ -36,6 +39,8 @@ export default function (eleventyConfig) {
     navTree(all.map((item) => ({ rel: relOf(item.inputPath), url: item.url, title: item.data.title }))),
   );
 
+  eleventyConfig.addFilter("headings", headings);
+
   // Ce qui n'est pas une page (schémas SVG, scripts des runbooks) est servi tel quel.
   for (const entry of fs.readdirSync(docsDir, { recursive: true, withFileTypes: true })) {
     if (!entry.isFile() || entry.name.endsWith(".md")) continue;
@@ -43,6 +48,13 @@ export default function (eleventyConfig) {
     eleventyConfig.addPassthroughCopy({ [file]: path.relative(docsDir, file) });
   }
   eleventyConfig.addPassthroughCopy({ public: "/" });
+  // Polices servies par le site lui-même (aucun appel à un tiers).
+  for (const font of [
+    "@fontsource-variable/hepta-slab/files/hepta-slab-latin-wght-normal.woff2",
+    "@fontsource-variable/ibm-plex-sans/files/ibm-plex-sans-latin-wght-normal.woff2",
+    "@fontsource-variable/ibm-plex-sans/files/ibm-plex-sans-latin-wght-italic.woff2",
+    "@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2",
+  ]) eleventyConfig.addPassthroughCopy({ [`node_modules/${font}`]: `fonts/${path.basename(font)}` });
   // Mermaid servi par le site lui-même, chargé par les seules pages qui ont un diagramme.
   eleventyConfig.addPassthroughCopy({ "node_modules/mermaid/dist/mermaid.min.js": "mermaid.min.js" });
 
