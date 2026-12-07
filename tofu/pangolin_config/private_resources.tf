@@ -69,6 +69,35 @@ resource "pangolin_site_resource" "printer" {
   enabled          = true
 }
 
+# Certificats par nom (HTTP-01) de trois ressources privées en mode http : le
+# joker (ADR 0031) ne les couvre pas, et rien d'autre ne verrait un
+# renouvellement raté. Chaque URL répond 200 anonymement (« Private
+# Placeholder ») ; l'alerte d'expiration suit le seuil d'Uptime Kuma.
+resource "uptimekuma_monitor_http" "private_cert" {
+  for_each = {
+    printer   = pangolin_site_resource.printer
+    app_proxy = pangolin_site_resource.app_proxy
+    nas_web   = pangolin_site_resource.nas_web
+  }
+
+  name   = "Certificat ${each.value.name}"
+  parent = uptimekuma_monitor_group.self_hosted.id
+
+  url             = "https://${each.value.subdomain}.sylvain.cloud"
+  interval        = local.http_probe.interval
+  timeout         = 30
+  max_retries     = local.http_probe.max_retries
+  retry_interval  = local.http_probe.retry_interval
+  resend_interval = local.http_probe.resend_interval
+  active          = true
+  method          = "GET"
+
+  expiry_notification = true
+  tags                = [local.tofu_tag, { tag_id : uptimekuma_tag.self_hosted.id }]
+
+  notification_ids = local.alert_notification_ids
+}
+
 resource "pangolin_site_resource" "docker_apps" {
   site_ids       = [pangolin_site.proxmox_lxc.id]
   name           = "Docker Apps"
