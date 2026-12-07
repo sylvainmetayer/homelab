@@ -242,7 +242,7 @@ It reads them through the job's read-only `GITHUB_TOKEN` (GraphQL search + REST 
 
 ### Trivy
 
-Scans every pinned image (`.github/scripts/trivy_images.py`, HIGH/CRITICAL with a fix only, `--ignore-unfixed`; one JSON report per image, converted to SARIF for code scanning) and the configuration. Its `notify` job (main only, environment `ntfy-github`, shared with the Renovate digest: `tofu/github/environments.tf`, the `github` producer's ntfy token `ntfy_github_token`, like every CI publisher) publishes to the ntfy topic `github` (`.github/scripts/trivy_critical.py`):
+Scans every pinned image (`.github/scripts/trivy_images.py`, HIGH/CRITICAL with a fix only, `--ignore-unfixed`; one JSON report per image, converted to SARIF for code scanning) and the configuration. The `esbuild` binaries of `node_modules` (a build tool never run in production, Go stdlib alerts) are skipped (`--skip-files`). The `notify` job (main only, environment `ntfy-github`, shared with the Renovate digest: `tofu/github/environments.tf`, the `github` producer's ntfy token `ntfy_github_token`, like every CI publisher) publishes to the ntfy topic `github` (`.github/scripts/trivy_critical.py`):
 
 - the fixable CRITICAL ones, per image with the fixed version;
 - plus one information line per image whose distribution is end of life (`Metadata.OS.EOSL` of the report, which `--ignore-unfixed` leaves untouched, from the table built into the Trivy binary).

@@ -176,6 +176,8 @@ jobs:
       # JSON, converti en SARIF ensuite : le job notify lit le JSON (version
       # corrigée de chaque CVE, fin de vie), code scanning le SARIF, d'une seule
       # analyse.
+      # --skip-files : le binaire esbuild de node_modules est un outil de build
+      # jamais lancé en production ; sa stdlib Go ne doit pas donner d'alertes.
       - name: Run trivy image
         env:
           IMAGE: ${{ matrix.image.ref }}
@@ -186,6 +188,7 @@ jobs:
               --skip-db-update --skip-java-db-update \
               --image-src remote --scanners vuln --severity HIGH,CRITICAL \
               --ignore-unfixed \
+              --skip-files "**/node_modules/**/@esbuild/**/bin/esbuild" \
               --timeout 20m \
               --format json --output trivy-image.json "$IMAGE"; then
               break
