@@ -14,6 +14,7 @@ locals {
     "immich-power-tools",
     "nextcloud",
     "monica",
+    "monica-crm",
     "homepage",
     "rss",
     "wiki",

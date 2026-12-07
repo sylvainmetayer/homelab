@@ -1,0 +1,78 @@
+# monica_crm
+
+Monica (https://www.monicahq.com/), le CRM personnel, sur `crm.sylvain.cloud` :
+la version en cours (6.x, image `ghcr.io/monicahq/monica:main-apache`),
+installée d'après
+<https://my.monicahq.com/docs/en/run-your-own-instance>. Elle tourne à côté de
+la Monica 3.7 gelée (`monica_v4`, `crm.sylvain.dev`) tant que les contacts n'y
+sont pas repris.
+
+## Ce qui tourne
+
+Quatre conteneurs (`/opt/apps/monica_crm`, `dc@monica_crm`) :
+
+| Conteneur | Rôle |
+|---|---|
+| `monica_crm` | Apache et PHP ; joue les migrations à chaque démarrage (`entrypoint.sh`) |
+| `monica_crm_queue` | file d'attente (mails, imports, exports) |
+| `monica_crm_cron` | tâches planifiées (rappels, ménage) |
+| `monica_crm_db` | MariaDB, sur le réseau interne seulement |
+
+L'image n'a qu'une étiquette, `main-apache`, qui suit la branche `main` : le
+compose la fige par digest, Renovate propose chaque nouveau digest, jamais en
+automerge. Avant de merger une montée : relire les sources listées dans
+`tofu/pangolin_config/path_bypass_images.json` (les chemins ouverts sans SSO).
+
+`APP_KEY` et le mot de passe de la base sont dérivés de `app_secrets_seed`
+(`defaults/main.yml`) : aucune clé SOPS.
+
+## Premier démarrage
+
+1. Appliquer `tofu/pangolin_config` (ressource, chemins, client Pocket ID),
+   puis `ansible-playbook docker.yml --tags monica_crm`.
+2. Dans Pocket ID, s'ajouter au groupe `monica-crm` (le mur Pangolin et le
+   client OIDC le demandent tous les deux).
+3. Ouvrir `https://crm.sylvain.cloud` et créer le compte (mot de passe local :
+   c'est l'accès de secours). Le mail de confirmation part par SMTP.
+4. Devenir administrateur de l'instance :
+   `docker compose -f /opt/apps/monica_crm/compose.yaml exec monica_crm php artisan monica:make-administrator --email=<adresse>`
+5. Relier Pocket ID au compte : réglages, sécurité, « Pocket ID ». Monica ne
+   relie pas par e-mail : sans cette étape, le bouton Pocket ID de la page de
+   connexion répond qu'un compte utilise déjà l'adresse.
+6. Fermer l'inscription dans l'espace d'administration. Tant qu'elle est
+   ouverte, toute personne du groupe `monica-crm` peut créer un compte (seul
+   ce groupe passe le mur : `/register` n'est pas ouvert sans SSO).
+
+## Connexion et secours
+
+- Pocket ID : fournisseur OpenID Connect générique de Monica (`OIDC_*`, rappel
+  `/sso/openidconnect/callback`, PKCE), rendu seulement quand les sorties
+  `pocket_id_monica_crm_*` sont dans le state.
+- Secours : le mot de passe local reste actif. Pocket ID en panne, on se
+  connecte avec lui derrière le mur (compte interne Pangolin).
+
+## Serveur MCP et API
+
+Chemins ouverts dans Pangolin : `tofu/pangolin_config/website_monica_crm.tf`,
+qui dit lesquels, pourquoi, et ce qui reste fermé.
+
+- **Claude (web, mobile)** : connecteur personnalisé à l'URL de la sortie
+  `monica_crm_mcp_client_access_tokens` (`connector_url` de `claude-ai` : elle
+  porte le jeton Pangolin). Monica ouvre sa page d'accord dans le navigateur
+  (derrière le SSO) ; « Allow ». La connexion se retire dans les réglages,
+  sécurité, applications connectées.
+- **Claude Code, scripts** : clé d'API Monica (réglages, sécurité, clés d'API)
+  en `Authorization: Bearer`, plus les deux en-têtes Pangolin de la même
+  sortie (`headers` de `claude-code`). Ces en-têtes passent le mur sur toute
+  l'appli depuis la France et l'Allemagne, `/api/v1` compris.
+- Auto-hébergée (`MONICA_SELF_HOSTED=true`), Monica ne limite pas le débit du
+  MCP. Celui de l'API (60 requêtes par minute et par personne) est écrit en dur
+  (`AppServiceProvider`, limiteur `api`) : un import en masse passe par le MCP
+  ou par l'import de fichier (réglages, export et import), pas par l'API.
+
+## Sauvegarde
+
+Borgmatic (`monica_crm`) : `./storage` (fichiers joints, clés `oauth-*.key`
+qui signent les jetons des assistants), `compose.yaml`, `.env` (il porte
+`APP_KEY`) et un dump MariaDB. Restauration : arrêter `dc@monica_crm`,
+extraire, rejouer le dump dans `monica_crm_db`, redémarrer.

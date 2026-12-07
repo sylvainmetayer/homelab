@@ -1,0 +1,35 @@
+---
+monica_crm_base_path: "{{ docker_base_path }}/monica_crm"
+# APP_URL du .env ; doit suivre la ressource Pangolin crm.sylvain.cloud
+# (tofu/pangolin_config/website_monica_crm.tf).
+monica_crm_domain: crm.sylvain.cloud
+
+# Dérivés de app_secrets_seed comme ceux d'openpost : pas d'entrée SOPS.
+# APP_KEY au format de la doc amont (« base64: » + 32 octets) : elle chiffre
+# les réglages de l'espace d'administration et les sessions, la changer les
+# rend illisibles. Changer le mot de passe de la base demande un ALTER USER
+# (docs/runbooks/mot-de-passe-base.md).
+monica_crm_app_key: "base64:{{ ((app_secrets_seed ~ '-monica-crm-app-key') | hash('sha256'))[:32] | b64encode }}"
+monica_crm_db_password: "{{ (app_secrets_seed ~ '-monica-crm-db') | hash('sha256') }}"
+
+# Réseaux d'où Traefik (par Newt) joint le conteneur : le pool d'adresses par
+# défaut de Docker, dont le bridge `newt`. Sans lui, Monica ignore
+# X-Forwarded-Proto et écrit des liens en http.
+monica_crm_trusted_proxies: 172.16.0.0/12
+
+# Connexion par Pocket ID (tofu/pangolin_config/pocket_id.tf, client
+# monica-crm) : le fournisseur OpenID Connect générique de Monica (OIDC_*),
+# rappel /sso/openidconnect/callback. Rendu seulement quand l'émetteur,
+# l'identifiant et le secret sont dans le state. Pas de liaison par e-mail :
+# un compte existant relie Pocket ID depuis ses réglages de sécurité ; sans
+# compte, la première connexion en crée un tant que l'inscription est ouverte.
+monica_crm_oidc_client_id: "{{ terraform_outputs.pocket_id_monica_crm_client_id.value | default('') }}"
+monica_crm_oidc_client_secret: "{{ terraform_outputs.pocket_id_monica_crm_client_secret.value | default('') }}"
+monica_crm_oidc_issuer: "{{ terraform_outputs.pocket_id_issuer.value | default('') }}"
+monica_crm_oidc_enabled: "{{ monica_crm_oidc_client_id | length > 0 and monica_crm_oidc_client_secret | length > 0 and monica_crm_oidc_issuer | length > 0 }}"
+
+# Borgmatic backup configuration
+monica_crm_backup_enabled: true
+monica_crm_backup_borgmatic_target: "{{ backup_storage_box_url }}/monica_crm"
+monica_crm_backup_encryption_passphrase: "{{ backup_passphrase }}"
+monica_crm_backup_healthcheck_url: ""

@@ -1040,7 +1040,7 @@ publique refuse le hub.
 
 ## Graine des secrets d'appli (`app_secrets_seed`)
 
-26 secrets de 13 rôles ne sont dans aucune clé SOPS : chacun vaut
+32 secrets de 16 rôles ne sont dans aucune clé SOPS : chacun vaut
 `sha256(app_secrets_seed ~ étiquette)` (`defaults/main.yml` du rôle).
 `app_secrets_seed` (`ansible/group_vars/all/variables.yml`) vaut la clé SOPS
 `app_secrets_master` si elle existe, sinon `backup_passphrase`
@@ -1120,7 +1120,7 @@ déconnexion, et n'apporte rien sans fuite.
 - `backup_passphrase` : chiffre les clés des dépôts borg. Sur fuite,
   `borg key change-passphrase` sur chaque dépôt, puis la nouvelle valeur
   partout où elle est lue (Ansible, environnement `restore-test` par
-  `tofu/github`). Les 26 secrets d'appli dérivés n'en dépendent plus une fois
+  `tofu/github`). Les 32 secrets d'appli dérivés n'en dépendent plus une fois
   la clé `app_secrets_master` créée (section précédente) ; tant qu'elle manque,
   tourner `backup_passphrase` les change tous : créer la clé d'abord, avec
   l'ancienne valeur.
