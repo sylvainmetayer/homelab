@@ -156,6 +156,18 @@ Empreintes SHA-256 de la release Newt 1.20.0 (lues sur GitHub le 08/11) :
 Relais `grd-vnc-relay.py` au commit `ed9d923d` :
 `7e6dd112334c67525392a780a6672e6edfaaaf87c4195af3cac137d2acce1867`.
 
+### 0.5 Consentement : le choix, commun à tous les systèmes
+
+Deux façons, au choix pour chaque PC :
+
+- **Sans fenêtre** : on entre avec le mot de passe VNC, sans rien demander à
+  la personne.
+- **Avec fenêtre** : une fenêtre demande à la personne d'accepter chaque
+  connexion.
+
+Chaque système a son réglage : 2a.5 (GNOME), fin de 2b (x11vnc), 3.3 (UltraVNC).
+Les mentions « non testé » restent attachées à chacun.
+
 ## 1. Debian : Newt au démarrage (commun à tous les bureaux)
 
 Dans un terminal, en compte administrateur (`sudo`). Vérifier d'abord le
@@ -400,13 +412,11 @@ réseau (rare sur un PC de bureau), l'autoriser par `sudo ufw allow <port>`.
 Variante sans ufw : `firewalld` comme sur Fedora (REJECT de 5900 dans la zone
 active).
 
-### 2a.5 Consentement (au choix pour cette machine)
+### 2a.5 Consentement (choix de 0.5)
 
-- `grdctl vnc set-auth-method password` : on entre avec le mot de passe, sans
-  rien demander à papa.
-- `grdctl vnc set-auth-method prompt` : une fenêtre demande à papa d'accepter
-  chaque connexion, et le mot de passe n'est plus demandé. Non testé avec le
-  relais.
+- Sans fenêtre : `grdctl vnc set-auth-method password`.
+- Avec fenêtre : `grdctl vnc set-auth-method prompt` ; le mot de passe n'est
+  plus demandé. Non testé avec le relais.
 
 ### 2a.6 Limites
 
@@ -459,8 +469,8 @@ Si le service ne démarre pas avec la session (certains bureaux n'activent pas
 Paramètres → Session et démarrage → Démarrage automatique → commande
 `x11vnc -display :0 -localhost -rfbport 5900 -rfbauth ~/.vnc/passwd -forever -shared -noxdamage`.
 
-Consentement : ajouter `-accept popup:0` à la commande, une fenêtre demande
-alors d'accepter chaque connexion.
+Consentement (choix de 0.5) : avec fenêtre, ajouter `-accept popup:0` à la
+commande.
 
 ## 3. Windows Home : Newt en service et UltraVNC
 
@@ -540,10 +550,10 @@ Les mêmes réglages se lisent dans `ultravnc.ini` (dossier d'installation,
 `PortNumber=5900`, `AutoPortSelect=0`. Le mot de passe y est chiffré
 (`passwd=`) : le poser par l'interface, pas à la main.
 
-### 3.3 Consentement (au choix pour cette machine)
+### 3.3 Consentement (choix de 0.5)
 
-Dans « UltraVNC Server Settings », *Query on incoming connection* : une
-fenêtre demande à mamie d'accepter. Dans `ultravnc.ini` :
+Avec fenêtre : dans « UltraVNC Server Settings », *Query on incoming
+connection*. Dans `ultravnc.ini` :
 `QuerySetting=4`, `QueryTimeout=30`, `QueryAccept=0` (refus si personne ne
 répond), et `QueryIfNoLogon=0` pour pouvoir entrer quand la session est
 fermée (sinon personne ne peut accepter). Sans fenêtre : laisser
@@ -557,32 +567,22 @@ fermée (sinon personne ne peut accepter). Sans fenêtre : laisser
 > être observé, et le POC du 08/11). Chaque point **non testé** est marqué
 > comme tel ; à corriger ici à la première installation.
 
-Le site Pangolin `pc-papa` et la ressource `PC Papa (VNC)` sont déjà décrits
-dans `tofu/pangolin_config/remote_support.tf` (VNC de la session par le relais,
-cible 127.0.0.1:5901, accès au rôle `support` seul, donc à Sylvain seul) : la
-section 0.1 n'est pas à refaire, sauf si le bureau de papa n'est pas GNOME
-(voir F.1).
+Site et ressource de papa : déjà faits (0.1). La cible vise 127.0.0.1:5901
+(VNC de la session par le relais) ; à corriger seulement si son bureau n'est
+pas GNOME (voir F.1).
 
 ### F.0 Le jour J, en bref
 
-**Avant de partir** (chez soi, avec le dépôt) :
-
-1. Merger la PR, puis plan et apply de `tofu/pangolin_config` depuis `main`
-   (Sylvain, skill `pangolin-config-plan`) : attendu 1 site, 1 ressource, 1 cible,
-   3 règles de pays, 1 liaison de rôle, rien d'autre.
-2. Lire l'ID et le secret Newt (section 0.2, sorties `pc_papa_newt_id` et
-   `pc_papa_newt_secret`), les mettre dans KeePass « Newt pc-papa » ; mot de
-   passe VNC de 8 caractères dans « VNC pc-papa » (0.3). KeePass sur le téléphone.
-3. Vérifier que Sylvain est dans le groupe Pocket ID `support`.
+**Avant de partir** (chez soi) : 0.2 (identifiants Newt dans KeePass « Newt
+pc-papa »), 0.3 (mot de passe VNC), KeePass sur le téléphone, Sylvain dans le
+groupe Pocket ID `support`. Le plan et l'apply de `tofu/pangolin_config` de
+0.1 ne sont plus à faire pour papa.
 
 **Sur le PC** (terminal, compte avec `sudo`) : F.1 contrôles, F.2 binaire et
 somme, F.3 identifiants, F.4 service, F.5 SELinux, F.6 GNOME Remote Desktop et
 relais, F.7 pare-feu.
 
-**Depuis chez soi** (section 4) : site `pc-papa` en ligne dans Pangolin → Sites,
-version de Newt affichée, puis la connexion de support
-(`https://<sous-domaine>.sylvain.cloud`, SSO, mot de passe VNC) depuis le
-téléphone en 4G.
+**Depuis chez soi** : section 4.
 
 ### F.1 Contrôles avant de commencer
 
@@ -633,45 +633,12 @@ jamais collées dans une messagerie).
 
 ### F.4 Service systemd, avec mise à jour automatique (1.4)
 
-Le fichier est le rendu du modèle `newt.service.j2` du rôle avec
-`newt_service_self_update: true` (commentaires du modèle omis). Le binaire vit
-dans l'état du service (`/var/lib/newt/newt`, en réalité
-`/var/lib/private/newt/newt`), `/usr/local/bin/newt` n'est que la graine.
-
-`sudo nano /etc/systemd/system/newt.service` :
-
-```ini
-[Unit]
-Description=Newt, Pangolin tunnel client
-Wants=network-online.target
-After=network-online.target
-
-[Service]
-Type=simple
-EnvironmentFile=/etc/newt/env
-ExecStartPre=/bin/sh -c 'if [ ! -x /var/lib/newt/newt ] || [ /usr/local/bin/newt -nt /var/lib/newt/newt ]; then install -m 0755 /usr/local/bin/newt /var/lib/newt/newt; fi'
-ExecStart=/var/lib/newt/newt
-Restart=always
-RestartSec=10
-DynamicUser=yes
-StateDirectory=newt
-Environment=HOME=/var/lib/newt
-AmbientCapabilities=CAP_NET_RAW
-CapabilityBoundingSet=CAP_NET_RAW
-NoNewPrivileges=yes
-ProtectSystem=strict
-ProtectHome=yes
-PrivateTmp=yes
-
-[Install]
-WantedBy=multi-user.target
-```
-
-```bash
-sudo systemctl daemon-reload
-sudo systemctl enable --now newt
-journalctl -u newt -n 20 --no-pager
-```
+Pas de fichier propre : l'unité de 1.3, puis les commandes « PC neuf » de 1.4
+(le fichier `auto-update.conf` y remplace `ExecStart` et pose le
+`ExecStartPre`). L'état obtenu est celui du modèle `newt.service.j2` du rôle
+avec `newt_service_self_update: true` : le binaire vit dans l'état du service
+(`/var/lib/newt/newt`, en réalité `/var/lib/private/newt/newt`),
+`/usr/local/bin/newt` n'est que la graine.
 
 Attendu, comme en 1.3 : `Tunnel connection to server established
 successfully!`. Si `systemctl status newt` dit `status=203/EXEC` ou
@@ -683,12 +650,14 @@ Fedora est en **Enforcing** par défaut (pas les PC de Sylvain). Contextes que
 la politique `targeted` donne par défaut (`matchpathcon <chemin>`, Fedora 44,
 selinux-policy-targeted 44.11) :
 
-| Chemin | Contexte par défaut | Commentaire |
-|---|---|---|
-| `/usr/local/bin/newt` | `bin_t` | règle `/usr/local/bin(/.*)?` ; `install` hérite du dossier |
-| `/etc/newt/env` | `etc_t` | lu par systemd (`EnvironmentFile`) |
-| `/etc/systemd/system/newt.service` | `systemd_unit_file_t` | idem pour un fichier créé par `nano` dans ce dossier |
-| `/var/lib/private/newt/newt` (et `/var/lib/newt`, lien) | `var_lib_t` | règle `/var/lib(/.*)?` ; créé par `install` dans le dossier d'état, et le fichier temporaire de l'auto-mise à jour hérite aussi |
+- `/usr/local/bin/newt` : `bin_t`.
+  - Règle `/usr/local/bin(/.*)?` ; `install` hérite du dossier.
+- `/etc/newt/env` : `etc_t`.
+  - Lu par systemd (`EnvironmentFile`).
+- `/etc/systemd/system/newt.service` : `systemd_unit_file_t`.
+  - Idem pour un fichier créé par `nano` dans ce dossier.
+- `/var/lib/private/newt/newt` (et `/var/lib/newt`, lien) : `var_lib_t`.
+  - Règle `/var/lib(/.*)?` ; créé par `install` dans le dossier d'état, et le fichier temporaire de l'auto-mise à jour hérite aussi.
 
 Donc **rien à installer ni à relabelliser dans le cas normal** : pas de
 `semanage fcontext` nécessaire. Un contrôle sans effet s'il n'y a rien à

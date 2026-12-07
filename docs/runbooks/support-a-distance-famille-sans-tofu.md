@@ -23,10 +23,9 @@ suit tel quel.
 > `tofu/pangolin_config`. Le noter tout de suite dans les actions manuelles en
 > attente.
 
-Exemple pour le PC de papa : site `pc-papa`, ressource `PC Papa (VNC)`. **Papa
-a déjà les siens dans le code** (`remote_support.tf`, depuis le 13/11/2026) :
-cette variante vaut pour un **nouveau** PC, dont on remplace les noms
-(`pc-papa`, `PC Papa (VNC)`, `pc_papa_vnc`). Les
+Exemple avec les noms de papa (`pc-papa`, `PC Papa (VNC)`, `pc_papa_vnc`) ;
+pour un **nouveau** PC, les remplacer (papa a déjà les siens dans le code,
+[support-a-distance-famille.md](support-a-distance-famille.md), 0.1). Les
 noms doivent être **exactement** ceux que le code prendra au rattrapage : la
 vérification de couverture et les clés des règles de pays se font par le nom
 de la ressource.
