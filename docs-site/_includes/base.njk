@@ -82,7 +82,11 @@
   <script src="/site.js" defer></script>
   {%- if 'class="mermaid"' in content %}
   <script src="/mermaid.min.js"></script>
-  <script>mermaid.initialize({ startOnLoad: true, theme: (document.documentElement.dataset.mode ?? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")) === "dark" ? "dark" : "default" });</script>
+  <script>
+    mermaid.initialize({ startOnLoad: false, theme: (document.documentElement.dataset.mode ?? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")) === "dark" ? "dark" : "default" });
+    // Un schéma plus large que la colonne rétrécit jusqu'à 65 % (texte d'environ 10 px), puis défile dans son cadre.
+    mermaid.run().then(() => document.querySelectorAll("pre.mermaid svg").forEach((svg) => (svg.style.minWidth = Math.round(svg.viewBox.baseVal.width * 0.65) + "px")));
+  </script>
   {%- endif %}
 </body>
 </html>
