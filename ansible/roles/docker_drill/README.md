@@ -2,7 +2,7 @@
 
 La copie jetable de la VM docker sur Hetzner Cloud (`tofu/pangolin/drill.tf`) :
 exercice de reconstruction depuis Borg, et hébergeur provisoire le jour d'un
-sinistre. Procédure complète, feuille de temps et vérifications :
+sinistre. Procédure complète, durées de référence et vérifications :
 [`docs/runbooks/reconstruction-vm-docker.md`](../../../docs/runbooks/reconstruction-vm-docker.md).
 
 Il ne tourne que si `drill_mode` est vrai (`group_vars/drill/`, posé sur le
@@ -51,7 +51,7 @@ dans le runbook.
   par `mv`, remet les copies SQLite, rejoue les dumps PostgreSQL / MariaDB
   (conteneur de la base seul démarré, base PostgreSQL recréée vide avant le
   dump pour qu'une extension comme PostGIS ne bloque pas le `DROP`, `borgmatic restore`), relance l'appli, et
-  écrit une ligne `RESTORE-RESULT` pour la feuille de temps.
+  écrit une ligne `RESTORE-RESULT` avec la durée de l'appli.
 - `/usr/local/sbin/drill-check [appli…]` : sonde HTTP sur l'IP du conteneur
   (réseau `newt`, sans suivre de redirection) et tables attendues non vides, d'après
   `.github/restore-test/apps.json` (copié dans `/usr/local/share/drill/`).

@@ -54,7 +54,7 @@ beszel_systems_user_email: contact@sylvainmetayer.fr
 # Exige beszel_homepage_client_ip (ci-dessous) dans les « superuser IPs » du
 # hub, ajoutée le 2026-10-29 à côté de l'IP publique déjà listée : sans elle,
 # PocketBase répond 403 à la connexion. Pour couper le widget : vider cette
-# valeur (procédure : docs/architecture.md, « La supervision »).
+# valeur (procédure : docs/supervision.md).
 beszel_homepage_email: homepage@monitoring.sylvain.cloud
 # Réseau du widget, créé par dc@beszel (interne, sous-réseau fixe) et rejoint
 # par Homepage : la source de ses requêtes au hub est toujours

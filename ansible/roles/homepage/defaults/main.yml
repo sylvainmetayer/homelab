@@ -107,7 +107,7 @@ homepage_groups:
 # (beszel_homepage_network, host_vars/docker), créé par dc@beszel, où
 # Homepage a une IP fixe, beszel_homepage_client_ip. PocketBase refuse (403)
 # un superuser venu d'une adresse absente des « superuser IPs » du hub : c'est
-# celle-là qu'on y ajoute (docs/architecture.md, « La supervision »). L'URL
+# celle-là qu'on y ajoute (docs/supervision.md, « Homepage et ses widgets »). L'URL
 # vise l'IP du hub sur ce réseau, pas son nom, que le DNS de Docker pourrait
 # résoudre en son IP sur newt (l'IP source serait alors celle de newt).
 # Le rôle beszel pose beszel_homepage_account_ready à false quand il n'a pas
