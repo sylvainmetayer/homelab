@@ -17,7 +17,8 @@ monica_crm_db_password: "{{ (app_secrets_seed ~ '-monica-crm-db') | hash('sha256
 # d'une plage privée. Laravel ne voit donc jamais l'adresse de Newt : avec une
 # liste de plages il ignorait X-Forwarded-Proto, croyait la requête en http et
 # refusait tout lien signé (« Invalid signature » sur le mail de vérification,
-# 07/12/2026). Le conteneur n'est joignable que du réseau `newt`.
+# 07/12/2026). Limite acceptée : tout conteneur du réseau `newt` peut donc
+# forger ces en-têtes ; de l'extérieur, Traefik écrase ceux du client.
 monica_crm_trusted_proxies: "*"
 
 # Connexion par Pocket ID (tofu/pangolin_config/pocket_id.tf, client
