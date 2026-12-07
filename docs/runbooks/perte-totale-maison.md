@@ -43,16 +43,30 @@ dans un clone.
 
 **Reste, hors de la maison** (colonne « Survit à la maison » de la matrice) :
 
-| Quoi | Où | Pour l'ouvrir |
-|---|---|---|
-| Dépôts Borg de tous les hôtes (applis, Immich, Pangolin, flip, Jellyfin) | Storage Box Hetzner, 9 instantanés quotidiens | `backup_passphrase` + une clé SSH d'un sous-compte (voir étage 1) |
-| Pangolin et flip | VM Hetzner, intactes | clé SSH, ou console Hetzner |
-| Secrets (SOPS) | dépôt privé `homelab-secrets` sur GitHub | compte GitHub + une clé age (`perso`, `pro` ou `secours`) |
-| States Tofu | bucket OVH versionné | clés S3 et phrases de chiffrement (la commune, et celle de `pangolin_config`), **dans les SOPS** |
-| Bases KeePass | kDrive (Infomaniak) et restic horaire sur OVH (Object Lock 30 jours) | compte kDrive, ou compte OVH + mot de passe du dépôt restic |
-| Code et runbooks | GitHub (public) | rien |
-| kDrive (Infomaniak) | envois du téléphone, bases KeePass, et 1,27 To de films et séries hors du miroir du NAS (`Backups/Synology/tv`, `movies`, [kdrive-nas.md](kdrive-nas.md)) | compte Infomaniak |
-| DNS, sites Pages, Uptime Kuma | OVH/Cloudflare, PikaPods | leurs comptes |
+- **Dépôts Borg de tous les hôtes** (applis, Immich, Pangolin, flip, Jellyfin)
+  - Où : Storage Box Hetzner, 9 instantanés quotidiens.
+  - Pour l'ouvrir : `backup_passphrase` + une clé SSH d'un sous-compte (étage 1).
+- **Pangolin et flip**
+  - Où : VM Hetzner, intactes.
+  - Pour l'ouvrir : clé SSH, ou console Hetzner.
+- **Secrets (SOPS)**
+  - Où : dépôt privé `homelab-secrets` sur GitHub.
+  - Pour l'ouvrir : compte GitHub + une clé age (`perso`, `pro` ou `secours`).
+- **States Tofu**
+  - Où : bucket OVH versionné.
+  - Pour l'ouvrir : clés S3 et phrases de chiffrement (la commune, et celle de `pangolin_config`), **dans les SOPS**.
+- **Bases KeePass**
+  - Où : kDrive (Infomaniak) et restic horaire sur OVH (Object Lock 30 jours).
+  - Pour l'ouvrir : compte kDrive, ou compte OVH + mot de passe du dépôt restic.
+- **Code et runbooks**
+  - Où : GitHub (public).
+  - Pour l'ouvrir : rien.
+- **kDrive (Infomaniak)**
+  - Où : envois du téléphone, bases KeePass, et 1,27 To de films et séries hors du miroir du NAS (`Backups/Synology/tv`, `movies`, [kdrive-nas.md](kdrive-nas.md)).
+  - Pour l'ouvrir : compte Infomaniak.
+- **DNS, sites Pages, Uptime Kuma**
+  - Où : OVH/Cloudflare, PikaPods.
+  - Pour l'ouvrir : leurs comptes.
 
 **Perdu sans recours** (rien de plus ancien à restaurer) :
 
@@ -88,6 +102,26 @@ dans un clone.
 On ne passe à l'étage suivant que si son **critère** est vrai. Les durées sont
 celles de la matrice, sans le temps de se procurer du matériel.
 
+### Règles valables à chaque étage
+
+- **Pas de merge qui déploie pendant la reprise.** Un merge sur `main` qui
+  touche `ansible/roles/**` ou un playbook lance `deploy-docker-app` : tant
+  que le LXC et les sites ne sont pas revenus, il échoue, et une fois revenus il
+  déploie sur des hôtes à moitié restaurés
+  ([deploiement-ci-casse.md](deploiement-ci-casse.md)). Travailler sur des
+  branches, déployer depuis le poste (`ansible-playbook`), merger après
+  l'étage 6. Vaut aussi pour la reprise de flip et de Pangolin, et pour
+  l'exercice de la VM docker.
+- **`ansible/known_hosts` est strict** : la clé de chaque hôte neuf se lit
+  sur l'hôte (console), jamais par `ssh-keyscan`, et se committe par PR
+  ([cle-hote-ssh-changee.md](cle-hote-ssh-changee.md)). Commande et ligne à
+  remplacer : [reconstruction-pangolin.md](reconstruction-pangolin.md), étape 3
+  (pour flip, [reconstruction-flip.md](reconstruction-flip.md), étape 2 ; pour la copie
+  jetable de la VM docker, la ligne vient du state).
+- **Les applis démarrent à vide** : les arrêter avant de leur rendre leurs
+  données, et ne pas laisser passer la sauvegarde de 01:00 d'une appli encore
+  vide (arrêter son minuteur borgmatic).
+
 ### Étage 1. Secrets et accès
 
 Rien d'autre ne démarre sans cet étage, et c'est lui qui porte les dépendances
@@ -111,12 +145,10 @@ facteur sur le **téléphone**.
    `android`). Sinon la console Hetzner (Pangolin, flip) et un nouveau
    `keys/perso.pub` ([perte-cle-ou-poste.md](perte-cle-ou-poste.md), « Clé SSH
    perso perdue ou volée »). Rejouer `00-setup.yaml` hôte par hôte est à la main.
-5. L'accès à un dépôt Borg : `backup_passphrase` (SOPS) et la clé
-   du sous-compte en lecture seule `restore-test` (`tofu output -raw
-   storage_box_restore_test_ssh_private_key` dans `tofu/pangolin`, ce qui exige
-   le state, donc les clés S3 des SOPS : [reconstruction-pangolin.md](reconstruction-pangolin.md),
-   « Diagnostic »). Si le state est illisible, le compte principal de la Storage
-   Box se gère dans la console Hetzner (créer un accès : à vérifier).
+5. L'accès à un dépôt Borg : `backup_passphrase` (SOPS) et la clé du
+   sous-compte en lecture seule `restore-test`, qui exige le state, donc les
+   clés S3 des SOPS : recette complète (et repli si le state est illisible) dans
+   [sauvegarde-et-restauration.md](sauvegarde-et-restauration.md#lire-un-depot-depuis-un-autre-hote-sous-compte-restore-test).
 6. Le **compte principal de la Storage Box** accepte la clé SSH du poste
    neuf (console Hetzner, [perte-cle-ou-poste.md](perte-cle-ou-poste.md),
    « Clé SSH perso perdue ou volée », étape 5) : `backup.yaml` (étages 4 et 5) en dépend.
@@ -147,12 +179,14 @@ Où reconstruire, si la maison n'existe plus : le dépôt suppose un LAN
   Pangolin et `known_hosts`.
 - **Un hébergeur provisoire** (serveur Hetzner Cloud) : la VM docker a sa copie
   jetable, `tofu/pangolin/drill.tf` (éteinte par défaut), reconstruite depuis
-  Borg par [reconstruction-vm-docker.md](reconstruction-vm-docker.md). Jouée une
-  fois le 09/11/2026 (37 min, 15 dépôts Borg restaurés sur 17) ; la bascule en production (Newt, sauvegardes)
-  n'y est pas rédigée. Le reste de la maison (NAS, Pi, Blocky) n'a pas
+  Borg par [reconstruction-vm-docker.md](reconstruction-vm-docker.md). Jouée
+  deux fois (09 et 12/11/2026, ~40 min : feuilles de temps dans ce runbook là-bas) ;
+  la bascule en production (Newt, sauvegardes) n'y est pas rédigée. Le reste de la maison (NAS, Pi, Blocky) n'a pas
   d'équivalent.
 
-En attendant, Pangolin et flip tiennent : Flip Planning reste en ligne.
+En attendant, Pangolin et flip tiennent : Flip Planning reste en ligne. Si
+l'un d'eux est perdu aussi : [reconstruction-pangolin.md](reconstruction-pangolin.md)
+(d'abord : flip lui doit son Internet) puis [reconstruction-flip.md](reconstruction-flip.md).
 
 Pour `home_ip` : le nouveau site a une nouvelle IP publique. Mettre `home_ip`
 à jour dans les deux SOPS puis `tofu apply` dans `tofu/pangolin_config` et
@@ -184,8 +218,7 @@ par Tofu).
    CI). Il rend le site `proxmox-lxc` (accès à la maison depuis Internet et
    chemin de la CI) et le deuxième Blocky ; une fois Blocky répondant, faire annoncer
    `192.168.1.200` par le DHCP.
-3. **`ansible/known_hosts` est strict** : la clé de chaque hôte neuf se lit
-   sur l'hôte (console), jamais par `ssh-keyscan`, et se committe par PR
+3. Clé d'hôte de chaque hôte neuf : règle de « Règles valables à chaque étage »
    ([cle-hote-ssh-changee.md](cle-hote-ssh-changee.md)).
 
 **Critère de passage** : `qm list` et `pct list` montrent la VM 100 et le LXC
@@ -202,23 +235,15 @@ temps, vérification par appli). Ce qui suit vaut pour une VM sur Proxmox.
    00-setup.yaml --limit docker`, puis `docker.yml --tags setup` (Docker,
    security, borgmatic, newt).
 2. `ansible-playbook backup.yaml` : autorise la clé de root de la VM neuve chez
-   son sous-compte (même mécanique que
-   [sauvegarde-et-restauration.md](sauvegarde-et-restauration.md), « Clé non
-   autorisée »). Le playbook lit la clé de `docker`, `pi`, `pangolin`, `flip`,
-   `nas` et `pve` et refuse tout si l'une manque : Pi et NAS absents, le limiter aux
-   hôtes présents avec `-e '{"backup_storage_box_hosts": ["docker"]}'` (à vérifier
-   en `--check`), et refaire de même pour le Pi à l'étage 5.
+   son sous-compte ([sauvegarde-et-restauration.md](sauvegarde-et-restauration.md),
+   « Clé non autorisée », qui explique aussi pourquoi il refuse tout si la clé
+   d'un hôte manque). Pi et NAS absents : `-e '{"backup_storage_box_hosts":
+   ["docker"]}'` (à vérifier en `--check`), et refaire de même pour le Pi à
+   l'étage 5.
 3. `ansible-playbook docker.yml` pour le reste de la pile. Les applis démarrent
-   **à vide** : les arrêter avant de leur rendre leurs données, et ne pas laisser
-   la sauvegarde de 01:00 d'une appli encore vide passer avant sa restauration
-   (arrêter son minuteur borgmatic).
+   **à vide** (règle de « Règles valables à chaque étage »).
 
-**Pas de merge qui déploie pendant la reprise.** Un merge sur `main` qui touche
-`ansible/roles/**` ou un playbook lance `deploy-docker-app` : tant
-que le LXC et les sites ne sont pas revenus, il échoue, et une fois revenus il
-déploie sur des hôtes à moitié restaurés
-([deploiement-ci-casse.md](deploiement-ci-casse.md)). Travailler sur des
-branches, déployer depuis le poste (`ansible-playbook`), merger après l'étage 6.
+Pas de merge qui déploie pendant la reprise : voir « Règles valables à chaque étage ».
 
 **Critère de passage** : sur la VM, `systemctl --user list-units 'dc@*'
 --state=failed` est vide ; le site `docker` est en ligne dans Pangolin ;
@@ -246,12 +271,8 @@ en **arrêtant l'appli avant** de rejouer son dump. Proposition d'ordre :
    ne sont concernés : ils n'ont pas cessé de répondre.
 4. **Second passage Ansible, une fois les données restaurées** :
    `ansible-playbook docker.yml --tags backup` (idem `pi.yml --tags backup`
-   pour le Pi et `nas.yml --tags backup` pour le NAS, à la main). Ansible ne
-   repère une base SQLite (copie cohérente avant sauvegarde, exclusion du
-   fichier vivant) que si le fichier existe : au premier passage les bases
-   n'étaient pas là, et sans ce passage les bases vivantes partent à chaud
-   chaque nuit. Vérifier ensuite que l'archive suivante contient
-   `var/lib/borgmatic-sqlite`.
+   pour le Pi et `nas.yml --tags backup` pour le NAS, à la main) ; pourquoi, et
+   ce qu'il faut vérifier ensuite : [sauvegarde-et-restauration.md](sauvegarde-et-restauration.md), point 6.
 
 **Critère de passage**, par appli : l'adresse répond derrière le SSO, les
 données attendues sont là (une photo récente, un calendrier, une mesure), le
@@ -327,22 +348,50 @@ rangement d'un secret se note sur le papier, jamais dans le dépôt. Si une
 ligne est impossible sans une chose qu'on n'a pas, on l'écrit : c'est une
 boucle trouvée, et on passe à la suivante en admettant ce qu'on a.
 
-| # | Je dois… | Il me faut | Ce que l'exercice révèle |
-|---|---|---|---|
-| 1 | **Déverrouiller le téléphone** et ouvrir l'application de second facteur | le téléphone, son code | tout le reste en dépend. Où sont les codes de secours si le téléphone est perdu ? |
-| 2 | Me connecter au courrier ou au compte qui reçoit les réinitialisations | téléphone (étape 1) | un mot de passe oublié passe par le courrier, qui veut son second facteur |
-| 3 | Me connecter à GitHub | mot de passe, second facteur du téléphone | sans lui : ni clone du sous-module secrets, ni CI. Où est le mot de passe sans KeePass ? |
-| 4 | Cloner le dépôt public, puis `mise install`, `uv sync` | réseau, GitHub (public : aucun compte) | l'installation de mise et d'`uv` passe par Internet : vérifier |
-| 5 | `git submodule update --init` (dépôt privé `homelab-secrets`) | une clé SSH ou un jeton GitHub | la clé SSH est dans KeePass ; KeePass est sur kDrive ou OVH : **boucle A** |
-| 6 | Ouvrir KeePass : se connecter à kDrive (Infomaniak), télécharger la base | compte Infomaniak, second facteur (étape 1), puis le mot de passe de la base | le mot de passe de la base est-il dans la base ? |
-| 7 | Sinon, restaurer la base depuis restic (OVH) | compte OVH, **mot de passe du dépôt restic** (hors du poste et hors de la maison ?) : **boucle B** si on ne l'a que derrière une clé age | ce mot de passe est-il atteignable sans ce qu'on cherche à restaurer ? |
-| 8 | Obtenir une clé age (`secours`) | son support hors ligne ([test-cle-secours.md](test-cle-secours.md)) | où est-il ? Si dans la maison : fin de partie, sauf `perso` ou `pro` ailleurs |
-| 9 | `sops decrypt secrets/secrets.sops.yaml > /dev/null`, idem `ansible.sops.yaml` | 5 et 8 | la preuve que les secrets sont atteignables |
-| 10 | Lire le state Tofu (`mise exec -- tofu -chdir=tofu/pangolin output`, en lecture seule) | clés S3 et phrase de chiffrement **dans les SOPS** (9) | le state est la porte de l'inventaire et de la clé `restore-test` |
-| 11 | Ouvrir la console Hetzner et se connecter en SSH à Pangolin (sans rien modifier) | compte (3 ou 6), clé SSH (5) | clé SSH sur le poste perdu : boucle A |
-| 12 | Lister un dépôt Borg : `borg list --bypass-lock <dépôt>` (étape 5 de [intrusion-premiere-heure.md](intrusion-premiere-heure.md)) | `backup_passphrase` (9, ou une copie hors SOPS), clé `restore-test` (10) | la phrase de passe est-elle ailleurs que dans SOPS ? |
-| 13 | Lire cette page et les runbooks sans rien de la maison | docs.sylvain.cloud (Cloudflare Pages, public, hors Pangolin) ou GitHub | la doc reste lisible si la maison et Pangolin tombent |
-| 14 | Joindre le foyer (téléphone, messagerie) et lui dire ce qui se passe | le téléphone | personne d'autre que Sylvain n'a la procédure |
+Chaque ligne : ce que je dois faire, ce qu'il me faut, ce que l'exercice révèle.
+
+1. **Déverrouiller le téléphone** et ouvrir l'application de second facteur
+   - Il me faut : le téléphone, son code.
+   - Ce que l'exercice révèle : tout le reste en dépend. Où sont les codes de secours si le téléphone est perdu ?
+2. Me connecter au courrier ou au compte qui reçoit les réinitialisations
+   - Il me faut : téléphone (étape 1).
+   - Ce que l'exercice révèle : un mot de passe oublié passe par le courrier, qui veut son second facteur.
+3. Me connecter à GitHub
+   - Il me faut : mot de passe, second facteur du téléphone.
+   - Ce que l'exercice révèle : sans lui : ni clone du sous-module secrets, ni CI. Où est le mot de passe sans KeePass ?
+4. Cloner le dépôt public, puis `mise install`, `uv sync`
+   - Il me faut : réseau, GitHub (public : aucun compte).
+   - Ce que l'exercice révèle : l'installation de mise et d'`uv` passe par Internet : vérifier.
+5. `git submodule update --init` (dépôt privé `homelab-secrets`)
+   - Il me faut : une clé SSH ou un jeton GitHub.
+   - Ce que l'exercice révèle : la clé SSH est dans KeePass ; KeePass est sur kDrive ou OVH : **boucle A**.
+6. Ouvrir KeePass : se connecter à kDrive (Infomaniak), télécharger la base
+   - Il me faut : compte Infomaniak, second facteur (étape 1), puis le mot de passe de la base.
+   - Ce que l'exercice révèle : le mot de passe de la base est-il dans la base ?
+7. Sinon, restaurer la base depuis restic (OVH)
+   - Il me faut : compte OVH, **mot de passe du dépôt restic** (hors du poste et hors de la maison ?) : **boucle B** si on ne l'a que derrière une clé age.
+   - Ce que l'exercice révèle : ce mot de passe est-il atteignable sans ce qu'on cherche à restaurer ?
+8. Obtenir une clé age (`secours`)
+   - Il me faut : son support hors ligne ([test-cle-secours.md](test-cle-secours.md)).
+   - Ce que l'exercice révèle : où est-il ? Si dans la maison : fin de partie, sauf `perso` ou `pro` ailleurs.
+9. `sops decrypt secrets/secrets.sops.yaml > /dev/null`, idem `ansible.sops.yaml`
+   - Il me faut : 5 et 8.
+   - Ce que l'exercice révèle : la preuve que les secrets sont atteignables.
+10. Lire le state Tofu (`mise exec -- tofu -chdir=tofu/pangolin output`, en lecture seule)
+   - Il me faut : clés S3 et phrase de chiffrement **dans les SOPS** (9).
+   - Ce que l'exercice révèle : le state est la porte de l'inventaire et de la clé `restore-test`.
+11. Ouvrir la console Hetzner et se connecter en SSH à Pangolin (sans rien modifier)
+   - Il me faut : compte (3 ou 6), clé SSH (5).
+   - Ce que l'exercice révèle : clé SSH sur le poste perdu : boucle A.
+12. Lister un dépôt Borg : `borg list --bypass-lock <dépôt>` (étape 5 de [intrusion-premiere-heure.md](intrusion-premiere-heure.md))
+   - Il me faut : `backup_passphrase` (9, ou une copie hors SOPS), clé `restore-test` (10).
+   - Ce que l'exercice révèle : la phrase de passe est-elle ailleurs que dans SOPS ?
+13. Lire cette page et les runbooks sans rien de la maison
+   - Il me faut : docs.sylvain.cloud (Cloudflare Pages, public, hors Pangolin) ou GitHub.
+   - Ce que l'exercice révèle : la doc reste lisible si la maison et Pangolin tombent.
+14. Joindre le foyer (téléphone, messagerie) et lui dire ce qui se passe
+   - Il me faut : le téléphone.
+   - Ce que l'exercice révèle : personne d'autre que Sylvain n'a la procédure.
 
 **À la fin.** Pour chaque boucle trouvée, une action : un papier imprimé hors
 de la maison, un code de secours, une copie d'un secret chez une personne de

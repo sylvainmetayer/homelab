@@ -94,6 +94,14 @@ sudo /root/.local/bin/borgmatic --config /etc/borgmatic.d/rss.yaml --verbosity 1
   ansible-playbook <playbook de l'hôte>                 # repo-create et configs borgmatic
   ```
 
+  `backup.yaml` lit la clé de `docker`, `pi`, `pangolin`, `flip`, `nas` et
+  `pve` et **refuse tout si l'une manque** (hôte pas encore reconstruit) : le
+  limiter aux hôtes présents (pas `--limit`) par
+  `-e '{"backup_storage_box_hosts": ["docker"]}'` (liste à adapter ; à vérifier
+  en `--check`). Les reconstructions
+  ([perte-totale-maison.md](perte-totale-maison.md),
+  [reconstruction-flip.md](reconstruction-flip.md)) renvoient ici.
+
 - **Verrou orphelin** (aucun borgmatic en cours, `pgrep -a borg` vide) :
 
   ```bash
@@ -144,7 +152,19 @@ restore` des dumps SQL, cas SQLite) est dans
    journal_mode=WAL'`), sinon le hook de sauvegarde, qui choisit à chaque run
    d'après ce mode, passe à `.backup`, qui ne finit jamais sur une base
    écrite sans cesse (README du rôle `borgmatic`).
-6. **Dépôt lui-même effacé ou abîmé** : les snapshots de la Storage Box
+6. **Second passage Ansible, une fois les données restaurées.** Sur un hôte
+   neuf, les applis ont d'abord démarré à vide : Ansible ne repère une base
+   SQLite (copie cohérente avant sauvegarde, exclusion du fichier vivant) que
+   si le fichier existe, donc au premier passage elle n'était pas là. Rejouer
+   la partie sauvegarde après la restauration (`ansible-playbook docker.yml
+   --tags backup`, idem `pi.yml`, `nas.yml` à la main), sinon la base vivante
+   part à chaud chaque nuit ; vérifier que l'archive suivante contient
+   `var/lib/borgmatic-sqlite`. Et **ne pas passer ce `--tags backup` avant** la
+   restauration : une archive de bases vides s'ajouterait aux dépôts de
+   production et compterait dans la rétention (la sauvegarde de 01:00 d'une
+   appli encore vide : arrêter son `borgmatic.timer`). Les copies jetables
+   (`drill`) utilisent `--tags app` ([reconstruction-vm-docker.md](reconstruction-vm-docker.md), T3).
+7. **Dépôt lui-même effacé ou abîmé** : les snapshots de la Storage Box
    (9 quotidiens, `tofu/pangolin/storage_box.tf`) se lisent depuis le compte
    principal. Jouée à blanc, sauf la mise en place à la place du dépôt
    vivant (les deux `mv` du dernier pas) : voir « Historique ».
@@ -207,6 +227,30 @@ restore` des dumps SQL, cas SQLite) est dans
      (`tofu/pangolin/storage_box.tf`). Le réglage était **éteint** jusqu'au
      11/11/2026 (vu au plan, audit sv6) : épinglé depuis, un plan de
      `tofu/pangolin` signale toute désactivation.
+
+## Lire un dépôt depuis un autre hôte (sous-compte `restore-test`)
+
+Sans configuration borgmatic sur la machine (hôte neuf, poste de Sylvain, copie
+jetable), un dépôt se lit avec le sous-compte en lecture seule `restore-test`,
+vérifié lors de la répétition de [reconstruction-pangolin.md](reconstruction-pangolin.md)
+du 2026-10-28 :
+
+- clé : `tofu output -raw storage_box_restore_test_ssh_private_key` dans
+  `tofu/pangolin` (le state, donc les clés S3 des SOPS : étage 1 de
+  [perte-totale-maison.md](perte-totale-maison.md)) ; si le state est
+  illisible, le compte principal de la Storage Box se gère dans la console
+  Hetzner (créer un accès : à vérifier) ;
+- dépôt : `ssh://<user>@<server>:23/./pangolin/pangolin` pour celui de Pangolin
+  (les autres suivent la forme `<hôte>/<app>`) ; `<user>` et `<server>` :
+  outputs `storage_box_restore_test_username` et `_server` ;
+- clé d'hôte : `backup_storage_box_host_key` pour `[<server>]:23` ;
+- phrase de passe : `backup_passphrase` (SOPS) ;
+- `borg --bypass-lock` (lecture seule : ni verrou ni écriture), par exemple
+  `borg list --bypass-lock <dépôt>` ([intrusion-premiere-heure.md](intrusion-premiere-heure.md),
+  étape 5).
+
+Cette route lit seulement : elle ne remplace pas `backup.yaml` pour qu'un hôte
+neuf écrive à nouveau dans son dépôt.
 
 ## Restauration d'essai (sans toucher à l'appli)
 

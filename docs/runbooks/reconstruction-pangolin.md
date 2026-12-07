@@ -49,14 +49,17 @@ Avant de reconstruire, s'assurer qu'une réparation ne suffit pas
 mode rescue, puis la restauration d'une sauvegarde Hetzner (plus haut).
 Une reconstruction change l'IP publique et la clé d'hôte SSH.
 
-Le dépôt Borg de Pangolin se lit depuis n'importe quel hôte avec le
-sous-compte en lecture seule `restore-test` (clé : `tofu output -raw
-storage_box_restore_test_ssh_private_key` dans `tofu/pangolin`, dépôt
-`ssh://<user>@<server>:23/./pangolin/pangolin`, `<user>` et `<server>` :
-outputs `storage_box_restore_test_username` et `_server`, clé d'hôte
-`backup_storage_box_host_key` pour `[<server>]:23`, phrase de passe
-`backup_passphrase`, `borg --bypass-lock`) :
-vérifié lors de la répétition du 2026-10-28 (voir « Répéter la reconstruction » plus bas).
+Le dépôt Borg de Pangolin (`ssh://<user>@<server>:23/./pangolin/pangolin`) se
+lit depuis n'importe quel hôte avec le sous-compte en lecture seule
+`restore-test` : clé, `<user>`, `<server>`, clé d'hôte, phrase de passe et
+`--bypass-lock` sont dans
+[sauvegarde-et-restauration.md](sauvegarde-et-restauration.md#lire-un-depot-depuis-un-autre-hote-sous-compte-restore-test)
+(vérifié lors de la répétition du 2026-10-28, voir « Répéter la reconstruction »
+plus bas).
+
+Préalables communs (poste, clé age, SOPS, sous-module, `mise run init-pangolin`) :
+étage 1 de [perte-totale-maison.md](perte-totale-maison.md) ; pour une panne de
+la seule VM Pangolin, un poste normal les a déjà.
 
 ## Réparation
 
@@ -233,8 +236,9 @@ appris :
   sans toucher à `ansible/known_hosts`. Chaque commande ad hoc sur la VM
   (`systemctl …`) passe par ce même inventaire ou par `ssh` vers son IP.
 - **Pour répéter sans toucher à la production** : jamais `backup.yaml` (il
-  remplacerait la clé du vrai sous-compte de Pangolin), restaurer par
-  `restore-test` ; `--skip-tags backup,beszel_agent,monitoring` (un second
+  remplacerait la clé du vrai sous-compte de Pangolin ; même règle pour la
+  copie de la VM docker, [reconstruction-vm-docker.md](reconstruction-vm-docker.md)),
+  restaurer par `restore-test` ; `--skip-tags backup,beszel_agent,monitoring` (un second
   agent Beszel avec le même jeton ferait clignoter le vrai) ;
   `systemctl disable --now borgmatic.timer` après `--tags setup` (sans la
   config d'app, sautée par `--skip-tags backup`, il échoue sans rien

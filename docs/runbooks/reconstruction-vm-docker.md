@@ -301,13 +301,20 @@ lignes `RESTORE-RESULT`) :
 | T2 base (`--tags setup`) | 21:52 | 21:57 | 5 | dont deux échecs : rôles Galaxy absents ; masque de `borgmatic.timer` (corrigé) |
 | T3 applis à vide (dont tirage des images) | 21:57 | 22:06 | 9 | 8 min le premier passage, 1 min le second (`--tags app`) |
 | T4 Nextcloud (extraction / base) | 22:06 | 22:08 | 1,6 | 98 s : extraction 47, MariaDB 45 |
-| T4 Dawarich | 22:10 | 22:11 | 1,5 | 92 s (base 60, 2,4 M points) ; échec au premier essai : PostGIS (corrigé) |
+| T4 Dawarich | 22:10 | 22:11 | 1,5 | détail ci-dessous |
 | T4 Papra | 22:09 | 22:09 | 0,2 | 11 s |
-| T4 les autres | 22:11 | 22:20 | 9 | betisier 36, grocy 14, homebox 5, jellystat 33, karakeep 84, monica_v4 37, ntfy 4, speedtest_tracker 16, trek 35, wiki 44, wishlist 5, yamtrack 8 ; grocy relancée (base créée à la première requête) ; openwebui et rss : voir Constats |
+| T4 les autres | 22:11 | 22:20 | 9 | détail ci-dessous |
 | T5 reconvergence | 22:20 | 22:22 | 2 | |
-| T6 contrôles (`drill-check`) | 22:22 | 22:27 | 5 | 4 échecs : Nextcloud (sonde, corrigée), Open WebUI ×2, rss ; contrôle à l'œil par tunnel non fait |
+| T6 contrôles (`drill-check`) | 22:22 | 22:27 | 5 | détail ci-dessous |
 | **Total T0 à T6** | 21:50 | 22:27 | **37** | dont ~10 min de corrections ; les restaurations seules : ~13 min |
 | T7 destruction vérifiée | 22:25 | 22:27 | 2 | 3 destructions, API : 0 serveur, volume, pare-feu, image `role=drill` |
+
+Remarques longues :
+
+- T4 Dawarich : 92 s (base 60, 2,4 M points) ; échec au premier essai : PostGIS (corrigé)
+- T4 les autres : betisier 36, grocy 14, homebox 5, jellystat 33, karakeep 84, monica_v4 37, ntfy 4, speedtest_tracker 16, trek 35, wiki 44, wishlist 5, yamtrack 8 ; grocy relancée (base créée à la première requête) ; openwebui et rss : voir Constats
+- T6 contrôles (`drill-check`) : 4 échecs : Nextcloud (sonde, corrigée), Open WebUI ×2, rss ; contrôle à l'œil par tunnel non fait
+
 
 Exercice du 12/11/2026 (cpx42, fsn1 ; mené par Claude, sans correction du rôle
 en cours de route) :
@@ -321,11 +328,18 @@ en cours de route) :
 | T4 Nextcloud | 18:32 | 18:34 | 1,3 | 78 s : extraction 27, MariaDB 44 |
 | T4 Dawarich | 18:34 | 18:35 | 1,4 | 81 s (base 69) |
 | T4 Papra | 18:35 | 18:35 | 0,2 | 9 s |
-| T4 les autres | 18:35 | 18:41 | 6 | betisier 36, homebox 5, jellystat 33, karakeep 68, monica_v4 35, ntfy 5, openwebui 6, rss 9, speedtest_tracker 8, trek 17, wiki 38, wishlist 5, yamtrack 8 ; grocy refusée (voir Constats) |
+| T4 les autres | 18:35 | 18:41 | 6 | détail ci-dessous |
 | T5 reconvergence | 18:42 | 18:46 | 3 | |
-| T6 contrôles (`drill-check`) | 18:46 | 18:53 | 7 | 2 échecs, Grocy seul ; après un appel HTTP, `--tags grocy` et sa restauration (8 s) : tout passe ; contrôle à l'œil par tunnel non fait |
-| **Total T0 à T6** | 18:14 | 18:53 | **39** | dont ~5 min pour Grocy ; les restaurations seules : 7,5 min pour 17 applis |
+| T6 contrôles (`drill-check`) | 18:46 | 18:53 | 7 | détail ci-dessous |
+| **Total T0 à T6** | 18:14 | 18:53 | **39** | détail ci-dessous |
 | T7 destruction vérifiée | 18:53 | 18:57 | 4 | 3 destructions, plus aucune ressource `drill` dans le state ; clé borg détruite (`shred`) |
+
+Remarques longues :
+
+- T4 les autres : betisier 36, homebox 5, jellystat 33, karakeep 68, monica_v4 35, ntfy 5, openwebui 6, rss 9, speedtest_tracker 8, trek 17, wiki 38, wishlist 5, yamtrack 8 ; grocy refusée (voir Constats)
+- T6 contrôles (`drill-check`) : 2 échecs, Grocy seul ; après un appel HTTP, `--tags grocy` et sa restauration (8 s) : tout passe ; contrôle à l'œil par tunnel non fait
+- Total T0 à T6 : dont ~5 min pour Grocy ; les restaurations seules : 7,5 min pour 17 applis
+
 
 #### Constats de l'exercice (12/11/2026)
 

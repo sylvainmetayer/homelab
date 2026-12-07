@@ -22,7 +22,7 @@ flowchart TD
 sauvegardes Hetzner de flip (quelques euros par mois). **Borg est la seule copie**
 de Flip Planning (production) : un dépôt Borg abîmé ou une clé
 `backup_passphrase` perdue, et il n'y a plus rien
-([sauvegarde-et-restauration.md](sauvegarde-et-restauration.md), point 6, pour les
+([sauvegarde-et-restauration.md](sauvegarde-et-restauration.md), point 7, pour les
 instantanés de la Storage Box).
 
 ## Symptôme
@@ -40,9 +40,11 @@ Hetzner est le seul accès hors réseau.
   SSH (rebond) et son Newt. Pangolin perdu aussi : d'abord
   [reconstruction-pangolin.md](reconstruction-pangolin.md).
 - Les dépôts Borg se lisent depuis n'importe quel hôte avec le sous-compte en
-  lecture seule `restore-test` (même méthode que pour Pangolin) : vérifier que
-  `flip_planning` et `openpost` ont une archive récente avant de détruire
-  quoi que ce soit.
+  lecture seule `restore-test`
+  ([méthode](sauvegarde-et-restauration.md#lire-un-depot-depuis-un-autre-hote-sous-compte-restore-test)) :
+  vérifier que `flip_planning` et `openpost` ont une archive récente avant de
+  détruire quoi que ce soit. Préalables communs (poste, clé age, SOPS,
+  sous-module) : étage 1 de [perte-totale-maison.md](perte-totale-maison.md).
 - Ce qui n'est **pas** dans Borg : Promptoramix (journal de coups, hors
   sauvegarde, `docs/matrice-des-donnees.md`). La démo publique de Flip Planning
   n'est plus sur flip : elle est sur le VPS netcup `demo-planning`, sans
@@ -90,9 +92,9 @@ Hetzner est le seul accès hors réseau.
    `--tags setup` ne pose aucune appli : le Newt reprend les identifiants du
    site `flip` lus dans le state de `pangolin_config` (`flip_newt_id` et
    `flip_newt_secret`, inchangés puisque le site Pangolin existe toujours) et
-   se reconnecte seul. `backup.yaml` lit la clé de `docker`, `pi`, `pangolin`,
-   `flip`, `nas` et `pve` et refuse tout si l'une manque : limiter aux hôtes
-   présents (pas `--limit` : `-e '{"backup_storage_box_hosts": ["flip"]}'`, comme à l'étage 4 de [perte-totale-maison.md](perte-totale-maison.md)).
+   se reconnecte seul. `backup.yaml` refuse tout si la clé d'un hôte manque :
+   ici `-e '{"backup_storage_box_hosts": ["flip"]}'` (pas `--limit`), explication
+   dans [sauvegarde-et-restauration.md](sauvegarde-et-restauration.md), « Clé non autorisée ».
 
 4. **Les applis, à vide, sans leur sauvegarde.**
 
@@ -112,8 +114,8 @@ Hetzner est le seul accès hors réseau.
    [../backup-restore.md](../backup-restore.md), à adapter : le dépôt n'a pas
    de configuration borgmatic sur la machine neuve (étape 4), donc l'`extract`
    et le `restore` se font avec le sous-compte `restore-test` en lecture seule
-   (méthode de [reconstruction-pangolin.md](reconstruction-pangolin.md),
-   « Diagnostic ») ou après un `--tags flip_planning,backup` volontaire une fois
+   ([méthode](sauvegarde-et-restauration.md#lire-un-depot-depuis-un-autre-hote-sous-compte-restore-test))
+   ou après un `--tags flip_planning,backup` volontaire une fois
    la restauration faite. Pour chaque instance :
 
    - arrêter l'appli (`systemctl --user stop dc@flip_planning`), démarrer
@@ -142,14 +144,13 @@ Hetzner est le seul accès hors réseau.
 
    Ce passage pose les configs borgmatic des applis, le `repo-create`
    (idempotent : les dépôts existent) et l'URL push des moniteurs « Backup … ».
-   Il repère aussi les bases SQLite (aucune aujourd'hui sur flip, mais c'est ce
-   second passage qui les repérerait).
+   Il repère aussi les bases SQLite (aucune aujourd'hui sur flip ; pourquoi ce
+   second passage : [sauvegarde-et-restauration.md](sauvegarde-et-restauration.md), point 6).
 
 7. **CI** : committer par PR la ligne de `ansible/known_hosts` (étape 2) avant le
-   prochain déploiement. **Pas de merge qui déploie pendant la reprise** : un
-   merge sur `main` qui touche `ansible/roles/**` ou `flip.yml` lancerait
-   `deploy-docker-app` sur un flip à moitié restauré
-   ([deploiement-ci-casse.md](deploiement-ci-casse.md)).
+   prochain déploiement. **Pas de merge qui déploie pendant la reprise** : ici
+   `flip.yml` (règle et raison :
+   [perte-totale-maison.md](perte-totale-maison.md#regles-valables-a-chaque-etage)).
 
 ## Vérification
 
