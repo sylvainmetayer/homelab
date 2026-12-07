@@ -21,18 +21,29 @@ Hors VM : Immich (Pi, PG 14 + VectorChord + pgvecto.rs), MediaManager (NAS, PG 1
 
 Garder une instance par appli : pas de PostgreSQL partagé. **Statu quo**, à rouvrir si deux autres applis PG 18 sans extension arrivent.
 
-Gain de mutualisation, **estimé** (PSS d'une instance au repos, pas mesuré sur une instance fusionnée) : une instance en moins économise ses ~10 processus et ses `shmem` (23 à 54 Mio), soit 30 à 75 Mio. Partielle (Jellystat + HealthLog, seules du même majeur 18 et sans extension) : 30 à 75 Mio, 0,3 à 0,6 % de la RAM, et 1,5 Gio de limites déclarées ramenés à 1 Gio. Complète (+ Dawarich) : au plus ~160 Mio (1,4 %), car ses 892 Mio de page cache et ses 5 Go restent ; il faudrait d'abord passer Dawarich de PG 17 à 18 avec une image PostGIS 18 (`pg_upgrade`, 5 Go).
+Gain de mutualisation, **estimé** (PSS d'une instance au repos, pas mesuré sur une instance fusionnée) : une instance en moins économise ses ~10 processus et ses `shmem` (23 à 54 Mio), soit 30 à 75 Mio.
+
+| Variante | Gain | Condition |
+|---|---|---|
+| Partielle : Jellystat + HealthLog (seules du même majeur 18, sans extension) | 30 à 75 Mio, soit 0,3 à 0,6 % de la RAM ; 1,5 Gio de limites déclarées ramenés à 1 Gio | aucune |
+| Complète : + Dawarich | au plus ~160 Mio (1,4 %) : ses 892 Mio de page cache et ses 5 Go restent | passer d'abord Dawarich de PG 17 à 18 avec une image PostGIS 18 (`pg_upgrade`, 5 Go) |
 
 ## Alternatives écartées
 
-- **Partielle** : Jellystat et HealthLog dans une instance. Coûts : le `pg_stat_statements` et le `shm_size` voulus par HealthLog vaudraient pour les deux ; une saturation de l'un gêne l'autre ; le prochain majeur PostgreSQL leur serait imposé le même jour ; chaque appli est un projet compose avec son `dc@<appli>`, la base commune serait un projet à part à démarrer avant elles, et son redémarrage coupe tout le monde ; `drill-restore-app` recrée et rejoue la base d'une appli dans sa propre instance, sur une instance commune il faudrait vérifier qu'il n'écrase pas celle d'une voisine ; un rôle PostgreSQL par base à créer et sauvegarder. Rejetée : 30 à 75 Mio ne paient pas cela. Renovate : les images restent épinglées par appli, une instance commune ferait de chaque majeur une migration de tout le monde (règle « stateful images » de `renovate.json`, déjà manuelle).
+- **Partielle** (Jellystat et HealthLog dans une instance). Rejetée : 30 à 75 Mio ne paient pas ces coûts.
+  - Le `pg_stat_statements` et le `shm_size` voulus par HealthLog vaudraient pour les deux.
+  - Une saturation de l'un gêne l'autre ; le prochain majeur PostgreSQL leur serait imposé le même jour.
+  - Chaque appli est un projet compose avec son `dc@<appli>` : la base commune serait un projet à part, à démarrer avant elles, et son redémarrage coupe tout le monde.
+  - `drill-restore-app` recrée et rejoue la base d'une appli dans sa propre instance ; sur une instance commune, il faudrait vérifier qu'il n'écrase pas celle d'une voisine.
+  - Un rôle PostgreSQL par base à créer et sauvegarder.
+  - Renovate : les images restent épinglées par appli ; une instance commune ferait de chaque majeur une migration de tout le monde (règle « stateful images » de `renovate.json`, déjà manuelle).
 - **Complète** : même raisonnement, plus la montée de Dawarich, dont la lecture nocturne (2,9 à 6 Go, resource-limits.md) saturerait le disque lent des voisines. Rejetée.
 
 ## Conséquences
 
 - Bon : isolation, restauration par appli et exercice (`drill-restore-app`) inchangés, droits par rôle PostgreSQL inutiles, aucune migration.
 - Mauvais : ~30 à 75 Mio de RAM par PostgreSQL de plus, à chaque appli PG 18 nouvelle.
-- Levier plus gros, hors du sujet : **MariaDB**. Trois instances en 11.8.9 occupent 96 à 146 Mio chacune (`anon+swap`, `innodb_buffer_pool_size` à 256 Mio) ; les fusionner libérerait ~200 Mio (estimé). Nextcloud reste seul (12.3 LTS). Étude séparée si la RAM manque.
+- Levier plus gros, hors sujet : **MariaDB**. Trois instances en 11.8.9 occupent 96 à 146 Mio chacune (`anon+swap`, `innodb_buffer_pool_size` à 256 Mio) ; les fusionner libérerait ~200 Mio (estimé). Nextcloud reste seul (12.3 LTS). Étude séparée si la RAM manque.
 - Dawarich est à son plafond de 3 Gio (`memory.peak`, page cache compris) : remesure en cours ailleurs, pas traitée ici.
 
 ## Liens

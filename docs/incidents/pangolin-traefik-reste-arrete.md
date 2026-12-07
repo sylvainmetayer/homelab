@@ -53,11 +53,7 @@ Docker ne marque un conteneur « arrêté à la main » que hors arrêt du démo
 - À confirmer : le journal de docker.service du 12/11 (cause exacte), la version
   de `docker-ce` avant et après.
 
-Vérifié le 2026-12-07 : le `ExecStartPost` (`docker start pangolin gerbil
-traefik crowdsec`) est dans `docker-pangolin.conf.j2`, et
-[mises-a-jour-hotes.md](../runbooks/mises-a-jour-hotes.md) demande de regarder
-Traefik après Docker sur Pangolin. Le journal du 12/11 et la version de
-`docker-ce` restent absents du dépôt.
+Vérifié le 2026-12-07 : le `ExecStartPost` (`docker start pangolin gerbil traefik crowdsec`) est dans `docker-pangolin.conf.j2`, et [mises-a-jour-hotes.md](../runbooks/mises-a-jour-hotes.md) demande de regarder Traefik après Docker sur Pangolin. Le journal du 12/11 et la version de `docker-ce` restent absents du dépôt.
 
 Sources : `ansible/roles/pangolin/templates/pangolin.service.j2`, `compose.yaml`,
 `docker-pangolin.conf.j2` ; moby `daemon/daemon.go`, `daemon/kill.go`,

@@ -36,9 +36,7 @@ répartiteur de charge. Pourquoi seules certaines cibles ont été touchées :
 - Page de maintenance automatique de Pangolin quand toutes les cibles d'une
   ressource sont hors service (`maintenance.tf`), à la place du message brut.
 
-Vérifié le 2026-12-07 : `terraform_data.target_probe_config` (`rules.tf`),
-`notifications.tf` et `maintenance.tf` existent ; les `hc_*` sont dans
-`websites.tf`.
+Vérifié le 2026-12-07 : `terraform_data.target_probe_config` (`rules.tf`), `notifications.tf` et `maintenance.tf` existent ; les `hc_*` sont dans `websites.tf`.
 
 Sources : `AGENTS.md` ; `tofu/pangolin_config/websites.tf`,
 `notifications.tf`, `resource_defaults.tf`, `rules.tf`, `maintenance.tf`.
