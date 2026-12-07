@@ -52,7 +52,7 @@ source:traefik request_host:"demo-planning.sylvain.dev" method:POST path:~"^/api
 | sort by (_time)
 ```
 
-`POST /api/solve/async`, `/async/reference-data` et `/incremental/async` (sources de l'application) : trois façons de demander un calcul, donc une ligne par demande, acceptée ou refusée selon son statut. Une réponse vide veut dire qu'aucun calcul n'a été demandé.
+`POST /api/solve/async`, `/async/reference-data` et `/incremental/async` (sources de l'application) : trois façons de demander un calcul, donc une ligne par demande, acceptée ou refusée selon son statut. Une réponse vide veut dire qu'aucun calcul n'a été demandé. Chemins lus dans les sources de l'application, jamais vus sur du trafic réel : si la requête reste vide alors qu'un calcul a tourné, vérifier les chemins.
 
 ### Écrans et appels les plus utilisés
 
@@ -109,10 +109,3 @@ source:traefik request_host:"demo-planning.sylvain.dev" client_ip:"203.0.113.7" 
 1. La page sert-elle le jeton ? `curl -s https://demo-planning.sylvain.dev/api/config` doit contenir `cloudflareWebAnalyticsToken` non vide, et l'en-tête `Content-Security-Policy` de `/` autoriser `static.cloudflareinsights.com`.
 2. Le jeton est-il celui du site ? `mise exec -- tofu -chdir=tofu/planning output -raw demo_web_analytics_token` doit être la valeur de `flip_planning_cloudflare_web_analytics_token` dans l'entrée `flip_planning` de `ansible/demo-planning.yml` (un `host_vars` serait masqué par cette entrée). Un site recréé change de jeton, et rien ne le signale.
 3. Après correction : `ansible-playbook demo-planning.yml --tags demo_planning`.
-
-## Historique
-
-- 2026-11-30 : page écrite. Les requêtes ont été exécutées ce jour-là dans VictoriaLogs, sur le trafic du premier jour (les essais de mise en service).
-  - Ont rendu des données : trafic, connexions, écrans, espace animateur, saturation, temps de réponse.
-  - N'ont rien rendu, leur syntaxe seule est donc vérifiée : les calculs (aucun n'avait encore traversé Pangolin ; chemin lu dans les sources de l'application) et le parcours d'un visiteur (adresse d'exemple).
-  - Un seul navigateur a reçu 17 réponses 429 en une seconde sur les fichiers `chunk-*.js` de sa page, hôte occupé par un déploiement.

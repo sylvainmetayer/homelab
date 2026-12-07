@@ -83,7 +83,6 @@ Le dépôt fusionne en rebase seulement : pas de commit de merge. Une PR de plus
      git log --format='%h %s' -n "$n" "$tete"
    ```
 2. Lire le résultat : `diff` muet et la liste affichée, les bornes sont bonnes. Il ne compare que les sujets. Un écart interdit de lancer le revert, il se lit dans `git log "$tete"`.
-   - Les 672 PR fusionnées de la #432 à la #1150 passent (263 de plusieurs commits).
    - Ce qui le fait échouer : un commit vidé par le rebase, donc absent de `main` (#426, #427, #431, « Initial plan » : recompter à la main) ; une PR fusionnée par un commit de merge (jusqu'à la #416 : `git revert -m 1 "$tete"`) ; après le passage au squash ([commits-signes.md](commits-signes.md)), une PR dont `$tete` est alors le seul commit à annuler (`git revert --no-edit "$tete"`).
 3. Faire le revert, dans le même shell (il reprend `$tete` et `$n`) et un worktree partant d'`origin/main` :
    ```bash

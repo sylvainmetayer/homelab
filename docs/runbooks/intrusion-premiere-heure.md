@@ -111,7 +111,7 @@ borg info --bypass-lock <dépôt>     # une chute de taille = un effacement
 
 **La limite de temps est de 9 jours** : la Storage Box garde 9 snapshots quotidiens (03:00 UTC, après borgmatic), qu'aucun sous-compte ne peut effacer. Plus ancien, un effacement ne se prouve ni ne se défait.
 
-- Restauration d'un snapshot depuis le compte principal (`ls -a` doit y montrer `.zfs`, épinglé par `zfs_enabled` dans `tofu/pangolin/storage_box.tf`) : procédure en 6 de [sauvegarde-et-restauration.md](sauvegarde-et-restauration.md), jouée à blanc le 11/11/2026 jusqu'à la preuve de la copie (la remise en place n'a pas été jouée).
+- Restauration d'un snapshot depuis le compte principal (`ls -a` doit y montrer `.zfs`, épinglé par `zfs_enabled` dans `tofu/pangolin/storage_box.tf`) : procédure en 6 de [sauvegarde-et-restauration.md](sauvegarde-et-restauration.md), jouée à blanc jusqu'à la preuve de la copie (la remise en place n'a pas été jouée).
 - **Ne pas « revenir » à un snapshot sur toute la Storage Box** (le « Rollback » de la console) : cela écraserait les sauvegardes plus récentes de tous les hôtes.
 - Lire `.zfs/snapshot/<snapshot>/backup/<hôte>/<app>` en lecture seule et n'en recopier que le dépôt effacé.
 
@@ -147,7 +147,3 @@ Flip Planning garde les données des personnes planifiées. Prévenir **dès que
 
 - Le risque de la clé de CI est accepté (ADR 0028) : cette page limite les dégâts, elle ne l'empêche pas.
 - Les journaux de tous les hôtes n'ont qu'une copie, sur la VM docker, sans sauvegarde : si elle tombe en premier, les preuves tombent avec. Chantier non fait, à décider.
-
-## Historique
-
-- 2026-11-11 : restauration d'un snapshot de la Storage Box jouée à blanc jusqu'à la preuve de la copie ([sauvegarde-et-restauration.md](sauvegarde-et-restauration.md), 6).

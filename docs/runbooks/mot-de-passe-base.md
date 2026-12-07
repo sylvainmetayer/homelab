@@ -25,7 +25,7 @@ flowchart LR
 
 ## D'où vient chaque mot de passe
 
-Aucun autre rôle ne lance de Postgres ni de MariaDB. La démo Keycloak n'est pas sauvegardée (`flip_planning_backup_enabled: false` dans `flip.yml`) : pas de dump à vérifier pour elle.
+Aucun autre rôle ne lance de Postgres ni de MariaDB.
 
 | Appli (rôle) | Hôte, playbook, tag | Conteneur de la base | Utilisateur (appli et dump), base | Source du mot de passe |
 |---|---|---|---|---|
@@ -41,7 +41,7 @@ Aucun autre rôle ne lance de Postgres ni de MariaDB. La démo Keycloak n'est pa
 | Nextcloud (`nextcloud`) | docker, `docker.yml`, `nextcloud` | `nextcloud_db` (`mariadb:12.3.3`, image officielle) | `nextcloud` ; root a le même mot de passe | SOPS `nextcloud_db_password` |
 | BookStack (`wiki`) | docker, `docker.yml`, `wiki` | `bookstack_db` (linuxserver 11.8.10) | `bookstack` ; root a le même mot de passe | SOPS `wiki_db_password` (le défaut du rôle, `wiki`, n'est jamais utilisé) |
 
-Autres lecteurs du mot de passe, à changer aussi :
+Autres lecteurs du mot de passe, à changer aussi (les fichiers des applis elles-mêmes, `config.php` de Nextcloud, `.env` de BookStack et Monica, `config.inc.php` de Betisier, n'ont jamais été essayés en conteneur : leurs noms de variables sont lus dans leurs sources ou leurs images) :
 
 - Immich : `.env` (`DB_PASSWORD`, templaté) ; le worker distant du poste, `compose/immich/.env` (à la main, hors dépôt) : Postgres n'est publié en 5432 sur le LAN que le temps du worker (`immich_remote_worker`, rôle `immich`).
 - Dawarich : `.env` (`DATABASE_PASSWORD`, templaté).
@@ -99,7 +99,7 @@ ssh_hote() {  # ssh_hote <docker|pi|flip> '<commande distante>'
 
 ### 1. Postgres : `ALTER ROLE` dans le conteneur
 
-Immich, Dawarich, HealthLog, Jellystat, Flip Planning (chaque instance, et la base Keycloak de la démo Keycloak). Exemple Immich :
+Immich, Dawarich, HealthLog, Jellystat, Flip Planning (et sa base Keycloak). Exemple Immich :
 
 ```bash
 hote=pi ctr=immich_postgres user=postgres db=immich
@@ -204,15 +204,5 @@ Si l'appli ne repart pas et que la cause n'est pas évidente, remettre l'ancien 
 
 ## Prévention
 
-- Une base neuve d'appli Postgres garde le mot de passe hors de SOPS, tiré une fois et rangé à côté du cluster, comme le faisait le pilote `nginx_demo` (retiré le 2026-10-29 ; extraits dans [le README de `nas_storage`](../../ansible/roles/nas_storage/README.md)) : SOPS ne peut alors plus diverger de la base.
+- Une base neuve d'appli Postgres garde le mot de passe hors de SOPS, tiré une fois et rangé à côté du cluster, comme le faisait l'ancien pilote `nginx_demo` (extraits dans [le README de `nas_storage`](../../ansible/roles/nas_storage/README.md)) : SOPS ne peut alors plus diverger de la base.
 - Rien n'automatise la rotation (une tâche Ansible faisant l'`ALTER`) : pas justifié tant qu'aucune rotation n'est planifiée.
-
-## Historique : comment la procédure a été testée
-
-Le 2026-10-28, sur des conteneurs **jetables** du poste (podman), jamais sur les bases des hôtes, avec les images épinglées par les rôles (majeures comprises) : `postgres:18.6-alpine` et `postgres:14-alpine` (Immich est en 14), `mariadb:12.3.3` (officielle) et `lscr.io/linuxserver/mariadb:11.8.9`.
-
-- Pour chaque image : base et utilisateur créés comme le font les composes, rotation avec les commandes ci-dessus (`ssh_hote` remplacé par un shell local).
-- Ancien mot de passe refusé et nouveau accepté depuis un autre conteneur du même réseau (le chemin de l'appli).
-- Dump à la façon de borgmatic (`docker exec`, `--host` = IP du conteneur) en échec avec l'ancien et réussi avec le nouveau, puis conteneurs et réseau supprimés.
-- Testés aussi : le refus d'une valeur non JSON par `sops set --value-stdin` (sops 3.13.3, sur un fichier SOPS jetable), le `sed` de Nginx demo (retiré depuis), la fonction `ssh_hote` (arguments reçus par un faux `ssh`, `ProxyCommand` de flip compris).
-- Non testés en conteneur : les fichiers des applis elles-mêmes (`config.php` de Nextcloud, `.env` de BookStack et Monica, `config.inc.php` de Betisier), lus dans leurs sources ou leurs images.

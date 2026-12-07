@@ -8,7 +8,7 @@ L'hôte (`pve`, 192.168.1.26, nœud `proxmox`) porte la VM docker (id 100) et le
 - Plus d'accès à la maison par le client Pangolin (le Newt du site `proxmox-lxc` est dans le LXC), la CI ne déploie plus ni docker ni pi.
 - **Beszel, VictoriaLogs et Homepage sont sur la VM docker** : plus de mesures ni de journaux. Les alertes continuent sur Telegram et ntfy (Uptime Kuma est chez PikaPods, ntfy sur la VM Pangolin, [ADR 0037](../adr/0037-ntfy-sur-la-vm-pangolin.md)).
 - Ne tombent pas : Immich (Newt du Pi), Flip Planning, Pangolin, les sites Cloudflare Pages.
-- Le DNS dépend de ce que le DHCP de la Bbox annonce (bascule vers Blocky non constatée au 05/11, [ADR 0012](../adr/0012-filtrage-dns-blocky.md), voir « À vérifier sur place »). Trois cas :
+- Le DNS dépend de ce que le DHCP de la Bbox annonce (bascule vers Blocky non constatée, [ADR 0012](../adr/0012-filtrage-dns-blocky.md), voir « À vérifier sur place »). Trois cas :
   - `192.168.1.200` puis `192.168.1.96` : il tient, les clients basculent sur le Blocky du Pi ([dns-blocky.md](dns-blocky.md)) ;
   - la Bbox elle-même : il tient, sans filtrage ([bbox-remplacee.md](bbox-remplacee.md), étape 3) ;
   - `192.168.1.200` seul : il tombe avec le LXC.
@@ -43,7 +43,7 @@ flowchart TD
 
 ### A bis. Remettre la configuration de l'hôte (Borg)
 
-**Jamais essayé** : la sauvegarde existe depuis le 10/11/2026, la restauration n'a pas été jouée.
+**Jamais essayé** : la sauvegarde existe, sa restauration n'a pas été jouée.
 
 `/etc/pve` est la vue FUSE de la base `/var/lib/pve-cluster/config.db` : c'est elle qu'on remet, en entier, sur l'hôte neuf, avant de restaurer les invités. Dépôt `backup/pve/pve_config` (rôle `pve_config_backup`, [README](../../ansible/roles/pve_config_backup/README.md)), une archive par nuit à 01:00.
 
@@ -149,18 +149,7 @@ Pas d'archive : tout est hors site, rien n'est perdu, mais rien n'est rapide. M�
 
 Sur l'hôte actuel, tant qu'il marche : ce que la réparation suppose et que le dépôt ne dit pas.
 
-- **Shell de l'hôte** : `pvesm status` liste `local` avec le contenu `snippets` (ce que l'apply ciblé de B.4 suppose sans A bis) : vrai au relevé du 11/11, à relire sur une machine neuve.
-- **BIOS du mini PC** : « Restore on AC Power Loss », à mettre sur « Power On ». Mal réglé au 17/11/2026 : l'hôte est resté éteint après une coupure ([coupure-de-courant.md](coupure-de-courant.md), « À faire sur place ») ; à reporter sur une machine neuve.
+- **Shell de l'hôte** : `pvesm status` liste `local` avec le contenu `snippets` (ce que l'apply ciblé de B.4 suppose sans A bis) ; c'est le cas sur l'hôte actuel (`local` : `snippets,vztmpl,backup,iso`), à relire sur une machine neuve.
+- **BIOS du mini PC** : « Restore on AC Power Loss », à mettre sur « Power On ». Mal réglé : l'hôte est resté éteint après une vraie coupure ([coupure-de-courant.md](coupure-de-courant.md), « À faire sur place ») ; à reporter sur une machine neuve.
 - **Interface de la Bbox** : les DNS annoncés par le DHCP, attendus `192.168.1.200` puis `192.168.1.96` ; lequel des trois cas du Symptôme s'applique ([bbox-remplacee.md](bbox-remplacee.md)).
-- **Uptime Kuma** : « Backup Proxmox config » vert chaque matin depuis le 10/11 ; depuis le poste, `borg list --bypass-lock --last 3` de A bis (étape 1) liste des archives récentes.
-
-## Historique
-
-- 2026-11-10 : la sauvegarde de la configuration de l'hôte (`pve_config_backup`) existe ; sa restauration n'a pas été jouée.
-- 2026-11-11 : relevé en lecture seule, en SSH sur l'hôte.
-  - `pvesm status` : `local` (dir, actif, contenu `snippets,vztmpl,backup,iso`), `local-lvm` (lvmthin, actif), `nas-backup` (nfs, actif). L'apply ciblé de B.4 trouve donc bien `snippets` sur `local`.
-  - Identifiants : la VM docker a le VMID **100**, le LXC newt le **200** (`qm list`, `pct list`), pve-manager 9.2.26.
-  - Réseau : `vmbr0` en IP fixe `192.168.1.26/24`, passerelle `192.168.1.254` (`/etc/network/interfaces`).
-  - Timers : `borgmatic.timer` (01:00, dernier passage la nuit du 11/11), `vzdump-freshness.timer` (07:30), `vzdump-restore-test.timer` (les 2 et 16 du mois, 10:00).
-  - Restent à voir sur place : le BIOS (« Restore on AC Power Loss »), les DNS annoncés par la Bbox, le moniteur « Backup Proxmox config ».
-- 2026-11-17 : l'hôte reste éteint après une coupure de courant (BIOS mal réglé, [coupure-de-courant.md](coupure-de-courant.md)).
+- **Uptime Kuma** : « Backup Proxmox config » vert chaque matin ; depuis le poste, `borg list --bypass-lock --last 3` de A bis (étape 1) liste des archives récentes.
