@@ -101,7 +101,7 @@ Notes :
 |---|---|---|---|---|---|---|
 | **Immich : originaux** (`library`) | 1 | Borg `immich` à 01:00 : `library` entier (originaux, vignettes, vidéos transcodées), `timelapse_output`, `timelapse_config`. **Seule copie** en plus du disque USB du Pi (pas de vzdump) | oui (Borg) | non mesuré : extraction depuis la Storage Box, une journée ou plus (est.) | CI partielle (note) | un fichier envoyé depuis la dernière nuit ; blocs corrompus hors échantillon (ADR 0017) |
 | Immich : base PostgreSQL | 1 | même dépôt, dump fait dans le conteneur `immich_postgres` | oui | ~1 h (est.) | CI : dump rejoué, table non vide | — |
-| Immich Kiosk, Power Tools, Selfie Timelapse | 3 | Kiosk et Power Tools sans état ; sorties du timelapse dans le dépôt Borg ci-dessus | oui | < 30 min (est.) | non | clés d'API dans SOPS |
+| Immich Power Tools, Selfie Timelapse | 3 | Power Tools sans état ; sorties du timelapse dans le dépôt Borg ci-dessus | oui | < 30 min (est.) | non | clés d'API dans SOPS |
 | Blocky (DNS) | 3 | aucune, config par Ansible ; une 2e instance sur le LXC | oui (via le dépôt) | < 30 min (est.) | non | — |
 | Système du Pi | 3 | aucune ; `pi.yml` reconfigure | sans objet | non trouvé dans le dépôt (installation « à la main ») | non | image de l'OS, installation de base |
 

@@ -146,27 +146,6 @@
           - "'ports' not in immich_compose.services['immich-selfie-timelapse']"
           - "'newt' in immich_compose.services['immich-selfie-timelapse'].networks"
 
-    # Avec la clé (fake_secrets) : cadre photo plein écran, joint par Pangolin
-    # seul (newt, derrière le SSO), jamais publié sur le LAN, durci, avec la
-    # clé en lecture seule dans le compose (0600, vérifié plus haut).
-    - name: Assert Immich Kiosk is rendered, private and hardened
-      no_log: true
-      ansible.builtin.assert:
-        that:
-          - kiosk.environment.KIOSK_IMMICH_URL == 'http://immich-server:2283'
-          - kiosk.environment.KIOSK_IMMICH_API_KEY == 'molecule-immich-kiosk-api-key'
-          - kiosk.environment.KIOSK_DISABLE_CONFIG_ENDPOINT == 'true'
-          - kiosk.environment.KIOSK_BEHIND_PROXY == 'true'
-          - kiosk.networks | sort == ['immich', 'newt']
-          - "'ports' not in kiosk"
-          - kiosk.read_only
-          - kiosk.cap_drop == ['ALL']
-          - kiosk.security_opt == ['no-new-privileges:true']
-          - kiosk.healthcheck.test == ['CMD', '/kiosk', '--healthcheck']
-          - kiosk.mem_limit is defined
-      vars:
-        kiosk: "{{ immich_compose.services['immich-kiosk'] }}"
-
     # Avec la clé (fake_secrets) : agit sur la photothèque avec elle, sans
     # connexion ; joint par Pangolin seul (newt, derrière le SSO), jamais
     # publié sur le LAN, durci, sans volume (SQLite de l'appli en tmpfs). La
@@ -201,8 +180,7 @@
       vars:
         power_tools: "{{ immich_compose.services['immich-power-tools'] }}"
 
-# Sans la clé de Kiosk, Power Tools coupé : ni immich-kiosk ni
-# immich-power-tools dans le compose (le redémarrage de dc@immich, en
+# Power Tools coupé : pas d'immich-power-tools dans le compose (le redémarrage de dc@immich, en
 # --remove-orphans, retire alors leurs conteneurs). Rendu hors de /opt/apps : le déploiement convergé n'est pas
 # touché.
 - name: Verify the compose without the optional services
@@ -223,7 +201,6 @@
       diff: false
       vars:
         immich_timelapse_api_key: ""
-        immich_kiosk_api_key: ""
         immich_power_tools_enabled: false
       ansible.builtin.template:
         src: "{{ playbook_dir }}/../../roles/immich/templates/compose.yaml"
@@ -235,12 +212,11 @@
         src: "{{ immich_reduced_scratch.path }}/compose.yaml"
       register: immich_reduced_raw
 
-    - name: Assert Kiosk and Power Tools are absent
+    - name: Assert Power Tools is absent
       vars:
         immich_reduced: "{{ immich_reduced_raw.content | b64decode | from_yaml }}"
       ansible.builtin.assert:
         that:
-          - "'immich-kiosk' not in immich_reduced.services"
           - "'immich-power-tools' not in immich_reduced.services"
           - "'immich-server' in immich_reduced.services"
         fail_msg: "Services du compose réduit : {{ immich_reduced.services.keys() | list }}"

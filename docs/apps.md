@@ -46,7 +46,6 @@ Each app is an Ansible role (`ansible/roles/<role>`) deployed by the playbook of
 | App | Role | What it is |
 |---|---|---|
 | [Immich](https://immich.app/) | `immich` | Photo library. Machine learning runs first on the NAS (`immich_ml`), the Pi's own as the fallback. [Detail](#immich-detail). |
-| [Immich Kiosk](https://github.com/damongolding/immich-kiosk) | `immich` | Full-screen photo frame of Immich on `kiosk.sylvain.cloud`, read-only API key. [Detail](#immich-kiosk-detail). |
 | [Immich Power Tools](https://github.com/immich-power-tools/immich-power-tools) | `immich` | Bulk management of Immich on `power-tools.sylvain.cloud`; each person signs in with their own Immich account. [Detail](#immich-power-tools-detail). |
 | [Immich Selfie Timelapse](https://hub.docker.com/r/arnaudcayrol/immich-selfie-timelapse) | `immich` | Selfie timelapse videos from an Immich person's photos, on `timelapse.sylvain.cloud`. [Detail](#immich-selfie-timelapse-detail). |
 | [Blocky](https://0xerr0r.github.io/blocky/) | `blocky` (also on the newt LXC, `ansible/lxc.yml`) | DNS resolver of the house with ad, tracker and malware blocking, announced by the Bbox DHCP; two instances. No public resource, no UI. [Detail](#blocky-detail). |
@@ -180,10 +179,6 @@ Photo library. Its machine learning runs first on the NAS (role `immich_ml`, Ope
 ### Blocky detail
 
 DNS resolver of the house with ad, tracker and malware blocking (HaGeZi lists), announced by the Bbox DHCP; two instances, a container on the Pi and a binary on the LXC. No public resource, no UI: the allowlist is a role variable. See [runbooks/dns-blocky.md](runbooks/dns-blocky.md)
-
-### Immich Kiosk detail
-
-Full-screen photo frame of Immich (slideshow, clock), read through a **read-only** Immich API key (SOPS `immich_kiosk_api_key`; the container is rendered only when the key exists). No login of its own: `kiosk.sylvain.cloud` behind the SSO, its own role `immich-kiosk` with no member (Pangolin admins only); no port published on the LAN. The home connection skips the SSO so the TV can show it, like Immich itself (`immich_kiosk_home_ip`)
 
 ### Immich Power Tools detail
 

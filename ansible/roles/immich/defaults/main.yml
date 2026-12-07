@@ -2,10 +2,6 @@
 # Default variables for immich role
 immich_base_path: "{{ docker_base_path }}/immich"
 immich_domain: ""
-# Dérivée, ne pas la définir : vrai quand la clé SOPS immich_kiosk_api_key
-# existe ; le conteneur immich-kiosk n'est rendu que dans ce cas (README du
-# rôle). Clé en lecture seule.
-immich_kiosk_enabled: "{{ immich_kiosk_api_key | default('') | length > 0 }}"
 # Immich Power Tools, sans clé d'API depuis le 2026-11-06 : chacun s'y connecte
 # avec son propre compte Immich (bouton OAuth, donc Pocket ID) et n'agit
 # qu'avec ses droits (README du rôle).
