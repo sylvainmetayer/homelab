@@ -25,15 +25,15 @@ flowchart LR
     P1["TF_VAR_state_encryption_passphrase<br/>secrets.sops.yaml, loaded by mise"]
     P2["TF_VAR_pangolin_config_state_passphrase (secrets.sops.yaml)<br/>= tofu_state_passphrase (ansible.sops.yaml)"]
     P1 --> M["state of every module<br/>except pangolin_config"]
-    P1 --> D["tofu/dns reading the state of tofu/pangolin<br/>(remote_state_data_sources)"]
+    P1 --> D["tofu/dns and tofu/github reading the state of tofu/pangolin<br/>(remote_state_data_sources)"]
     P1 --> INV["inventory scripts: tofu show in<br/>tofu/pangolin and tofu/proxmox"]
     P2 --> PC["state of tofu/pangolin_config"]
-    P2 --> RD["tofu/site and tofu/github reading it<br/>(key_provider named pangolin_config)"]
+    P2 --> RD["tofu/site, tofu/github and tofu/keycloak_planning reading it<br/>(key_provider named pangolin_config)"]
     P2 --> AN["Ansible and the CI: tofu output -json<br/>in the initialised module"]
 ```
 
-- `tofu/dns` decrypts `tofu/pangolin`'s state for its `terraform_remote_state.pangolin` (`remote_state_data_sources`), with the same passphrase as its own state.
-- `ansible/inventory/hetzner.py` runs `tofu show` in `tofu/pangolin` and `ansible/inventory/proxmox.py` in `tofu/proxmox`: both need `TF_VAR_state_encryption_passphrase` in the environment (run Ansible through `mise exec --`). Nothing else reads these states.
+- `tofu/dns` and `tofu/github` decrypt `tofu/pangolin`'s state for their `terraform_remote_state.pangolin` (`remote_state_data_sources`), with the same passphrase as their own state.
+- `ansible/inventory/hetzner.py` runs `tofu show` in `tofu/pangolin` and `ansible/inventory/proxmox.py` in `tofu/proxmox`: both need `TF_VAR_state_encryption_passphrase` in the environment (run Ansible through `mise exec --`). Apart from `tofu/dns` and `tofu/github` (for `tofu/pangolin`'s state), nothing else reads these states.
 - Tests pass a dummy passphrase in their `variables {}` block.
 
 ### `tofu/pangolin_config`: its own passphrase
@@ -41,7 +41,7 @@ flowchart LR
 Audit finding sc1: the state has a **dedicated** passphrase (`var.pangolin_config_state_passphrase`, i.e. `TF_VAR_pangolin_config_state_passphrase` of `secrets/secrets.sops.yaml`, same value as `tofu_state_passphrase` of `secrets/ansible.sops.yaml`, which Ansible and the CI read: the CI's Age key must not read the common passphrase).
 
 - Ansible reads its outputs with `tofu output -json` in the initialised module (`ansible/tasks/pangolin_config_outputs.yml`).
-- `tofu/site` and `tofu/github` decrypt it for their `terraform_remote_state.pangolin_config` (`remote_state_data_sources`, same passphrase). The salt of the key lives in the state under the name of the `key_provider`, so the reader modules name theirs `pangolin_config` like this module does (`state_readers_share_the_key_provider_name` test), else « decryption failed for all provided methods ».
+- `tofu/site`, `tofu/github` and `tofu/keycloak_planning` decrypt it for their `terraform_remote_state.pangolin_config` (`remote_state_data_sources`, same passphrase). The salt of the key lives in the state under the name of the `key_provider`, so the reader modules name theirs `pangolin_config` like this module does (`state_readers_share_the_key_provider_name` test), else « decryption failed for all provided methods ».
 - The module reads **no** `data "sops_file"` and no `terraform_remote_state`: a data source is written whole into the state, so its secrets come in as `TF_VAR_*` variables that `mise.toml` maps from the SOPS keys, and only the values a resource stores reach the state (`tofu/pangolin_config/README.md`, « Secrets and state »).
 
 ## State lock
@@ -52,7 +52,7 @@ Every S3 backend sets `use_lockfile = true`: a native lock, an object `<key>.tfl
 - The option changes the backend configuration: run `tofu init -reconfigure` once per checkout after pulling it (the state does not move), in every initialised module including `tofu/pangolin` and `tofu/proxmox`. Until then `tofu init` stops on « Backend configuration changed », `plan` and `show` on « Backend initialization required », and so do the `hetzner.py` and `proxmox.py` inventories.
 - A lock left by a killed run (`homelab/<module>.tfstate.tflock`, `dns/terraform.tfstate.tflock` for `tofu/dns`) blocks the next ones until `tofu force-unlock <ID>` (ID in the error), only once nobody else is running.
 
-## Historique
+## History
 
 - 2026-10-23: the first four modules migrated to encrypted state.
 - 2026-11-11: `proxmox`, `site`, `ref`, `1y`, `planning`, `dns` and `keycloak_planning` encrypted. Six of them were rewritten encrypted by an `apply -refresh-only`, the fallback removed after. `tofu/keycloak_demo_planning_kc` (its demo Keycloak stopped, so no refresh was possible) was rewritten encrypted by a `tofu taint` then `tofu untaint` of one resource: two state writes with no provider call, fallback removed after.

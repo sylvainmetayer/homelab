@@ -30,7 +30,7 @@ A new push to a PR cancels its running Lint (`concurrency`); outside a PR each r
 
 | Job | Timeout | Content |
 |---|---|---|
-| `Ansible lint` | 15 min | `ansible-lint`, then the checks of the table below, each one even when an earlier one failed (`!cancelled()`) |
+| `Ansible lint` | 15 min | `ansible-lint`, then the checks of the table below: all but the first (SOPS shadowing) run even when an earlier step failed (`!cancelled()`), the secrets checkout included |
 | `Mitogen strategy` | 8 min | see [below](#mitogen-strategy-job) |
 | `OpenTofu lint` | 10 min | `tofu fmt -check -recursive tofu` and `tofu validate`, fork of the Pangolin provider fetched, then `init -backend=false -lockfile=readonly` and `validate` of pangolin, proxmox, pangolin_config, dns, github, ref, s3_state, keepass_backup, guestroll_storage, site, 1y, keycloak_planning, planning, docs |
 | `CI lint` | 10 min | zizmor, actionlint, hadolint, `Verify the actions lock` ([tooling](#ci-lint-tooling), [lock](#actions-lock-adr-0036)) |
@@ -137,7 +137,7 @@ Triggers: a push to `main` touching `ansible/roles/**`, a host playbook (`docker
 | `ansible/group_vars/all/**`, `ansible/tasks/**` (the shared pre_tasks, `pangolin_config_outputs.yml`), `ansible/requirements.yml` (galaxy roles and collections) | all four playbooks, whole: heavy, but no change is lost |
 | `docs/**`, `docs-site/**` | nothing: not a trigger, see [Docs site](#docs-site) |
 
-Left out on purpose: a bump of the `secrets/` submodule (a rotation is applied by hand, in the runbook's order), and the files that change no host: `ansible.cfg`, `known_hosts`, `inventory/` (the CI writes its own `ci-inventory.ini`), `ansible/mise.toml`, `molecule/`, `uv.lock`. `nas.yml`, `pve.yml`, `lxc.yml`, `pc-support.yml` and `demo-planning.yml` are never run by CI (`MANUAL_PLAYBOOKS` of `resolve_docker_tags.py`).
+Left out on purpose: a bump of the `secrets/` submodule (a rotation is applied by hand, in the runbook's order), and the files that change no host: `ansible.cfg`, `known_hosts`, `inventory/` (the CI writes its own `ci-inventory.ini`), `ansible/mise.toml`, `molecule/`, `uv.lock`. `nas.yml`, `pve.yml`, `lxc.yml`, `pc-support.yml`, `demo-planning.yml` and `00-setup.yaml` are never run by CI (`MANUAL_PLAYBOOKS` of `resolve_docker_tags.py`).
 
 The YAML is compared net from the base: a revert of a half-applied playbook change deploys nothing, re-run it by hand.
 
@@ -293,7 +293,7 @@ Everything else: DB images, apps migrating their data or with a DB of their own,
 
 The fast path is not Renovate: GitHub vulnerability alerts, which Renovate would follow without delay nor schedule, are off on this repo and cover no image anyway. The Monday `trivy.yaml` ntfy alert lists each fixable CRITICAL with its fixed version, bumped by hand or forced from the Dependency Dashboard.
 
-## Historique
+## History
 
 - 2026-10-29: Renovate cadence set (the three-day delay, the Monday windows, one PR per minor, majors approved on the dashboard), after 152 Renovate PRs merged in 30 days.
 - 2026-11-09: the four-host deploy measured at 58 min, which set the 120-minute `timeout-minutes` of `deploy`.
