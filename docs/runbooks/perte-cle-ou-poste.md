@@ -11,6 +11,17 @@
 
 ## Diagnostic
 
+```mermaid
+flowchart TD
+    A[Quelque chose est perdu] --> B{Quoi ?}
+    B -->|clé age perso, pas volée| C[Clé age perso perdue : déchiffrer avec pro ou secours,<br>nouvelle clé, updatekeys, rotate]
+    B -->|clé age ou poste volé| D[C, plus rotation des secrets eux-mêmes :<br>l'historique git reste lisible]
+    B -->|clé SSH perso| E[Clé SSH perso : autre clé ou console,<br>keys/perso.pub, 00-setup.yaml hôte par hôte]
+    B -->|poste perdu| F[Premier geste : base KeePass par r.sylvain.dev/passwords,<br>puis C et E, révoquer sessions et jetons]
+    B -->|clé age de la CI ou clé de déploiement| G[Sections dédiées plus bas]
+    D --> E
+```
+
 Ce qui déchiffre quoi (`.sops.yaml`) :
 
 | Destinataire age | `secrets/secrets.sops.yaml` | `secrets/ansible.sops.yaml` |

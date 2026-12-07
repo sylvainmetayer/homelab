@@ -1,68 +1,21 @@
 # Test de restauration des sauvegardes vzdump (VM docker, LXC newt)
 
-Le job vzdump de Proxmox (`tofu/proxmox/backup.tf`, 21:00) sauvegarde la VM
-docker (id 100) et le LXC newt (200) sur le storage `nas-backup`. Une
-sauvegarde qui n'a jamais été restaurée n'en est pas une : le 2 et le 16 de
-chaque mois à 10:00, `vzdump-restore-test.timer` (rôle `vzdump_restore_test`,
-`ansible/pve.yml`) lance sur l'hôte même
-`/usr/local/lib/vzdump-restore-test/vzdump_restore_test.py` :
+Le job vzdump de Proxmox (21:00) sauvegarde la VM docker (id 100) et le LXC
+newt (200) sur le storage `nas-backup`. Le 2 et le 16 de chaque mois à 10:00,
+un test les restaure ou les vérifie ; chaque matin à 07:30, un contrôle lit
+leur fraîcheur. Fonctionnement et garde-fous : « Fonctionnement du test » en fin
+de page.
 
-- **LXC newt** : la dernière sauvegarde (moins de 26 h, au moins 100 Mio, son
-  journal vzdump sans `ERROR:`) est restaurée sur l'id **990**, sur
-  `local-lvm`, avec `--onboot 0` et ses interfaces réseau débranchées
-  (`link_down=1`), puis supprimées avant tout démarrage. Hors ligne
-  (`pct mount`) : `/etc/hostname` vaut celui de l'archive, l'unité, les
-  identifiants et le binaire de newt sont là, puis `newt.service` est
-  masqué dans la copie. Démarrage : aucune interface autre que `lo`, systemd
-  doit atteindre `running` ou `degraded` (sans réseau, `networking.service`
-  échoue : attendu, listé dans le rapport). Puis arrêt et destruction.
-- **VM docker** : la dernière sauvegarde (moins de 26 h, au moins 10 Gio,
-  journal sans erreur) est entièrement décompressée et vérifiée
-  (`zstd -d -c … | vma verify -` : somme zstd de chaque trame, structure VMA
-  de chaque disque), une dizaine de minutes de lecture sur le NFS. Pas de
-  restauration : 190 Gio de disque virtuel (~105 Gio écrits sur le SSD des
-  invités) et une mémoire que l'hôte n'a pas (15 Gio, dont 12 à la VM docker).
-
-Le résultat part sur **ntfy** (topic `scripts`, priorité haute sur échec,
-basse sinon) avec le détail, et au moniteur
-push **« Test restauration vzdump »** d'Uptime Kuma
-(`tofu/pangolin_config/cron_vzdump_restore_test.tf`, 20 jours : le provider
-plafonne un push à 24 jours, d'où deux runs par mois). Le moniteur passe
-aussi au rouge si plus rien n'arrive (hôte éteint à 10:00, timer mort).
-
-**Entre deux tests, un contrôle quotidien.** Le job de 21:00 ne prévient
-personne lui-même (`notification_mode = "notification-system"`, aucune
-cible déclarée dans le dépôt) : en octobre 2026 il a échoué un mois sans
-bruit ([ADR 0026](../adr/0026-vzdump-sur-le-nas-seul.md)). Chaque matin à
-07:30, `vzdump-freshness.timer` lance le même script avec `--freshness` :
-il lit dans l'index du storage l'âge (26 h au plus) et la taille plancher
-de la dernière archive de chaque invité, sans rien restaurer ni
-verrouiller, et pousse au moniteur **« Sauvegarde vzdump »**
-(`tofu/pangolin_config/backup_vzdump.tf`, 26 h, dossier Backup) : up, ou
-down avec l'invité en cause. Pas de ntfy propre : Uptime Kuma alerte sur
-Telegram et ntfy.
-
-Garde-fous du script :
-
-- l'id cible est dans 900-999 (réservés à ce test : n'y créer aucun
-  invité), différent des sources, et le run échoue s'il existe ou si
-  `local-lvm` porte un volume orphelin à son nom ;
-- jamais de `--force` ; `pct destroy` avec
-  `--destroy-unreferenced-disks 0`, et seulement sur un invité créé par ce
-  run **et** dont la description porte `vzdump-restore-test` ;
-- aucune copie ne démarre avec une interface réseau, `onboot` actif, sans
-  la marque, ou avec un accès direct à l'hôte (montage lié `mpN: /…`,
-  disque en passthrough `/dev/…`, `hostpciN`, `usbN`, `devN`, `args`,
-  lignes brutes `lxc.*`) : elle serait branchée sur ce qu'utilise l'invité
-  de production ;
-- un verrou (`/run/lock/vzdump-restore-test.lock`) et celui de vzdump
-  (`/var/run/vzdump.lock`), tenu pendant tout le test : pas de sauvegarde
-  ni d'élagage de l'archive pendant sa lecture (un vzdump lancé à la main
-  pendant le test attend) ;
-- chaque étape a son délai ; le `TimeoutStartSec` de l'unité (3 h 05) les
-  borne tous. Dépassé, systemd envoie SIGTERM au script seul
-  (`KillMode=mixed`), qui tue la commande en cours et détruit ses copies
-  avant de rapporter.
+```mermaid
+flowchart TD
+    A[ntfy : Test de restauration vzdump ÉCHEC<br>ou moniteur rouge] --> B[journalctl -u vzdump-restore-test.service -n 200 sur pve]
+    B --> C{Première ligne ÉCHEC}
+    C -->|plus vieille que 26 h, aucune sauvegarde, journal en erreur| D[Le job vzdump a échoué :<br>sauvegarde-et-restauration.md]
+    C -->|vma ou zstd code non nul| E[Archive corrompue ou NFS coupé :<br>relancer, puis vérifier le NAS]
+    C -->|id 990 déjà pris, volumes orphelins, nettoyage de 990| F[Détruire la copie 990 à la main]
+    C -->|systemd à l'état ...| G[pct console 990 en relançant le test]
+    C -->|verrou déjà pris| H[Un autre test ou un vzdump tournait]
+```
 
 ## Symptôme
 
@@ -146,3 +99,69 @@ Le moniteur passe au vert, ntfy reçoit « OK ».
   `vzdump_restore_test_*_source` (`ansible/roles/vzdump_restore_test/defaults/main.yml`).
 - Les tailles plancher (100 Mio, 10 Gio) sont celles du 27/10/2026 divisées
   par trois : à revoir si la VM docker change de taille.
+
+## Fonctionnement du test
+
+Le job vzdump (`tofu/proxmox/backup.tf`, 21:00) sauvegarde la VM
+docker (id 100) et le LXC newt (200) sur le storage `nas-backup`. Une
+sauvegarde qui n'a jamais été restaurée n'en est pas une : le 2 et le 16 de
+chaque mois à 10:00, `vzdump-restore-test.timer` (rôle `vzdump_restore_test`,
+`ansible/pve.yml`) lance sur l'hôte même
+`/usr/local/lib/vzdump-restore-test/vzdump_restore_test.py` :
+
+- **LXC newt** : la dernière sauvegarde (moins de 26 h, au moins 100 Mio, son
+  journal vzdump sans `ERROR:`) est restaurée sur l'id **990**, sur
+  `local-lvm`, avec `--onboot 0` et ses interfaces réseau débranchées
+  (`link_down=1`), puis supprimées avant tout démarrage. Hors ligne
+  (`pct mount`) : `/etc/hostname` vaut celui de l'archive, l'unité, les
+  identifiants et le binaire de newt sont là, puis `newt.service` est
+  masqué dans la copie. Démarrage : aucune interface autre que `lo`, systemd
+  doit atteindre `running` ou `degraded` (sans réseau, `networking.service`
+  échoue : attendu, listé dans le rapport). Puis arrêt et destruction.
+- **VM docker** : la dernière sauvegarde (moins de 26 h, au moins 10 Gio,
+  journal sans erreur) est entièrement décompressée et vérifiée
+  (`zstd -d -c … | vma verify -` : somme zstd de chaque trame, structure VMA
+  de chaque disque), une dizaine de minutes de lecture sur le NFS. Pas de
+  restauration : 190 Gio de disque virtuel (~105 Gio écrits sur le SSD des
+  invités) et une mémoire que l'hôte n'a pas (15 Gio, dont 12 à la VM docker).
+
+Le résultat part sur **ntfy** (topic `scripts`, priorité haute sur échec,
+basse sinon) avec le détail, et au moniteur
+push **« Test restauration vzdump »** d'Uptime Kuma
+(`tofu/pangolin_config/cron_vzdump_restore_test.tf`, 20 jours : le provider
+plafonne un push à 24 jours, d'où deux runs par mois). Le moniteur passe
+aussi au rouge si plus rien n'arrive (hôte éteint à 10:00, timer mort).
+
+**Entre deux tests, un contrôle quotidien.** Le job de 21:00 ne prévient
+personne lui-même (`notification_mode = "notification-system"`, aucune
+cible déclarée dans le dépôt) : en octobre 2026 il a échoué un mois sans
+bruit ([ADR 0026](../adr/0026-vzdump-sur-le-nas-seul.md)). Chaque matin à
+07:30, `vzdump-freshness.timer` lance le même script avec `--freshness` :
+il lit dans l'index du storage l'âge (26 h au plus) et la taille plancher
+de la dernière archive de chaque invité, sans rien restaurer ni
+verrouiller, et pousse au moniteur **« Sauvegarde vzdump »**
+(`tofu/pangolin_config/backup_vzdump.tf`, 26 h, dossier Backup) : up, ou
+down avec l'invité en cause. Pas de ntfy propre : Uptime Kuma alerte sur
+Telegram et ntfy.
+
+Garde-fous du script :
+
+- l'id cible est dans 900-999 (réservés à ce test : n'y créer aucun
+  invité), différent des sources, et le run échoue s'il existe ou si
+  `local-lvm` porte un volume orphelin à son nom ;
+- jamais de `--force` ; `pct destroy` avec
+  `--destroy-unreferenced-disks 0`, et seulement sur un invité créé par ce
+  run **et** dont la description porte `vzdump-restore-test` ;
+- aucune copie ne démarre avec une interface réseau, `onboot` actif, sans
+  la marque, ou avec un accès direct à l'hôte (montage lié `mpN: /…`,
+  disque en passthrough `/dev/…`, `hostpciN`, `usbN`, `devN`, `args`,
+  lignes brutes `lxc.*`) : elle serait branchée sur ce qu'utilise l'invité
+  de production ;
+- un verrou (`/run/lock/vzdump-restore-test.lock`) et celui de vzdump
+  (`/var/run/vzdump.lock`), tenu pendant tout le test : pas de sauvegarde
+  ni d'élagage de l'archive pendant sa lecture (un vzdump lancé à la main
+  pendant le test attend) ;
+- chaque étape a son délai ; le `TimeoutStartSec` de l'unité (3 h 05) les
+  borne tous. Dépassé, systemd envoie SIGTERM au script seul
+  (`KillMode=mixed`), qui tue la commande en cours et détruit ses copies
+  avant de rapporter.
