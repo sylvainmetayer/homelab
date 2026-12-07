@@ -34,8 +34,11 @@ au démarrage : avant de merger une montée, lancer une sauvegarde
    puis `ansible-playbook docker.yml --tags monica_crm`.
 2. Dans Pocket ID, s'ajouter au groupe `monica-crm` (le mur Pangolin et le
    client OIDC le demandent tous les deux).
-3. Ouvrir `https://crm.sylvain.cloud` et créer le compte (mot de passe local :
-   c'est l'accès de secours). Le mail de confirmation part par SMTP.
+3. Ouvrir l'inscription (`MONICA_REGISTRATION_ENABLED=true` dans
+   `templates/env.j2`, redéployer), puis `https://crm.sylvain.cloud` et créer le
+   compte (mot de passe local : c'est l'accès de secours). Le mail de
+   confirmation part par SMTP. Refermer l'inscription une fois le compte créé
+   (voir plus bas).
 4. Devenir administrateur de l'instance :
    `docker compose -f /opt/apps/monica_crm/compose.yaml exec monica_crm php artisan monica:make-administrator --email=<adresse>`
 5. Relier Pocket ID au compte : réglages, sécurité, « Pocket ID ». Monica ne
@@ -45,7 +48,9 @@ au démarrage : avant de merger une montée, lancer une sauvegarde
 L'inscription est fermée par le rôle (`MONICA_REGISTRATION_ENABLED=false`,
 `templates/env.j2`) : pour une instance neuve ou pour ajouter quelqu'un du
 foyer, la passer à `true` le temps de créer le compte, redéployer, puis la
-refermer. Les réglages d'instance se décident dans `env.j2`, pas dans
+refermer. Si l'inscription a déjà été fermée à la main dans
+`/admin/configuration` (ancienne procédure), cette valeur en base l'emporte :
+la rouvrir de là, ou la supprimer. Les réglages d'instance se décident dans `env.j2`, pas dans
 `/admin/configuration` : une valeur saisie là est stockée en base et prend le
 pas sur le `.env`.
 
