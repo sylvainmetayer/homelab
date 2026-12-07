@@ -70,7 +70,7 @@ Tofu) / sécurité et santé / Pangolin / confort (UI, libre-service).
 ## Alternatives écartées
 
 - **Pocket ID** : passkeys seuls par conception, TOTP refusé (#937) ; repli par code de login par e-mail, donc la boîte mail ouvre tout ; 17 GHSA depuis 2025, dont 6 high/critical (refresh token contournant les groupes, CSRF créant un admin). Reste le plus simple si l'exigence tombe.
-- **VoidAuth** : un mainteneur, dix-huit mois d'âge, faille critical en 2026-09. À revoir dans un an.
+- **VoidAuth** : coche tout, mais un mainteneur, dix-huit mois d'âge, faille critical en 2026-09. À revoir dans un an.
 - **LLDAP** devant Authelia : à ajouter si un second utilisateur doit gérer son mot de passe seul ; un service de plus pour deux comptes.
 - **Kanidm** : pas de reset par e-mail, TLS imposé, réglage en CLI.
 - **Rauthy** : pas de TOTP (à confirmer), un mainteneur. **Tinyauth** : ni passkey ni WebAuthn.

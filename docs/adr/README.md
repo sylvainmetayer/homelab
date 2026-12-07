@@ -30,8 +30,8 @@ prouve. L'index ci-dessous porte le statut à jour.
 
 Fichier `NNNN-titre-court.md` (numéro suivant, minuscules, tirets), une page
 d'écran en visant ; un comparatif ou une mesure qui compte peut l'allonger
-(les ADR 0016 et 0035 le font, à dessein). Mêmes six rubriques partout, les
-comparatifs en tableau, un petit schéma Mermaid seulement quand il dit mieux
+(les ADR 0016 et 0035 le font, à dessein). Mêmes six rubriques partout (une rubrique « Historique », « Mesure » ou
+« Comparatif » s'ajoute au besoin), les comparatifs en tableau, un petit schéma Mermaid seulement quand il dit mieux
 que le texte :
 
 ```markdown
@@ -92,7 +92,7 @@ que le texte :
 | [0033](0033-postgresql-partage-sur-la-vm-docker.md) | Un PostgreSQL partagé sur la VM docker : pas maintenant, 30 à 160 Mio gagnés pour une isolation perdue | proposée |
 | [0034](0034-graine-des-secrets-d-appli.md) | Graine dédiée pour les secrets d'appli dérivés, séparée de `backup_passphrase` | acceptée (séparation réelle après création de la clé et rotation) |
 | [0035](0035-plan-opentofu-en-ci.md) | Plan et apply OpenTofu en CI (#704) : plan de dérive de `pangolin_config` sur `main`, pas d'apply | rejetée (les jetons d'admin iraient chez GitHub) |
-| [0036](0036-verrou-des-actions-github.md) | Verrou des actions GitHub (`actions.lock`, `gh actions-lock`) en plus des SHA en ligne, actions locales laissées en `./` | acceptée |
+| [0036](0036-verrou-des-actions-github.md) | Verrou des actions GitHub (`actions.lock`, `gh actions-lock`) en plus des SHA en ligne, actions locales laissées en `./` | acceptée (extension épinglée en `v0.5.1` au 2026-12-07) |
 | [0037](0037-ntfy-sur-la-vm-pangolin.md) | ntfy sur la VM Pangolin, hors de la maison : cible sur le site local, sans sonde Pangolin | acceptée |
 | [0038](0038-demo-planning-publique.md) | Démo publique de Flip Planning sur son propre serveur, ouverte au monde, remise à zéro toutes les 30 min | acceptée |
 | [0039](0039-guestroll-sur-demo-planning.md) | Guestroll sur le VPS de la démo, ses fichiers dans un bucket S3 d'OVH versionné, sa base dans Borg | acceptée |

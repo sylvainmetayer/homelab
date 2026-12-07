@@ -1,5 +1,7 @@
 # 0036. Verrou des actions GitHub (`actions.lock`) en plus des SHA en ligne
 
+> État au 2026-12-07 : l'extension est épinglée en `v0.5.1` (`GH_ACTIONS_LOCK_VERSION` dans `.github/workflows/lint.yaml`), et non plus en `v0.4.1` comme ci-dessous ; le mode A et les commandes sont inchangés.
+
 - **Statut** : acceptée
 - **Date** : 2026-11-12
 
