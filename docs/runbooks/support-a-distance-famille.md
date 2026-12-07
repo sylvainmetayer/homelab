@@ -26,25 +26,48 @@ est réglé pour la lui offrir.
 | Debian, bureau X11 (Xfce, MATE, Cinnamon, LXQt) | session X11 | x11vnc | 5900 |
 | Windows 10/11 Home | Windows | UltraVNC Server (service) | 5900 |
 
+Quelle section suivre :
+
+```mermaid
+flowchart TD
+    A[PC à dépanner] --> B{Système}
+    B -->|Windows 10/11 Home| W[0 puis 3 : Newt en service + UltraVNC]
+    B -->|Fedora Workstation, PC de papa| F[0 puis F : Newt + GNOME Remote Desktop + relais]
+    B -->|Debian| D{Bureau}
+    D -->|GNOME Wayland| G[0, 1, 2a : Newt + GNOME Remote Desktop + relais]
+    D -->|Xfce MATE Cinnamon LXQt, X11| X[0, 1, 2b : Newt + x11vnc]
+    W --> V[4 : vérifier]
+    F --> V
+    G --> V
+    X --> V
+    V --> R[5 : démontage quand le PC n'est plus suivi]
+```
+
 Le RDP ne sert pas ici : Windows Home n'a pas de serveur RDP, et GNOME refuse
 le client RDP du navigateur (section « Limites » de
 [support-a-distance.md](support-a-distance.md)). Le presse-papiers ne passe
 pas par le client VNC du navigateur.
 
-Versions vérifiées le 08/11/2026 : Newt **1.20.0**, Pangolin 1.25.3 (l'image est depuis en `ee-1.26.0`, à revérifier), relais
-du commit `ed9d923d`. Ce qui n'a été essayé que sur le poste de Sylvain
-(Fedora) est marqué **non testé** : à vérifier à la première installation, et
-à corriger ici.
+Versions des commandes ci-dessous : Newt **1.20.0** (le rôle `newt_service`
+vise maintenant 1.20.1 ; ces installations à la main gardent les sommes de la
+1.20.0 du tableau 0.4, et Newt se met à jour seul, 1.4), relais du commit
+`ed9d923d`. Ce qui n'a été essayé que sur le poste de Sylvain (Fedora) est
+marqué **non testé** : à vérifier à la première installation, et à corriger ici
+(historique en fin de fiche).
 
 ## 0. Avant de partir (chez soi, avec le dépôt)
 
 ### 0.1 Créer le site et la ressource du PC (Tofu)
 
-Pas moyen de faire un `tofu apply` (sur place, sans le dépôt) : créer site et
-ressource à la main avec [support-a-distance-famille-sans-tofu.md](support-a-distance-famille-sans-tofu.md),
+Le PC de papa a déjà son site `pc-papa` et sa ressource `PC Papa (VNC)`
+(`tofu/pangolin_config/remote_support.tf`) : passer à 0.2. Ce qui suit vaut pour
+un **nouveau** PC.
+
+Sans `tofu apply` possible (sur place, sans le dépôt) : créer site et ressource
+à la main avec [support-a-distance-famille-sans-tofu.md](support-a-distance-famille-sans-tofu.md),
 qui remplace 0.1 et 0.2 et dit comment rattraper le state au retour.
 
-Une PR sur `tofu/pangolin_config/remote_support.tf`, sur le modèle de
+Sinon, une PR sur `tofu/pangolin_config/remote_support.tf`, sur le modèle de
 `pc_sylvain` (à faire faire par Claude : il faut aussi les surcharges des
 tests, `tests/invariants.tftest.hcl`) :
 
@@ -219,8 +242,7 @@ réseau bloque la sortie (tester `curl -I https://pangolin.sylvain.cloud`).
 
 ### 1.4 Mise à jour automatique de Newt (PC de la famille)
 
-Décision du 13/11/2026 : ces PC sont difficiles à atteindre, Newt (>= 1.20.0)
-se met à jour seul. Le réglage `newt_auto_update` de l'organisation est déjà à
+Ces PC sont difficiles à atteindre : Newt (>= 1.20.0) se met à jour seul. Le réglage `newt_auto_update` de l'organisation est déjà à
 `true` (`tofu/pangolin_config/org.tf`). Il faut aussi que le service puisse
 écrire le binaire : sous `ProtectSystem=strict`, `/usr/local/bin/newt` est en
 lecture seule (journal : `cannot write to … you may need to run as root`).
@@ -529,12 +551,11 @@ fermée (sinon personne ne peut accepter). Sans fenêtre : laisser
 
 ## F. Fedora Workstation (PC de papa) : Newt et GNOME Remote Desktop
 
-> **Rien de cette partie n'a tourné sur un vrai PC Fedora.** Écrite le
-> 13/11/2026 d'après les fichiers du dépôt, la politique SELinux de Fedora 44
-> (contextes lus avec `matchpathcon` sur le poste de Sylvain, où SELinux est
-> **désactivé** : aucun refus n'a donc pu être observé) et le POC du 08/11.
-> Chaque point **non testé** est marqué comme tel ; à corriger ici à la
-> première installation.
+> **Rien de cette partie n'a tourné sur un vrai PC Fedora** (écrite d'après les
+> fichiers du dépôt, la politique SELinux de Fedora 44 lue avec `matchpathcon`
+> sur le poste de Sylvain, où SELinux est **désactivé** : aucun refus n'a pu
+> être observé, et le POC du 08/11). Chaque point **non testé** est marqué
+> comme tel ; à corriger ici à la première installation.
 
 Le site Pangolin `pc-papa` et la ressource `PC Papa (VNC)` sont déjà décrits
 dans `tofu/pangolin_config/remote_support.tf` (VNC de la session par le relais,
@@ -558,7 +579,7 @@ section 0.1 n'est pas à refaire, sauf si le bureau de papa n'est pas GNOME
 somme, F.3 identifiants, F.4 service, F.5 SELinux, F.6 GNOME Remote Desktop et
 relais, F.7 pare-feu.
 
-**Depuis chez soi** (F.8) : site `pc-papa` en ligne dans Pangolin → Sites,
+**Depuis chez soi** (section 4) : site `pc-papa` en ligne dans Pangolin → Sites,
 version de Newt affichée, puis la connexion de support
 (`https://<sous-domaine>.sylvain.cloud`, SSO, mot de passe VNC) depuis le
 téléphone en 4G.
@@ -607,20 +628,8 @@ non fait ; la somme est celle du rôle, vérifiée par Ansible sur le LXC.
 
 ### F.3 Identifiants (fichier lisible par root seul)
 
-Comme en 1.2, avec les valeurs de KeePass, jamais collées dans une
-messagerie :
-
-```bash
-sudo install -d -m 0755 /etc/newt
-sudo install -m 0600 /dev/null /etc/newt/env
-sudo nano /etc/newt/env
-```
-
-```
-PANGOLIN_ENDPOINT=https://pangolin.sylvain.cloud
-NEWT_ID=<ID de KeePass>
-NEWT_SECRET=<secret de KeePass>
-```
+Exactement la section 1.2 (`/etc/newt/env`, mode `0600`, valeurs de KeePass,
+jamais collées dans une messagerie).
 
 ### F.4 Service systemd, avec mise à jour automatique (1.4)
 
@@ -781,33 +790,20 @@ démarrer le service avant, sinon le 5900 reste ouvert. Non testé : la règle
 sur cette version de firewalld (c'est celle du playbook de Sylvain, testé sur
 son poste).
 
-### F.8 Vérification depuis chez soi
-
-1. Pangolin → **Sites** : `pc-papa` **en ligne**, version de Newt affichée (1.20.0,
-   qui monte seule ensuite, 1.4).
-2. Téléphone en 4G : `https://<sous-domaine de PC Papa (VNC)>.sylvain.cloud`
-   (voir `remote_support.tf`), SSO Pocket ID (groupe `support`), mot de passe
-   VNC de KeePass : le bureau de papa, souris et clavier pilotables.
-3. Depuis le Wi-Fi de la maison, `nc -zv <ip du PC> 5900` refusé.
-4. Redémarrer le PC : Newt revient seul (`systemctl is-active newt`), le VNC à
-   l'ouverture de la session ; puis refaire 2 le lendemain.
-
-Pannes : celles de la section 4 ; en plus, « Connexion fermée avant que
-l'authentification soit terminée » après un redémarrage : trousseau verrouillé
-(F.6) ou relais arrêté (`systemctl --user status grd-vnc-relay`).
-
 ## 4. Vérification, sur place puis depuis chez soi
 
 1. Sur le PC : Newt connecté (journal, section 1 ou 3.1) ; le site est en
-   ligne dans Pangolin (Sites).
+   ligne dans Pangolin → Sites, avec sa version de Newt (1.20.0 pour papa, qui
+   monte seule ensuite, 1.4).
 2. Depuis le téléphone (4G, Wi-Fi coupé) ou un autre PC : ouvrir
    `https://d-xxxxxx.sylvain.cloud`, SSO Pocket ID (compte du groupe
    `support`), puis mot de passe VNC. Attendu : le bureau, souris et clavier
-   pilotables.
+   pilotables. Pour papa, le sous-domaine est celui de `PC Papa (VNC)` dans
+   `remote_support.tf`.
 3. Depuis le Wi-Fi de la maison, un autre appareil : le port 5900 du PC est
    refusé (`nc -zv <ip du PC> 5900` depuis un Linux, ou un scanner de ports sur
    téléphone).
-4. Redémarrer le PC : Newt revient seul ; le VNC revient à l'ouverture de la
+4. Redémarrer le PC : Newt revient seul (`systemctl is-active newt`) ; le VNC revient à l'ouverture de la
    session (Debian) ou dès le démarrage (Windows, service).
 5. Depuis chez soi, le lendemain : refaire 2.
 
@@ -815,7 +811,9 @@ Pannes : « Connexion fermée avant que l'authentification soit terminée » →
 le serveur n'offre pas le mot de passe VNC (GNOME sans relais, MS Logon coché
 chez UltraVNC, plugin de chiffrement) ; la page tourne sans fin → site hors
 ligne (Newt arrêté, PC éteint) ou mauvais port dans la cible ; refus avant le
-SSO → pays hors FR/DE (règles Pangolin).
+SSO → pays hors FR/DE (règles Pangolin) ; après un redémarrage, la même
+« Connexion fermée… » sur Fedora : trousseau GNOME verrouillé (F.6) ou relais
+arrêté (`systemctl --user status grd-vnc-relay`).
 
 ## 5. Démontage d'un PC
 
@@ -866,3 +864,13 @@ Côté Pangolin : une PR qui retire l'entrée de `local.remote_desktops`, le
 `pangolin_site` et ses deux sorties ; plan depuis `main` (destruction du site,
 de la ressource, de sa cible, de ses règles et de sa liaison de rôle), puis
 apply. Jamais à la main dans l'interface : le code de `main` le recréerait.
+
+## Historique
+
+- 08/11/2026 : POC VNC par relais sur le poste de Sylvain (Fedora 44, GNOME,
+  Wayland) ; versions alors vérifiées : Newt 1.20.0, Pangolin 1.25.3 (l'image
+  est depuis en `ee-1.26.0`, à revérifier), relais du commit `ed9d923d`. Les
+  empreintes du tableau 0.4 ont été lues sur GitHub ce jour.
+- 13/11/2026 : décision de laisser Newt se mettre à jour seul sur ces PC
+  (1.4) ; partie F (Fedora) écrite et site `pc-papa` créé dans
+  `remote_support.tf`.
