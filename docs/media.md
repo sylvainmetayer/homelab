@@ -303,7 +303,7 @@ Faits :
   du Traefik devant Jellyfin. Sans elle, Jellyfin voit toutes les connexions
   venir de Traefik et ignore les vraies adresses des clients.
 
-Faits le 2026-11-02 (Tableau de bord → Lecture → Transcodage), d'après la [doc Intel de
+Réglages (Tableau de bord → Lecture → Transcodage), d'après la [doc Intel de
 Jellyfin](https://jellyfin.org/docs/general/post-install/transcoding/hardware-acceleration/intel/) et ce
 que `vainfo` rapporte sur le NAS (N100, pilote iHD) ; détail et commandes de
 contrôle dans le README du rôle `jellyfin` :

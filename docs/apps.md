@@ -104,7 +104,7 @@ Static demo of an association's site (nginx image from a private repo and privat
 
 ### Nextcloud to Infomaniak copy detail
 
-**Temporary**, no container: `dav-copy.timer` (hourly once on; role added 2026-11-12) copies Nextcloud's calendars, tasks and contacts one way to Infomaniak (`dav_copy.py`, standard library only), during the two-week parallel run before the phones switch over; monitor « Copie DAV : Nextcloud vers Infomaniak » (`cron_dav_copy.tf`). Not a backup. Played only when its four SOPS keys exist, timer on only once its state file is in place ([role README](../ansible/roles/dav_copy/README.md))
+**Temporary**, no container: `dav-copy.timer` (hourly once on) copies Nextcloud's calendars, tasks and contacts one way to Infomaniak (`dav_copy.py`, standard library only), during the two-week parallel run before the phones switch over; monitor « Copie DAV : Nextcloud vers Infomaniak » (`cron_dav_copy.tf`). Not a backup. Played only when its four SOPS keys exist, timer on only once its state file is in place ([role README](../ansible/roles/dav_copy/README.md))
 
 ### Papra detail
 

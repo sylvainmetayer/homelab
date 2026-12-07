@@ -6,7 +6,7 @@ Per-module notes live in each `tofu/<module>/README.md`; tests in [tests.md](tes
 
 Rules first:
 
-- Every state is encrypted, with no `unencrypted` fallback: a state in clear, or encrypted with another passphrase, is refused.
+- Every state is encrypted, with no `unencrypted` fallback: a state in clear, or encrypted with another passphrase, is refused (the `state_encryption_has_no_fallback` test keeps it so).
 - Every S3 backend takes a lock (`use_lockfile = true`): one apply at a time per module.
 - A `tofu/pangolin_config` state is read with its own dedicated passphrase, never the common one.
 
@@ -51,10 +51,3 @@ Every S3 backend sets `use_lockfile = true`: a native lock, an object `<key>.tfl
 - A second run on the same module is refused with `Error acquiring the state lock`; `plan` takes the lock too. Still one apply at a time per module, whoever runs it (Sylvain or an agent).
 - The option changes the backend configuration: run `tofu init -reconfigure` once per checkout after pulling it (the state does not move), in every initialised module including `tofu/pangolin` and `tofu/proxmox`. Until then `tofu init` stops on « Backend configuration changed », `plan` and `show` on « Backend initialization required », and so do the `hetzner.py` and `proxmox.py` inventories.
 - A lock left by a killed run (`homelab/<module>.tfstate.tflock`, `dns/terraform.tfstate.tflock` for `tofu/dns`) blocks the next ones until `tofu force-unlock <ID>` (ID in the error), only once nobody else is running.
-
-## History
-
-- 2026-10-23: the first four modules migrated to encrypted state.
-- 2026-11-11: `proxmox`, `site`, `ref`, `1y`, `planning`, `dns` and `keycloak_planning` encrypted. Six of them were rewritten encrypted by an `apply -refresh-only`, the fallback removed after. `tofu/keycloak_demo_planning_kc` (its demo Keycloak stopped, so no refresh was possible) was rewritten encrypted by a `tofu taint` then `tofu untaint` of one resource: two state writes with no provider call, fallback removed after.
-- 2026-11-12: `pangolin_config` and its two readers encrypted by an `apply -refresh-only`, fallback removed after; the `state_encryption_has_no_fallback` test keeps it so.
-- 2026-11-11: `use_lockfile` tried on `tofu/1y` (plan and apply passed), then generalised.

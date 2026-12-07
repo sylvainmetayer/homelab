@@ -53,4 +53,4 @@ Molecule runs on `linear` (it reads no `ansible.cfg`). The production `mitogen_l
 - A module whose tests cannot run gets a `tests/.disabled` file stating why: CI discovery and `mise run tofu-test` skip it (CI prints the reason as a warning).
 - CI uses the OpenTofu version pinned in `mise.toml`.
 
-**No `import` block in a tested module.** OpenTofu refuses imports in a test context, mocked or not, and `tofu test` panics. `tofu/site` (2026-10-27) and `tofu/1y` (2026-10-29) only got their suites back once theirs, needed for the first apply only, was removed. Prefer the `tofu import` CLI command documented in the module's README, as `tofu/1y` already does for its DNS record.
+**No `import` block in a tested module.** OpenTofu refuses imports in a test context, mocked or not, and `tofu test` panics. `tofu/site` and `tofu/1y` only got their suites back once theirs, needed for the first apply only, was removed. Prefer the `tofu import` CLI command documented in the module's README, as `tofu/1y` already does for its DNS record.
