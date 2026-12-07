@@ -47,6 +47,14 @@ publique, le mur SSO n'y est pour rien) ; console Hetzner si le SSH ne répond p
   domaine) : tout le monde se reconnecte, rien d'autre ne se perd.
 
 
+## Vérifier (après un retour arrière, puis après chaque étape de « La suite »)
+
+- `ssh sylvain@pangolin.sylvain.cloud` puis `cd /opt/pangolin && docker compose ps` : pangolin healthy, gerbil et traefik Up ([pangolin-injoignable.md](pangolin-injoignable.md) sinon).
+- `curl -sSI https://hall.sylvain.cloud | head -1` répond (certificat joker) ; `curl -sSI https://pangolin.sylvain.cloud/ | head -3` : `302` vers hall ; `curl -sSI https://pangolin.sylvain.cloud/api/v1/` : réponse de l'API, pas de redirection.
+- Connexion de Sylvain **par passkey** sur `https://hall.sylvain.cloud` (navigateur propre), puis une ressource protégée (redirigée vers `hall…/auth/resource/…`).
+- Un Newt de **chaque site** en ligne (docker, pi, LXC, flip, NAS si l'un en a un), les ressources privées (`docker-apps.internal`), les moniteurs Uptime Kuma d'applis au vert.
+- Le déploiement a fini vert, plays `pangolin` puis `flip` compris : la CI joint encore l'hôte (SSH `pangolin.sylvain.cloud`) et le tunnel OLM.
+
 ## La suite (autres PR, au calme)
 
 1. Migrer les clients vers hall, **un par un**, en vérifiant chaque site en ligne :

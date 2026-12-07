@@ -136,7 +136,7 @@ mise exec -- tofu -chdir=tofu/pangolin output -raw drill_known_hosts_line > ansi
 ( umask 077; mise exec -- tofu -chdir=tofu/pangolin output -raw storage_box_restore_test_ssh_private_key > "$XDG_RUNTIME_DIR/drill_borg_key" )
 cd ansible
 ansible-galaxy install -r requirements.yml   # worktree neuf : sans, « role geerlingguy.docker was not found »
-ansible-inventory --graph            # docker-drill sous @drill, et nulle part ailleurs
+ansible-inventory --graph            # docker-drill sous @drill, et nulle part ailleurs ; si l'inventaire ne charge pas : mise exec -- tofu -chdir=tofu/proxmox init
 ansible drill -m ping
 ```
 
@@ -183,7 +183,7 @@ done
 `drill-restore-app` ne fait que lire Borg : si le fichier de configuration ne
 passe pas par `borg-readonly`, il s'arrête. Il remet les copies SQLite avec
 leur propriétaire et leur mode WAL, rejoue les dumps PostgreSQL et MariaDB, puis
-relance l'appli. Un échec s'arrête sur la première erreur : lire le message,
+relance l'appli. Une appli déployée depuis moins d'un jour n'a pas encore d'archive Borg : rien à restaurer, base vide, c'est attendu. Un échec s'arrête sur la première erreur : lire le message,
 corriger, relancer l'appli seule (l'extraction repart de zéro).
 
 **T5. Reconvergence** : les compose et `.env` extraits sont ceux de production ;
