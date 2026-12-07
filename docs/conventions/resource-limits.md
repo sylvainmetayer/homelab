@@ -37,7 +37,7 @@ The disk, not CPU or RAM, is the bottleneck. Measure it with cgroup counters, ne
 
 ### Measurements
 
-- Reference (PR #1095): reads ~10 MB/s, 93 % from `dawarich-db`, but only at its nightly peak (~3 to 6 GB read around 00:00, about one read of its 2.8 GB heap for four passes over `points`, two of them the `COUNT(*)` of `Cache::UserPreheatingJob`, which has no usable index): ~70 KB/s on average over 24 h, so not a continuous load, left as is. Writes ~1.1 MB/s, first FreshRSS (now WAL, 3 h TTL, hourly cron: `ansible/roles/rss/README.md`), then journald (~50 KB/s), dockerd's json-file logs (~35 KB/s), dawarich's Redis snapshots. jbd2: ~3.6 fsync-driven commits/s.
+- Reference (PR #1095): reads ~10 MB/s, 93 % from `dawarich-db`, but only at its nightly peak (~3 to 6 GB read around 00:00, about one read of its 2.8 GB heap for four passes over `points`, two of them the `COUNT(*)` of `Cache::UserPreheatingJob`, which has no usable index; the other two passes are unattributed, the same job's `Cache::PreheatInsightsDigests` and `Users::PointsCounterCorrectionJob` being candidates, not checked): ~70 KB/s on average over 24 h, so not a continuous load, left as is. Writes ~1.1 MB/s, first FreshRSS (now WAL, 3 h TTL, hourly cron: `ansible/roles/rss/README.md`), then journald (~50 KB/s), dockerd's json-file logs (~35 KB/s), dawarich's Redis snapshots. jbd2: ~3.6 fsync-driven commits/s.
 
 ### Rule of thumb
 

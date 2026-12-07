@@ -23,14 +23,14 @@ Proposée le 2026-11-12, **non retenue** : plan nocturne de dérive de `pangolin
 
 - il demande la lecture-écriture partout (Pangolin, GitHub admin, Hetzner qui supprime les VM, S3), plus que la clé SSH de 0028 ;
 - « appliquer le plan relu » suppose un humain (un `replace`, un `delete` ou un « No changes » trompeur exige un jugement) et l'environnement n'a pas de relecteur ;
-- un plan enregistré n'est pas rejouable entre CI et local sans verrou commun.
+- un plan enregistré n'est pas rejouable entre CI et local sans verrou commun ; les rotations par `-replace` et un `-target` sur un plan relu (budgets IA non appliqués) n'ont pas d'équivalent en CI simple.
 
 ## Alternatives écartées
 
 - **(a) Plan de `pangolin_config` sur les PR** : une PR est du code non relu qui tournerait avec des jetons d'admin ; l'environnement limité à `main` ne la sert pas ; le plan en commentaire publie domaines, IP et noms ; un plan jamais vide fait du bruit à chaque PR.
 - **(b) Plan de tous les modules** : pire, root cloud en CI, la clé age du fichier racine, 12 modules à refondre en `TF_VAR`, et un plan écrit le state.
 - **(c) Plan nocturne sur `main`** : la recommandation, écrite jusqu'au bout (#1479) puis abandonnée, voir Conséquences.
-- **(d) Statu quo** : la dérive ne se voit qu'au prochain plan manuel ; c'est ce qui reste.
+- **(d) Statu quo** : la dérive ne se voit qu'au prochain plan manuel ; c'est ce qui reste, les jetons restant sur le poste de Sylvain et dans le shell de l'agent.
 
 ## Conséquences
 
@@ -39,6 +39,7 @@ Rejet du 2026-11-13. #1479 a été relue, CI verte, fermée sans fusion : pour p
 - **Pangolin** : une clé d'API peut être limitée à la lecture, derrière la liste d'adresses de l'API.
 - **Uptime Kuma** : un seul compte, tous droits ; ses clés d'API ne servent qu'à `/metrics` et aux pushs.
 - **Pocket ID** : une clé d'API hérite des droits de son utilisateur ; celle d'un admin permet de créer un admin ou un client OIDC, donc de prendre toutes les applis en SSO.
+- **Telegram, ntfy, Anthropic** : leurs jetons sont relus par les providers, une valeur factice donne un écart permanent.
 - **Passphrase du state** : inévitable ; le state déchiffré contient déjà presque tous ces secrets.
 
 Voie non retenue, gardée pour mémoire : le même plan lancé par un timer sur le LXC Newt (adresse déjà autorisée), sans rien chez GitHub.

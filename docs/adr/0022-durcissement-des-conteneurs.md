@@ -38,7 +38,7 @@ profondeur contre une image compromise.
 
 ## Conséquences
 
-- Immich et Newt ont `no-new-privileges` depuis le 2026-11-05 (`cap_drop` toujours à faire) ; Pangolin, `flip_planning` et Monica restent hors périmètre **sans analyse de l'image**, à faire avant de lever l'exception ; `borgmatic` du NAS : pas essayé.
+- Immich et Newt ont `no-new-privileges` depuis le 2026-11-05 (Dockerfiles et entrypoints amont lus pour le serveur, le ML et Postgres, images non lancées ; `cap_drop` toujours à faire) ; Pangolin, `flip_planning` et Monica restent hors périmètre **sans analyse de l'image**, à faire avant de lever l'exception ; `borgmatic` du NAS : pas essayé.
 - Non éprouvé au 2026-11-03 : file Sidekiq, crawl de Karakeep, mise à niveau
   automatique de MariaDB (QG homelab).
 - Image automergée qui casse son `cap_add` : revert **et** retrait de la liste
