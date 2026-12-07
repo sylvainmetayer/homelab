@@ -11,16 +11,23 @@ La démo existante, sur flip, est en pause depuis le 2026-11-11 : flip (cx23, 2 
 
 ## Décision
 
-**Un serveur à lui** : un VPS Lite 1 de netcup (2 vCPU, 4 Go, 80 Go SSD, x86, 5,90 € TTC par mois, payés par 6 mois), commandé dans la console netcup, qui choisit l'emplacement (Nuremberg, Vienne ou Amsterdam). Tofu ne le connaît pas. C'est un hôte statique de `ansible/inventory/hosts` comme le Pi ou le NAS, mais son IP publique reste hors de ce dépôt public : c'est la clé SOPS `demo_planning_ansible_host`, que lit `ansible/host_vars/demo-planning` ; `ansible/known_hosts` porte sa clé d'hôte sous son nom (`HostKeyAlias`), pas sous son IP. Il est configuré à la main par `ansible/demo-planning.yml`, jamais par la CI.
+**Un serveur à lui** : un VPS Lite 1 de netcup (2 vCPU, 4 Go, 80 Go SSD, x86, 5,90 € TTC par mois, payés par 6 mois), commandé dans la console netcup, qui choisit l'emplacement (Nuremberg, Vienne ou Amsterdam).
+
+- Tofu ne le connaît pas. C'est un hôte statique de `ansible/inventory/hosts` comme le Pi ou le NAS, configuré à la main par `ansible/demo-planning.yml`, jamais par la CI.
+- Son IP publique reste hors de ce dépôt public : c'est la clé SOPS `demo_planning_ansible_host`, que lit `ansible/host_vars/demo-planning` ; `ansible/known_hosts` porte sa clé d'hôte sous son nom (`HostKeyAlias`), pas sous son IP. La clé d'hôte se lit sur l'hôte.
 - Il a une IP publique, mais rien n'y écoute pour le public : le trafic web arrive par son propre newt (site `demo-planning`, connexion sortante vers Pangolin).
 - SSH n'est ouvert qu'à l'IP de Pangolin (ufw), par où Ansible rebondit comme pour flip.
-- Sa clé d'hôte se lit sur l'hôte.
 
 Le rôle `flip_planning` s'y applique avec le mode démo de l'application (`DEMO_INSTANCE`, `PUBLIC_INSTANCE`). Ce mode accepte les mots de passe affichés sans permettre de les changer, coupe la météo, les webhooks, les clés MCP et les vrais courriels, affiche un bandeau, et passe un calcul à la fois (40 s au plus, file de 3, environ 30 par heure).
 
 **Ouverte à tous les pays, sans SSO, pour cette seule ressource** : une règle PASS sur `/*` en priorité 3 (`pangolin_resource_rule.demo_planning_worldwide`), devant les règles de pays. CrowdSec reste devant. Mailpit n'est pas exposé.
 
-**Remise à zéro toutes les 30 min** (rôle `flip_planning_demo`). Un timer user arrête l'appli, supprime et recrée la base, y restaure le dump de référence, puis recrée le conteneur de l'appli (ses journaux ne couvrent qu'une demi-heure). Le dump est fabriqué une fois sur l'hôte par le script de l'application (`scripts/demo/generer-dump.sh`) : il n'est ni dans l'image ni dans ce dépôt, et les mots de passe des comptes de démo (égaux à leur nom, affichés sur `/demo`) n'existent qu'en empreinte bcrypt, dans le dump et dans `flip_planning_demo_dump_password_hashes`. La démo n'a ni sauvegarde, ni moniteur Backup. Un préchauffage suit chaque remise (connexion admin, Accueil, Planning). Devant l'appli, un Traefik de l'hôte plafonne les requêtes en cours pour toute la démo (100, et 8 pour la lecture du plan entier, qui épuisait la mémoire jusqu'à la 4.2.0 et n'est plus qu'une précaution depuis la 4.2.2 ; fichiers statiques sous un compteur large, flux du calcul hors plafond) et sert au-delà une page statique « démo saturée » (429) : le test de charge du 27/11 (avant la 4.2.2) tue l'appli (OOM) vers 60 arrivées en une minute.
+**Remise à zéro toutes les 30 min** (rôle `flip_planning_demo`) :
+
+- Un timer user arrête l'appli, supprime et recrée la base, y restaure le dump de référence, puis recrée le conteneur de l'appli (ses journaux ne couvrent qu'une demi-heure).
+- Le dump est fabriqué une fois sur l'hôte par le script de l'application (`scripts/demo/generer-dump.sh`) : il n'est ni dans l'image ni dans ce dépôt. Les mots de passe des comptes de démo (égaux à leur nom, affichés sur `/demo`) n'existent qu'en empreinte bcrypt, dans le dump et dans `flip_planning_demo_dump_password_hashes`.
+- La démo n'a ni sauvegarde, ni moniteur Backup. Un préchauffage suit chaque remise (connexion admin, Accueil, Planning).
+- Devant l'appli, un Traefik de l'hôte plafonne les requêtes en cours pour toute la démo : 100, et 8 pour la lecture du plan entier (elle épuisait la mémoire jusqu'à la 4.2.0 et n'est plus qu'une précaution depuis la 4.2.2) ; fichiers statiques sous un compteur large, flux du calcul hors plafond. Au-delà, il sert une page statique « démo saturée » (429). Le test de charge du 27/11 (avant la 4.2.2) tue l'appli (OOM) vers 60 arrivées en une minute.
 
 **Sortie filtrée sur l'hôte** (nftables, table `demo_egress`, chargée avant Docker) :
 - les conteneurs ne joignent que Pangolin (Newt, HTTPS et WireGuard) : tous, pas seulement newt, donc aussi ce que la VM Pangolin sert en HTTPS (tableau de bord, Pocket ID, ntfy) ;

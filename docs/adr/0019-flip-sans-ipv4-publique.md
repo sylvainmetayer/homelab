@@ -14,6 +14,15 @@ flip (Flip Planning, Promptoramix) n'a ni IPv4 ni IPv6 publique
 - SSH : rebond par Pangolin (ProxyCommand de `ansible/inventory/hetzner.py`) ;
 - publication : son propre Newt (site `flip`), qui sort lui aussi par le NAT.
 
+```mermaid
+flowchart LR
+  A["Ansible (CI ou poste)"] -->|"rebond SSH"| P["Pangolin (IP publique)"]
+  P -->|"réseau privé"| F["flip (sans IP publique)"]
+  F -->|"route 0.0.0.0/0, MASQUERADE"| P
+  P --> I["Internet"]
+  F -->|"Newt, site flip"| P
+```
+
 ## Décision
 
 Pas d'IPv4 publique sur flip : le NAT par Pangolin et le rebond SSH restent.

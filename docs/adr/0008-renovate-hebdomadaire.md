@@ -1,5 +1,12 @@
 # 0008. Renovate : PR hebdomadaires groupées, images à état manuelles, automerge ciblé
 
+> État au 2026-12-07 : Paperless-ngx, l'appli en pause citée plus bas, a été
+> retiré le 2026-11-07 (remplacé par Papra, [apps.md](../apps.md)) et
+> `renovate.json` n'a plus de règle pour une appli en pause. L'automerge des
+> correctifs et mineures de `planning-equipes` est coupé depuis le 2026-11-30
+> (`renovate.json` : chaque version attend un merge à la main, qui déploie en
+> production).
+
 - **Statut** : acceptée
 - **Date** : 2026-10-06 (majeures à état), 2026-10-27 (groupe hebdo), 2026-10-28 (automerge), 2026-10-29 (liste élargie, apps en pause ; cadence plus calme)
 

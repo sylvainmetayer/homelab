@@ -4,8 +4,9 @@ Un ADR (*Architecture Decision Record*) garde **pourquoi** le homelab est
 fait comme il est : le contexte d'une décision, ce qui a été choisi, ce qui a
 été écarté et pour quelle raison. Le *comment* reste dans
 [AGENTS.md](../../AGENTS.md), la carte dans
-[architecture.md](../architecture.md), les incidents dans
-[runbooks/](../runbooks/README.md).
+[architecture.md](../architecture.md), la conduite à tenir en panne dans
+[runbooks/](../runbooks/README.md), ce qui s'est passé dans
+[incidents/](../incidents/README.md).
 
 ## Quand en écrire un
 
@@ -20,13 +21,24 @@ Un ADR ne se réécrit pas : une décision qui change donne un nouvel ADR, et
 l'ancien passe en « remplacée par NNNN ». Ce qui n'a pu être sourcé (PR,
 commit, issue) est marqué « à confirmer ».
 
+Ce qui change, c'est l'état : si le dépôt a dépassé ce qu'un ADR décrit comme
+actuel, le texte reste tel quel et une ligne « État au AAAA-MM-JJ : … » en tête
+(sous le titre) dit ce qui vaut aujourd'hui, avec le lien vers ce qui le
+prouve. L'index ci-dessous porte le statut à jour.
+
 ## Modèle
 
-Fichier `NNNN-titre-court.md` (numéro suivant, minuscules, tirets), 60 lignes
-au plus :
+Fichier `NNNN-titre-court.md` (numéro suivant, minuscules, tirets), une page
+d'écran en visant ; un comparatif ou une mesure qui compte peut l'allonger
+(les ADR 0016 et 0035 le font, à dessein). Mêmes six rubriques partout, les
+comparatifs en tableau, un petit schéma Mermaid seulement quand il dit mieux
+que le texte :
 
 ```markdown
 # NNNN. Titre
+
+> État au AAAA-MM-JJ : … (seulement si l'ADR décrit comme actuel ce qui ne
+> l'est plus)
 
 - **Statut** : proposée | acceptée | rejetée | remplacée par NNNN
 - **Date** : AAAA-MM-JJ
@@ -49,10 +61,10 @@ au plus :
 | [0002](0002-pangolin-seule-entree-publique.md) | Pangolin seule entrée publique, FR/DE seulement, chemins ouverts relus | acceptée (exceptions : 0025, 0030, 0032) |
 | [0003](0003-crowdsec-sur-pangolin.md) | CrowdSec sur Pangolin, plugin Traefik, AppSec en détection seule | acceptée |
 | [0004](0004-nextcloud-derriere-le-sso.md) | Nextcloud derrière le SSO, mots de passe d'application obligatoires | acceptée |
-| [0005](0005-retention-journaux-pangolin.md) | Base de Pangolin : rétention des journaux 30/90 jours | acceptée (VACUUM à confirmer) |
+| [0005](0005-retention-journaux-pangolin.md) | Base de Pangolin : rétention des journaux 30/90 jours | acceptée (requêtes ramenées à 7 jours et réglage déclaré en Tofu depuis ; VACUUM à confirmer) |
 | [0006](0006-objets-faits-main-audites.md) | Objets faits main dans Pangolin et Uptime Kuma audités au plan | acceptée (passerelles VPN déclarées depuis 0021) |
 | [0007](0007-donnees-sur-le-nas.md) | Données d'applis sur le NAS en NFSv3, Jellyfin sur le NAS, relais du 443 | acceptée (volet NFS non appliqué depuis le 2026-11-04) |
-| [0008](0008-renovate-hebdomadaire.md) | Renovate : PR hebdomadaires, images à état manuelles, automerge ciblé | acceptée |
+| [0008](0008-renovate-hebdomadaire.md) | Renovate : PR hebdomadaires, images à état manuelles, automerge ciblé | acceptée (automerge de `planning-equipes` coupé depuis le 2026-11-30) |
 | [0009](0009-sops-age-deux-fichiers.md) | SOPS + age, deux fichiers, clés nommées contre le masquage | acceptée (emplacement des fichiers remplacé par 0018) |
 | [0010](0010-supervision-beszel-uptime-kuma.md) | Supervision : Beszel et Uptime Kuma (PikaPods) | acceptée (journaux : voir 0011) |
 | [0011](0011-journaux-victorialogs.md) | Journaux centralisés dans VictoriaLogs | acceptée |
@@ -66,9 +78,9 @@ au plus :
 | [0019](0019-flip-sans-ipv4-publique.md) | flip sans IPv4 publique : NAT et rebond SSH par Pangolin, point unique accepté | acceptée |
 | [0020](0020-garder-le-raspberry-pi-pour-immich.md) | Garder le Raspberry Pi pour Immich, isolé de Proxmox et de la VM docker | acceptée |
 | [0021](0021-provider-pangolin-du-fork.md) | Provider Pangolin : build du fork servi par un miroir local, en attendant l'amont | acceptée |
-| [0022](0022-durcissement-des-conteneurs.md) | Conteneurs : `no-new-privileges` par défaut, contrôlé en CI, `cap_drop` au cas par cas | acceptée |
+| [0022](0022-durcissement-des-conteneurs.md) | Conteneurs : `no-new-privileges` par défaut, contrôlé en CI, `cap_drop` au cas par cas | acceptée (au 2026-12-07 seules `monica_v4` et `pangolin` restent en exception) |
 | [0023](0023-limites-de-ressources.md) | Limites : mémoire mesurée sur chaque service, pas de quota CPU hors traitements par lots | acceptée |
-| [0024](0024-deploiement-au-merge.md) | Le merge sur `main` déploie : quatre playbooks en CI, Tofu et le reste à la main | acceptée (fenêtre de calme : 0029) |
+| [0024](0024-deploiement-au-merge.md) | Le merge sur `main` déploie : quatre playbooks en CI, Tofu et le reste à la main | acceptée (fenêtre de calme : 0029 ; les docs ne déploient plus par là) |
 | [0025](0025-promptoramix-ouverte-sur-flip.md) | Promptoramix sur flip, ouverte de partout, gardée par sa seule signature HMAC | acceptée |
 | [0026](0026-vzdump-sur-le-nas-seul.md) | Sauvegardes vzdump sur le NAS seul, sans copie hors site | acceptée |
 | [0027](0027-connexions-ssh-cles-connues.md) | Connexions SSH : clés connues tracées sur ntfy, tout le reste sonne sur Telegram | acceptée |

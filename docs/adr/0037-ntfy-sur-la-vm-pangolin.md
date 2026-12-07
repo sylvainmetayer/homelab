@@ -15,6 +15,16 @@ ntfy est léger : un binaire Go, deux bases SQLite, 128 Mio de plafond, quelques
 
 **Il reste une ressource Pangolin** (`local.websites`, `website_ntfy.tf`) : même nom, mêmes chemins ouverts, même SSO sur `/app`, mêmes moniteurs. Seule sa cible change : elle passe du site `proxmox-docker` au site `local` de l'instance (`pangolin_site.pangolin`), que Traefik sert directement en `http://ntfy:8080`, sans Newt. Une cible d'un site local n'est pas sondée par Pangolin (`hc_enabled = false`, dérivé du site dans `websites.tf`) : aucune sonde ne tourne sans Newt, et une cible créée avec sa sonde active reste `unhealthy`, donc retirée de Traefik.
 
+```mermaid
+flowchart LR
+  subgraph avant["Avant : à la maison"]
+    T1["Traefik de Pangolin"] -->|"tunnel Newt, site proxmox-docker"| N1["ntfy (VM docker)"]
+  end
+  subgraph apres["Depuis le 2026-11-17 : sur la VM Pangolin"]
+    T2["Traefik de Pangolin"] -->|"http://ntfy:8080, site local, sans Newt"| N2["ntfy"]
+  end
+```
+
 Sauvegarde : dépôt Borg `ntfy` du sous-compte de Pangolin (gabarit partagé), test de restauration de la CI.
 
 ## Alternatives écartées

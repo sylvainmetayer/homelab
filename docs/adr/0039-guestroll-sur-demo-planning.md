@@ -15,6 +15,14 @@ Deux VPS existent : flip (production de Flip Planning, OpenPost, Promptoramix, s
 
 **Ses fichiers vont dans un bucket S3 privé d'OVH** (`tofu/guestroll_storage`, EU-WEST-PAR sur 3 zones), par le pilote S3 de l'application. Guestroll sert chaque fichier lui-même, après contrôle d'accès : le bucket n'est jamais public. L'utilisateur S3 de l'appli ne voit que ce bucket et ne peut ni le reconfigurer, ni lister les versions.
 
+```mermaid
+flowchart LR
+  G["Invités"] --> P["Pangolin"]
+  P -->|"Newt, site demo-planning"| V["VPS demo-planning : Guestroll + base SQLite"]
+  V -->|"HTTPS, filtre de sortie"| S3["Bucket S3 OVH versionné : fichiers"]
+  V -->|"SSH port 23, hôte seul : borgmatic"| SB["Storage Box : base"]
+```
+
 **Deux protections, une par moitié :**
 
 - la base SQLite (albums, comptes, qui a envoyé quoi) par borgmatic, vers un sous-compte Storage Box de l'hôte. C'est la première sauvegarde de demo-planning : la démo, elle, se restaure toujours de son dump ;
