@@ -1,0 +1,79 @@
+---
+- name: Ensure Monica CRM app folder exists
+  ansible.builtin.file:
+    mode: "0700"
+    path: "{{ monica_crm_base_path }}"
+    state: directory
+    owner: "{{ ansible_facts['user_id'] }}"
+    group: "{{ ansible_facts['user_gid'] }}"
+
+# L'image tourne en uid 1000 (utilisateur `monica`, USER du Dockerfile) : seul
+# écrivain de ./storage. db_data est repris par l'image linuxserver (PUID).
+- name: Ensure the Monica CRM data folders exist
+  become: true
+  ansible.builtin.file:
+    mode: "0700"
+    path: "{{ monica_crm_base_path }}/{{ item.path }}"
+    state: directory
+    owner: "{{ item.owner }}"
+    group: "{{ item.group }}"
+  loop:
+    - { path: storage, owner: "1000", group: "1000" }
+    - { path: db_data, owner: "{{ ansible_facts['user_id'] }}", group: "{{ ansible_facts['user_gid'] }}" }
+
+- name: Template compose configuration
+  diff: false
+  notify: Restart monica_crm
+  ansible.builtin.template:
+    src: "templates/compose.yaml"
+    dest: "{{ monica_crm_base_path }}/compose.yaml"
+    owner: "{{ ansible_facts['user_id'] }}"
+    group: "{{ ansible_facts['user_gid'] }}"
+    mode: "0600"
+
+- name: Template environment configuration
+  diff: false
+  no_log: true
+  notify: Restart monica_crm
+  ansible.builtin.template:
+    src: "templates/env.j2"
+    dest: "{{ monica_crm_base_path }}/.env"
+    owner: "{{ ansible_facts['user_id'] }}"
+    group: "{{ ansible_facts['user_gid'] }}"
+    mode: "0600"
+
+# Borgmatic backup configuration (rôle borgmatic, tasks/app.yml)
+- name: Configure borgmatic backup for Monica CRM
+  when: monica_crm_backup_enabled | bool
+  tags: backup
+  ansible.builtin.include_role:
+    name: borgmatic
+    tasks_from: app.yml
+    apply:
+      tags: backup
+  vars:
+    borgmatic_app_name: monica_crm
+    borgmatic_app_title: Monica CRM
+    borgmatic_app_target: "{{ monica_crm_backup_borgmatic_target }}"
+    borgmatic_app_passphrase: "{{ monica_crm_backup_encryption_passphrase }}"
+    borgmatic_app_healthcheck_url: "{{ monica_crm_backup_healthcheck_url }}"
+    # ./storage : fichiers joints et clés qui signent les jetons OAuth
+    # (oauth-*.key : les perdre déconnecte les assistants). Pas db_data : le
+    # dump couvre la base, son dossier copié à chaud n'est pas cohérent.
+    borgmatic_app_source_directories:
+      - "{{ monica_crm_base_path }}/storage"
+      - "{{ monica_crm_base_path }}/compose.yaml"
+      - "{{ monica_crm_base_path }}/.env"
+    borgmatic_app_mysql_databases:
+      - container: monica_crm_db
+        name: monica
+        username: monica
+        password: "{{ monica_crm_db_password }}"
+
+- name: Make sure monica_crm service is running
+  ansible.builtin.systemd:
+    state: started
+    daemon_reload: true
+    name: dc@monica_crm
+    scope: user
+    enabled: true

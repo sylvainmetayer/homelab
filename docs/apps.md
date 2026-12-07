@@ -12,6 +12,7 @@ Each app is an Ansible role (`ansible/roles/<role>`) deployed by the playbook of
 | Neonova | `neonova` | Static demo of the future Neonova site, with its production preview and tools sites; behind SSO and PIN. [Detail](#neonova-detail). |
 | Vitrine asso | `vitrine_asso` | Static demo of an association's site (name kept out of the repo), behind the SSO and a PIN. [Detail](#vitrine-asso-detail). |
 | [Monica](https://www.monicahq.com/) | `monica_v4` | Personal CRM |
+| [Monica](https://www.monicahq.com/) 6 | `monica_crm` | Personal CRM, current version, on `crm.sylvain.cloud`, next to the frozen 3.7 until its contacts are taken over; Pocket ID login, MCP server for Claude (`/mcp` with a Pangolin token, its OAuth paths open without SSO). Detail: `ansible/roles/monica_crm/README.md`. |
 | [BookStack](https://www.bookstackapp.com/) | `wiki` | Wiki |
 | [Nextcloud](https://nextcloud.com/) | `nextcloud` | File sync, behind the SSO; sync clients (app passwords only, `token_auth_enforced`) and public share links pass by path (`tofu/pangolin_config/website_nextcloud.tf`) |
 | Nextcloud to Infomaniak copy | `dav_copy` | **Temporary**: one-way copy of Nextcloud's calendars, tasks and contacts to Infomaniak (`dav-copy.timer`), no container. Not a backup. [Detail](#nextcloud-to-infomaniak-copy-detail). |

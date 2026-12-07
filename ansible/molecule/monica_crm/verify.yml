@@ -1,0 +1,97 @@
+---
+- name: Verify
+  hosts: all
+  vars_files:
+    - ../../group_vars/all/variables.yml
+  tasks:
+    - name: Verify the monica_crm deployment
+      ansible.builtin.include_tasks: ../_shared/tasks/verify_app.yml
+      vars:
+        verify_app_service: monica_crm
+        verify_app_borgmatic_config: /etc/borgmatic.d/monica_crm.yaml
+        verify_app_borgmatic_push_url: https://uptime.example.invalid/api/push/tofu-monica-crm-backup
+
+    - name: Verify the supporting services of monica_crm
+      ansible.builtin.include_tasks: ../_shared/tasks/verify_compose_services.yml
+      vars:
+        verify_compose_service: monica_crm
+        verify_compose_databases:
+          - monica_crm_db
+        verify_compose_healthchecks:
+          - monica_crm
+        verify_compose_healthy_dependencies:
+          - { service: monica_crm, dependency: monica_crm_db }
+          - { service: monica_crm_queue, dependency: monica_crm }
+          - { service: monica_crm_cron, dependency: monica_crm }
+        verify_compose_internal_networks:
+          - monica_crm
+
+    - name: Render the monica_crm compose model
+      ansible.builtin.command: docker compose config --format json
+      args:
+        chdir: /opt/apps/monica_crm
+      register: monica_crm_compose_raw
+      changed_when: false
+
+    # La base reste sur le réseau interne ; les trois conteneurs de l'appli
+    # tournent la même image figée par digest, sans capacité.
+    - name: Assert the Monica CRM services share one pinned image and keep the database off newt
+      vars:
+        monica_crm_compose: "{{ monica_crm_compose_raw.stdout | from_json }}"
+        monica_crm_apps: "{{ ['monica_crm', 'monica_crm_queue', 'monica_crm_cron'] | map('extract', monica_crm_compose.services) | list }}"
+      ansible.builtin.assert:
+        that:
+          - monica_crm_apps | map(attribute='image') | unique | length == 1
+          - monica_crm_apps[0].image is search('^ghcr.io/monicahq/monica:main-apache@sha256:[0-9a-f]{64}$')
+          - monica_crm_apps | map(attribute='cap_drop') | unique == [['ALL']]
+          - monica_crm_compose.services.monica_crm_db.networks.keys() | list == ['monica_crm']
+        fail_msg: "Compose de monica_crm inattendu : {{ monica_crm_compose.services }}"
+
+    # L'image écrit son stockage en uid 1000 (USER monica).
+    - name: Stat the Monica CRM storage folder
+      become: true
+      ansible.builtin.stat:
+        path: /opt/apps/monica_crm/storage
+      register: monica_crm_storage
+
+    - name: Read the Monica CRM environment
+      ansible.builtin.slurp:
+        src: /opt/apps/monica_crm/.env
+      register: monica_crm_env_raw
+
+    - name: Assert the Monica CRM environment is self-hosted, behind its proxy and wired to Pocket ID
+      vars:
+        monica_crm_env: "{{ (monica_crm_env_raw.content | b64decode).splitlines() }}"
+      ansible.builtin.assert:
+        that:
+          - monica_crm_storage.stat.uid == 1000
+          - monica_crm_storage.stat.mode == '0700'
+          - "'MONICA_SELF_HOSTED=true' in monica_crm_env"
+          - "'APP_URL=https://crm.sylvain.cloud' in monica_crm_env"
+          - "'APP_TRUSTED_PROXIES=172.16.0.0/12' in monica_crm_env"
+          - "'DB_CONNECTION=mariadb' in monica_crm_env"
+          - "'QUEUE_CONNECTION=database' in monica_crm_env"
+          # « base64: » puis 32 octets, le format que Laravel attend.
+          - monica_crm_env | select('match', '^APP_KEY=base64:[A-Za-z0-9+/]{43}=$') | list | length == 1
+          - "'OIDC_BASE_URL=https://idp.example.invalid' in monica_crm_env"
+          - "'OIDC_CLIENT_ID=molecule-pocket-id-monica-crm-client-id' in monica_crm_env"
+        fail_msg: "/opt/apps/monica_crm/.env ou ./storage inattendu"
+
+    - name: Read the monica_crm borgmatic configuration
+      become: true
+      ansible.builtin.slurp:
+        src: /etc/borgmatic.d/monica_crm.yaml
+      register: monica_crm_borgmatic_raw
+
+    # Le .env porte APP_KEY, ./storage les clés OAuth ; la base par son dump.
+    - name: Assert the monica_crm backup covers the storage, the .env and a database dump
+      vars:
+        monica_crm_borgmatic: "{{ monica_crm_borgmatic_raw.content | b64decode | from_yaml }}"
+      ansible.builtin.assert:
+        that:
+          - "'/opt/apps/monica_crm/storage' in monica_crm_borgmatic.source_directories"
+          - "'/opt/apps/monica_crm/.env' in monica_crm_borgmatic.source_directories"
+          - "'/opt/apps/monica_crm/db_data' not in monica_crm_borgmatic.source_directories"
+          - monica_crm_borgmatic.mysql_databases[0].container == 'monica_crm_db'
+          - monica_crm_borgmatic.mysql_databases[0].mysql_dump_command == '/usr/local/bin/borgmatic-docker-dump monica_crm_db mariadb-dump'
+        fail_msg: "Configuration borgmatic de monica_crm inattendue : {{ monica_crm_borgmatic }}"

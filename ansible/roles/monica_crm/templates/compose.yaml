@@ -1,0 +1,128 @@
+---
+# D'après https://my.monicahq.com/docs/en/run-your-own-instance/install et le
+# compose.yaml du dépôt monicahq/monica : la même image trois fois (Apache,
+# file d'attente, tâches planifiées) et une base MariaDB.
+#
+# Une seule étiquette publiée, `main-apache`, qui suit la branche main : le
+# digest fige ce qui tourne, Renovate le monte par PR (jamais en automerge :
+# base de données, et image de path_bypass_images.json).
+# security_opt et cap_drop restent écrits sur chaque service :
+# check_container_hardening.py ne suit pas les ancres. cap_drop : l'image
+# tourne en `monica` (uid 1000) dès le départ, Apache compris.
+x-monica: &monica
+  image: ghcr.io/monicahq/monica:main-apache@sha256:2d84e843a15e0f9dbf79cc1bc88a5a2558cedd9c140cca7f5759995a83b12895
+  init: true
+  restart: unless-stopped
+  env_file:
+    - .env
+  volumes:
+    - ./storage:/var/www/html/storage
+
+services:
+  monica_crm:
+    <<: *monica
+    container_name: monica_crm
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    # Pas encore mesuré (PHP_MEMORY_LIMIT de l'image : 512M par requête). À
+    # recaler sur memory.peak (mem_report).
+    mem_limit: 1g
+    networks:
+      - newt
+      - monica_crm
+    # Celui de la doc : /up ne répond qu'une fois la base jointe. Le premier
+    # démarrage joue les migrations (entrypoint.sh, monica:setup).
+    healthcheck:
+      test: ["CMD", "php", "-r", "exit((int) ! @file_get_contents('http://127.0.0.1/up'));"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 120s
+    depends_on:
+      monica_crm_db:
+        condition: service_healthy
+
+  # Envois de mails, imports et exports : attend l'appli pour démarrer sur une
+  # base migrée. Sur `newt` pour sa sortie Internet (SMTP), le réseau de la
+  # base étant interne ; aucun port n'y écoute.
+  monica_crm_queue:
+    <<: *monica
+    container_name: monica_crm_queue
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    command: ["queue.sh"]
+    mem_limit: 512m
+    networks:
+      - newt
+      - monica_crm
+    healthcheck:
+      disable: true
+    depends_on:
+      monica_crm:
+        condition: service_healthy
+      monica_crm_db:
+        condition: service_healthy
+
+  # Rappels et ménage nocturne (schedule:work, une passe par minute).
+  monica_crm_cron:
+    <<: *monica
+    container_name: monica_crm_cron
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    command: ["cron.sh"]
+    mem_limit: 384m
+    networks:
+      - newt
+      - monica_crm
+    healthcheck:
+      disable: true
+    depends_on:
+      monica_crm:
+        condition: service_healthy
+      monica_crm_db:
+        condition: service_healthy
+
+  monica_crm_db:
+    mem_limit: 512m
+    mem_reservation: 192m
+    # Le défaut (10 s) tue la base d'un SIGKILL au `compose stop` de dc@.
+    stop_grace_period: 60s
+    image: lscr.io/linuxserver/mariadb:11.8.10@sha256:4d9fb8985c06b2099d8421fb4070c4db0f61f3973e3b6828f6607cb0853f292d
+    container_name: monica_crm_db
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - monica_crm
+    environment:
+      - PUID={{ ansible_facts['user_uid'] }}
+      - PGID={{ ansible_facts['user_gid'] }}
+      - TZ=Europe/Paris
+      - MYSQL_ROOT_PASSWORD={{ monica_crm_db_password }}
+      - MYSQL_DATABASE=monica
+      - MYSQL_USER=monica
+      - MYSQL_PASSWORD={{ monica_crm_db_password }}
+    volumes:
+      - ./db_data:/config
+    restart: unless-stopped
+    # Pas de healthcheck.sh dans l'image linuxserver (cf. rôle wiki) :
+    # `mariadb-admin ping` sort en 0 dès que le serveur répond.
+    healthcheck:
+      test: ["CMD", "mariadb-admin", "ping", "--host=127.0.0.1", "--silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
+
+# `internal: true` : pas de sortie vers Internet par ce réseau. Les trois
+# conteneurs de l'appli la gardent par newt ; la base n'en a pas besoin.
+networks:
+  monica_crm:
+    internal: true
+  newt:
+    external: true

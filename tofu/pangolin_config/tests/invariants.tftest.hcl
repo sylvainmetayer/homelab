@@ -147,6 +147,11 @@ override_resource {
 }
 
 override_resource {
+  target = pangolin_resource_rule.monica_crm_mcp
+  values = { id = 2099 }
+}
+
+override_resource {
   target = pangolin_resource_rule.beszel_agent_connect
   values = { id = 2012 }
 }
@@ -638,6 +643,11 @@ override_resource {
 }
 
 override_resource {
+  target = pangolin_resource.website["monica_crm"]
+  values = { id = 39, full_domain = "crm.sylvain.cloud" }
+}
+
+override_resource {
   target = pangolin_resource.website["beszel"]
   values = { id = 65 }
 }
@@ -744,6 +754,11 @@ override_resource {
   values = { id = "tok-trek-mcp", token = "jeton-trek-mcp" }
 }
 
+override_resource {
+  target = pangolin_resource_access_token.monica_crm_mcp_clients
+  values = { id = "tok-monica-mcp", token = "jeton-monica-mcp" }
+}
+
 # Un identifiant commun aux deux agents distants de Beszel.
 override_resource {
   target = pangolin_resource_access_token.beszel_agents
@@ -814,6 +829,11 @@ override_resource {
 override_resource {
   target = uptimekuma_monitor_push.backup["monica"]
   values = { push_token = "push-monica" }
+}
+
+override_resource {
+  target = uptimekuma_monitor_push.backup["monica_crm"]
+  values = { push_token = "push-monica-crm" }
 }
 
 override_resource {
@@ -1589,7 +1609,7 @@ run "bypass_rules_sit_in_their_priority_band" {
     error_message = "Aucun joker sous /api/trpc/ : tRPC regroupe plusieurs procédures dans un seul segment."
   }
 
-  # Les neuf règles par chemin autonomes (/mcp de TREK, les points d'entrée
+  # Les dix règles par chemin autonomes (/mcp de TREK et de Monica, les points d'entrée
   # des agents Beszel et de journaux, l'export OPML de FreshRSS, les routes
   # que lit le build de sylvain.dev chez TREK et Dawarich) sont des PASS : elles sautent
   # les règles pays mais gardent l'authentification Pangolin (SSO ou jeton
@@ -1600,15 +1620,15 @@ run "bypass_rules_sit_in_their_priority_band" {
   # un segment `*` seul, qui vaut zéro ou plusieurs segments.
   assert {
     condition = alltrue([
-      for rule in [pangolin_resource_rule.trek_mcp, pangolin_resource_rule.beszel_agent_connect, pangolin_resource_rule.victoria_logs_insert, pangolin_resource_rule.rss_opml, pangolin_resource_rule.trek_site_stats, pangolin_resource_rule.dawarich_site_stats, pangolin_resource_rule.trek_site_trips, pangolin_resource_rule.trek_site_trip, pangolin_resource_rule.dawarich_site_countries] :
+      for rule in [pangolin_resource_rule.trek_mcp, pangolin_resource_rule.monica_crm_mcp, pangolin_resource_rule.beszel_agent_connect, pangolin_resource_rule.victoria_logs_insert, pangolin_resource_rule.rss_opml, pangolin_resource_rule.trek_site_stats, pangolin_resource_rule.dawarich_site_stats, pangolin_resource_rule.trek_site_trips, pangolin_resource_rule.trek_site_trip, pangolin_resource_rule.dawarich_site_countries] :
       rule.action == "PASS" && rule.match == "PATH" && rule.enabled == true
       && (!strcontains(rule.value, "*") || rule.value == "/api/v1/trips/**")
       && !contains(split("/", rule.value), "*")
       && rule.priority >= 2 && rule.priority < 10
       ]) && [
-      for rule in [pangolin_resource_rule.trek_mcp, pangolin_resource_rule.beszel_agent_connect, pangolin_resource_rule.victoria_logs_insert, pangolin_resource_rule.rss_opml, pangolin_resource_rule.trek_site_stats, pangolin_resource_rule.dawarich_site_stats, pangolin_resource_rule.trek_site_trips, pangolin_resource_rule.trek_site_trip, pangolin_resource_rule.dawarich_site_countries] : rule.value
-    ] == ["/mcp", "/api/beszel/agent-connect", "/insert/jsonline", "/api/query.php", "/api/v1/stats", "/api/v1/stats", "/api/v1/trips", "/api/v1/trips/**", "/api/v1/countries/visited"] && !contains(keys(local.path_bypasses), "Beszel") && !contains(keys(local.path_bypasses), "VictoriaLogs")
-    error_message = "/mcp de TREK, /api/beszel/agent-connect et /insert/jsonline doivent être des PASS (pas des ACCEPT), /api/query.php (RSS), /api/v1/stats (TREK, Dawarich), /api/v1/trips et /api/v1/trips/** (TREK, un seul segment), /api/v1/countries/visited (Dawarich) sur ces chemins, avant les règles pays ; rien de Beszel ni de VictoriaLogs dans local.path_bypasses."
+      for rule in [pangolin_resource_rule.trek_mcp, pangolin_resource_rule.monica_crm_mcp, pangolin_resource_rule.beszel_agent_connect, pangolin_resource_rule.victoria_logs_insert, pangolin_resource_rule.rss_opml, pangolin_resource_rule.trek_site_stats, pangolin_resource_rule.dawarich_site_stats, pangolin_resource_rule.trek_site_trips, pangolin_resource_rule.trek_site_trip, pangolin_resource_rule.dawarich_site_countries] : rule.value
+    ] == ["/mcp", "/mcp", "/api/beszel/agent-connect", "/insert/jsonline", "/api/query.php", "/api/v1/stats", "/api/v1/stats", "/api/v1/trips", "/api/v1/trips/**", "/api/v1/countries/visited"] && !contains(keys(local.path_bypasses), "Beszel") && !contains(keys(local.path_bypasses), "VictoriaLogs")
+    error_message = "/mcp de TREK et de Monica, /api/beszel/agent-connect et /insert/jsonline doivent être des PASS (pas des ACCEPT), /api/query.php (RSS), /api/v1/stats (TREK, Dawarich), /api/v1/trips et /api/v1/trips/** (TREK, un seul segment), /api/v1/countries/visited (Dawarich) sur ces chemins, avant les règles pays ; rien de Beszel ni de VictoriaLogs dans local.path_bypasses."
   }
 
   # La liste Karakeep que lit le build de sylvain.dev : un PASS sur ce chemin
@@ -1647,7 +1667,7 @@ run "bypass_rules_sit_in_their_priority_band" {
       for rule in concat(
         values(pangolin_resource_rule.path_bypass),
         values(pangolin_resource_rule.backslash_guard),
-        [pangolin_resource_rule.trek_mcp, pangolin_resource_rule.beszel_agent_connect, pangolin_resource_rule.victoria_logs_insert, pangolin_resource_rule.rss_opml, pangolin_resource_rule.trek_site_stats, pangolin_resource_rule.dawarich_site_stats, pangolin_resource_rule.trek_site_trips, pangolin_resource_rule.trek_site_trip, pangolin_resource_rule.dawarich_site_countries, pangolin_resource_rule.demo_planning_worldwide],
+        [pangolin_resource_rule.trek_mcp, pangolin_resource_rule.monica_crm_mcp, pangolin_resource_rule.beszel_agent_connect, pangolin_resource_rule.victoria_logs_insert, pangolin_resource_rule.rss_opml, pangolin_resource_rule.trek_site_stats, pangolin_resource_rule.dawarich_site_stats, pangolin_resource_rule.trek_site_trips, pangolin_resource_rule.trek_site_trip, pangolin_resource_rule.dawarich_site_countries, pangolin_resource_rule.demo_planning_worldwide],
         values(pangolin_resource_rule.karakeep_site_links),
       ) :
       contains([for declared in local.declared_extra_rules : declared.value], rule.value)
@@ -1710,6 +1730,12 @@ run "path_bypasses_open_exactly_the_reviewed_paths" {
       "Karakeep /api/public/*",
       "Karakeep /api/trpc/publicBookmarks.getPublicBookmarksInList",
       "Karakeep /api/v1/rss/lists/*",
+      "Monica /.well-known/oauth-protected-resource/mcp",
+      "Monica /.well-known/oauth-protected-resource",
+      "Monica /.well-known/oauth-authorization-server",
+      "Monica /.well-known/oauth-authorization-server/mcp",
+      "Monica /oauth/register",
+      "Monica /oauth/token",
       "Monica CRM /dav/*",
       "Monica CRM /.well-known/carddav",
       "Monica CRM /.well-known/caldav",
@@ -1879,7 +1905,7 @@ run "backslash_guard_covers_every_path_rule" {
   assert {
     condition = alltrue([
       for rule in concat(
-        [pangolin_resource_rule.trek_mcp, pangolin_resource_rule.beszel_agent_connect, pangolin_resource_rule.victoria_logs_insert, pangolin_resource_rule.rss_opml, pangolin_resource_rule.trek_site_stats, pangolin_resource_rule.dawarich_site_stats, pangolin_resource_rule.trek_site_trips, pangolin_resource_rule.trek_site_trip, pangolin_resource_rule.dawarich_site_countries, pangolin_resource_rule.demo_planning_worldwide],
+        [pangolin_resource_rule.trek_mcp, pangolin_resource_rule.monica_crm_mcp, pangolin_resource_rule.beszel_agent_connect, pangolin_resource_rule.victoria_logs_insert, pangolin_resource_rule.rss_opml, pangolin_resource_rule.trek_site_stats, pangolin_resource_rule.dawarich_site_stats, pangolin_resource_rule.trek_site_trips, pangolin_resource_rule.trek_site_trip, pangolin_resource_rule.dawarich_site_countries, pangolin_resource_rule.demo_planning_worldwide],
         values(pangolin_resource_rule.karakeep_site_links),
         [pangolin_resource_rule.promptoramix_drop],
         values(pangolin_resource_rule.path_bypass),
@@ -1991,13 +2017,14 @@ run "access_token_outputs_follow_their_reader" {
         { website = "grocy", tokens = values(pangolin_resource_access_token.grocy_clients) },
         { website = "papra", tokens = values(pangolin_resource_access_token.papra_clients) },
         { website = "trek", tokens = values(pangolin_resource_access_token.trek_mcp_clients) },
+        { website = "monica_crm", tokens = values(pangolin_resource_access_token.monica_crm_mcp_clients) },
         { website = "beszel", tokens = values(pangolin_resource_access_token.beszel_agents) },
         { website = "victoria_logs", tokens = values(pangolin_resource_access_token.log_agents) },
         ] : [
         for token in family.tokens : token.resource_id == pangolin_resource.website[family.website].id
       ]
     ]))
-    error_message = "Un jeton d'accès client (Karakeep, Immich, Homebox, OpenPost, Grocy, Papra, MCP de TREK, agents Beszel ou de journaux) vise une autre ressource que la sienne."
+    error_message = "Un jeton d'accès client (Karakeep, Immich, Homebox, OpenPost, Grocy, Papra, MCP de TREK et de Monica, agents Beszel ou de journaux) vise une autre ressource que la sienne."
   }
 
   # `?p_token=<id>.<jeton>` : Pangolin le découpe sur le point
@@ -2008,6 +2035,8 @@ run "access_token_outputs_follow_their_reader" {
       output.trek_mcp_client_access_tokens[client].connector_url == "https://travels.sylvain.cloud/mcp?p_token=tok-trek-mcp.jeton-trek-mcp"
       && output.trek_mcp_client_access_tokens[client].headers["P-Access-Token-Id"] == "tok-trek-mcp"
       && output.trek_mcp_client_access_tokens[client].headers["P-Access-Token"] == "jeton-trek-mcp"
+      && output.monica_crm_mcp_client_access_tokens[client].connector_url == "https://crm.sylvain.cloud/mcp?p_token=tok-monica-mcp.jeton-monica-mcp"
+      && output.monica_crm_mcp_client_access_tokens[client].headers["P-Access-Token-Id"] == "tok-monica-mcp"
     ])
     error_message = "L'URL de connecteur doit être https://<domaine>/mcp?p_token=<id>.<jeton>."
   }
@@ -2516,6 +2545,7 @@ run "country_rules_attach_to_the_resource_named_by_their_key" {
         pangolin_resource_rule.dawarich_home_ip.resource_id == pangolin_resource.website["dawarich"].id,
         pangolin_resource_rule.trek_home_ip.resource_id == pangolin_resource.website["trek"].id,
         pangolin_resource_rule.trek_mcp.resource_id == pangolin_resource.website["trek"].id,
+        pangolin_resource_rule.monica_crm_mcp.resource_id == pangolin_resource.website["monica_crm"].id,
         pangolin_resource_rule.beszel_agent_connect.resource_id == pangolin_resource.website["beszel"].id,
         pangolin_resource_rule.victoria_logs_insert.resource_id == pangolin_resource.website["victoria_logs"].id,
         pangolin_resource_rule.rss_opml.resource_id == pangolin_resource.website["rss"].id,
@@ -2552,6 +2582,7 @@ run "outputs_read_by_ansible_point_at_their_own_push_monitor" {
         uptime_backup_rss_url               = output.uptime_backup_rss_url
         uptime_backup_monica_url            = output.uptime_backup_monica_url
         uptime_cron_monica_url              = output.uptime_cron_monica_url
+        uptime_backup_monica_crm_url        = output.uptime_backup_monica_crm_url
         uptime_backup_betisier_url          = output.uptime_backup_betisier_url
         uptime_cron_betisier_reset_url      = output.uptime_cron_betisier_reset_url
         uptime_backup_dawarich_url          = output.uptime_backup_dawarich_url
@@ -3885,7 +3916,7 @@ run "pocket_id_stays_outside_the_sso_wall_and_maps_groups_to_roles" {
   # Chaque client a son logo, jamais servi par une appli derrière le mur.
   assert {
     condition = alltrue([
-      for client in [pocketid_client.homebox, pocketid_client.pangolin, pocketid_client.trek, pocketid_client.healthlog, pocketid_client.beszel, pocketid_client.dawarich, pocketid_client.immich, pocketid_client.wishlist, pocketid_client.karakeep, pocketid_client.papra, pocketid_client.yamtrack, pocketid_client.openwebui, pocketid_client.mediamanager, pocketid_client.nextcloud, pocketid_client.proxmox, pocketid_client.victoria_logs, pocketid_client.rss, pocketid_client.wiki, pocketid_client.actual, pocketid_client.jellyfin, pocketid_client.mediamanager_tools, pocketid_client.openpost, pocketid_client.flip_planning, pocketid_client.guestroll] :
+      for client in [pocketid_client.homebox, pocketid_client.pangolin, pocketid_client.trek, pocketid_client.healthlog, pocketid_client.beszel, pocketid_client.dawarich, pocketid_client.immich, pocketid_client.wishlist, pocketid_client.karakeep, pocketid_client.papra, pocketid_client.yamtrack, pocketid_client.openwebui, pocketid_client.mediamanager, pocketid_client.nextcloud, pocketid_client.proxmox, pocketid_client.victoria_logs, pocketid_client.rss, pocketid_client.wiki, pocketid_client.actual, pocketid_client.jellyfin, pocketid_client.mediamanager_tools, pocketid_client.openpost, pocketid_client.flip_planning, pocketid_client.guestroll, pocketid_client.monica_crm] :
       startswith(coalesce(client.logo_url, "absent"), "https://") && !strcontains(coalesce(client.logo_url, "absent"), "sylvain.cloud")
     ])
     error_message = "Chaque pocketid_client doit avoir un logo_url hors des applis du homelab (pocket_id.tf)."
@@ -4022,6 +4053,13 @@ run "pocket_id_stays_outside_the_sso_wall_and_maps_groups_to_roles" {
       && toset(pocketid_client.guestroll.allowed_user_groups) == toset([pocketid_group.pangolin_role["guestroll"].id])
       && strcontains(file("${path.module}/../../ansible/roles/guestroll/defaults/main.yml"), "terraform_outputs.pocket_id_guestroll_client_secret.value")
       && strcontains(file("${path.module}/../../ansible/roles/guestroll/defaults/main.yml"), "terraform_outputs.pocket_id_issuer.value")
+      # Monica (crm.sylvain.cloud) : fournisseur OpenID Connect générique.
+      && pocketid_client.monica_crm.is_public == false
+      && pocketid_client.monica_crm.pkce_enabled == true
+      && pocketid_client.monica_crm.callback_urls == tolist(["https://crm.sylvain.cloud/sso/openidconnect/callback"])
+      && toset(pocketid_client.monica_crm.allowed_user_groups) == toset([pocketid_group.pangolin_role["monica-crm"].id])
+      && strcontains(file("${path.module}/../../ansible/roles/monica_crm/defaults/main.yml"), "terraform_outputs.pocket_id_monica_crm_client_secret.value")
+      && strcontains(file("${path.module}/../../ansible/roles/monica_crm/defaults/main.yml"), "terraform_outputs.pocket_id_issuer.value")
       # Flip Planning : IdP fédéré du realm Keycloak, rappel = son endpoint
       # broker (alias pocket-id), lu par tofu/keycloak_planning.
       && pocketid_client.flip_planning.is_public == false
@@ -4030,7 +4068,7 @@ run "pocket_id_stays_outside_the_sso_wall_and_maps_groups_to_roles" {
       && toset(pocketid_client.flip_planning.allowed_user_groups) == toset([pocketid_group.pangolin_role["flip-planning"].id])
       && strcontains(file("${path.module}/../keycloak_planning/identity_provider.tf"), "outputs.pocket_id_flip_planning_client_secret")
     )
-    error_message = "Les clients OIDC Homebox, Pangolin, TREK, HealthLog, Beszel, Dawarich, Immich, Wishlist, Karakeep, Papra, Yamtrack, Open WebUI, MediaManager, Nextcloud, Proxmox, VictoriaLogs, Jellyfin, Prowlarr/qBittorrent, OpenPost, Flip Planning et Guestroll de Pocket ID (pocket_id.tf) doivent rester confidentiels, avec PKCE, leurs groupes déclarés, et lus par leur rôle (Beszel : saisi à la main dans PocketBase)."
+    error_message = "Les clients OIDC Homebox, Pangolin, TREK, HealthLog, Beszel, Dawarich, Immich, Wishlist, Karakeep, Papra, Yamtrack, Open WebUI, MediaManager, Nextcloud, Proxmox, VictoriaLogs, Jellyfin, Prowlarr/qBittorrent, OpenPost, Flip Planning, Guestroll et Monica de Pocket ID (pocket_id.tf) doivent rester confidentiels, avec PKCE, leurs groupes déclarés, et lus par leur rôle (Beszel : saisi à la main dans PocketBase)."
   }
   # Tuiles vitrine : chaque appli du mur (rôle, lien Homepage, active) a un
   # client, réel ou vitrine, jamais les deux ; une vitrine est publique,

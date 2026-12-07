@@ -38,11 +38,11 @@ locals {
   #    2 -  9  app-specific rules evaluated before the geo-filter:
   #            - path ACCEPTs, every one of them from local.path_bypasses
   #              (pangolin_resource_rule.path_bypass);
-  #            - trek_mcp, beszel_agent_connect, victoria_logs_insert,
+  #            - trek_mcp, monica_crm_mcp, beszel_agent_connect, victoria_logs_insert,
   #              rss_opml, trek_site_stats, trek_site_trips,
   #              trek_site_trip, dawarich_site_stats,
   #              dawarich_site_countries and demo_planning_worldwide, the
-  #              ten PASS, plus karakeep_site_links once its list exists,
+  #              eleven PASS, plus karakeep_site_links once its list exists,
   #              the only standalone path rules: they skip the
   #              country rules but keep
   #              the authentication (the demo's is `/*`: open worldwide, and it
@@ -246,6 +246,7 @@ locals {
     "Guestroll"     = local.guestroll_guest_paths
     "HealthLog"     = local.healthlog_withings_webhook_paths
     "Karakeep"      = local.karakeep_public_paths
+    "Monica"        = local.monica_crm_mcp_public_paths
     "Monica CRM"    = local.monica_dav_paths
     "nextcloud"     = merge(local.nextcloud_client_paths, local.nextcloud_share_paths)
     "ntfy"          = local.ntfy_client_paths
@@ -267,13 +268,14 @@ locals {
   ]...)
 
   # Resources with a path rule that lives in a standalone resource rather than
-  # in local.path_bypasses: the ten PASS: the routes the sylvain.dev build
+  # in local.path_bypasses: the eleven PASS: the routes the sylvain.dev build
   # reads (pangolin_resource_rule.trek_site_stats, trek_site_trips and
   # trek_site_trip, website_trek.tf, and
   # pangolin_resource_rule.dawarich_site_stats and dawarich_site_countries,
   # website_dawarich.tf),
   # TREK's `/mcp` (pangolin_resource_rule.
-  # trek_mcp, website_trek.tf), Beszel's agent endpoint
+  # trek_mcp, website_trek.tf), Monica's (pangolin_resource_rule.
+  # monica_crm_mcp, website_monica_crm.tf), Beszel's agent endpoint
   # (pangolin_resource_rule.beszel_agent_connect, website_beszel.tf),
   # VictoriaLogs' (pangolin_resource_rule.victoria_logs_insert,
   # website_victoria_logs.tf) and FreshRSS's OPML export
@@ -290,6 +292,7 @@ locals {
     "Dawarich",
     "Demo Planning",
     "Karakeep",
+    "Monica",
     "RSS",
     "TREK",
     "VictoriaLogs",
@@ -547,6 +550,7 @@ locals {
       pangolin_resource_rule.dawarich_site_stats,
       pangolin_resource_rule.demo_planning_worldwide,
       pangolin_resource_rule.immich_home_ip,
+      pangolin_resource_rule.monica_crm_mcp,
       pangolin_resource_rule.promptoramix_drop,
       pangolin_resource_rule.rss_opml,
       pangolin_resource_rule.trek_home_ip,

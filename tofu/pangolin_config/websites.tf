@@ -78,6 +78,7 @@ locals {
     jellystat               = local.jellystat_website
     karakeep                = local.karakeep_website
     monica                  = local.monica_website
+    monica_crm              = local.monica_crm_website
     neonova                 = local.neonova_website
     neonova_apercu          = local.neonova_apercu_website
     neonova_outils          = local.neonova_outils_website

@@ -41,6 +41,7 @@
         rss_backup_healthcheck_url: "{{ terraform_outputs.uptime_backup_rss_url.value | default('') }}"
         monica_v4_backup_healthcheck_url: "{{ terraform_outputs.uptime_backup_monica_url.value | default('') }}"
         monica_v4_cron_healthcheck_url: "{{ terraform_outputs.uptime_cron_monica_url.value | default('') }}"
+        monica_crm_backup_healthcheck_url: "{{ terraform_outputs.uptime_backup_monica_crm_url.value | default('') }}"
         betisier_backup_healthcheck_url: "{{ terraform_outputs.uptime_backup_betisier_url.value | default('') }}"
         betisier_reset_healthcheck_url: "{{ terraform_outputs.uptime_cron_betisier_reset_url.value | default('') }}"
         dawarich_backup_healthcheck_url: "{{ terraform_outputs.uptime_backup_dawarich_url.value | default('') }}"
@@ -117,6 +118,10 @@
       tags: vitrine_asso,app
     - role: monica_v4
       tags: monica,app
+    # La Monica en cours (crm.sylvain.cloud), à côté de la 3.7 gelée ci-dessus
+    # tant que ses contacts n'y sont pas repris (rôle monica_crm, README.md).
+    - role: monica_crm
+      tags: monica_crm,app
     - role: wiki
       tags: wiki,app
     - role: nextcloud

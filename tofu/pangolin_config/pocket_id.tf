@@ -101,7 +101,7 @@ output "uptime_backup_pocket_id_url" {
 # pouvoir toucher au compte administrateur. Sylvain s'ajoute au groupe
 # homebox dans l'interface (l'appartenance se règle sur l'utilisateur).
 resource "random_password" "pocket_id_client" {
-  for_each = toset(["pangolin", "homebox", "trek", "healthlog", "beszel", "dawarich", "immich", "wishlist", "karakeep", "papra", "yamtrack", "openwebui", "mediamanager", "nextcloud", "proxmox", "victoria-logs", "rss", "wiki", "actual", "jellyfin", "mediamanager-tools", "openpost", "flip-planning", "guestroll"])
+  for_each = toset(["pangolin", "homebox", "trek", "healthlog", "beszel", "dawarich", "immich", "wishlist", "karakeep", "papra", "yamtrack", "openwebui", "mediamanager", "nextcloud", "proxmox", "victoria-logs", "rss", "wiki", "actual", "jellyfin", "mediamanager-tools", "openpost", "flip-planning", "guestroll", "monica-crm"])
 
   length  = 48
   special = false
@@ -378,6 +378,25 @@ resource "pocketid_client" "openpost" {
   is_public           = false
 }
 
+# Monica (crm.sylvain.cloud, rôle monica_crm ; la 3.7 de crm.sylvain.dev n'a
+# pas d'OIDC) : OIDC_* du rôle, son fournisseur OpenID Connect générique.
+# Rappel /sso/openidconnect/callback (config/services.php), PKCE S256 envoyé
+# (socialiteproviders/openidconnect). Monica ne lit aucun groupe et ne relie
+# jamais par e-mail : un compte existant relie Pocket ID depuis ses réglages
+# de sécurité, sinon la première connexion crée un compte tant que
+# l'inscription de l'instance est ouverte (SignInWithProvider).
+resource "pocketid_client" "monica_crm" {
+  name                = "Monica"
+  client_id           = "monica-crm"
+  client_secret       = random_password.pocket_id_client["monica-crm"].result
+  callback_urls       = ["https://crm.sylvain.cloud/sso/openidconnect/callback"]
+  allowed_user_groups = [pocketid_group.pangolin_role["monica-crm"].id]
+  launch_url          = "https://crm.sylvain.cloud"
+  logo_url            = "${local.pocket_id_logo_base}/monica.svg"
+  pkce_enabled        = true
+  is_public           = false
+}
+
 # Guestroll (le foyer) : OIDC_* du rôle guestroll. Rappel
 # PUBLIC_URL/api/admin/oidc/callback, PKCE S256 envoyé, client_secret_basic
 # (src/lib/auth/oidc.ts, v0.6.2). Guestroll ne lit aucun groupe : le groupe
@@ -580,6 +599,17 @@ output "pocket_id_karakeep_client_id" {
 output "pocket_id_karakeep_client_secret" {
   description = "POCKET ID - secret du client OIDC de Karakeep"
   value       = random_password.pocket_id_client["karakeep"].result
+  sensitive   = true
+}
+
+output "pocket_id_monica_crm_client_id" {
+  description = "POCKET ID - identifiant du client OIDC de Monica (crm.sylvain.cloud)"
+  value       = pocketid_client.monica_crm.client_id
+}
+
+output "pocket_id_monica_crm_client_secret" {
+  description = "POCKET ID - secret du client OIDC de Monica (crm.sylvain.cloud)"
+  value       = random_password.pocket_id_client["monica-crm"].result
   sensitive   = true
 }
 
@@ -835,7 +865,7 @@ locals {
   pocket_id_oidc_roles = toset([
     "homebox", "trek", "healthlog", "beszel", "dawarich", "immich", "wishlist",
     "karakeep", "papra", "yamtrack", "openwebui", "nextcloud", "victoria-logs", "rss", "wiki", "openpost",
-    "flip-planning", "guestroll",
+    "flip-planning", "guestroll", "monica-crm",
   ])
 
   pocket_id_launchers = {

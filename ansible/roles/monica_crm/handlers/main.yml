@@ -1,0 +1,7 @@
+---
+- name: Restart monica_crm
+  ansible.builtin.systemd:
+    name: dc@monica_crm
+    scope: user
+    state: restarted
+    daemon_reload: true
