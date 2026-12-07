@@ -137,5 +137,5 @@ flowchart TD
   - Réseau : `192.168.1.137` obtenue **par DHCP** (sur `eth0`), pas fixée dans UGOS : elle dépend d'un bail réservé dans la Bbox. MAC à relever sur place, hors du dépôt.
   - `smart-check.timer` déployé (dernier passage le 09/11), ainsi que `borgmatic.timer` (02:30) et `kdrive-sync.timer` (04:00).
   - Hôte Proxmox : `nas-backup` actif (`pvesm status`).
-- 2026-11-18 : toujours ce seul scrub, `pool_cron_plan` vide ([sante-des-disques.md](sante-des-disques.md), « Relevés »).
+- 2026-11-18 : toujours ce seul scrub, `pool_cron_plan` vide ([sante-des-disques.md](sante-des-disques.md), « Historique : relevés »).
 - Restent à voir sur place : les menus d'UGOS, la notice du boîtier, le BIOS, le bail réservé dans la Bbox, une copie éventuelle des médias ailleurs.

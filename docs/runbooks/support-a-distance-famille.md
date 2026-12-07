@@ -869,7 +869,7 @@ apply. Jamais à la main dans l'interface : le code de `main` le recréerait.
 
 - 08/11/2026 : POC VNC par relais sur le poste de Sylvain (Fedora 44, GNOME,
   Wayland) ; versions alors vérifiées : Newt 1.20.0, Pangolin 1.25.3 (l'image
-  est depuis en `ee-1.26.0`, à revérifier), relais du commit `ed9d923d`. Les
+  est depuis en `ee-1.27.2`, à revérifier), relais du commit `ed9d923d`. Les
   empreintes du tableau 0.4 ont été lues sur GitHub ce jour.
 - 13/11/2026 : décision de laisser Newt se mettre à jour seul sur ces PC
   (1.4) ; partie F (Fedora) écrite et site `pc-papa` créé dans

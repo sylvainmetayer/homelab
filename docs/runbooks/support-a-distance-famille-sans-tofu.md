@@ -23,7 +23,10 @@ suit tel quel.
 > `tofu/pangolin_config`. Le noter tout de suite dans les actions manuelles en
 > attente.
 
-Exemple pour le PC de papa : site `pc-papa`, ressource `PC Papa (VNC)`. Les
+Exemple pour le PC de papa : site `pc-papa`, ressource `PC Papa (VNC)`. **Papa
+a déjà les siens dans le code** (`remote_support.tf`, depuis le 13/11/2026) :
+cette variante vaut pour un **nouveau** PC, dont on remplace les noms
+(`pc-papa`, `PC Papa (VNC)`, `pc_papa_vnc`). Les
 noms doivent être **exactement** ceux que le code prendra au rattrapage : la
 vérification de couverture et les clés des règles de pays se font par le nom
 de la ressource.
@@ -45,7 +48,7 @@ homelab :
 
 Modèle : la ressource **`PC Sylvain (VNC)`**, créée par le code, a déjà les
 bons réglages ; l'ouvrir dans un autre onglet et recopier. Libellés de
-l'interface non vérifiés (relevés sur Pangolin 1.25.3, l'image est en `ee-1.26.0` : à revérifier sur 1.26.0) : à corriger ici à la première
+l'interface non vérifiés (relevés sur Pangolin 1.25.3, l'image est en `ee-1.27.2` : à revérifier) : à corriger ici à la première
 utilisation.
 
 1. **Ressources → Ajouter**, ressource **publique**, type **VNC**.

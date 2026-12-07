@@ -18,6 +18,15 @@ passe par un export (`pg_dumpall`) et un réimport.
 
 ## Procédure
 
+```mermaid
+flowchart TD
+    A[1 PR Renovate postgres N+1 : ne pas merger] --> B[2 pg-major.sh prepare, appli en marche]
+    B --> C[3 stop dc@appli, docker start base seule,<br>prepare à jour, docker stop -t 60]
+    C --> D[3 pg-major.sh restore : réimport, comparaison des tables]
+    D -->|OK restore| E[4 merger la PR, deploy-docker-app tags=rôle]
+    D -->|KO restore| F[corriger, supprimer N+1/docker, relancer restore,<br>ou retour arrière]
+```
+
 Une appli à la fois, base par base. `ansible/files/pg-major.sh` fait les deux
 moitiés ; il ne supprime rien.
 

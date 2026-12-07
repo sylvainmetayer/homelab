@@ -429,7 +429,7 @@ dans Pangolin coupe le compte externe) et évalue ses expressions de rôle (JMES
 chaînes entre `'`) sur le jeton **à chaque login** ; un rôle inexistant, ou aucune
 règle qui correspond, donne « No policies matched ». Plusieurs rôles par
 utilisateur : licence EE activée seulement (`fullRbac`, lu dans
-`validateOidcCallback.ts` (lu sur la 1.25.3 ; image en `ee-1.27.2`, à revérifier sur 1.26.0) : sans elle, seul le premier nom est
+`validateOidcCallback.ts` (lu sur la 1.25.3 ; image en `ee-1.27.2`, à revérifier) : sans elle, seul le premier nom est
 gardé). Dans ce même code : la règle peut rendre une liste de noms, les noms
 sans rôle Pangolin sont ignorés, et les rôles ne sont réécrits que pour un
 utilisateur créé par Pangolin lui-même (`auto_provision`). La règle
