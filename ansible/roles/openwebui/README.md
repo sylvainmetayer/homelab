@@ -115,10 +115,16 @@ n'existe plus, ou l'enregistrement ne se déchiffre plus) :
    de l'adresse de retour), authentification « OAuth 2.1 », « Enregistrer le
    client », puis enregistrer.
 2. « Exporter » la connexion : la valeur de `info.oauth_client_info` va dans
-   SOPS (`openwebui_monica_oauth_client_info`), puis bump du sous-module et
+   SOPS (`openwebui_monica_oauth_client_info`, avec son entrée dans
+   `secrets/secrets-rotation.yaml`), puis bump du sous-module et
    `docker.yml --tags openwebui`.
 3. Chez Monica, l'ancien client se retire dans les réglages, sécurité,
    applications connectées.
+
+Désactiver : `openwebui_mcp_monica_enabled: false` (en `vars:` de l'entrée du
+rôle dans `docker.yml`). Le jeton Pangolin `openwebui` est dans l'URL de la
+connexion, donc dans `compose.yaml` (0600) : à faire tourner avec les autres
+jetons de la sortie `monica_crm_mcp_client_access_tokens`.
 
 ## Outil « journaux » : MCP de VictoriaLogs, pour Sylvain seul
 
