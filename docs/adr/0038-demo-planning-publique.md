@@ -48,7 +48,7 @@ Démo publique de Flip Planning en libre accès : quatre comptes affichés sur l
 | Scaleway DEV1-S | 2 Go seulement, environ 12 € TTC avec l'IPv4 |
 | Contabo | Disques et CPU réputés irréguliers, pas de provider Tofu officiel |
 | AWS (EC2 spot, CloudFormation) | Environ 13 à 16 € TTC |
-| Cloud Run | PostgreSQL y demande Cloud SQL, JVM à froid à chaque réveil, remise à zéro par timer impossible |
+| Cloud Run | PostgreSQL y demande Cloud SQL, JVM à froid à chaque réveil, remise à zéro par timer qui ne s'y prête pas |
 | Rallumer la démo sur flip avec `cpu_shares` | Pas de mémoire disponible ; disque et deux vCPU restent partagés, la production n'est pas protégée |
 | Limite `cpus:` | Interdite par la doctrine sur un service interactif ; ne protège ni mémoire ni disque |
 | Ajouter des pays (US, GB…) au filtre | Le public d'une démo vient de partout |
