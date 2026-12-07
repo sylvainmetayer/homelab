@@ -38,5 +38,10 @@ détruit les cibles n'est pas écrit.
   sa raison écrite à côté : un null ne s'épingle pas.
 - Détail et exceptions : [tofu/pangolin_config/README.md](../../tofu/pangolin_config/README.md).
 
+Vérifié le 2026-12-07 : `resource_pins` et ses cinq attributs sont toujours
+dans `resource_defaults.tf`, avec la raison des deux non épinglés. Le chiffre
+« seize ressources » et les valeurs relevées le 2026-08-31 ne se revérifient
+pas dans le dépôt.
+
 Sources : `AGENTS.md` ; `tofu/pangolin_config/resource_defaults.tf` ;
 `tofu/pangolin_config/maintenance.tf` (« cost two outages »).

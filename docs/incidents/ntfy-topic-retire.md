@@ -32,5 +32,9 @@ L'appli iOS interroge chaque topic à part : seul le topic retiré y échoue.
 - Procédure de retrait : [ansible/roles/ntfy/README.md](../../ansible/roles/ntfy/README.md),
   « Retirer un topic » (désabonner d'abord, puis merger).
 
+Vérifié le 2026-12-07 : les trois actions sont dans `ansible/roles/ntfy/`
+(`sylvain:*:ro` dans le README, `ntfy-subscribers-check.sh` et son timer,
+section « Retirer un topic »).
+
 Sources : `ansible/roles/ntfy/README.md` ; `ansible/roles/ci_key_audit/README.md`
 (ntfy accepte une publication sans abonné, d'où le doublon Telegram).
