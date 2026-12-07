@@ -109,12 +109,14 @@ th:first-child, td:first-child { padding-left: 0; }
 @media (max-width: 80rem) {
   .doc { grid-template-columns: minmax(0, var(--measure)); }
   .toc { grid-column: 1; position: static; max-height: none; padding: var(--space-sm) var(--space-md); background: var(--color-paper-2); border-radius: var(--radius-card); }
-  main { grid-row: 2; }
+  .toc + main { grid-row: 2; }
 }
 @media (max-width: 60rem) {
   :root { --gutter: 16px; }
   .shell { grid-template-columns: minmax(0, 1fr); }
   .rail { z-index: var(--z-sticky-nav); height: auto; max-height: 100dvh; padding: var(--space-sm) var(--space-md); }
+  /* Sans script le menu reste déplié : épinglé, il couvrirait la page. */
+  html:not(.js) .rail { position: static; max-height: none; }
   .wordmark { flex: 1; }
   .rail-head [data-search] { flex: none; }
   .rail-head [data-search] kbd { display: none; }

@@ -21,7 +21,10 @@ menuButton.addEventListener("click", () => menuButton.setAttribute("aria-expande
 
 // Le sommaire est déplié quand il a sa colonne (même seuil que style.css).
 const toc = document.querySelector(".toc");
-if (toc && matchMedia("(min-width: 80.01rem)").matches) toc.open = true;
+const wide = matchMedia("(min-width: 80.01rem)");
+const syncToc = () => toc && (toc.open = wide.matches);
+syncToc();
+wide.addEventListener("change", syncToc);
 
 // Recherche : Pagefind n'est chargé qu'à la première ouverture.
 const dialog = document.querySelector("dialog.search");
@@ -35,7 +38,10 @@ function openSearch() {
     document.head.append(css, js);
   }).then(
     () => new PagefindUI({ element: "#search", showImages: false, resetStyles: false }),
-    () => (document.querySelector("#search").textContent = "La recherche n'a pas pu se charger."),
+    () => {
+      pagefind = undefined; // la prochaine ouverture réessaie
+      document.querySelector("#search").textContent = "La recherche n'a pas pu se charger.";
+    },
   );
   pagefind.then(() => dialog.querySelector("input")?.focus());
 }
