@@ -88,9 +88,12 @@ resource "pangolin_resource_rule" "monica_crm_mcp" {
 # One token per client, so one is revoked without touching the others.
 # `persist_session` left to Pangolin's default (false): see trek_mcp_clients.
 #
+# `openwebui`: read by the openwebui role (its backend calls the MCP by the
+# public URL, each person signing in to Monica by OAuth).
+#
 # Read them with `tofu output -json monica_crm_mcp_client_access_tokens`.
 resource "pangolin_resource_access_token" "monica_crm_mcp_clients" {
-  for_each = toset(["claude-ai", "claude-code"])
+  for_each = toset(["claude-ai", "claude-code", "openwebui"])
 
   resource_id = pangolin_resource.website["monica_crm"].id
   title       = "${pangolin_resource.website["monica_crm"].name} MCP ${each.key}"
