@@ -160,47 +160,6 @@ services:
       - immich
 {% endif %}
 
-{% if immich_kiosk_enabled | bool %}
-  # Cadre photo plein écran (damongolding/immich-kiosk), lu avec une clé
-  # d'API Immich en lecture seule. Pas de port publié : sa seule entrée est la
-  # route Pangolin derrière le SSO (rôle immich-kiosk, sans membre). Rendu
-  # seulement si immich_kiosk_api_key existe ; la clé retirée, le compose
-  # change et le redémarrage de dc@immich (up --remove-orphans) le supprime.
-  immich-kiosk:
-    image: ghcr.io/damongolding/immich-kiosk:0.48.1@sha256:1ab6dde5900d73a71e5385f1d9b970d77dd3e96015d0a22ddd078b4b292122a1
-    container_name: immich-kiosk
-    # Pas encore mesuré sur le Pi : un binaire Go qui garde un cache d'images
-    # en mémoire. Valeur prudente, à recaler sur memory.peak (mem_report).
-    mem_limit: 256m
-    # Image distroless en utilisateur nonroot (USER de l'image) ; essayée en
-    # local en lecture seule, sans capacité, avec no-new-privileges.
-    read_only: true
-    security_opt:
-      - no-new-privileges:true
-    cap_drop:
-      - ALL
-    environment:
-      # L'API d'Immich par le réseau immich ; les liens et QR codes visent
-      # l'Immich public.
-      KIOSK_IMMICH_URL: http://immich-server:2283
-      KIOSK_IMMICH_EXTERNAL_URL: https://{{ immich_domain }}
-      KIOSK_IMMICH_API_KEY: "{{ immich_kiosk_api_key }}"
-      KIOSK_BEHIND_PROXY: "true"
-      # /config rendrait la configuration, clé d'API comprise.
-      KIOSK_DISABLE_CONFIG_ENDPOINT: "true"
-      TZ: Europe/Paris
-    restart: unless-stopped
-    healthcheck:
-      test: ["CMD", "/kiosk", "--healthcheck"]
-      interval: 30s
-      timeout: 5s
-      retries: 3
-      start_period: 10s
-    networks:
-      - newt
-      - immich
-
-{% endif %}
 {% if immich_power_tools_enabled | bool %}
   # Immich Power Tools (immich-power-tools/immich-power-tools) : gestion en
   # masse des personnes, lieux, dates et albums, chacun avec son propre compte

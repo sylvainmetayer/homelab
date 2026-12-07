@@ -48,8 +48,8 @@ locals {
   #              the authentication (the demo's is `/*`: open worldwide, and it
   #              has no authentication);
   #            - promptoramix_drop, the catch-all DROP behind its two ACCEPTs;
-  #            - the home-IP ACCEPTs at 9 (immich_home_ip, immich_kiosk_home_ip,
-  #              dawarich_home_ip, trek_home_ip). Behind the country PASS they were never reached
+  #            - the home-IP ACCEPTs at 9 (immich_home_ip, dawarich_home_ip,
+  #              trek_home_ip). Behind the country PASS they were never reached
   #              from the home connection, which is French.
   #            Rules sharing a priority on one resource all carry the same
   #            action, so the order Pangolin picks between them cannot matter
@@ -547,7 +547,6 @@ locals {
       pangolin_resource_rule.dawarich_site_stats,
       pangolin_resource_rule.demo_planning_worldwide,
       pangolin_resource_rule.immich_home_ip,
-      pangolin_resource_rule.immich_kiosk_home_ip,
       pangolin_resource_rule.promptoramix_drop,
       pangolin_resource_rule.rss_opml,
       pangolin_resource_rule.trek_home_ip,

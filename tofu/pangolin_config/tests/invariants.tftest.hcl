@@ -130,11 +130,6 @@ override_resource {
   values = { id = 2006 }
 }
 
-override_resource {
-  target = pangolin_resource_rule.immich_kiosk_home_ip
-  values = { id = 2099 }
-}
-
 # Un identifiant commun à toutes les instances, comme pour les règles pays.
 override_resource {
   target = pangolin_resource_rule.backslash_guard
@@ -595,11 +590,6 @@ override_resource {
 override_resource {
   target = pangolin_resource.website["immich_selfie_timelapse"]
   values = { id = 24 }
-}
-
-override_resource {
-  target = pangolin_resource.website["immich_kiosk"]
-  values = { id = 111 }
 }
 
 override_resource {
@@ -1669,7 +1659,6 @@ run "bypass_rules_sit_in_their_priority_band" {
     condition = alltrue([
       for rule in [
         pangolin_resource_rule.immich_home_ip,
-        pangolin_resource_rule.immich_kiosk_home_ip,
         pangolin_resource_rule.dawarich_home_ip,
         pangolin_resource_rule.trek_home_ip,
       ] :
@@ -2342,14 +2331,14 @@ run "maintenance_page_and_inverted_keyword_monitors" {
     error_message = "Chaque ressource doit servir la page de maintenance de local.maintenance (maintenance.tf), en mode automatic."
   }
 
-  # Un healthcheck par application, sauf le banc KC, Immich Kiosk et Homepage
+  # Un healthcheck par application, sauf le banc KC et Homepage
   # (healthcheck = false) : une application ajoutée l'a d'office, en retirer un
-  # est une décision. Kiosk et Homepage n'ont pas de connexion propre : leur
+  # est une décision. Homepage n'a pas de connexion propre : son
   # jeton de sonde (sans expiration, dans un moniteur chez PikaPods) ouvrirait
-  # le mur SSO ; leur panne se lit sur la santé de la cible Pangolin.
+  # le mur SSO ; sa panne se lit sur la santé de la cible Pangolin.
   assert {
-    condition     = toset(keys(uptimekuma_monitor_http_keyword.healthcheck)) == setsubtract(toset(keys(local.websites)), ["immich_kiosk", "homepage"])
-    error_message = "Chaque application a son healthcheck, sauf immich_kiosk et homepage."
+    condition     = toset(keys(uptimekuma_monitor_http_keyword.healthcheck)) == setsubtract(toset(keys(local.websites)), ["homepage"])
+    error_message = "Chaque application a son healthcheck, sauf homepage."
   }
 
   assert {
@@ -2461,18 +2450,17 @@ run "one_role_per_app_slug" {
     error_message = "Une entrée de local.websites emprunte le rôle d'une autre application."
   }
 
-  # Immich Kiosk lit la photothèque avec une clé d'API en lecture seule, même
-  # règle. Immich Power Tools agit avec la clé d'API de son conteneur, sans
+  # Immich Power Tools agit avec la clé d'API de son conteneur, sans
   # connexion : même règle, et pas de règle d'IP de la maison (son entrée n'en
   # déclare aucune). Même règle que le timelapse : un rôle propre,
   # jamais celui d'Immich (dont un membre n'y entre donc pas d'office).
   assert {
     condition = alltrue([
-      for key in ["immich_selfie_timelapse", "immich_kiosk", "immich_power_tools"] :
+      for key in ["immich_selfie_timelapse", "immich_power_tools"] :
       local.websites[key].role == replace(key, "_", "-")
       && length([for k, w in local.websites : k if lookup(w, "role", null) == local.websites[key].role]) == 1
     ])
-    error_message = "Le timelapse, Kiosk et Power Tools portent chacun un rôle propre, lié à leur seule ressource, jamais celui d'Immich."
+    error_message = "Le timelapse et Power Tools portent chacun un rôle propre, lié à leur seule ressource, jamais celui d'Immich."
   }
 }
 

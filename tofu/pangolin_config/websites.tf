@@ -36,7 +36,7 @@
 #   role         slug of pangolin_role.apps (roles.tf) bound to the resource.
 #                Absent: no binding (Betisier, Promptoramix and Demo Planning have no SSO).
 #   healthcheck  default true: an access token and an inverted-keyword monitor.
-#                false (immich_kiosk, homepage): neither; the
+#                false (homepage): neither; the
 #                target probe (hc_*) and check.target_health still show a failure.
 #   monitor_path default "": path the inverted-keyword monitor appends to the
 #                resource URL. For an app whose root answers no 2xx GET
@@ -73,7 +73,6 @@ locals {
     homebox                 = local.homebox_website
     homepage                = local.homepage_website
     immich                  = local.immich_website
-    immich_kiosk            = local.immich_kiosk_website
     immich_power_tools      = local.immich_power_tools_website
     immich_selfie_timelapse = local.immich_selfie_timelapse_website
     jellystat               = local.jellystat_website
