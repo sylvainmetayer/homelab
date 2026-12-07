@@ -15,9 +15,9 @@ qui restent justes sur GitHub. Tout ce qui est propre au site est ici.
 | `eleventy.config.js` | entrée `../docs`, sortie `_site` ; Markdown sans moteur de gabarit (`docs/` est plein de `{{ … }}`), blocs `mermaid`, coloration du code au build (Prism), polices et fichiers non Markdown (schémas SVG, scripts) copiés tels quels |
 | `lib.js` | ancres des titres (celles de python-markdown, que visent les liens existants), URL des pages (`x.md` → `/x/`, `README.md` et `index.md` → le dossier), réécriture des liens, menu, sommaire d'une page (ses titres de niveau 2 et 3) |
 | `_data/eleventyComputed.js` | gabarit, titre (premier `# ` du fichier) et URL de chaque page |
-| `_includes/base.njk` | la coquille : rail du menu, page, sommaire, fenêtre de recherche |
+| `_includes/base.njk` | la coquille : barre, table des pages, fil d'Ariane, sommaire, page, fenêtre de recherche |
 | `public/tokens.css`, `public/base.css`, `public/style.css` | couleurs, polices et échelles (clair et sombre) ; règles de base ; mise en page. Aucune couleur ni police en dur hors de `tokens.css` |
-| `public/site.js` | thème, menu replié sur petit écran, sommaire, recherche ; sans lui la page se lit entière |
+| `public/site.js` | thème, sommaire, recherche ; sans lui la page se lit entière |
 | `public/_headers` | en-têtes Cloudflare Pages : `X-Robots-Tag: noindex` |
 | `scripts/check-links.mjs` | après le build : liens internes et ancres du site |
 | `wrangler.toml` | nom du projet Pages, dossier publié, version de Node du build |
@@ -57,18 +57,20 @@ domaine.
 
 ## Design
 
-Un rail de menu sapin, un papier vert-gris, et une étiquette ambre comme seul
-signal : la page courante, le survol d'un lien, les étapes numérotées d'une
-procédure (toute liste numérotée de premier niveau). Titres en Hepta Slab,
-texte en IBM Plex Sans, code en IBM Plex Mono, sur le sapin du rail.
+Un carnet : une barre en haut (les rubriques, la recherche, le thème, la
+table de toutes les pages), une colonne de lecture centrée en Literata, le
+code en IBM Plex Mono. Une seule couleur, le rouge de rubrique : le
+soulignement des liens, la rubrique courante, et le numéro des étapes d'une
+procédure, posé dans la marge (toute liste numérotée de premier niveau).
 
-- **Thème** : celui du système ; le bouton du menu force clair ou sombre, et
-  le choix reste dans le navigateur (`localStorage`). Un diagramme Mermaid
-  déjà dessiné garde ses couleurs jusqu'au rechargement.
+- **Barre** : un lien par dossier de `docs/` (libellés courts dans
+  `base.njk`, sinon le nom du dossier), vers son `README.md`. « Pages »
+  déplie toute l'arborescence, sans JavaScript (`<details>`).
+- **Thème** : celui du système ; le bouton force clair ou sombre, et le
+  choix reste dans le navigateur (`localStorage`). Un diagramme Mermaid déjà
+  dessiné garde ses couleurs jusqu'au rechargement.
 - **Recherche** : [Pagefind](https://pagefind.app/), index construit après
   Eleventy dans `_site/pagefind/`, chargé à la première ouverture (bouton,
   touche `/`, Ctrl+K). Seul le contenu de la page est indexé, pas le menu.
-- **Sommaire** : colonne de droite sur grand écran, replié au-dessus du texte
-  en dessous de 80rem.
-- Les titres du menu passent à la ligne plutôt que d'être tronqués : le nom
-  entier d'un runbook compte pendant un incident.
+- **Sommaire** : dans la marge de droite sur grand écran, replié au-dessus
+  du texte en dessous de 80rem.

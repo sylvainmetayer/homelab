@@ -1,23 +1,26 @@
-// Thème, menu replié, sommaire et recherche. Sans ce script la page se lit
-// entière : les boutons [data-js] sont masqués, le menu reste déplié.
+// Thème, sommaire et recherche. Sans ce script la page se lit entière : les
+// boutons [data-js] sont masqués, la table des pages s'ouvre sans lui.
 const root = document.documentElement;
 
 // Thème : celui du système, sauf choix gardé dans localStorage (lu dans <head>).
-const modeButton = document.querySelector("[data-mode-toggle]");
+const modeButtons = document.querySelectorAll("[data-mode-toggle]");
 const isDark = () => (root.dataset.mode ?? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")) === "dark";
-const labelMode = () => (modeButton.textContent = isDark() ? "Thème clair" : "Thème sombre");
-modeButton.addEventListener("click", () => {
-  root.dataset.mode = isDark() ? "light" : "dark";
-  try {
-    localStorage.setItem("mode", root.dataset.mode);
-  } catch {}
-  // shortcut: un diagramme Mermaid déjà dessiné garde ses couleurs jusqu'au rechargement, à refaire si ça gêne.
-  labelMode();
-});
+const labelMode = () => modeButtons.forEach((button) => (button.textContent = isDark() ? "Thème clair" : "Thème sombre"));
+modeButtons.forEach((button) =>
+  button.addEventListener("click", () => {
+    root.dataset.mode = isDark() ? "light" : "dark";
+    try {
+      localStorage.setItem("mode", root.dataset.mode);
+    } catch {}
+    // shortcut: un diagramme Mermaid déjà dessiné garde ses couleurs jusqu'au rechargement, à refaire si ça gêne.
+    labelMode();
+  }),
+);
 labelMode();
 
-const menuButton = document.querySelector(".menu-toggle");
-menuButton.addEventListener("click", () => menuButton.setAttribute("aria-expanded", root.classList.toggle("menu-open")));
+// La table des pages se referme à Échap.
+const pages = document.querySelector(".pages");
+document.addEventListener("keydown", (event) => event.key === "Escape" && pages.open && ((pages.open = false), pages.querySelector("summary").focus()));
 
 // Le sommaire est déplié quand il a sa colonne (même seuil que style.css).
 const toc = document.querySelector(".toc");
