@@ -97,7 +97,7 @@ Le moniteur passe au vert, ntfy reçoit « OK ».
   au job sans entrée ici n'est pas testé ; un id changé (VM recréée) fait
   échouer le test sur « aucune sauvegarde » jusqu'à la mise à jour de
   `vzdump_restore_test_*_source` (`ansible/roles/vzdump_restore_test/defaults/main.yml`).
-- Les tailles plancher (100 Mio, 10 Gio) sont celles du 27/10/2026 divisées
+- Les tailles plancher (100 Mio, 10 Gio) sont celles des archives d'alors divisées
   par trois : à revoir si la VM docker change de taille.
 
 ## Fonctionnement du test
@@ -134,7 +134,7 @@ aussi au rouge si plus rien n'arrive (hôte éteint à 10:00, timer mort).
 
 **Entre deux tests, un contrôle quotidien.** Le job de 21:00 ne prévient
 personne lui-même (`notification_mode = "notification-system"`, aucune
-cible déclarée dans le dépôt) : en octobre 2026 il a échoué un mois sans
+cible déclarée dans le dépôt) : il a déjà échoué un mois sans
 bruit ([ADR 0026](../adr/0026-vzdump-sur-le-nas-seul.md)). Chaque matin à
 07:30, `vzdump-freshness.timer` lance le même script avec `--freshness` :
 il lit dans l'index du storage l'âge (26 h au plus) et la taille plancher

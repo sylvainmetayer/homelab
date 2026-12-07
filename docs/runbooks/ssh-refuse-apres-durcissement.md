@@ -127,7 +127,7 @@ Puis la connexion du client qui avait été refusé.
 
 ### Clients du homelab
 
-Testés le 2026-10-27 contre un sshd Debian 13 configuré comme le rôle, sauf
+Testés contre un sshd Debian 13 configuré comme le rôle, sauf
 mention.
 
 | Client | Version | Résultat |
@@ -136,7 +136,7 @@ mention.
 | Ansible depuis le poste et la CI | OpenSSH système (`[ssh_connection]` d'`ansible.cfg`, pas paramiko) | passe |
 | Runner GitHub `ubuntu-26.04` (`deploy-docker-app.yaml`) et son `ProxyJump` par Pangolin vers flip | OpenSSH d'Ubuntu 26.04 (≥ 9.9) | passe ; les deux sauts sont négociés par l'OpenSSH du runner, Pangolin ne fait que relayer le TCP (`-W`) |
 | Rebond Pangolin → flip depuis le poste (`hetzner.py`, `mise run ssh_flip`) | OpenSSH 10.2p1 | passe, idem |
-| ConnectBot (Android), clé `android` (`keys/android.pub`) | appli à jour au 2026-10-27 | passe, testé sur newt-lxc lui-même (#897) |
+| ConnectBot (Android), clé `android` (`keys/android.pub`) | appli à jour lors du test | passe, testé sur newt-lxc lui-même (#897) |
 | borgmatic → Storage Box, `backup.yaml`, `restore-test.yaml` | client sortant | non concerné (durcissement serveur seulement ; `ssh_client_hardening: false` laisse `/etc/ssh/ssh_config` tel quel) |
 | Beszel (agent ↔ hub) | son propre protocole sur WebSocket | non concerné (pas de sshd) |
 | `ssh_login_notify` | `pam_exec` de sshd, après l'authentification | non concerné : un client refusé à la négociation ne notifie rien |

@@ -167,7 +167,7 @@ restore` des dumps SQL, cas SQLite) est dans
 7. **Dépôt lui-même effacé ou abîmé** : les snapshots de la Storage Box
    (9 quotidiens, `tofu/pangolin/storage_box.tf`) se lisent depuis le compte
    principal. Jouée à blanc, sauf la mise en place à la place du dépôt
-   vivant (les deux `mv` du dernier pas) : voir « Historique ».
+   vivant (les deux `mv` du dernier pas).
    - *Le shell de la Storage Box n'exécute qu'une commande par connexion* :
      `ssh -p 23 <compte> cmd1; cmd2` ne lance que `cmd1`. Une connexion par
      commande.
@@ -224,16 +224,14 @@ restore` des dumps SQL, cas SQLite) est dans
      `ssh -p 23 <compte> rm -r backup/<hôte>/<app>.restaure`.
    - *Dossier `.zfs` absent* : il dépend de `zfs_enabled = true` dans
      `access_settings` de `hcloud_storage_box.backups`
-     (`tofu/pangolin/storage_box.tf`). Le réglage était **éteint** jusqu'au
-     11/11/2026 (vu au plan, audit sv6) : épinglé depuis, un plan de
+     (`tofu/pangolin/storage_box.tf`). Le réglage est épinglé : un plan de
      `tofu/pangolin` signale toute désactivation.
 
 ## Lire un dépôt depuis un autre hôte (sous-compte `restore-test`)
 
 Sans configuration borgmatic sur la machine (hôte neuf, poste de Sylvain, copie
 jetable), un dépôt se lit avec le sous-compte en lecture seule `restore-test`,
-vérifié lors de la répétition de [reconstruction-pangolin.md](reconstruction-pangolin.md)
-du 2026-10-28 :
+vérifié à la répétition de [reconstruction-pangolin.md](reconstruction-pangolin.md) :
 
 - clé : `tofu output -raw storage_box_restore_test_ssh_private_key` dans
   `tofu/pangolin` (le state, donc les clés S3 des SOPS : étage 1 de
@@ -255,8 +253,7 @@ neuf écrive à nouveau dans son dépôt.
 ## Restauration d'essai (sans toucher à l'appli)
 
 Dans `/root/restore-drill/<app>` (`0700`, root), jamais sur `/` ni dans
-`/opt/apps`, l'appli vivante laissée en marche. Déjà faite pour HealthLog et Papra
-(« Historique »).
+`/opt/apps`, l'appli vivante laissée en marche. Déjà faite pour HealthLog et Papra.
 
 - **PostgreSQL** : base jetable de la même image, en tmpfs, sans port
   publié ni `newt`, et `borgmatic restore --container <conteneur jetable>`
@@ -297,8 +294,7 @@ données sont celles attendues.
 
 ## Prévention
 
-- Une restauration d'essai de temps en temps (plus haut ; la dernière :
-  « Historique ») : c'est le seul vrai test d'une
+- Une restauration d'essai de temps en temps (plus haut) : c'est le seul vrai test d'une
   sauvegarde. Le test de restauration de la CI
   (`.github/restore-test/README.md`) rejoue les bases et extrait 20
   fichiers chaque quinzaine, sans les comparer au vivant ni démarrer
@@ -317,7 +313,7 @@ NAS (`host_vars/nas`, publié par `nas.yml` pour l'IP de l'hôte, 192.168.1.26).
 Plus sur `local` : la racine de l'hôte (94 Go) ne tient pas trois archives de la
 VM docker (vzdump écrit la nouvelle avant d'élaguer les anciennes).
 
-Mise en place, dans l'ordre :
+À refaire pour un NAS ou un hôte neuf, dans l'ordre :
 
 1. UGOS : dossier partagé `pve-backup`, corbeille décochée, sans instantanés
    (ou avec une rétention courte : une archive élaguée reste sinon dans les
@@ -327,14 +323,10 @@ Mise en place, dans l'ordre :
 2. `ansible-playbook nas.yml` (depuis `ansible/`), puis depuis l'hôte :
    `showmount -e 192.168.1.137` liste `/volume1/pve-backup 192.168.1.26`.
 3. `tofu/proxmox` : `tofu init` (le lock versionné fixe le provider ≥ 0.116),
-   puis
-   `tofu import proxmox_backup_job.nightly backup-cbfcde61-8413` (le job créé
-   dans l'interface), puis `tofu plan` : création du storage, `storage` du job
-   `local` → `nas-backup`, rien d'autre. `tofu apply`, puis
+   `tofu plan` (le storage `nas-backup` et le job), `tofu apply`, puis
    `ansible-playbook pve.yml --tags vzdump` (`tmpdir: /var/tmp` dans
    `/etc/vzdump.conf`).
-4. Lancer le job une fois (Datacenter → Sauvegarde → Exécuter maintenant), puis
-   faire de la place sur `local` des anciennes archives (« Historique »).
+4. Lancer le job une fois (Datacenter → Sauvegarde → Exécuter maintenant).
 
 Diagnostic d'un échec : le journal de la tâche (interface, ou
 `/mnt/pve/nas-backup/dump/*.log`), `pvesm status` (`nas-backup` actif ?), un
@@ -353,19 +345,3 @@ chaque dimanche, ou `docker image prune -a` à la main.
 Ces archives sont restaurées à l'essai le 2 et le 16 du mois sur l'hôte
 (LXC démarré sans réseau, archive de la VM vérifiée en entier) :
 [test-restauration-vm.md](test-restauration-vm.md).
-
-## Historique
-
-- 30/09 au 27/10/2026 : « No space left on device » chaque soir sur le job
-  vzdump, qui écrivait sur `local` ; remplacé par le storage `nas-backup`.
-- Mise en place du job vzdump sur le NAS : l'étape 4 faisait de la place sur
-  `local` en retirant les deux archives de la VM docker du 28 et 29/09
-  (`/var/lib/vz/dump/vzdump-qemu-100-*`, ~51 Gio), l'archive partielle du 29/08
-  (`.vma.dat` et son `.tmp`), les archives du LXC 200 et de l'ancien LXC 102.
-- 02/11/2026 : restauration d'essai de HealthLog et de Papra.
-- 11/11/2026 (audit sv6) : restauration d'un dépôt depuis un snapshot de la
-  Storage Box, jouée à blanc sur Homebox puis Nextcloud, depuis le snapshot de
-  03:36 UTC, jusqu'à l'extraction du dump de la base de Nextcloud (253 Mo,
-  352 tables, « Dump completed ») ; la mise en place à la place du dépôt
-  vivant n'a pas été jouée. Le réglage `zfs_enabled` était alors éteint : il
-  est épinglé depuis.

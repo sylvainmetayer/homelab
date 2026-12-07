@@ -11,7 +11,7 @@ vzdump, pas d'image.
 - `photos.sylvain.cloud` répond 503, le moniteur Immich est rouge, le Newt du
   site `pi` est hors ligne.
 - Moniteur « DNS Raspberry Pi » rouge : rien d'urgent pour le DNS, selon ce
-  que le DHCP de la Bbox annonce (bascule vers Blocky non constatée au 05/11,
+  que le DHCP de la Bbox annonce (bascule vers Blocky non constatée,
   [ADR 0012](../adr/0012-filtrage-dns-blocky.md)) : `.200` puis `.96`, les
   clients basculent sur le LXC ([dns-blocky.md](dns-blocky.md)) ; la Bbox
   elle-même, le DNS tient sans filtrage ; `.96` seul, il tombe avec le Pi.
@@ -35,13 +35,14 @@ vzdump, pas d'image.
 
 1. **Système** : Raspberry Pi OS (Debian 13, `docs/conventions/ansible.md`) sur
    le SSD avec l'outil officiel Raspberry Pi Imager : nom d'hôte `reese`
-   (celui du Pi actuel, relevé du 11/11 ; passer à `pi` reste un choix à
+   (celui du Pi actuel ; passer à `pi` reste un choix à
    faire), compte `sylvain`, clé SSH. Aucun `BOOT_ORDER` à reporter : le Pi
    démarre sur le SSD USB avec l'ordre par défaut, sans carte SD insérée.
    Version exacte de l'image : « À vérifier sur place » (le Pi est « à la
    main », hors Tofu).
-2. **Réseau** : IP `192.168.1.96`. Le bail est réservé dans la Bbox, par
-   adresse MAC : un **nouveau Pi a une nouvelle MAC**, mettre la réservation à
+2. **Réseau** : IP `192.168.1.96`. Le Pi l'obtient par DHCP (« Wired connection 1 ») : le bail est réservé dans la
+   Bbox, par adresse MAC, sans quoi un Pi ou une Bbox neufs lui donneraient une
+   autre adresse : un **nouveau Pi a une nouvelle MAC**, mettre la réservation à
    jour ([bbox-remplacee.md](bbox-remplacee.md)). C'est l'IP que le DHCP
    annonce comme DNS et que Blocky publie ; Immich et l'accès `pi.internal` la
    visent aussi.
@@ -75,8 +76,8 @@ vzdump, pas d'image.
    $borgmatic extract --config $config --archive latest --path opt/apps/immich --destination /
    ```
 
-   Le dossier `library` (les photos) pèse ce que pèse la photothèque (494 Go
-   au relevé du 11/11 ; `borg info` donne la taille) : sur le SSD de 931,5 Go
+   Le dossier `library` (les photos) pèse ce que pèse la photothèque (environ
+   494 Go ; `borg info` donne la taille) : sur le SSD de 931,5 Go
    elle ne tient pas deux fois, d'où l'extraction directe en place, sans copie
    intermédiaire.
 6. **La base** : la démarrer seule, puis rejouer le dump, Immich arrêté
@@ -130,11 +131,12 @@ vzdump, pas d'image.
 
 **Sur le Pi actuel**, tant qu'il marche :
 
-- Nom d'hôte : `reese` au relevé du 11/11 ([docs/conventions/ansible.md](../conventions/ansible.md)
+- Nom d'hôte : `reese` ([docs/conventions/ansible.md](../conventions/ansible.md)
   le dit aussi) ; passer à `pi` reste à choisir, puis vérifier le nom du bail
   dans la Bbox (`pi.lan` est servi par la Bbox, pas par Blocky).
-- Système, EEPROM, disque : relevés le 11/11 (plus bas) ; à relire après un
-  changement de disque ou de version.
+- Système (Debian 13), EEPROM (aucun `BOOT_ORDER`, seul `POWER_OFF_ON_HALT=0`),
+  disque (SSD USB de 931,5 Go) : à relire après un changement de disque ou de
+  version.
 
 **Interface de la Bbox** :
 
@@ -146,24 +148,3 @@ vzdump, pas d'image.
 « S.M.A.R.T. Raspberry Pi » vert ; sinon le pont USB ne remonte rien et le
 contrôle trimestriel à la main est le seul
 ([sante-des-disques.md](sante-des-disques.md)).
-
-## Historique : relevé du 11/11/2026
-
-Lecture seule, en SSH sur le Pi :
-
-- Système : Debian GNU/Linux 13 (trixie), comme attendu.
-- Nom d'hôte : `reese` (`hostnamectl --static`). L'étape 1 installe `pi` :
-  le choix reste à faire.
-- EEPROM : `rpi-eeprom-config` ne porte aucun `BOOT_ORDER` (seul
-  `POWER_OFF_ON_HALT=0` y figure) : le Pi démarre sur le SSD USB avec l'ordre
-  par défaut du chargeur. Un Pi neuf fera de même sans carte SD insérée.
-- Disque : SSD USB de 931,5 Go (WD_BLACK SN770), `/` à 518 Go sur 918 Go,
-  353 Go libres. Photothèque : 494 Go (`/opt/apps/immich/library`) : **le
-  disque ne peut pas la recevoir deux fois** (étape 5).
-- Réseau : `192.168.1.96` est obtenue **par DHCP** (connexion
-  « Wired connection 1 ») : sans bail réservé dans la Bbox, un Pi neuf ou une
-  Bbox neuve lui donneront une autre adresse. MAC à relever sur place, hors du
-  dépôt.
-
-Restent à voir sur place : le bail réservé et les DNS annoncés dans la Bbox,
-la page S.M.A.R.T. du Pi dans Beszel.

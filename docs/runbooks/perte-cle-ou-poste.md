@@ -161,7 +161,7 @@ du poste (`gh auth status`, paramètres GitHub), le client Pangolin du poste
 ### Clé age de la CI (`github-actions`) à changer
 
 Sur fuite, ou pour la tourner (entrée `github_actions_sops_age_key` de
-`secrets/secrets-rotation.yaml`, refaite le 30/10/2026). La clé reste en mémoire :
+`secrets/secrets-rotation.yaml`). La clé reste en mémoire :
 
 ```bash
 KEY=$(age-keygen -pq 2>/dev/null | grep '^AGE-SECRET-KEY-PQ-1')

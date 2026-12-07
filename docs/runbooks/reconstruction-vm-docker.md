@@ -7,10 +7,13 @@ quand ni l'hôte Proxmox ni l'archive vzdump n'existent plus). Elle ferme deux
 trous écrits : « VM jamais restaurée » ([matrice des données](../matrice-des-donnees.md))
 et « hébergeur provisoire : non préparé » (perte-totale-maison, étage 2).
 
-Statut : **joué deux fois**. Le 09/11/2026 : 37 min de la création du serveur
-aux contrôles, 15 applis restaurées et vérifiées sur les 17 dépôts Borg joués
-(beszel et healthlog exclus). Le 12/11/2026 : 39 min, 17 applis. Feuilles de
-temps et constats : « Historique des exercices » en fin de page.
+Statut : **joué deux fois** (novembre 2026). Durée de référence : environ 40 min
+de la création du serveur aux contrôles, dont ~8 min de restaurations seules
+pour 17 applis (Nextcloud 80 à 100 s, Dawarich 80 à 90 s, Papra 10 s) et ~8 min
+de tirage des images au premier passage de T3. Un sinistre réel sera plus lent :
+la Storage Box était dans le même datacenter que la copie (47 s pour l'archive
+de Nextcloud), le disque NVMe du cloud va plus vite que le SSD SATA de la
+production, et le temps d'accès au Docker Hub varie.
 
 **Données personnelles réelles sur le disque d'un hébergeur** (Nextcloud, photos
 de lieux de Dawarich, documents de Papra, bases de toutes les applis) pendant
@@ -96,13 +99,12 @@ avant l'`apply`** : l'ordre de grandeur est de quelques centimes l'heure, donc
 moins de 1 € pour l'exercice. Une IPv4 publique à 0,50 €/mois au prorata.
 Aucun volume, aucune sauvegarde Hetzner.
 
-Le 09/11/2026, le `cx53` était indisponible à fsn1 (`resource_unavailable` à
-l'`apply`, pare-feu et clé déjà créés). Les types disponibles se lisent dans
+Le `cx53` peut être indisponible à fsn1 (`resource_unavailable` à l'`apply`,
+pare-feu et clé déjà créés). Les types disponibles se lisent dans
 `GET /v1/server_types` (champ `locations[].available` ; l'ancien
-`/v1/datacenters` est retiré). L'exercice a tourné sur un `cpx42` (8 vCPU AMD,
-16 Gio, 320 Go, 0,13 €/h TTC), passé par `server_type="cpx42"` dans le `-var
-drill` : largement assez, la restauration ne monte jamais au-dessus du disque
-et du réseau.
+`/v1/datacenters` est retiré). Un `cpx42` (8 vCPU AMD, 16 Gio, 320 Go, 0,13 €/h
+TTC) a suffi : passer `server_type="cpx42"` dans le `-var drill` ; la
+restauration ne monte jamais au-dessus du disque et du réseau.
 
 ## Diagnostic : prérequis
 
@@ -113,8 +115,7 @@ suffit. Une session où `sops` et `tofu -chdir=tofu/pangolin output` répondent.
 
 ## Réparation : la procédure
 
-Chaque étape porte un repère (T0…) de la feuille de temps. Démarrer le chronomètre
-à T0.
+Chaque étape porte un repère (T0…). Démarrer le chronomètre à T0.
 
 **T0. Créer le serveur** (depuis un clone à jour de `main`, hors checkout principal) :
 
@@ -156,8 +157,11 @@ ansible-playbook docker.yml -e drill_target=drill -e docker_drill_key_file="$XDG
 ```
 
 Puis `sudo drill-check grocy` sur la copie : la sonde HTTP doit passer (elle
-fait naître la base de Grocy, créée au premier appel seulement) ; le contrôle
-de la table `users` ne dit rien à ce stade (base vide). Et **une seconde fois, même commande avec `--tags app`**, une fois les
+fait naître la base de Grocy, créée au premier appel de `/`, pas de
+`/robots.txt` ni de `/login` ; l'enchaînement entier est à confirmer au
+prochain exercice) ; le contrôle de la table `users` ne dit rien à ce stade
+(base vide). Toute appli dont la base SQLite naît à la première requête
+demande un appel HTTP avant le second passage. Et **une seconde fois, même commande avec `--tags app`**, une fois les
 applis démarrées : Ansible ne repère une base SQLite (à exclure, à copier avant
 sauvegarde) que sur le disque ; au premier passage elle n'existe pas encore, et
 la configuration de l'appli ne la liste pas. Sans ce second passage,
@@ -197,7 +201,7 @@ connexion locale de l'appli, avec le compte du foyer, suffit pour voir ses donn�
 
 **T7. Détruire** (voir plus bas).
 
-La feuille de temps des exercices passés et leurs constats sont dans « Historique des exercices » (fin de page) : à remplir de la même façon à chaque exercice (hh:mm, durées en minutes, ce qui a bloqué).
+Noter hh:mm et la durée de chaque repère pendant l'exercice.
 
 ## Vérification : applis de la VM docker
 
@@ -278,113 +282,11 @@ avec ce que l'exercice aura montré) :
 
 ## Prévention
 
-- Jouer l'exercice une première fois, remplir la feuille, recopier le total dans
+- Rejouer l'exercice chaque année, recopier le total dans
   [matrice-des-donnees.md](../matrice-des-donnees.md) (ligne « VM docker entière »)
   et corriger [perte-totale-maison.md](perte-totale-maison.md) (étage 4 :
-  durées réelles), puis chaque année.
+  durées réelles).
 - Revoir la liste des rôles exclus et les « effets sortants » à chaque appli
   ajoutée à la VM docker (README de `docker_drill`).
 - Garder `tofu test` de `tofu/pangolin` vert : il prouve le pare-feu et l'absence
   de réseau privé.
-
-## Historique des exercices
-
-### Feuilles de temps
-
-Exercice du 09/11/2026 (cpx42, fsn1 ; durées par appli en secondes, tirées des
-lignes `RESTORE-RESULT`) :
-
-| Étape | Début | Fin | Durée | Remarque |
-|---|---|---|---|---|
-| T0 création du serveur (apply + SSH joignable) | 21:50 | 21:52 | 2 | `cx53` indisponible : `cpx42` |
-| T1 clé d'hôte, inventaire, ping | 21:52 | 21:52 | < 1 | `tofu -chdir=tofu/proxmox init` nécessaire pour que l'inventaire se charge |
-| T2 base (`--tags setup`) | 21:52 | 21:57 | 5 | dont deux échecs : rôles Galaxy absents ; masque de `borgmatic.timer` (corrigé) |
-| T3 applis à vide (dont tirage des images) | 21:57 | 22:06 | 9 | 8 min le premier passage, 1 min le second (`--tags app`) |
-| T4 Nextcloud (extraction / base) | 22:06 | 22:08 | 1,6 | 98 s : extraction 47, MariaDB 45 |
-| T4 Dawarich | 22:10 | 22:11 | 1,5 | détail ci-dessous |
-| T4 Papra | 22:09 | 22:09 | 0,2 | 11 s |
-| T4 les autres | 22:11 | 22:20 | 9 | détail ci-dessous |
-| T5 reconvergence | 22:20 | 22:22 | 2 | |
-| T6 contrôles (`drill-check`) | 22:22 | 22:27 | 5 | détail ci-dessous |
-| **Total T0 à T6** | 21:50 | 22:27 | **37** | dont ~10 min de corrections ; les restaurations seules : ~13 min |
-| T7 destruction vérifiée | 22:25 | 22:27 | 2 | 3 destructions, API : 0 serveur, volume, pare-feu, image `role=drill` |
-
-Remarques longues :
-
-- T4 Dawarich : 92 s (base 60, 2,4 M points) ; échec au premier essai : PostGIS (corrigé)
-- T4 les autres : betisier 36, grocy 14, homebox 5, jellystat 33, karakeep 84, monica_v4 37, ntfy 4, speedtest_tracker 16, trek 35, wiki 44, wishlist 5, yamtrack 8 ; grocy relancée (base créée à la première requête) ; openwebui et rss : voir Constats
-- T6 contrôles (`drill-check`) : 4 échecs : Nextcloud (sonde, corrigée), Open WebUI ×2, rss ; contrôle à l'œil par tunnel non fait
-
-
-Exercice du 12/11/2026 (cpx42, fsn1 ; mené par Claude, sans correction du rôle
-en cours de route) :
-
-| Étape | Début | Fin | Durée | Remarque |
-|---|---|---|---|---|
-| T0 création du serveur | 18:14 | 18:14 | < 1 | `curl` sans `-4` rendait une IPv6, refusée par le pare-feu (commande corrigée) |
-| T1 clé d'hôte, inventaire, ping | 18:14 | 18:15 | < 1 | |
-| T2 base (`--tags setup`) | 18:15 | 18:17 | 2 | ok=224, aucun échec, `borgmatic.timer` masqué |
-| T3 applis à vide | 18:17 | 18:32 | 15 | 8 min le premier passage, `drill-check` à vide, 2 min le second |
-| T4 Nextcloud | 18:32 | 18:34 | 1,3 | 78 s : extraction 27, MariaDB 44 |
-| T4 Dawarich | 18:34 | 18:35 | 1,4 | 81 s (base 69) |
-| T4 Papra | 18:35 | 18:35 | 0,2 | 9 s |
-| T4 les autres | 18:35 | 18:41 | 6 | détail ci-dessous |
-| T5 reconvergence | 18:42 | 18:46 | 3 | |
-| T6 contrôles (`drill-check`) | 18:46 | 18:53 | 7 | détail ci-dessous |
-| **Total T0 à T6** | 18:14 | 18:53 | **39** | détail ci-dessous |
-| T7 destruction vérifiée | 18:53 | 18:57 | 4 | 3 destructions, plus aucune ressource `drill` dans le state ; clé borg détruite (`shred`) |
-
-Remarques longues :
-
-- T4 les autres : betisier 36, homebox 5, jellystat 33, karakeep 68, monica_v4 35, ntfy 5, openwebui 6, rss 9, speedtest_tracker 8, trek 17, wiki 38, wishlist 5, yamtrack 8 ; grocy refusée (voir Constats)
-- T6 contrôles (`drill-check`) : 2 échecs, Grocy seul ; après un appel HTTP, `--tags grocy` et sa restauration (8 s) : tout passe ; contrôle à l'œil par tunnel non fait
-- Total T0 à T6 : dont ~5 min pour Grocy ; les restaurations seules : 7,5 min pour 17 applis
-
-
-#### Constats de l'exercice (12/11/2026)
-
-- **FreshRSS et Open WebUI restaurées** (727 flux, 1 compte) : les deux écarts
-  du 09/11 sont clos.
-- **Grocy, encore** : `drill-check` à vide sondait `/robots.txt`, un fichier
-  statique qui ne fait pas naître `grocy.db` ; le second passage ne trouvait
-  qu'un fichier vide. La sonde vise maintenant `/` (PHP), et la procédure place
-  `drill-check grocy` entre les deux passages du T3. Vérifié le 12/11 sur une
-  installation neuve en local (même image, même authentification par en-tête) :
-  `/robots.txt` et `/login` (302, celui du healthcheck) ne créent pas la base,
-  `/` (302) la crée. L'enchaînement entier reste à confirmer au prochain exercice.
-- Beszel et HealthLog restent exclus de la copie, par conception.
-
-#### Constats de l'exercice (09/11/2026)
-
-- **FreshRSS (`rss`) non restaurée.** Sur une installation vide, FreshRSS ne
-  crée sa base `data/users/<compte>/db.sqlite` qu'au bout de son assistant
-  d'installation : Ansible ne la voit pas, la configuration borgmatic n'en
-  liste aucune, et `drill-restore-app` refuse de remettre les copies de
-  l'archive (il ne sait pas où). Corrigé, à confirmer au prochain exercice :
-  le rôle `rss` déclare le compte (`rss_default_user`) et l'image s'installe
-  seule au premier démarrage (`FRESHRSS_INSTALL`, `FRESHRSS_USER`) ; la base
-  existe au second passage `--tags app`, comme pour les autres applis (le
-  premier peut passer avant la fin de l'installation). L'archive du 10/11
-  porte bien la copie `opt_apps_rss_freshrss_data_users_sylvain_db.sqlite`.
-- **Open WebUI : pas d'archive.** L'appli venait d'être déployée, sa première
-  sauvegarde n'avait pas tourné : rien à restaurer, base vide. Attendu.
-- **Applis dont la base SQLite naît à la première requête** (Grocy) : le second
-  passage `--tags app` ne suffit pas tant que personne n'a ouvert l'appli. Faire
-  une requête HTTP sur chaque appli avant ce passage (ce qu'a fait l'exercice
-  pour Grocy).
-- **PostgreSQL avec extension** (Dawarich, PostGIS) : le dump ne peut pas
-  supprimer l'extension dont dépend une table créée au démarrage à vide.
-  `drill-restore-app` recrée désormais chaque base PostgreSQL vide avant de
-  rejouer le dump.
-- **Nextcloud** refuse une sonde par IP (`Trusted domain error`, 400) :
-  `drill-check` envoie maintenant `Host: nextcloud`. Données vérifiées
-  (`installed: true`, 35.0.2, 25 864 fichiers).
-- Débit de la Storage Box, même datacenter : 47 s pour l'archive de Nextcloud,
-  79 s pour celle de Karakeep. Un sinistre réel reconstruirait sans doute
-  ailleurs, plus lentement.
-
-Ce qui change la lecture : le débit de la Storage Box (même datacenter que la
-copie, alors qu'un sinistre réel reconstruirait ailleurs) ; le disque NVMe du
-cloud, bien plus rapide que le SSD SATA de la VM de production ; le temps d'accès
-au Docker Hub. Le noter dans « Remarque » avant de recopier un chiffre dans la
-matrice.

@@ -59,15 +59,15 @@ curl https://ia.sylvain.cloud/v1/chat/completions -H "Authorization: Bearer $K" 
 - Le coût en dollars de Pangolin n'est qu'une estimation pour ces modèles ;
   la limite de crédit du compte OpenRouter est le vrai plafond.
 - Couper : `local.ai_openrouter_enabled = false`, plan, apply. OpenPost
-  (`openai/gpt-4.1-mini`, rôle `openpost`) en dépend depuis le 2026-11-24 :
+  (`openai/gpt-4.1-mini`, rôle `openpost`) en dépend :
   repasser d'abord `openpost_ai_model` à `claude-haiku-5-5`.
 - Un `:free` qui répond 429 « temporarily rate-limited upstream » : saturé chez
-  OpenRouter (constaté le 2026-11-24 sur les Gemma 4), pas la passerelle ;
+  OpenRouter (constaté sur les Gemma 4), pas la passerelle ;
   réessayer plus tard ou prendre un modèle payant.
 
 ## Modèles d'Infomaniak
 
-Troisième fournisseur (2026-11-25) : Infomaniak AI Tools, modèles ouverts
+Troisième fournisseur : Infomaniak AI Tools, modèles ouverts
 hébergés en Suisse, prompts non gardés. Format OpenAI seulement, avec le nom
 Infomaniak du modèle :
 
@@ -78,7 +78,7 @@ curl https://ia.sylvain.cloud/v1/chat/completions -H "Authorization: Bearer $K" 
   -d '{"model":"<modèle>","max_tokens":50,"messages":[{"role":"user","content":"Bonjour"}]}'
 ```
 
-- Modèles (liste du 2026-11-25, la casse compte) :
+- Modèles (liste relevée, la casse compte) :
 
   | Nom à envoyer | Modèle |
   |---|---|
@@ -157,7 +157,7 @@ mise exec -- tofu -chdir=tofu/pangolin_config apply -replace='pangolin_virtual_a
 ## Budgets
 
 Deux budgets par clé et deux pour l'organisation (`pangolin_ai_budget`,
-`ai_gateway.tf`, remis le 2026-11-22 avec Pangolin 1.27.0 qui corrige
+`ai_gateway.tf`, avec Pangolin 1.27.0, qui corrige
 fosrl/pangolin#4077), tous `monthly`, soit une fenêtre **glissante de 30 jours**
 et non le mois civil :
 
@@ -186,7 +186,7 @@ curl -s -H "Authorization: Bearer $PANGOLIN_API_KEY" \
 
 Gardé 90 jours (« AI Gateway Session Log Retention », réglage de
 l'organisation : `log_retention_days_ai_sessions` de
-`tofu/pangolin_config/org.tf`, décision du 12/11/2026). Il garde les prompts et
+`tofu/pangolin_config/org.tf`). Il garde les prompts et
 les réponses en entier, sans masquage, dans la base de Pangolin et ses
 sauvegardes. Pour l'éteindre : `0`, par PR.
 

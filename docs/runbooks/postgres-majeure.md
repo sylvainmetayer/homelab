@@ -1,7 +1,7 @@
 # Monter une base PostgreSQL d'une majeure
 
 Procédure, pas un incident : Renovate propose `postgres:19` à une appli qui
-tourne en 18. Jouée le 2026-11-22 (18.6 vers 19.0 : HealthLog, Jellystat).
+tourne en 18.
 
 ## Le piège
 
@@ -52,9 +52,8 @@ moitiés ; il ne supprime rien.
 
    Ne jamais arrêter un conteneur à la main pendant que `dc@<appli>` est
    actif : l'unité voit son `docker compose` s'arrêter et relance toute la
-   pile avec l'ancienne image (vécu le 2026-11-22 sur HealthLog : la 18,
-   relancée juste après que le script avait mis sa grappe de côté, en a
-   initialisé une vide, et l'appli a tourné cinq minutes dessus). Refaire
+   pile avec l'ancienne image (la 18, relancée juste après que le script avait
+   mis sa grappe de côté, en initialise une vide, et l'appli tourne dessus). Refaire
    l'étape 2 pour un export à jour, l'appli étant coupée, puis
    `docker stop -t 60 <conteneur_db>` et réimporter dans la nouvelle majeure :
 

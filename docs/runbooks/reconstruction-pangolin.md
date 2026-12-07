@@ -54,8 +54,7 @@ lit depuis n'importe quel hôte avec le sous-compte en lecture seule
 `restore-test` : clé, `<user>`, `<server>`, clé d'hôte, phrase de passe et
 `--bypass-lock` sont dans
 [sauvegarde-et-restauration.md](sauvegarde-et-restauration.md#lire-un-depot-depuis-un-autre-hote-sous-compte-restore-test)
-(vérifié lors de la répétition du 2026-10-28, voir « Répéter la reconstruction »
-plus bas).
+(vérifié à la répétition, voir « Répéter la reconstruction » plus bas).
 
 Préalables communs (poste, clé age, SOPS, sous-module, `mise run init-pangolin`) :
 étage 1 de [perte-totale-maison.md](perte-totale-maison.md) ; pour une panne de
@@ -127,8 +126,7 @@ la seule VM Pangolin, un poste normal les a déjà.
    ```
 
    Le conteneur tourne en root : le fichier SQLite reste `root:root`
-   `0644`, comme le crée le `cp` de root (umask 022 ; vérifié le
-   2026-10-28). L'archive pèse
+   `0644`, comme le crée le `cp` de root (umask 022). L'archive pèse
    ~2,3 Go (la base) : `config/db/backups/`, les copies que Pangolin fait
    avant chaque migration (~2 Go pièce), est exclu de Borg et purgé après
    30 jours (`pangolin_db_copies_retention_days`). Les archives antérieures
@@ -162,8 +160,7 @@ la seule VM Pangolin, un poste normal les a déjà.
    `.env` sont rendus par le rôle à l'étape 6, inutile de les recopier ; la
    clé `pocket_id_encryption_key` de SOPS doit être celle d'avant, elle
    déchiffre les secrets de la base. Cette partie n'a pas été jouée à la
-   répétition du 2026-10-28 (Pocket ID n'existait pas) : à faire à la
-   prochaine.
+   répétition : à faire à la prochaine.
 
    **ntfy : rien d'obligatoire.** Il tourne aussi sur cette VM (`/opt/ntfy`,
    rôle `ntfy`, [ADR 0037](../adr/0037-ntfy-sur-la-vm-pangolin.md)) : l'étape 6
@@ -210,17 +207,15 @@ curl -sSI https://hall.sylvain.cloud | head -1
 - flip sort de nouveau sur Internet ([flip-injoignable.md](flip-injoignable.md)).
 - Le lendemain, le moniteur de sauvegarde de Pangolin est UP.
 
-## Répéter la reconstruction (faite le 2026-10-28)
+## Répéter la reconstruction
 
-Faite le 2026-10-28 sur une VM jetable (`cx23`, `debian-13`, sans réseau
-privé), détruite ensuite : ~45 min de bout en bout, sans incident bloquant.
-Base intègre (`pragma integrity_check` : ok, 23 ressources, 6 sites),
-certificats Let's Encrypt restaurés valides, pile (pangolin, gerbil,
-traefik, crowdsec) saine, pages servies avec `curl --resolve`. Ce qu'elle a
-appris :
+Sur une VM jetable (`cx23`, `debian-13`, sans réseau privé), détruite ensuite :
+~45 min de bout en bout. Contrôles : base intègre (`pragma integrity_check`),
+certificats Let's Encrypt valides, pile (pangolin, gerbil, traefik, crowdsec)
+saine, pages servies avec `curl --resolve`. Ce qu'il faut savoir :
 
 - **Toujours partir de `main` à jour** : une branche ancienne déploie un
-  rôle d'avant les derniers merges (la première passe a oublié CrowdSec).
+  rôle d'avant les derniers merges.
 - **Sur un serveur pas encore rattaché au réseau privé**, `nat_gateway`
   échoue (« 10.0.0.1 and the default route both go through eth0 ») :
   normal, le rattachement vient de `tofu/pangolin`. Pour une répétition,

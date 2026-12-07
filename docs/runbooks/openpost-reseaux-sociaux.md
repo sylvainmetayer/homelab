@@ -52,14 +52,14 @@ et Google, elles, n'ont pas bougé.
 
 ## État des réseaux
 
-| Réseau | État | Depuis |
-|---|---|---|
-| Facebook (une page) | branché | 2026-11-12 |
-| Instagram (compte professionnel lié à cette page, même app Meta) | branché | 2026-11-12 |
-| LinkedIn (profil) | branché | 2026-11-20 |
-| Mastodon (`@sylvain@bdx.town`) | branché | 2026-11-20 |
-| X | prêt côté OpenPost, pas encore connecté (crédits à acheter) | |
-| TikTok, YouTube | écrits le 2026-11-16 d'après les guides amont, **pas encore essayés** : ce qui y est marqué « à confirmer » se corrige au premier branchement, et cette ligne s'en va | |
+| Réseau | État |
+|---|---|
+| Facebook (une page) | branché |
+| Instagram (compte professionnel lié à cette page, même app Meta) | branché |
+| LinkedIn (profil) | branché |
+| Mastodon (`@sylvain@bdx.town`) | branché |
+| X | prêt côté OpenPost, pas encore connecté (crédits à acheter) |
+| TikTok, YouTube | écrits d'après les guides amont, **pas encore essayés** : ce qui y est marqué « à confirmer » se corrige au premier branchement, et cette ligne s'en va |
 
 Guides amont, à relire si un écran ne correspond plus :
 <https://openpo.st/docs/self-hosting/integrations/facebook>,
@@ -161,7 +161,7 @@ identifiants, non utilisé ici).
    Instagram » → Personnaliser → **API setup with Facebook login**.
 2. Y ajouter **toutes** les permissions ci-dessous. OpenPost les demande d'un
    bloc à la connexion ; une seule absente de l'app et Meta refuse tout
-   (« Invalid Scopes: … », vécu le 2026-11-12 avec les deux dernières).
+   (« Invalid Scopes: … », vécu avec les deux dernières).
 
    | Permission | Sert à |
    |---|---|
@@ -192,7 +192,7 @@ identifiants, non utilisé ici).
 
 ## Instagram, compte personnel : non
 
-Regardé le 2026-11-20 pour le compte Instagram personnel de Sylvain (privé, de
+Regardé pour le compte Instagram personnel de Sylvain (privé, de
 type personnel), et laissé tel quel :
 
 - L'API d'Instagram ne connaît que les comptes **professionnels** (Entreprise
@@ -360,7 +360,7 @@ une date RFC 3339 ; OpenPost l'annonce publiée dès l'envoi terminé.
 
 ## LinkedIn
 
-Mis en place le 2026-11-20. Le **profil personnel** se branche tout de suite
+Le **profil personnel** se branche tout de suite
 (produits en libre-service) ; les **pages d'entreprise** demandent l'accès
 « Community Management API », que LinkedIn approuve à la main et seulement sur
 une app sans autre produit : d'où deux apps.
@@ -370,7 +370,7 @@ une app sans autre produit : d'où deux apps.
 | Sert à | publier sur le profil | publier sur les pages, une fois approuvée |
 | Réglages | <https://www.linkedin.com/developers/apps/266754818/auth> | <https://www.linkedin.com/developers/apps/266759747/products> |
 | Produits | « Sign In with LinkedIn using OpenID Connect », « Share on LinkedIn » | aucun avant l'approbation |
-| État | profil connecté le 2026-11-20 | demande à déposer (mail professionnel à valider) |
+| État | profil connecté | demande à déposer (mail professionnel à valider) |
 
 Les deux sont rattachées à la page LinkedIn « Sylvain homelab »
 (<https://www.linkedin.com/company/146999613>), créée pour ça : LinkedIn exige
@@ -458,7 +458,7 @@ Palier « Development » : 500 appels par app et 100 par membre sur 24 h.
 
 ## X
 
-Mis en place le 2026-11-20. L'API de X est **payante à l'usage** (« Pay Per
+L'API de X est **payante à l'usage** (« Pay Per
 Use ») : sans crédits achetés dans la console, rien ne se publie. OpenPost
 compte 0,015 $ par post et 0,20 $ par post contenant un lien (ses valeurs par
 défaut, à recouper avec la console) et s'arrête au plafond mensuel posé par le
@@ -531,7 +531,7 @@ serveur. Compte visé : `@sylvain@bdx.town`, espace **Personnel**.
    **Connecter le compte**.
 4. Vérification : un pouet court, le voir sur bdx.town, le supprimer.
 
-**Défaut d'OpenPost v7.42.2** (vu le 2026-11-20 ; corrigé en amont dans la
+**Défaut d'OpenPost v7.42.2** (corrigé en amont dans la
 v7.42.5, « resolve instance URL before exchange readiness » ; l'image est
 aujourd'hui en v9.0.2, le contournement ne devrait plus servir, à vérifier au
 prochain compte Mastodon) : l'étape 3 répond « provider operation is not ready:
@@ -551,7 +551,7 @@ juste avant de coller le code. Signalé en amont
 (<https://github.com/getopenpost/openpost/issues/514>) : à retirer d'ici quand
 une version corrige.
 
-Le compte a été connecté le 2026-11-20, code collé à la main. Le contournement
+Le compte a été connecté, code collé à la main. Le contournement
 avait été vérifié par un appel à l'API avec un faux code ; il n'est pas établi
 qu'il était encore en place au moment de la connexion aboutie (clé effacée
 entre-temps par une relance de l'étape 1).
