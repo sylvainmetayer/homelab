@@ -147,7 +147,9 @@ vzdump, pas d'image.
 contrôle trimestriel à la main est le seul
 ([sante-des-disques.md](sante-des-disques.md)).
 
-**Relevé du 11/11/2026** (lecture seule, en SSH sur le Pi) :
+## Historique : relevé du 11/11/2026
+
+Lecture seule, en SSH sur le Pi :
 
 - Système : Debian GNU/Linux 13 (trixie), comme attendu.
 - Nom d'hôte : `reese` (`hostnamectl --static`). L'étape 1 installe `pi` :
