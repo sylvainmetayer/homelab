@@ -1,7 +1,10 @@
 # Runbooks
 
 Un fichier par incident, toujours le même plan : **Symptôme**,
-**Diagnostic**, **Réparation**, **Vérification**, **Prévention**. La carte
+**Diagnostic**, **Réparation**, **Vérification**, **Prévention**. En
+panne : chercher le symptôme dans le tableau, ouvrir le fichier, lancer la
+première commande du diagnostic. Les connexions aux hôtes et les règles
+communes sont en bas, dans « Avant de commencer ». La carte
 d'ensemble est dans [../architecture.md](../architecture.md), le pourquoi des
 choix dans [../adr/](../adr/README.md).
 
@@ -107,6 +110,7 @@ Deux règles qui valent pour tous les runbooks :
   `--check` touchent la production : relire le plan ou le `--check --diff`
   avant.
 - **Merger sur `main` déploie** dès que la PR touche `ansible/roles/**`, un
-  playbook d'hôte, ses `host_vars`, un fichier partagé d'`ansible/` ou
-  `docs/**` (`deploy-docker-app.yaml`, détail dans
-  [deploiement-ci-casse.md](deploiement-ci-casse.md)).
+  playbook d'hôte, ses `host_vars` ou un fichier partagé d'`ansible/`
+  (`deploy-docker-app.yaml`, détail dans
+  [deploiement-ci-casse.md](deploiement-ci-casse.md)). Pas `docs/**` : le
+  site de docs est construit par Cloudflare Pages.

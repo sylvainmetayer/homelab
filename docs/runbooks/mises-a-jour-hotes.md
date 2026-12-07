@@ -56,7 +56,7 @@ Le vérificateur ne passe plus ou échoue (message du push) :
    ```
 2. Lancer un passage tout de suite (root sur pve, sans sudo) :
    ```bash
-   sudo systemctl start update-notify.service
+   sudo systemctl start update-notify.service   # un passage tout de suite (root sur pve, sans sudo)
    ```
 3. Unités absentes : rejouer le playbook de l'hôte avec `--tags update_notify`.
 
