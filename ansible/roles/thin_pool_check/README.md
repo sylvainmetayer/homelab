@@ -8,7 +8,7 @@ Why: Beszel's agent on `pve` measures `/` (`pve-root`), not `local-lvm`. A full 
 
 No ntfy token and no SOPS key: the push URL comes from the Tofu state, the alert goes through Uptime Kuma. The URL sits in `<thin_pool_check_dir>/thin-pool-check.env` (`0600`), never on a command line.
 
-If it rings: grow the pool or free space (`lvs -a`, `docs/runbooks/sante-des-disques.md`); never `lvextend` a thin volume past what the pool can hold. A thin pool at 100 % freezes its volumes.
+If it rings: read the message first. « avertissement de lvs » or « ligne illisible » is no fill alarm: run `lvs -a` by hand on `pve`, fix what it complains about (inactive pool, stale PV, empty percentages). Fill alarm: grow the pool or free space (`lvs -a`, `docs/runbooks/sante-des-disques.md`); never `lvextend` a thin volume past what the pool can hold. A thin pool at 100 % freezes its volumes.
 
 Apply by hand after `tofu apply` of `tofu/pangolin_config`: `ansible-playbook pve.yml --tags thin_pool_check`, from `ansible/`.
 
