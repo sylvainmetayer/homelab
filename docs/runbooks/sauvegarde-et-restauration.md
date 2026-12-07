@@ -330,6 +330,9 @@ VM docker (vzdump écrit la nouvelle avant d'élaguer les anciennes).
 
 Diagnostic d'un échec : le journal de la tâche (interface, ou
 `/mnt/pve/nas-backup/dump/*.log`), `pvesm status` (`nas-backup` actif ?), un
+`No space left on device` (le job écrit sur `local` au lieu de `nas-backup` : relire
+son `storage` ; faire de la place sur `local` en retirant ses anciennes archives
+`/var/lib/vz/dump/vzdump-*`, ~51 Gio pour deux archives de la VM docker), un
 `tar: …/vzdump-lxc-200-….tmp: Cannot open: Permission denied` (dossier
 temporaire sur le NFS, que le tar du LXC non privilégié ne peut pas ouvrir : le
 `tmpdir: /var/tmp` de `/etc/vzdump.conf` manque : `ansible-playbook pve.yml

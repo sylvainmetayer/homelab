@@ -29,7 +29,7 @@ flowchart TD
 
 | Hôte | Disques lus par l'agent Beszel | Déclaré dans |
 |---|---|---|
-| `nas` | `sda` et `sdb` (WD40EFZZ, la paire du RAID 1) ; `sdc` (WD30EZRX en USB) laissé hors de l'agent depuis son décrochage USB, suivi par `smart_check` | `host_vars/nas` |
+| `nas` | `sda` et `sdb` (WD40EFZZ, la paire du RAID 1) ; `sdc` (WD30EZRX en USB) laissé hors de l'agent depuis son décrochage USB, suivi par `smart_check` ; `sdb` négocie son lien SATA à 3 Gb/s au lieu de 6 (constaté, pas une panne) | `host_vars/nas` |
 | `pve` | `sda`, le SSD M.2 SATA qui porte l'hôte, `local-lvm` et donc **tout** le disque de la VM docker | `pve.yml` |
 | `pi` | le NVMe derrière un pont USB : peut ne rien remonter | `host_vars/pi` |
 
@@ -139,7 +139,7 @@ sudo btrfs device stats /volume1   # tous les compteurs doivent être à 0
 État relevé : un seul scrub a tourné, lancé à la main (3 h 18 pour 1,93 Tio), et aucun scrub ni
 vérification `md` n'est planifié que l'on ait trouvé (ni `/etc/cron.d/mdadm` ni
 timer ; la table `pool_cron_plan` de `/etc/nas_storage/storage_db.db`, où UGOS
-semble planifier ses tâches par pool, est vide, lien avec le scrub non prouvé).
+semble planifier ses tâches par pool, est vide, lien avec le scrub non prouvé). Le RAID 1 étant un `md` sous Btrfs, un scrub détecte une corruption des données sans la réparer depuis l'autre disque ; `mismatch_cnt` de `md1` (`/sys/block/md1/md/`) était à 0.
 À régler dans le gestionnaire de stockage d'UGOS (libellé « nettoyage des
 données », menu non relevé). Pour relire sans rien changer :
 
@@ -178,7 +178,7 @@ pousse le moniteur Uptime Kuma « S.M.A.R.T. <hôte> ».
   `smartctl` n'en donne pas). `sdc` (défaillant : 2167 secteurs en attente et 2031 non corrigeables au dernier
   relevé, 680 Mo dessus ; il reste branché mais rien ne doit compter sur lui,
   la règle « remplacer le disque » du tableau trimestriel ne s'applique pas à
-  lui, cause du décrochage non établie) sonnera une fois au premier passage, puis seulement si un
+  lui, cause du décrochage non établie ; signature au noyau : `tag#0 timing out command, waited 30s` puis `usb 4-2: USB disconnect` dans `dmesg`, plus de `/dev/sdc`) sonnera une fois au premier passage, puis seulement si un
   compteur grossit. Ce qui reste en cours se lit dans le message du moniteur
   (« N constat(s) : … »). Une alerte annoncée et ignorée ne revient donc pas :
   le contrôle trimestriel reste la relecture de fond.
