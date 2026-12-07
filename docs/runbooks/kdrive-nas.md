@@ -46,7 +46,9 @@ Message du moniteur ou de `journalctl -u kdrive-sync` :
   3. Préférer le retour arrière de kDrive (jusqu'à 3 mois) s'il suffit.
 - **Hors copie** (`Videos/`, `Backups/Synology/tv/` et `movies/`, `.dtrash/`) : rien sur le NAS, ni miroir ni versions. Seul kDrive (corbeille, retour arrière) peut le rendre.
 
-## Mise en place (une fois, à refaire sur un NAS neuf)
+## Mise en place (une fois)
+
+À refaire sur un NAS neuf.
 
 1. **Dossier partagé** : UGOS, Fichiers, Dossier partagé, Créer, `kdrive` sur le volume 1, lecture/écriture pour `sylvain`. Régler ses **instantanés** (Btrfs) comme dans « Protection » : ils protègent même d'un root du NAS compromis, ce que la copie seule ne fait pas.
 2. **Mot de passe d'application** : Manager Infomaniak, profil, « Mots de passe d'application » ([doc](https://www.infomaniak.com/fr/support/faq/2855)), nommé `nas-kdrive-sync`. Jamais le mot de passe du compte. Il ouvre tout le compte en écriture (WebDAV ne connaît pas de lecture seule) : il ne vit que dans SOPS et dans le compose 0600 du NAS.
