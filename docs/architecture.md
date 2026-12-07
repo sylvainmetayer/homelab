@@ -38,7 +38,7 @@ flowchart LR
 
   subgraph home["Maison (réseau local)"]
     newt_docker["VM docker (Proxmox, id 100)<br/>newt (dc@newt)"] -- "réseau docker newt" --> app1["rss, nextcloud, …<br/>(dc@service)"]
-    newt_pi["Raspberry Pi<br/>newt"] --> immich["immich,<br/>immich-swipe<br/>(clé d'API côté serveur)"]
+    newt_pi["Raspberry Pi<br/>newt"] --> immich["immich"]
     newt_lxc["LXC newt (Proxmox, id 200)<br/>site proxmox-lxc"] --> lan["ressources privées :<br/>docker-apps.internal, pi.internal,<br/>NAS, Proxmox"]
     newt_nas["NAS Ugreen<br/>newt (dc@newt), site nas"]
     newt_pc["PC de Sylvain (Fedora, GNOME)<br/>POC support à distance<br/>newt (newt.service), site pc-sylvain"]
@@ -97,7 +97,6 @@ Chacune se relit dans son `website_<app>.tf` ; la liste des chemins ouverts est 
 |---|---|---|
 | `pwpush.sylvain.cloud` (Enclosed) | VM docker | Notes chiffrées à usage unique pour remettre un jeton renouvelé. Lecture (`local.enclosed_read_paths`) ouverte sans SSO de tout pays, création derrière le SSO. La clé ne quitte jamais le fragment du lien. |
 | `sante.sylvain.cloud` (HealthLog) | VM docker | Seules les notifications Withings (`/api/withings/webhook/<secret>`, un segment, sans filtre pays : Withings appelle de ses serveurs) passent sans SSO. |
-| `swipe-photos.sylvain.cloud` (Immich Swipe) | Pi | Son nginx passe `/api/` à Immich en y posant la clé d'API de Sylvain, jamais envoyée au navigateur ; d'où un rôle Pangolin à lui, `immich-swipe`, distinct de celui d'Immich ([README d'immich](../ansible/roles/immich/README.md)). |
 
 ### Redirections, support à distance, sites statiques
 
@@ -128,7 +127,7 @@ Mode d'emploi de Jellyfin (applis, cast, dépôt et nommage des fichiers, transc
 | `pangolin` | Hetzner Cloud (nbg1), IP publique | `tofu/pangolin` | `ansible/pangolin.yaml` | pile Pangolin (`pangolin.service`, unité **système**, root), NAT du réseau privé (`nat-gateway.service`), ufw + fail2ban, CrowdSec (HTTPS), Pocket ID (`id.sylvain.cloud`), ntfy (`ntfy.sylvain.cloud`, [ADR 0037](adr/0037-ntfy-sur-la-vm-pangolin.md)) |
 | `flip` | Hetzner Cloud (fsn1), **sans IP publique** | `tofu/pangolin/flip.tf` | `ansible/flip.yml` | Flip Planning (prod), Promptoramix, OpenPost |
 | `docker` | VM Proxmox 100 (3 cœurs, 12 Gio, sur le SSD M.2 SATA de l'hôte) | `tofu/proxmox` | `ansible/docker.yml` | toutes les autres applis |
-| `pi` | Raspberry Pi, réseau local | à la main | `ansible/pi.yml` | Immich (avec Immich Swipe, Kiosk, Power Tools et Selfie Timelapse), Blocky (conteneur) ; hors de Proxmox pour isoler Immich ([ADR 0020](adr/0020-garder-le-raspberry-pi-pour-immich.md)) |
+| `pi` | Raspberry Pi, réseau local | à la main | `ansible/pi.yml` | Immich (avec Kiosk, Power Tools et Selfie Timelapse), Blocky (conteneur) ; hors de Proxmox pour isoler Immich ([ADR 0020](adr/0020-garder-le-raspberry-pi-pour-immich.md)) |
 | `demo-planning` | VPS netcup (VPS Lite 1) commandé dans la console netcup, hôte statique de l'inventaire (IP dans SOPS : `demo_planning_ansible_host`), SSH ouvert à Pangolin seul | à la main | `ansible/demo-planning.yml`, à la main seulement | démo publique de Flip Planning ([ADR 0038](adr/0038-demo-planning-publique.md)), Guestroll ([ADR 0039](adr/0039-guestroll-sur-demo-planning.md)), Newt du site `demo-planning`, borgmatic (sous-compte `demo-planning`), agents Beszel et de journaux |
 | LXC newt | conteneur Proxmox 200 | `tofu/proxmox` | `ansible/lxc.yml`, à la main seulement (rôles `security`, `newt_service`, `beszel_agent`, `log_agent`, `update_notify`, `blocky` ; identifiants lus dans l'état `pangolin_config`) | Newt du site `proxmox-lxc` (ressources privées du réseau local), Blocky (binaire) |
 | NAS | Ugreen (UGOS Pro), réseau local, 192.168.1.137 | à la main | `ansible/nas.yml`, à la main seulement | exports NFS, Jellyfin, apprentissage automatique d'Immich (`immich_ml`), Traefik du NAS (`nas_proxy`), Newt du site `nas`, copie de kDrive, MediaManager (à l'essai), borgmatic en conteneur ; stockage des sauvegardes vzdump |

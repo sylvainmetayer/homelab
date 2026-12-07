@@ -11,7 +11,6 @@ locals {
     "neonova-outils",
     "vitrine-asso",
     "immich-selfie-timelapse",
-    "immich-swipe",
     "immich-kiosk",
     "immich-power-tools",
     "nextcloud",

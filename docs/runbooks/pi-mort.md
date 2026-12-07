@@ -1,6 +1,6 @@
 # Le Raspberry Pi (ou son SSD) est mort
 
-Le Pi (192.168.1.96) fait tourner Immich (avec Immich Swipe et Selfie
+Le Pi (192.168.1.96) fait tourner Immich (avec Selfie
 Timelapse) et le premier Blocky. Il est volontairement hors de Proxmox
 ([ADR 0020](../adr/0020-garder-le-raspberry-pi-pour-immich.md)) : sa seule
 sauvegarde est **Borg** (`backup/pi/immich`, chaque nuit à 01:00). Pas de
@@ -115,8 +115,6 @@ vzdump, pas d'image.
 - L'appli mobile renvoie ses photos manquantes ; la sauvegarde de 01:00
   réussit (moniteur « Backup Immich »), et seulement alors les téléphones
   peuvent être allégés.
-- Immich Swipe : la clé d'API vit dans la base d'Immich, vérifier qu'elle
-  marche (sinon la refaire : [immich-swipe.md](immich-swipe.md)).
 
 ## Prévention
 

@@ -37,9 +37,8 @@ cap_drop:
 ### Services left out of the default
 
 - **Monica**: frozen until the end of March 2027 (prolonged once already; at that date the freeze is re-assessed: upgrade, prolong again or remove the app).
-- **Immich** (server, machine learning, Postgres, Valkey, Swipe, Selfie Timelapse) and **Newt** have `no-new-privileges`.
+- **Immich** (server, machine learning, Postgres, Valkey, Selfie Timelapse) and **Newt** have `no-new-privileges`.
   - Selfie Timelapse also has `cap_drop: ALL` with no `cap_add`: it runs as root without changing user, and its two bind mounts are root-owned (checked on the Pi), so losing `DAC_OVERRIDE` costs nothing as long as they stay so.
-  - Swipe has `cap_drop: ALL` plus `CHOWN`, `DAC_OVERRIDE`, `SETGID`, `SETUID` (tried locally, `immich` role README).
   - The machine learning of the NAS (role `immich_ml`, OpenVINO image) has `cap_drop: ALL`, not read off the image either; the Pi's fallback hides a crash loop, so check its logs after the first deploy (role README).
   - The other four: not an analysis of the image, to be done before lifting them.
 - **`flip_planning`** has `no-new-privileges` on its six services: app (uid 1000, Java), mailpit and Keycloak (uid 1000) call no setuid binary, Postgres drops to `postgres` with `gosu`, nginx's master stays root. Tried locally, Keycloak only inspected on flip.

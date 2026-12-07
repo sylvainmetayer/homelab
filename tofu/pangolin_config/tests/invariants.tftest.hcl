@@ -334,7 +334,6 @@ override_data {
         {"resourceId": 81, "niceId": "demo-planning", "name": "Demo Planning", "fullDomain": "demo-planning.sylvain.dev", "sso": false, "passwordId": null, "pincodeId": null, "headerAuthId": null, "enabled": true},
         {"resourceId": 80, "niceId": "flip-planning", "name": "Flip Planning", "fullDomain": "flip-planning.sylvain.cloud", "sso": true, "passwordId": null, "pincodeId": null, "headerAuthId": null, "enabled": true},
         {"resourceId": 10, "niceId": "immich", "name": "Immich", "fullDomain": "photos.sylvain.cloud", "sso": true, "passwordId": null, "pincodeId": 7, "headerAuthId": null, "enabled": true},
-        {"resourceId": 23, "niceId": "immich-swipe", "name": "Immich Swipe", "fullDomain": "swipe-photos.sylvain.cloud", "sso": true, "passwordId": null, "pincodeId": null, "headerAuthId": null, "enabled": true},
         {"resourceId": 62, "niceId": "karakeep", "name": "Karakeep", "fullDomain": "keep.sylvain.cloud", "sso": true, "passwordId": null, "pincodeId": null, "headerAuthId": null, "enabled": true},
         {"resourceId": 31, "niceId": "monica", "name": "Monica CRM", "fullDomain": "crm.sylvain.dev", "sso": true, "passwordId": null, "pincodeId": null, "headerAuthId": null, "enabled": true},
         {"resourceId": 11, "niceId": "nextcloud", "name": "nextcloud", "fullDomain": "sylvain.cloud", "sso": true, "passwordId": null, "pincodeId": null, "headerAuthId": null, "enabled": true},
@@ -344,7 +343,7 @@ override_data {
         {"resourceId": 33, "niceId": "wiki", "name": "Wiki (Bookstack)", "fullDomain": "wiki.sylvain.cloud", "sso": true, "passwordId": null, "pincodeId": null, "headerAuthId": null, "enabled": true},
         {"resourceId": 63, "niceId": "wishlist", "name": "Wishlist", "fullDomain": "cadeaux.sylvain.cloud", "sso": true, "passwordId": null, "pincodeId": null, "headerAuthId": null, "enabled": true},
         {"resourceId": 90, "niceId": "test-manuel", "name": "Test manuel", "fullDomain": "test.sylvain.cloud", "sso": true, "passwordId": null, "pincodeId": null, "headerAuthId": null, "enabled": false}
-      ], "pagination": {"total": 16, "pageSize": 1000, "page": 1}},
+      ], "pagination": {"total": 15, "pageSize": 1000, "page": 1}},
       "success": true, "error": false, "message": "Resources retrieved successfully", "status": 200}
     EOT
   }
@@ -591,11 +590,6 @@ override_resource {
 override_resource {
   target = pangolin_resource.website["immich"]
   values = { id = 10 }
-}
-
-override_resource {
-  target = pangolin_resource.website["immich_swipe"]
-  values = { id = 23 }
 }
 
 override_resource {
@@ -2470,16 +2464,15 @@ run "one_role_per_app_slug" {
   # Immich Kiosk lit la photothèque avec une clé d'API en lecture seule, même
   # règle. Immich Power Tools agit avec la clé d'API de son conteneur, sans
   # connexion : même règle, et pas de règle d'IP de la maison (son entrée n'en
-  # déclare aucune). Immich Swipe agit sur la photothèque avec la clé d'API de son nginx : il
-  # n'est lié qu'à son propre rôle, jamais à celui d'Immich (dont un membre
-  # n'y entre donc pas d'office). Même règle que le timelapse.
+  # déclare aucune). Même règle que le timelapse : un rôle propre,
+  # jamais celui d'Immich (dont un membre n'y entre donc pas d'office).
   assert {
     condition = alltrue([
-      for key in ["immich_swipe", "immich_selfie_timelapse", "immich_kiosk", "immich_power_tools"] :
+      for key in ["immich_selfie_timelapse", "immich_kiosk", "immich_power_tools"] :
       local.websites[key].role == replace(key, "_", "-")
       && length([for k, w in local.websites : k if lookup(w, "role", null) == local.websites[key].role]) == 1
     ])
-    error_message = "Immich Swipe, le timelapse, Kiosk et Power Tools portent chacun un rôle propre, lié à leur seule ressource, jamais celui d'Immich."
+    error_message = "Le timelapse, Kiosk et Power Tools portent chacun un rôle propre, lié à leur seule ressource, jamais celui d'Immich."
   }
 }
 

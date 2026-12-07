@@ -405,7 +405,6 @@ override_data {
         {"resourceId": 81, "niceId": "demo-planning", "name": "Demo Planning", "fullDomain": "demo-planning.sylvain.dev", "sso": false, "passwordId": null, "pincodeId": null, "headerAuthId": null, "enabled": true},
         {"resourceId": 80, "niceId": "flip-planning", "name": "Flip Planning", "fullDomain": "flip-planning.sylvain.cloud", "sso": true, "passwordId": null, "pincodeId": null, "headerAuthId": null, "enabled": true},
         {"resourceId": 10, "niceId": "immich", "name": "Immich", "fullDomain": "photos.sylvain.cloud", "sso": true, "passwordId": null, "pincodeId": 7, "headerAuthId": null, "enabled": true},
-        {"resourceId": 23, "niceId": "immich-swipe", "name": "Immich Swipe", "fullDomain": "swipe-photos.sylvain.cloud", "sso": true, "passwordId": null, "pincodeId": null, "headerAuthId": null, "enabled": true},
         {"resourceId": 62, "niceId": "karakeep", "name": "Karakeep", "fullDomain": "keep.sylvain.cloud", "sso": true, "passwordId": null, "pincodeId": null, "headerAuthId": null, "enabled": true},
         {"resourceId": 31, "niceId": "monica", "name": "Monica CRM", "fullDomain": "crm.sylvain.dev", "sso": true, "passwordId": null, "pincodeId": null, "headerAuthId": null, "enabled": true},
         {"resourceId": 11, "niceId": "nextcloud", "name": "nextcloud", "fullDomain": "sylvain.cloud", "sso": true, "passwordId": null, "pincodeId": null, "headerAuthId": null, "enabled": true},
@@ -414,7 +413,7 @@ override_data {
         {"resourceId": 33, "niceId": "wiki", "name": "Wiki (Bookstack)", "fullDomain": "wiki.sylvain.cloud", "sso": true, "passwordId": null, "pincodeId": null, "headerAuthId": null, "enabled": true},
         {"resourceId": 63, "niceId": "wishlist", "name": "Wishlist", "fullDomain": "cadeaux.sylvain.cloud", "sso": true, "passwordId": null, "pincodeId": null, "headerAuthId": null, "enabled": true},
         {"resourceId": 90, "niceId": "test-manuel", "name": "Test manuel", "fullDomain": "test.sylvain.cloud", "sso": true, "passwordId": null, "pincodeId": null, "headerAuthId": null, "enabled": false}
-      ], "pagination": {"total": 15, "pageSize": 1000, "page": 1}},
+      ], "pagination": {"total": 14, "pageSize": 1000, "page": 1}},
       "success": true, "error": false, "message": "Resources retrieved successfully", "status": 200}
     EOT
   }
@@ -732,10 +731,10 @@ run "audits_pass_on_realistic_api_responses" {
     condition = (
       terraform_data.access_inventory.output == 11
       && length(local.live_site_resource_names) == 15
-      && length(local.live_resource_role_bindings) + length(local.live_site_resource_role_bindings) + length(local.live_site_resource_client_bindings) == 33
+      && length(local.live_resource_role_bindings) + length(local.live_site_resource_role_bindings) + length(local.live_site_resource_client_bindings) == 32
       && length(local.stale_inventory_exceptions) == 0
     )
-    error_message = "access_inventory doit lire les 6 jetons, les 4 rôles, les 15 ressources privées et les 34 liaisons de la réponse simulée, et toutes les exceptions y être vivantes."
+    error_message = "access_inventory doit lire les 6 jetons, les 4 rôles, les 15 ressources privées et les 32 liaisons de la réponse simulée, et toutes les exceptions y être vivantes."
   }
 }
 

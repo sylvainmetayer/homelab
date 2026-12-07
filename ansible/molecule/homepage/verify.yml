@@ -273,7 +273,7 @@
 
     # Pastille d'état : la cible de Pangolin et sa sonde (output), l'adresse
     # LAN du rôle pour l'Immich du Pi, Jellyfin et Proxmox ; aucune sans
-    # adresse (Archives ici, flip et immich_swipe en vrai).
+    # adresse (Archives ici et flip en vrai).
     - name: Assert the site monitors
       ansible.builtin.assert:
         that:

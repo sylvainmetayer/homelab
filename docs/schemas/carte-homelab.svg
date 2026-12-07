@@ -206,7 +206,7 @@ svg .l-bak { fill: var(--bak); font-size: 11.5px; font-weight: 500; }
 <rect class="chip" x="685" y="543" width="50" height="26" rx="13"/>
 <text class="c" x="710" y="560" text-anchor="middle">newt</text>
 <text class="b" x="592" y="606">Immich</text>
-<text x="592" y="622">Swipe · Kiosk</text>
+<text x="592" y="622">Kiosk</text>
 <text x="592" y="638">Power Tools · Timelapse</text>
 <text class="b" x="592" y="670">Blocky (DNS)</text>
 <text x="592" y="686">second résolveur</text>
