@@ -20,6 +20,15 @@ Borg keeps 7 daily, 4 weekly, 6 monthly and 1 yearly archives. When the app has 
 
 The example uses `betisier` on the Docker VM. Replace it with the app name, which is also the name of its config file and of its folder under `/opt/apps`.
 
+```mermaid
+flowchart LR
+  s1["1. Stop dc@app"] --> s2["2. Extract the archive<br/>(root, scratch folder)"] --> s3["3. Copy the app folder back"]
+  s3 --> q{"Database in a<br/>container?"}
+  q -- "PostgreSQL / MariaDB" --> s4["4. Start the DB container alone"] --> s5["5. borgmatic restore"] --> s6["6. Stop it, start dc@app"]
+  q -- "SQLite (see below)" --> sq["Copy the SQLite copy back,<br/>owner, WAL"] --> s6
+  s6 --> s7["7. Remove /root/restore/app"]
+```
+
 1. Stop the app. Apps run as systemd user units of `sylvain`:
 
    ```bash
