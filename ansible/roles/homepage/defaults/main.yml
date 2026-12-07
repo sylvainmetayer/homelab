@@ -73,7 +73,7 @@ homepage_extra_links:
     site_monitor: "{{ homepage_proxmox_url }}"
 
 # Pastille d'état (siteMonitor) des liens dont l'output ne donne pas
-# l'adresse : l'Immich du Pi, publié sur le LAN. Ni immich_swipe ni
+# l'adresse : l'Immich du Pi, publié sur le LAN. Ni
 # immich_selfie_timelapse ni immich_power_tools (ports non publiés) ni les applications de flip
 # (réseau privé de Hetzner, que la VM docker ne joint pas) : pas de pastille.
 homepage_link_site_monitors:
