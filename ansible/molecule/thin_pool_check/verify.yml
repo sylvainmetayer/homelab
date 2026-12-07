@@ -14,6 +14,8 @@
       data: [1, down, "(seuil 85 %)"]
       meta: [1, down, "métadonnées 91.4 %"]
       none: [1, down, "aucun thin pool"]
+      okwarn: [1, down, "WARNING: Not using lvmetad ; pve/data"]
+      garbled: [1, down, "ligne illisible"]
       fail: [1, down, "lvs: boom"]
       warn: [1, down, "WARNING: Not using lvmetad"]
   tasks:
