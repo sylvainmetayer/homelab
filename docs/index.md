@@ -11,7 +11,8 @@ publiée depuis son dossier `docs/` à chaque merge sur `main`.
 - **Les règles du dépôt** : les conventions (Ansible, CI, secrets, tests...),
   dans le menu.
 
-Ce site passe par Pangolin : quand Pangolin ou la VM docker sont tombés, il
-tombe avec eux. Le même contenu se lit alors sur GitHub, dans le dossier
+Ce site est servi par Cloudflare Pages, hors du homelab : il reste lisible
+quand Pangolin ou la maison sont tombés. Le même contenu se lit aussi sur
+GitHub, dans le dossier
 [`docs/`](https://github.com/sylvainmetayer/homelab/tree/main/docs), ou dans
 un clone local.
