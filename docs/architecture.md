@@ -11,12 +11,13 @@ La carte à garder en tête quand quelque chose casse (en schémas : [carte.md](
 ## Le chemin d'une requête
 
 ```mermaid
-flowchart LR
-  user([Navigateur]) -- "HTTPS 443<br/>DNS OVH *.sylvain.cloud / *.sylvain.dev" --> traefik
-  user -. "planning.sylvain.dev, ref.…<br/>(CNAME, hors Pangolin)" .-> cfpages["Cloudflare Pages<br/>sites statiques"]
+flowchart TD
+  user([Navigateur])
+  cfpages["Cloudflare Pages<br/>sites statiques"]
+  user -- "HTTPS 443<br/>DNS OVH *.sylvain.cloud / *.sylvain.dev" --> traefik
+  user -. "planning.sylvain.dev, ref.…<br/>(CNAME, hors Pangolin)" .-> cfpages
 
   subgraph pangolin_vm["VM Pangolin (Hetzner, IP publique)"]
-    direction TB
     traefik["Traefik<br/>certificats Let's Encrypt"]
     bouncer["bouncer CrowdSec (plugin Traefik)<br/>IP bannies : 403"]
     crowdsec["CrowdSec<br/>journal d'accès, AppSec (alertes)"]
@@ -27,43 +28,54 @@ flowchart LR
     bouncer -. "décisions (15 s), AppSec" .-> crowdsec
     traefik -. "même espace réseau<br/>(network_mode: service:gerbil)" .-> gerbil
   end
+```
 
-  gerbil == "tunnel WireGuard" ==> newt_docker
-  gerbil == tunnel ==> newt_pi
-  gerbil == tunnel ==> newt_flip
-  gerbil == tunnel ==> newt_lxc
-  gerbil == tunnel ==> newt_pc
-  gerbil == tunnel ==> newt_demo
+Les tunnels qui partent de Gerbil, un par hôte (les détails du NAS et du PC de Sylvain suivent) :
+
+```mermaid
+flowchart LR
+  gerbil["Gerbil<br/>sur la VM Pangolin"]
 
   subgraph home["Maison (réseau local)"]
-    subgraph docker_vm["VM docker (Proxmox, id 100)"]
-      newt_docker["newt (dc@newt)"] -- "réseau docker newt" --> app1["rss, nextcloud, …<br/>(dc@service)"]
-    end
-    subgraph pi["Raspberry Pi"]
-      newt_pi[newt] --> immich["immich,<br/>immich-swipe (clé d'API côté serveur)"]
-    end
+    newt_docker["VM docker (Proxmox, id 100)<br/>newt (dc@newt)"] -- "réseau docker newt" --> app1["rss, nextcloud, …<br/>(dc@service)"]
+    newt_pi["Raspberry Pi<br/>newt"] --> immich["immich,<br/>immich-swipe<br/>(clé d'API côté serveur)"]
     newt_lxc["LXC newt (Proxmox, id 200)<br/>site proxmox-lxc"] --> lan["ressources privées :<br/>docker-apps.internal, pi.internal,<br/>NAS, Proxmox"]
-    subgraph pc["PC de Sylvain (Fedora, GNOME), POC support à distance"]
-      newt_pc["newt (newt.service)<br/>site pc-sylvain"] -- "127.0.0.1:5901" --> relay_vnc["grd-vnc-relay<br/>(ouvre le TLS anonyme de GNOME)"]
-      relay_vnc -- "127.0.0.1:5900" --> grd["GNOME Remote Desktop<br/>VNC de la session ouverte"]
-    end
-    subgraph nas["NAS Ugreen (192.168.1.137)"]
-      newt_nas["newt (dc@newt)<br/>site nas"] -- "réseau docker newt, 443 et 8443" --> traefik_nas["nas-proxy (dc@nas_proxy)<br/>media. et nas.sylvain.cloud, privés"]
-      relay_nas["nas-proxy-443 (dc@nas_proxy)<br/>443 de l'hôte, réseau hôte"] -- "TCP + PROXY v2, 8444" --> traefik_nas
-      traefik_nas -- "réseau privé media" --> jellyfin[jellyfin]
-      traefik_nas -- "IP LAN, 9999" --> ugos[interface d'UGOS]
-      traefik_nas -- "réseau mediamanager_proxy" --> mediamanager["mediamanager (à l'essai)<br/>qBittorrent, Prowlarr derrière gluetun"]
-    end
+    newt_nas["NAS Ugreen<br/>newt (dc@newt), site nas"]
+    newt_pc["PC de Sylvain (Fedora, GNOME)<br/>POC support à distance<br/>newt (newt.service), site pc-sylvain"]
   end
 
   subgraph netcup["VPS netcup demo-planning (IP dans SOPS)"]
-    newt_demo[newt] --> demo["démo Flip Planning (publique),<br/>Guestroll"]
+    newt_demo["newt"] --> demo["démo Flip Planning (publique),<br/>Guestroll"]
   end
 
   subgraph hetzner_priv["Hetzner, réseau privé 10.0.0.0/16"]
-    subgraph flip["flip (10.0.1.10, sans IP publique)"]
-      newt_flip[newt] --> fp["flip_planning (prod),<br/>promptoramix, openpost"]
-    end
+    newt_flip["flip (10.0.1.10, sans IP publique)<br/>newt"] --> fp["flip_planning (prod),<br/>promptoramix, openpost"]
+  end
+
+  gerbil == "tunnel WireGuard" ==> newt_docker
+  gerbil == tunnel ==> newt_pi
+  gerbil == tunnel ==> newt_lxc
+  gerbil == tunnel ==> newt_nas
+  gerbil == tunnel ==> newt_pc
+  gerbil == tunnel ==> newt_demo
+  gerbil == tunnel ==> newt_flip
+```
+
+Le détail du NAS et du PC de Sylvain :
+
+```mermaid
+flowchart LR
+  subgraph nas["NAS Ugreen (192.168.1.137)"]
+    newt_nas["newt (dc@newt)<br/>site nas"] -- "réseau docker newt,<br/>443 et 8443" --> traefik_nas["nas-proxy (dc@nas_proxy)<br/>media. et nas.sylvain.cloud, privés"]
+    relay_nas["nas-proxy-443 (dc@nas_proxy)<br/>443 de l'hôte, réseau hôte"] -- "TCP + PROXY v2, 8444" --> traefik_nas
+    traefik_nas -- "réseau privé media" --> jellyfin[jellyfin]
+    traefik_nas -- "IP LAN, 9999" --> ugos[interface d'UGOS]
+    traefik_nas -- "réseau<br/>mediamanager_proxy" --> mediamanager["mediamanager (à l'essai)<br/>qBittorrent, Prowlarr<br/>derrière gluetun"]
+  end
+
+  subgraph pc["PC de Sylvain (Fedora, GNOME), POC support à distance"]
+    newt_pc["newt (newt.service)<br/>site pc-sylvain"] -- "127.0.0.1:5901" --> relay_vnc["grd-vnc-relay<br/>(ouvre le TLS anonyme de GNOME)"]
+    relay_vnc -- "127.0.0.1:5900" --> grd["GNOME Remote Desktop<br/>VNC de la session ouverte"]
   end
 ```
 
@@ -148,7 +160,7 @@ Le DHCP de la Bbox doit annoncer deux résolveurs Blocky (rôle `blocky`, [ADR 0
 ## D'où vient chaque secret
 
 ```mermaid
-flowchart LR
+flowchart TD
   agekey["Clé age perso<br/>~/.config/sops/age/keys.txt"]
   root["secrets/secrets.sops.yaml<br/>jetons Hetzner, OVH, Cloudflare,<br/>Proxmox, S3, Uptime Kuma,<br/>passphrase des states"]
   ans["secrets/ansible.sops.yaml<br/>mots de passe des applis,<br/>passphrase Borg, sous-comptes,<br/>clés S3 de lecture du state"]
@@ -189,7 +201,7 @@ flowchart LR
 ## Les sauvegardes
 
 ```mermaid
-flowchart LR
+flowchart TD
   subgraph host["Chaque hôte (docker, pi, pangolin, flip, nas, pve, demo-planning)"]
     timer["borgmatic.timer<br/>01:00"] --> bm["borgmatic (root)<br/>/etc/borgmatic.d/app.yaml"]
     bm -- "dump dans le conteneur" --> db[("Postgres / MariaDB")]

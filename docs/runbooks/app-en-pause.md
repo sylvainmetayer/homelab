@@ -5,7 +5,7 @@ Procédure, pas un incident. Une appli qu'on n'utilise plus pour l'instant, sans
 Les exemples disent `<app>` et supposent la voie `host_vars`. Une instance de `flip_planning` la suit par une variable propre, que son entrée de playbook passe à `flip_planning_enabled`.
 
 ```mermaid
-flowchart LR
+flowchart TD
     A[Arrêter dc@app si urgent] --> B[PR : les quatre endroits + Renovate]
     B --> C[tofu apply pangolin_config]
     C --> D[Merge : docker.yml entier, borgmatic retiré]

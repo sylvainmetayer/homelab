@@ -20,27 +20,32 @@ Uptime Kuma dit si une appli répond et si ses sauvegardes passent ; Beszel dit 
 ### Les agents Beszel
 
 ```mermaid
-flowchart LR
-  subgraph lan["LAN"]
-    subgraph vm["VM docker"]
-      hub["hub Beszel<br/>publié sur 127.0.0.1 et 192.168.1.216:8090"]
-      ad["agent docker"] -- "127.0.0.1:8090" --> hub
-    end
-    api["agent pi"] -- "192.168.1.216:8090" --> hub
-    anas["agent NAS"] -- "192.168.1.216:8090" --> hub
-    alxc["agent newt-lxc (binaire)"] -- "192.168.1.216:8090" --> hub
-    apve["agent pve (binaire, S.M.A.R.T.)"] -- "192.168.1.216:8090" --> hub
-  end
+flowchart TD
   subgraph hetzner["Hetzner"]
     ap["agent pangolin"]
-    af["agent flip (via le NAT de Pangolin)"]
+    af["agent flip<br/>(via le NAT de Pangolin)"]
   end
   subgraph netcup["netcup"]
     ad2["agent demo-planning"]
   end
-  ap -- "https://monitoring.sylvain.cloud<br/>PASS /api/beszel/agent-connect<br/>+ jeton d'accès Pangolin" --> pg["Pangolin / newt"] --> hub
+  pg["Pangolin / newt"]
+  ap -- "https://monitoring.sylvain.cloud<br/>PASS /api/beszel/agent-connect<br/>+ jeton d'accès Pangolin" --> pg
   af -- "idem" --> pg
   ad2 -- "idem" --> pg
+  pg --> hub
+  subgraph lan["LAN"]
+    subgraph vm["VM docker"]
+      hub["hub Beszel<br/>publié sur 127.0.0.1<br/>et 192.168.1.216:8090"]
+      ad["agent docker"] -- "127.0.0.1:8090" --> hub
+    end
+    subgraph others["Autres hôtes du LAN"]
+      api["agent pi"]
+      anas["agent NAS"]
+      alxc["agent newt-lxc (binaire)"]
+      apve["agent pve<br/>(binaire, S.M.A.R.T.)"]
+    end
+    others -- "192.168.1.216:8090" --> hub
+  end
 ```
 
 - **Hôtes Hetzner et VPS de la démo** (`demo-planning`, netcup) : par la ressource publique, sur le seul chemin `/api/beszel/agent-connect`, en PASS (règles pays sautées : l'IP source de ceux de Hetzner est privée), avec un jeton d'accès Pangolin par agent (`website_beszel.tf`, sortie `beszel_agent_hub_headers`, envoyé en `HUB_HEADERS`). Sans jeton, rien n'atteint le hub.
