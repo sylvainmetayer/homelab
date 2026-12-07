@@ -73,7 +73,9 @@ openwebui_mcp_victorialogs_url: http://mcp-victorialogs:8081/mcp
 # (README) ; son enregistrement, chiffré par Open WebUI avec WEBUI_SECRET_KEY,
 # est la clé SOPS openwebui_monica_oauth_client_info. Rendu seulement quand
 # les deux existent.
-openwebui_mcp_monica_url: "{{ ((terraform_outputs.monica_crm_mcp_client_access_tokens.value | default({})).openwebui | default({})).connector_url | default('') }}"
+openwebui_mcp_monica_url: >-
+  {{ ((terraform_outputs.monica_crm_mcp_client_access_tokens.value | default({})).openwebui
+  | default({})).connector_url | default('') }}
 openwebui_mcp_monica_oauth_client_info: "{{ openwebui_monica_oauth_client_info | default('') }}"
 openwebui_mcp_monica_enabled: "{{ openwebui_mcp_monica_url | length > 0 and openwebui_mcp_monica_oauth_client_info | length > 0 }}"
 
