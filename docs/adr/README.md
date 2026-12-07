@@ -29,10 +29,7 @@ prouve. L'index ci-dessous porte le statut à jour.
 ## Modèle
 
 Fichier `NNNN-titre-court.md` (numéro suivant, minuscules, tirets), une page
-d'écran en visant ; un comparatif ou une mesure qui compte peut l'allonger
-(les ADR 0016 et 0035 le font, à dessein). Mêmes six rubriques partout (une rubrique « Historique », « Mesure » ou
-« Comparatif » s'ajoute au besoin), les comparatifs en tableau, un petit schéma Mermaid seulement quand il dit mieux
-que le texte :
+d'écran en visant. Mêmes six rubriques partout. Les alternatives écartées tiennent en une ligne chacune, avec leur raison de rejet : pas de grille de prix, de versions ou de caractéristiques (git les garde), ni de récit daté de la mise en place ni de relevé entier (le chiffre qui a décidé suffit). Un changement de la décision elle-même s'ajoute en une ligne « amendé le … ». Un petit schéma Mermaid seulement quand il dit mieux que le texte :
 
 ```markdown
 # NNNN. Titre

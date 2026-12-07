@@ -40,20 +40,16 @@ Démo publique de Flip Planning en libre accès : quatre comptes affichés sur l
 
 ## Alternatives écartées
 
-| Option | Raison |
-|---|---|
-| cx23 Hetzner sans IP publique, comme flip (1re version de l'ADR) | Plus en vente (7,19 € TTC quand il l'était), ni le cx33 ; cpx22 environ 24 € TTC ; cax11 (ARM, environ 7,80 € TTC) demande une image arm64 que l'application ne publie pas |
-| VPS-1 d'OVH (2 vCPU, 4 Go, environ 5,40 € TTC, 2e version) | Indisponible à la commande fin novembre 2026 |
-| VPS 1 de Leaseweb (4 vCPU, 6 Go, environ 5 € HT, 3e version) | Commandé, mais justificatif d'entreprise exigé ; provider Tofu officiel (1.32.1) sans VPS |
-| Scaleway DEV1-S | 2 Go seulement, environ 12 € TTC avec l'IPv4 |
-| Contabo | Disques et CPU réputés irréguliers, pas de provider Tofu officiel |
-| AWS (EC2 spot, CloudFormation) | Environ 13 à 16 € TTC |
-| Cloud Run | PostgreSQL y demande Cloud SQL, JVM à froid à chaque réveil, remise à zéro par timer qui ne s'y prête pas |
-| Rallumer la démo sur flip avec `cpu_shares` | Pas de mémoire disponible ; disque et deux vCPU restent partagés, la production n'est pas protégée |
-| Limite `cpus:` | Interdite par la doctrine sur un service interactif ; ne protège ni mémoire ni disque |
-| Ajouter des pays (US, GB…) au filtre | Le public d'une démo vient de partout |
-| Remise à zéro par la route de dump de l'application | Outil de test, à ne pas ouvrir sur une instance publique |
-| Conteneur cron pour la remise à zéro | Il lui faudrait le socket Docker |
+Le choix du serveur a changé trois fois avant la version commandée (prix et offres relevés dans l'historique git).
+
+- **cx23 Hetzner sans IP publique, comme flip** (1re version) : plus en vente ; les offres Hetzner restantes coûtent bien plus, et l'ARM demande une image arm64 que l'application ne publie pas.
+- **VPS-1 d'OVH** (2e version) : indisponible à la commande fin novembre 2026.
+- **VPS 1 de Leaseweb** (3e version) : commandé, mais justificatif d'entreprise exigé ; son provider Tofu officiel n'a pas de VPS.
+- **Scaleway DEV1-S, Contabo, AWS (EC2 spot), Cloud Run** : trop petit ou trop cher (Scaleway, AWS) ; disques et CPU irréguliers sans provider Tofu officiel (Contabo) ; Cloud SQL, JVM à froid et timer de remise à zéro inadapté (Cloud Run).
+- **Rallumer la démo sur flip avec `cpu_shares`** : pas de mémoire disponible ; disque et deux vCPU restent partagés, la production n'est pas protégée. Une limite `cpus:` est de plus interdite par la doctrine sur un service interactif.
+- **Ajouter des pays (US, GB…) au filtre** : le public d'une démo vient de partout.
+- **Remise à zéro par la route de dump de l'application** : outil de test, à ne pas ouvrir sur une instance publique.
+- **Conteneur cron pour la remise à zéro** : il lui faudrait le socket Docker.
 
 ## Conséquences
 
@@ -63,10 +59,6 @@ Démo publique de Flip Planning en libre accès : quatre comptes affichés sur l
 - Mauvais : un hôte de plus, hors de Hetzner, à payer et à tenir à jour à la main, que Tofu ne décrit pas. Son IP publique, absente de ce dépôt, reste connue de quiconque scanne : SSH fermé à tous sauf Pangolin, aucun port web ouvert.
 - Mauvais : ressource ouverte à tous les pays. Tout ce que le filtre FR/DE arrêtait passe : seuls CrowdSec et le mode démo la gardent.
 - Mauvais : coupure d'environ 20 s toutes les 30 min, tolérée par le moniteur Uptime Kuma (300 s, reprise à 60 s).
-
-## Historique
-
-- 2026-11-30 : l'ancienne démo, en pause sur flip, est décommissionnée (`decommission_app`, dépôt Borg compris) et son entrée retirée de `flip.yml`.
 
 ## Liens
 

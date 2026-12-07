@@ -27,10 +27,7 @@ Le 11/11 (audit ex3), `access_inventory` lit aussi `binding_inventory.tf` :
   sans appel en plus) ;
 - les ressources privées et leurs rôles, utilisateurs et clients OLM.
 
-Tout ce que la configuration ne déclare pas fait échouer le plan. Coût : 1
-appel pour la liste des ressources privées, 2 par ressource publique (rôles,
-utilisateurs), 3 par ressource privée (rôles, utilisateurs, clients) : une
-centaine d'appels de plus, de même nature que ceux des cibles et des règles.
+Tout ce que la configuration ne déclare pas fait échouer le plan. Coût : une centaine d'appels de plus (2 par ressource publique, 3 par ressource privée), de même nature que ceux des cibles et des règles.
 
 **Limites connues** :
 
