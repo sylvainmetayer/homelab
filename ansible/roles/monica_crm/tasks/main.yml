@@ -8,18 +8,16 @@
     group: "{{ ansible_facts['user_gid'] }}"
 
 # L'image tourne en uid 1000 (utilisateur `monica`, USER du Dockerfile) : seul
-# écrivain de ./storage. db_data est repris par l'image linuxserver (PUID).
-- name: Ensure the Monica CRM data folders exist
+# écrivain de ./storage. db_data : créé par Docker, repris par l'entrypoint de
+# l'image mariadb (cf. nextcloud).
+- name: Ensure the Monica CRM storage folder belongs to the container user
   become: true
   ansible.builtin.file:
     mode: "0700"
-    path: "{{ monica_crm_base_path }}/{{ item.path }}"
+    path: "{{ monica_crm_base_path }}/storage"
     state: directory
-    owner: "{{ item.owner }}"
-    group: "{{ item.group }}"
-  loop:
-    - { path: storage, owner: "1000", group: "1000" }
-    - { path: db_data, owner: "{{ ansible_facts['user_id'] }}", group: "{{ ansible_facts['user_gid'] }}" }
+    owner: "1000"
+    group: "1000"
 
 - name: Template compose configuration
   diff: false

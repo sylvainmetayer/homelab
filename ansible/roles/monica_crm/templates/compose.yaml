@@ -93,27 +93,39 @@ services:
     mem_reservation: 192m
     # Le défaut (10 s) tue la base d'un SIGKILL au `compose stop` de dc@.
     stop_grace_period: 60s
-    image: lscr.io/linuxserver/mariadb:11.8.10@sha256:4d9fb8985c06b2099d8421fb4070c4db0f61f3973e3b6828f6607cb0853f292d
+    # L'image officielle, comme le compose amont (mariadb:12) et nextcloud.
+    image: mariadb:12.3.3@sha256:4aaf88b3106382c8c18e49f0cec60267be618fc22f858c4503afb2a2555afed3
     container_name: monica_crm_db
     security_opt:
       - no-new-privileges:true
+    restart: unless-stopped
+    # Volume réduit, réglages du compose amont (monicahq/monica fac775e) :
+    # tables compressées par page, journal d'annulation dans le tablespace
+    # système plutôt qu'en trois fichiers de 10 Mo, tablespaces système et
+    # temporaire qui grossissent par 1 Mo au lieu de 64. Seules les tables
+    # créées après le réglage sont compressées : à poser avant le premier
+    # démarrage.
+    command:
+      - --innodb-compression-default=ON
+      - --innodb-undo-tablespaces=0
+      - --innodb-autoextend-increment=1
+      - --innodb-temp-data-file-path=ibtmp1:1M:autoextend
+    environment:
+      MARIADB_ROOT_PASSWORD: {{ monica_crm_db_password }}
+      MARIADB_DATABASE: monica
+      MARIADB_USER: monica
+      MARIADB_PASSWORD: {{ monica_crm_db_password }}
+      # mariadb-upgrade au démarrage sur une nouvelle version (cf. nextcloud).
+      MARIADB_AUTO_UPGRADE: "1"
+    # Créé par Docker, repris par l'entrypoint de l'image (utilisateur mysql).
+    volumes:
+      - ./db_data:/var/lib/mysql
     networks:
       - monica_crm
-    environment:
-      - PUID={{ ansible_facts['user_uid'] }}
-      - PGID={{ ansible_facts['user_gid'] }}
-      - TZ=Europe/Paris
-      - MYSQL_ROOT_PASSWORD={{ monica_crm_db_password }}
-      - MYSQL_DATABASE=monica
-      - MYSQL_USER=monica
-      - MYSQL_PASSWORD={{ monica_crm_db_password }}
-    volumes:
-      - ./db_data:/config
-    restart: unless-stopped
-    # Pas de healthcheck.sh dans l'image linuxserver (cf. rôle wiki) :
-    # `mariadb-admin ping` sort en 0 dès que le serveur répond.
+    # Celui du compose amont : healthcheck.sh de l'image, dont l'utilisateur
+    # `healthcheck` est créé à l'initialisation du datadir.
     healthcheck:
-      test: ["CMD", "mariadb-admin", "ping", "--host=127.0.0.1", "--silent"]
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
       interval: 10s
       timeout: 5s
       retries: 5
