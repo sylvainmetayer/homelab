@@ -12,10 +12,12 @@ qui restent justes sur GitHub. Tout ce qui est propre au site est ici.
 
 | Fichier | Rôle |
 |---|---|
-| `eleventy.config.js` | entrée `../docs`, sortie `_site` ; Markdown sans moteur de gabarit (`docs/` est plein de `{{ … }}`), blocs `mermaid`, fichiers non Markdown (schémas SVG, scripts) copiés tels quels |
-| `lib.js` | ancres des titres (celles de python-markdown, que visent les liens existants), URL des pages (`x.md` → `/x/`, `README.md` et `index.md` → le dossier), réécriture des liens, menu |
+| `eleventy.config.js` | entrée `../docs`, sortie `_site` ; Markdown sans moteur de gabarit (`docs/` est plein de `{{ … }}`), blocs `mermaid`, coloration du code au build (Prism), polices et fichiers non Markdown (schémas SVG, scripts) copiés tels quels |
+| `lib.js` | ancres des titres (celles de python-markdown, que visent les liens existants), URL des pages (`x.md` → `/x/`, `README.md` et `index.md` → le dossier), réécriture des liens, menu, sommaire d'une page (ses titres de niveau 2 et 3) |
 | `_data/eleventyComputed.js` | gabarit, titre (premier `# ` du fichier) et URL de chaque page |
-| `_includes/base.njk`, `public/style.css` | mise en page minimale, en attendant la phase de design |
+| `_includes/base.njk` | la coquille : rail du menu, page, sommaire, fenêtre de recherche |
+| `public/tokens.css`, `public/base.css`, `public/style.css` | couleurs, polices et échelles (clair et sombre) ; règles de base ; mise en page. Aucune couleur ni police en dur hors de `tokens.css` |
+| `public/site.js` | thème, menu replié sur petit écran, sommaire, recherche ; sans lui la page se lit entière |
 | `public/_headers` | en-têtes Cloudflare Pages : `X-Robots-Tag: noindex` |
 | `scripts/check-links.mjs` | après le build : liens internes et ancres du site |
 | `wrangler.toml` | nom du projet Pages, dossier publié, version de Node du build |
@@ -25,8 +27,8 @@ qui restent justes sur GitHub. Tout ce qui est propre au site est ici.
 ```bash
 cd docs-site
 npm ci --ignore-scripts   # comme le Lint : aucun script d'installation des dépendances
-npm run build   # tests, Eleventy, puis contrôle des liens ; sortie _site/
-npm start       # aperçu sur http://localhost:8080
+npm run build   # tests, Eleventy, contrôle des liens, puis index de recherche ; sortie _site/
+npm start       # aperçu sur http://localhost:8080 (sans recherche : l'index vient de `npm run build`)
 ```
 
 Le build échoue, en nommant la page, sur : un lien relatif dont la cible
@@ -49,8 +51,24 @@ un lien cassé échoue dans un check requis, avant le merge.
 
 Mermaid (`node_modules/mermaid/dist/mermaid.min.js`, version de
 `package-lock.json`, suivie par Renovate) est servi par le site et chargé par
-les seules pages qui ont un diagramme : rien ne vient d'un autre domaine.
+les seules pages qui ont un diagramme. Les polices (paquets `@fontsource`,
+copiées dans `/fonts/`) et la recherche aussi : rien ne vient d'un autre
+domaine.
 
-## Pas encore là
+## Design
 
-Recherche, coloration du code, design : phase suivante.
+Un rail de menu sapin, un papier vert-gris, et une étiquette ambre comme seul
+signal : la page courante, le survol d'un lien, les étapes numérotées d'une
+procédure (toute liste numérotée de premier niveau). Titres en Hepta Slab,
+texte en IBM Plex Sans, code en IBM Plex Mono, sur le sapin du rail.
+
+- **Thème** : celui du système ; le bouton du menu force clair ou sombre, et
+  le choix reste dans le navigateur (`localStorage`). Un diagramme Mermaid
+  déjà dessiné garde ses couleurs jusqu'au rechargement.
+- **Recherche** : [Pagefind](https://pagefind.app/), index construit après
+  Eleventy dans `_site/pagefind/`, chargé à la première ouverture (bouton,
+  touche `/`, Ctrl+K). Seul le contenu de la page est indexé, pas le menu.
+- **Sommaire** : colonne de droite sur grand écran, replié au-dessus du texte
+  en dessous de 80rem.
+- Les titres du menu passent à la ligne plutôt que d'être tronqués : le nom
+  entier d'un runbook compte pendant un incident.
