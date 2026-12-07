@@ -176,9 +176,14 @@ jobs:
       # JSON, converti en SARIF ensuite : le job notify lit le JSON (version
       # corrigée de chaque CVE, fin de vie), code scanning le SARIF, d'une seule
       # analyse.
-      # --skip-files : les binaires esbuild de node_modules (@esbuild/<plateforme>/bin et
-      # esbuild/bin, que npm remplace par le binaire natif) sont un outil de build
-      # jamais lancé en production ; leur stdlib Go ne doit pas donner d'alertes.
+      # --skip-files (répété, appliqué à toutes les images) : binaires d'outillage dont
+      # la stdlib Go donne des alertes sans risque réel.
+      # - esbuild de node_modules (@esbuild/<plateforme>/bin et esbuild/bin) : outil de
+      #   build, jamais lancé en production.
+      # - gosu (images PostgreSQL) : ne sert qu'à changer d'utilisateur au démarrage.
+      # - tsc natif de TypeScript (Karakeep, Papra) : outil de build.
+      # - yq et plugins de notification de CrowdSec : yq sert à l'entrypoint, aucun
+      #   plugin n'est configuré (ni profiles.yaml ni notifications/ dans le rôle).
       - name: Run trivy image
         env:
           IMAGE: ${{ matrix.image.ref }}
@@ -190,6 +195,10 @@ jobs:
               --image-src remote --scanners vuln --severity HIGH,CRITICAL \
               --ignore-unfixed \
               --skip-files "**/node_modules/**/bin/esbuild" \
+              --skip-files "usr/local/bin/gosu" \
+              --skip-files "**/node_modules/@typescript/typescript-*/lib/tsc" \
+              --skip-files "usr/local/bin/yq" \
+              --skip-files "usr/local/lib/crowdsec/plugins/notification-*" \
               --timeout 20m \
               --format json --output trivy-image.json "$IMAGE"; then
               break
