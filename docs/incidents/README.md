@@ -49,6 +49,6 @@ Ajouter la page au tableau ci-dessous (le site de docs la prend d'après `docs/`
   réussie »). Ni la cause, ni la durée, ni la correction n'y sont. À
   documenter si Sylvain en retrouve la trace.
 - **Widget Beszel de Homepage, coupure du 29/10/2026** : cause décrite dans
-  [architecture.md](../architecture.md) (403 de PocketBase pour un superuser
+  [supervision.md](../supervision.md#homepage-et-ses-widgets) (403 de PocketBase pour un superuser
   venu d'une autre adresse, réseau `beszel_homepage` créé depuis) ; heure de
   début et de fin non trouvées.
