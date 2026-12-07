@@ -208,8 +208,10 @@ journaux) jusqu'au prochain passage.
   au plafond sans arrêt avec des images de 76 mégapixels (« Capacité
   mesurée »). Ce second cas, un navigateur de bureau qui envoie des photos
   non réduites, est borné par `guestroll_max_image_megapixels: 55` : huit
-  images de 54 mégapixels à la fois montent à 1 846 Mio, une image plus
-  grande est refusée (415).
+  images de 54 mégapixels à la fois montent à 1 846 Mio (90 % de la limite ;
+  seize à la fois touchent le plafond sans arrêt du conteneur, avec quelques
+  502 réessayés), une image plus grande est refusée (415, erreur affichée
+  à l'invité, sans nouvel essai).
   Avec la démo allumée (2 Go elle aussi) et Newt (512 Mio), les limites
   dépassent les 4 Go de l'hôte : une raison de plus de la couper le jour
   d'un événement, sinon le noyau peut tuer Newt, donc tout l'hôte.
