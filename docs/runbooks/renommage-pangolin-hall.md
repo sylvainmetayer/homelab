@@ -1,11 +1,17 @@
 # Renommer le tableau de bord Pangolin en hall.sylvain.cloud
 
-Procédure, pas un incident : `pangolin.sylvain.cloud` devient `hall.sylvain.cloud`
+**Opération faite le 12/11/2026** (renommage en production, étape 2) : le
+tableau de bord est sur `hall.sylvain.cloud`. Restent le retour arrière
+(utile si la redirection ou la connexion pose problème) et « La suite »
+(migrer les clients, retirer l'ancien nom). Le déroulé de l'opération est en
+fin de page.
+
+`pangolin.sylvain.cloud` devient `hall.sylvain.cloud`
 pour le **tableau de bord** (pages, connexion, lien de retour de Pocket ID).
 `pangolin-api.sylvain.cloud` ne change pas. L'**ancien nom reste servi** pour
 l'API et le WebSocket que les Newt et OLM déjà installés utilisent, et pour le
 SSH (`ssh sylvain@pangolin.sylvain.cloud`, `ansible/known_hosts`, CI) : les
-tunnels migrent plus tard, un par un. À faire avec Sylvain présent, un jour
+tunnels migrent plus tard, un par un. Pour un renommage de ce genre : Sylvain présent, un jour
 ouvré entre 08:00 et 19:00 (Paris), de préférence depuis le LAN.
 
 Ce qui a été éprouvé sur un banc (podman, mêmes images que le rôle, Newt 1.20.0)
@@ -14,7 +20,60 @@ Non éprouvés : un vrai navigateur (cookie, boucle de connexion), un aller-reto
 complet avec le vrai Pocket ID, OLM (runners CI), le Newt Windows de la famille,
 la durée réelle de la coupure.
 
-## Les deux PR, dans cet ordre
+## Retour arrière
+
+Par **SSH direct sur la VM** (`ssh sylvain@pangolin.sylvain.cloud`, clé et IP
+publique, le mur SSO n'y est pour rien) ; console Hetzner si le SSH ne répond pas.
+
+- **Propre** (un déploiement, même coupure) : PR de revert de la PR 2 (ou, dans
+  `host_vars/pangolin/variables.yaml`, `pangolin_dashboard_url` de nouveau
+  `pangolin.…`, `pangolin_dashboard_legacy_url: ""`, `pangolin_gerbil_endpoint`
+  retiré), merge, `workflow_dispatch` si on est hors fenêtre. Le moniteur et le
+  lanceur Pocket ID suivent par un `apply` du revert.
+- **Urgence à la main** (le revert propre suit, sinon le prochain déploiement
+  remet hall) : `sudo` sur la VM, dans `/opt/pangolin/config/config.yml`,
+  `app.dashboard_url` à `https://pangolin.sylvain.cloud` et `server.cors.origins`
+  à cette seule adresse, puis `sudo systemctl restart pangolin`. Les Newt se
+  reconnectent seuls.
+- **Seule la redirection pose problème** : dans
+  `/opt/pangolin/config/traefik/dynamic_config.yml`, retirer le routeur
+  `legacy-dashboard-router` (Traefik relit le fichier sans redémarrage ; un
+  fichier invalide est refusé en entier, certificats compris : regex en guillemets
+  simples). Sans ce routeur, la connexion boucle de nouveau sur l'ancien nom :
+  n'ouvrir les pages que par hall, le revert propre est le vrai correctif. Vider `pangolin_dashboard_legacy_url` n'est **pas** le bon geste :
+  il retire aussi l'accès des Newt par l'ancien nom.
+- Pocket ID : rien à défaire, les deux URL de retour y restent. Les sessions
+  ouvertes sous hall ne servent plus sur l'ancien nom (cookie d'un autre
+  domaine) : tout le monde se reconnecte, rien d'autre ne se perd.
+
+
+## La suite (autres PR, au calme)
+
+1. Migrer les clients vers hall, **un par un**, en vérifiant chaque site en ligne :
+   `newt_endpoint` (`ansible/group_vars/all/variables.yml`, commun : le passer à
+   hall touche tous les Newt Ansible d'un coup, donc à découper par hôte si on
+   veut un par un), l'action `olm-tunnel` et le workflow de déploiement (OLM,
+   `ansible_host` et ProxyJump du SSH peuvent garder l'ancien nom), les fiches de
+   support à distance de la famille (`support-a-distance-famille*.md`, poste
+   Windows : endpoint écrit dans un fichier de la famille, à refaire sur place).
+2. `pangolin_gerbil_endpoint` **et** `newt_endpoint` vers hall seulement quand
+   plus rien n'a besoin de l'ancien nom (un déploiement, chaque site Newt
+   vérifié en ligne), **puis, dans une PR suivante**, retirer l'ancien :
+   `pangolin_dashboard_legacy_url` vidé. Dans cet ordre : le rôle `pangolin`
+   refuse de tourner (avant les écritures du rôle) si l'endpoint WireGuard ou
+   `newt_endpoint` vise un nom qu'il ne sert plus. Retirer aussi : le
+   moniteur `pangolin_dashboard_legacy_api`, la seconde URL de
+   `callback_urls` et `pangolin_dashboard_legacy_host` (`pocket_id.tf`). Un
+   enregistrement DNS suffit à garder `pangolin.` pour le SSH et `known_hosts`.
+3. `tofu/pangolin` : fait, `terraform.tfvars` `dashboard_url` vaut `hall.sylvain.cloud`
+   (valeur donnée au `templatefile` du cloud-init `user_data.yaml`, qui ne la lit
+   pas ; `user_data` est dans `ignore_changes`) : le plan ne change que des
+   sorties, aucun remplacement de VM. Aucune occurrence du nom dans `flip.tf` ni
+   dans le banc `drill`.
+
+## Historique : déroulé de l'opération du 12/11/2026
+
+### Les deux PR, dans cet ordre
 
 1. **PR 1** (`tofu/pangolin_config`, additive) : `pocketid_client.pangolin`
    accepte les URL de retour des deux noms. Aucun effet au merge.
@@ -24,7 +83,8 @@ la durée réelle de la coupure.
    Pocket ID, Homepage, les docs. **Son merge déploie le rôle `pangolin` en
    production.**
 
-## Avant (la veille ou le matin)
+
+### Avant (la veille ou le matin)
 
 1. `dig +short hall.sylvain.cloud` donne l'IP de Pangolin (A joker de
    `tofu/dns`) ; rien d'autre à créer, le joker Let's Encrypt `*.sylvain.cloud`
@@ -45,12 +105,13 @@ la durée réelle de la coupure.
 5. Rebaser la PR 2 sur `main` (le commit de la PR 1 est reconnu et sauté),
    attendre la CI verte, la sortir du brouillon.
 
-## Le jour J
+
+### Le jour J
 
 1. **Merger la PR 2** (`gh pr merge --rebase --delete-branch`). Le push lance
    `deploy-docker-app` (hors 19:00-08:00, sinon il est annulé : un
    `workflow_dispatch` est immédiat). Il déploie : le play `pangolin` entier
-   (`host_vars/pangolin` change) et `homepage` sur docker (`docs_site` aussi à l'époque : le site de docs était encore sur la VM docker).
+   (`host_vars/pangolin` change) et `homepage` sur docker (le site de docs, alors encore sur la VM docker, passait aussi ; il est depuis sur Cloudflare Pages).
 2. Dans le play `pangolin`, le rôle écrit `dynamic_config.yml` (Traefik le
    relit sans redémarrer : les routeurs de hall apparaissent d'abord), puis
    `config.yml` et force le handler `Restart Pangolin service` :
@@ -83,53 +144,3 @@ la durée réelle de la coupure.
    jour en place, `uptimekuma_monitor_http.pangolin_dashboard_legacy_api`
    créé (ancien nom, `/api/v1/`). `pangolin_idp` : aucun changement (un diff
    sur lui est inattendu).
-
-## Retour arrière
-
-Par **SSH direct sur la VM** (`ssh sylvain@pangolin.sylvain.cloud`, clé et IP
-publique, le mur SSO n'y est pour rien) ; console Hetzner si le SSH ne répond pas.
-
-- **Propre** (un déploiement, même coupure) : PR de revert de la PR 2 (ou, dans
-  `host_vars/pangolin/variables.yaml`, `pangolin_dashboard_url` de nouveau
-  `pangolin.…`, `pangolin_dashboard_legacy_url: ""`, `pangolin_gerbil_endpoint`
-  retiré), merge, `workflow_dispatch` si on est hors fenêtre. Le moniteur et le
-  lanceur Pocket ID suivent par un `apply` du revert.
-- **Urgence à la main** (le revert propre suit, sinon le prochain déploiement
-  remet hall) : `sudo` sur la VM, dans `/opt/pangolin/config/config.yml`,
-  `app.dashboard_url` à `https://pangolin.sylvain.cloud` et `server.cors.origins`
-  à cette seule adresse, puis `sudo systemctl restart pangolin`. Les Newt se
-  reconnectent seuls.
-- **Seule la redirection pose problème** : dans
-  `/opt/pangolin/config/traefik/dynamic_config.yml`, retirer le routeur
-  `legacy-dashboard-router` (Traefik relit le fichier sans redémarrage ; un
-  fichier invalide est refusé en entier, certificats compris : regex en guillemets
-  simples). Sans ce routeur, la connexion boucle de nouveau sur l'ancien nom :
-  n'ouvrir les pages que par hall, le revert propre est le vrai correctif. Vider `pangolin_dashboard_legacy_url` n'est **pas** le bon geste :
-  il retire aussi l'accès des Newt par l'ancien nom.
-- Pocket ID : rien à défaire, les deux URL de retour y restent. Les sessions
-  ouvertes sous hall ne servent plus sur l'ancien nom (cookie d'un autre
-  domaine) : tout le monde se reconnecte, rien d'autre ne se perd.
-
-## La suite (autres PR, au calme)
-
-1. Migrer les clients vers hall, **un par un**, en vérifiant chaque site en ligne :
-   `newt_endpoint` (`ansible/group_vars/all/variables.yml`, commun : le passer à
-   hall touche tous les Newt Ansible d'un coup, donc à découper par hôte si on
-   veut un par un), l'action `olm-tunnel` et le workflow de déploiement (OLM,
-   `ansible_host` et ProxyJump du SSH peuvent garder l'ancien nom), les fiches de
-   support à distance de la famille (`support-a-distance-famille*.md`, poste
-   Windows : endpoint écrit dans un fichier de la famille, à refaire sur place).
-2. `pangolin_gerbil_endpoint` **et** `newt_endpoint` vers hall seulement quand
-   plus rien n'a besoin de l'ancien nom (un déploiement, chaque site Newt
-   vérifié en ligne), **puis, dans une PR suivante**, retirer l'ancien :
-   `pangolin_dashboard_legacy_url` vidé. Dans cet ordre : le rôle `pangolin`
-   refuse de tourner (avant les écritures du rôle) si l'endpoint WireGuard ou
-   `newt_endpoint` vise un nom qu'il ne sert plus. Retirer aussi : le
-   moniteur `pangolin_dashboard_legacy_api`, la seconde URL de
-   `callback_urls` et `pangolin_dashboard_legacy_host` (`pocket_id.tf`). Un
-   enregistrement DNS suffit à garder `pangolin.` pour le SSH et `known_hosts`.
-3. `tofu/pangolin` : fait, `terraform.tfvars` `dashboard_url` vaut `hall.sylvain.cloud`
-   (valeur donnée au `templatefile` du cloud-init `user_data.yaml`, qui ne la lit
-   pas ; `user_data` est dans `ignore_changes`) : le plan ne change que des
-   sorties, aucun remplacement de VM. Aucune occurrence du nom dans `flip.tf` ni
-   dans le banc `drill`.

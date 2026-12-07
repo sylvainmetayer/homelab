@@ -5,6 +5,18 @@ et les répétitions de [reconstruction-pangolin.md](reconstruction-pangolin.md)
 [reconstruction-vm-docker.md](reconstruction-vm-docker.md) ; chaque étape est à
 confirmer au premier exercice.
 
+```mermaid
+flowchart TD
+    A[flip perdu] --> B[Réparations de flip-injoignable.md épuisées ?]
+    B -->|non| X[flip-injoignable.md]
+    B -->|oui| P{Pangolin debout ?}
+    P -->|non| RP[reconstruction-pangolin.md d'abord]
+    P -->|oui| C[Archives flip_planning et openpost récentes dans Borg ?]
+    C --> D[1 serveur, 2 clé d'hôte, 3 base : NAT d'abord, 4 applis à vide]
+    D --> E[5 restaurer chaque instance, 6 --tags backup, 7 known_hosts par PR]
+    E --> V[Vérification]
+```
+
 **Pas de reprise rapide par image Hetzner**, et c'est voulu (décision du
 2026-11-11) : `backups = false` sur `hcloud_server.flip`, on n'active pas les
 sauvegardes Hetzner de flip (quelques euros par mois). **Borg est la seule copie**
@@ -32,9 +44,11 @@ Hetzner est le seul accès hors réseau.
   `flip_planning` et `openpost` ont une archive récente avant de détruire
   quoi que ce soit.
 - Ce qui n'est **pas** dans Borg : Promptoramix (journal de coups, hors
-  sauvegarde, `docs/matrice-des-donnees.md`), la démo Keycloak et la vitrine
-  publique (en pause, aucune sauvegarde : leurs données n'existaient que sur le
-  disque).
+  sauvegarde, `docs/matrice-des-donnees.md`). La démo publique de Flip Planning
+  n'est plus sur flip : elle est sur le VPS netcup `demo-planning`, sans
+  sauvegarde (ADR 0038). Le Keycloak de production (`/auth`, déployé quand ses
+  secrets existent) : le dépôt ne dit pas s'il est dans Borg, à vérifier avant
+  de détruire quoi que ce soit.
 
 ## Réparation
 
