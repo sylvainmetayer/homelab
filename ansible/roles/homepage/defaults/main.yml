@@ -43,6 +43,14 @@ homepage_extra_links:
     description: Films et séries à télécharger (essai). LAN ou client Pangolin
     icon: mdi-download-box-outline
     site_monitor: https://mediamanager.sylvain.cloud/api/v1/health
+  # Site public sur Cloudflare Pages (tofu/docs), plus une ressource Pangolin.
+  - key: docs
+    name: Documentation
+    href: https://docs.sylvain.cloud
+    group: Administration
+    description: Carte du homelab, runbooks, décisions
+    icon: mdi-book-open-variant
+    site_monitor: https://docs.sylvain.cloud
   - key: pangolin
     name: Pangolin
     href: https://hall.sylvain.cloud

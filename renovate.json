@@ -482,6 +482,18 @@
   "customManagers": [
     {
       "customType": "regex",
+      "description": "Node of the docs.sylvain.cloud build (docs-site/wrangler.toml): the only version Cloudflare Pages reads, and the one the Lint job installs",
+      "managerFilePatterns": [
+        "/^docs-site/wrangler\\.toml$/"
+      ],
+      "matchStrings": [
+        "NODE_VERSION = \"(?<currentValue>[^\"]+)\""
+      ],
+      "depNameTemplate": "node",
+      "datasourceTemplate": "node-version"
+    },
+    {
+      "customType": "regex",
       "description": "Track the planning-equipes images pinned in the Ansible role defaults (plain vars, no manager covers them); the variable suffix becomes the depType: release",
       "managerFilePatterns": [
         "/^ansible/roles/flip_planning/defaults/main\\.yml$/"

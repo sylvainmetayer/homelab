@@ -144,9 +144,25 @@ jobs:
 
       # Le site docs.sylvain.cloud (docs-site/, Eleventy, servi par Cloudflare
       # Pages) : un lien ou une ancre cassés échouent ici, dans un check
-      # requis, pas seulement au build Pages après le merge. Node du runner ;
-      # --ignore-scripts : aucun script d'installation d'une dépendance npm
-      # ne tourne ici (le build n'en a pas besoin).
+      # requis, pas seulement au build Pages après le merge. Même Node que le
+      # build Pages : la version de docs-site/wrangler.toml, la seule que
+      # Pages lit (Renovate la suit). --ignore-scripts : aucun script
+      # d'installation d'une dépendance npm ne tourne ici (le build n'en a
+      # pas besoin).
+      - name: Read the Node version of the Pages build
+        id: docs-node
+        if: ${{ !cancelled() }}
+        run: |
+          version="$(sed -n 's/^NODE_VERSION = "\(.*\)"$/\1/p' docs-site/wrangler.toml)"
+          test -n "$version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Node
+        if: ${{ !cancelled() }}
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ steps.docs-node.outputs.version }}
+
       - name: Build the documentation site
         if: ${{ !cancelled() }}
         working-directory: docs-site
