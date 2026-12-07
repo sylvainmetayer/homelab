@@ -16,7 +16,8 @@
   {%- set tree = collections.all | nav %}
   {%- set labels = { adr: "Décisions", conventions: "Conventions", incidents: "Incidents", runbooks: "Runbooks" } %}
   {%- set here = null %}
-  {%- for section in tree.sections %}{% for item in section.pages %}{% if item.url == page.url %}{% set here = section %}{% endif %}{% endfor %}{% endfor %}
+  {%- set hereLabel = "" %}
+  {%- for section in tree.sections %}{% for item in section.pages %}{% if item.url == page.url %}{% set here = section %}{% set hereDir = section.pages[0].url.split("/")[1] %}{% set hereLabel = labels[hereDir] or (hereDir | capitalize) %}{% endif %}{% endfor %}{% endfor %}
   <header class="bar">
     <a class="wordmark" href="/" aria-label="Homelab, accueil">Homelab</a>
     <nav class="sections" aria-label="Rubriques">
@@ -55,7 +56,7 @@
   </header>
   <div class="doc">
     {%- if here and here.pages[0].url != page.url %}
-    <nav class="crumb" aria-label="Fil d'Ariane"><a href="{{ here.pages[0].url }}">{{ here.title }}</a></nav>
+    <nav class="crumb" aria-label="Fil d'Ariane"><a href="{{ here.pages[0].url }}">{{ hereLabel }}</a></nav>
     {%- endif %}
     {%- set toc = content | headings %}
     {%- if toc.length > 1 %}
