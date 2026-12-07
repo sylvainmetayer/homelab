@@ -10,6 +10,19 @@
 
 ## Diagnostic
 
+```mermaid
+flowchart TD
+    A[Toutes les applis publiques tombent] --> B{dig + curl hall.sylvain.cloud}
+    B -->|DNS faux| B1[tofu/dns : IP lue dans le state de tofu/pangolin]
+    B -->|erreur de certificat| C[Étape 4 : acme.json, clés OVH, port 80]
+    B -->|pas de réponse| D{SSH répond ?}
+    D -->|non| E[Étape 2 : console Hetzner, disque, réseau, fail2ban]
+    E -->|VM perdue| R[reconstruction-pangolin.md]
+    D -->|oui| F[Étape 3 : docker compose ps, logs pangolin, gerbil, traefik]
+    F --> G[Étape 5 : ufw et pare-feu Hetzner]
+    F -->|flip sans Internet| H[Étape 6 : nat-gateway]
+```
+
 1. Depuis le poste : DNS et ports.
 
    ```bash
