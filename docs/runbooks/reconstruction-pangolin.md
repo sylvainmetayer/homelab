@@ -56,7 +56,7 @@ storage_box_restore_test_ssh_private_key` dans `tofu/pangolin`, dépôt
 outputs `storage_box_restore_test_username` et `_server`, clé d'hôte
 `backup_storage_box_host_key` pour `[<server>]:23`, phrase de passe
 `backup_passphrase`, `borg --bypass-lock`) :
-vérifié lors de la répétition du 2026-10-28 (voir « Répétition » plus bas).
+vérifié lors de la répétition du 2026-10-28 (voir « Répéter la reconstruction » plus bas).
 
 ## Réparation
 

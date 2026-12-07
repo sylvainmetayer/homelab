@@ -3,9 +3,10 @@
 Procédure, pas un incident : vérifier que chaque client (DAVx5, client de
 bureau, Évolution, GNOME Online Accounts, rclone…) s'authentifie par un
 **mot de passe d'application** et non par le mot de passe de connexion, et
-en créer un au besoin. C'est le préalable à `token_auth_enforced` (#701) :
-une fois activé, Nextcloud refuse le mot de passe de connexion hors du
-navigateur, et un client resté dessus cesse de synchroniser.
+en créer un au besoin. `token_auth_enforced` est actif
+(`nextcloud_token_auth_enforced: true`, #701) : Nextcloud refuse le mot de passe
+de connexion hors du navigateur, et un client resté dessus cesse de
+synchroniser. L'audit sert aussi avant d'ajouter un client.
 
 L'outil : [`nextcloud-app-passwords.sh`](nextcloud-app-passwords.sh), à
 lancer depuis le poste, sur le réseau local (il joint la VM docker en SSH,
@@ -15,10 +16,10 @@ clé d'hôte vérifiée contre `ansible/known_hosts`, et passe par
 
 ## Symptôme
 
-- Avant d'activer `token_auth_enforced` : savoir qui est encore sur le mot
-  de passe de connexion.
-- Après : un client réclame le mot de passe en boucle, ou ne synchronise
-  plus, alors que la connexion web marche.
+- Un client réclame le mot de passe en boucle, ou ne synchronise plus, alors
+  que la connexion web marche.
+- Avant d'ajouter ou de migrer un client : savoir qui est encore sur le mot de
+  passe de connexion.
 
 ## Diagnostic
 
@@ -82,5 +83,5 @@ aussi dans Paramètres personnels → Sécurité → Appareils et sessions.
 - Un nouveau client se connecte par le flux de connexion de Nextcloud
   (bouton « Se connecter » / QR code), qui crée lui-même un mot de passe
   d'application nommé d'après l'appareil, ou par un jeton créé ici.
-- Une fois `token_auth_enforced` actif, un client mal configuré échoue tout
-  de suite au lieu de garder le mot de passe de connexion.
+- `token_auth_enforced` étant actif, un client mal configuré échoue tout de
+  suite au lieu de garder le mot de passe de connexion.
