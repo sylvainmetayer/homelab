@@ -76,7 +76,7 @@ The inventory is dynamic plus one static file.
 
 ## Where a play gets its data
 
-`00-setup.yaml`, `docker.yml`, `flip.yml`, `lxc.yml`, `nas.yml`, `pve.yml` and `pangolin.yaml`/`pi.yml` all read the outputs of the `tofu/pangolin_config` module (Uptime Kuma healthcheck-push URLs, Newt and OIDC credentials…), then pass them into the relevant roles.
+`00-setup.yaml`, `docker.yml`, `flip.yml`, `lxc.yml`, `nas.yml`, `pve.yml`, `demo-planning.yml`, `pc-support.yml` and `pangolin.yaml`/`pi.yml` all read the outputs of the `tofu/pangolin_config` module (Uptime Kuma healthcheck-push URLs, Newt and OIDC credentials…), then pass them into the relevant roles.
 
 ```mermaid
 flowchart LR
