@@ -50,9 +50,8 @@ export default function (eleventyConfig) {
   eleventyConfig.addPassthroughCopy({ public: "/" });
   // Polices servies par le site lui-même (aucun appel à un tiers).
   for (const font of [
-    "@fontsource-variable/hepta-slab/files/hepta-slab-latin-wght-normal.woff2",
-    "@fontsource-variable/ibm-plex-sans/files/ibm-plex-sans-latin-wght-normal.woff2",
-    "@fontsource-variable/ibm-plex-sans/files/ibm-plex-sans-latin-wght-italic.woff2",
+    "@fontsource-variable/literata/files/literata-latin-wght-normal.woff2",
+    "@fontsource-variable/literata/files/literata-latin-wght-italic.woff2",
     "@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2",
   ]) eleventyConfig.addPassthroughCopy({ [`node_modules/${font}`]: `fonts/${path.basename(font)}` });
   // Mermaid servi par le site lui-même, chargé par les seules pages qui ont un diagramme.

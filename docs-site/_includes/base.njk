@@ -8,61 +8,71 @@
   <title>{{ title }} · Homelab</title>
   {#- Avant le premier rendu : le thème choisi, pour ne pas clignoter. #}
   <script>document.documentElement.classList.add("js");try{var m=localStorage.getItem("mode");if(m==="dark"||m==="light")document.documentElement.dataset.mode=m}catch(e){}</script>
-  <link rel="preload" href="/fonts/ibm-plex-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="/fonts/hepta-slab-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/literata-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
   <a class="skip" href="#contenu-principal">Aller au contenu</a>
-  <div class="shell">
-    <aside class="rail">
-      <div class="rail-head">
-        <a class="wordmark" href="/" aria-label="Homelab, accueil">Homelab</a>
-        <button type="button" class="ctl" data-js data-search>Rechercher <kbd>/</kbd></button>
-        <button type="button" class="ctl menu-toggle" data-js aria-expanded="false" aria-controls="menu">Menu</button>
-      </div>
-      <div class="menu" id="menu">
-        {%- set tree = collections.all | nav %}
-        <nav aria-label="Pages">
-          <ul>
-            {%- for item in tree.top %}
-            <li><a href="{{ item.url }}"{% if item.url == page.url %} aria-current="page"{% endif %}>{{ item.title }}</a></li>
-            {%- endfor %}
-          </ul>
-          {%- for section in tree.sections %}
-          {%- set open = false %}
-          {%- for item in section.pages %}{% if item.url == page.url %}{% set open = true %}{% endif %}{% endfor %}
-          <details{% if open %} open{% endif %}>
-            <summary>{{ section.title }}</summary>
+  {%- set tree = collections.all | nav %}
+  {%- set labels = { adr: "Décisions", conventions: "Conventions", incidents: "Incidents", runbooks: "Runbooks" } %}
+  {%- set here = null %}
+  {%- for section in tree.sections %}{% for item in section.pages %}{% if item.url == page.url %}{% set here = section %}{% endif %}{% endfor %}{% endfor %}
+  <header class="bar">
+    <a class="wordmark" href="/" aria-label="Homelab, accueil">Homelab</a>
+    <nav class="sections" aria-label="Rubriques">
+      {%- for section in tree.sections %}
+      {%- set dir = section.pages[0].url.split("/")[1] %}
+      <a href="{{ section.pages[0].url }}"{% if section == here %} aria-current="true"{% endif %}>{{ labels[dir] or (dir | capitalize) }}</a>
+      {%- endfor %}
+    </nav>
+    <div class="tools">
+      <button type="button" class="ctl" data-js data-search>Rechercher <kbd>/</kbd></button>
+      <button type="button" class="ctl wide-only" data-js data-mode-toggle>Thème sombre</button>
+      <details class="pages">
+        <summary class="ctl">Pages</summary>
+        <div class="panel">
+          <nav aria-label="Pages">
             <ul>
-              {%- for item in section.pages %}
+              {%- for item in tree.top %}
               <li><a href="{{ item.url }}"{% if item.url == page.url %} aria-current="page"{% endif %}>{{ item.title }}</a></li>
               {%- endfor %}
             </ul>
-          </details>
-          {%- endfor %}
-        </nav>
-        <button type="button" class="ctl" data-js data-mode-toggle>Thème sombre</button>
-      </div>
-    </aside>
-    <div class="doc">
-      {%- set toc = content | headings %}
-      {%- if toc.length > 1 %}
-      <details class="toc">
-        <summary>Sur cette page</summary>
-        <nav aria-label="Sur cette page">
-          <ul>
-            {%- for h in toc %}
-            <li class="l{{ h.level }}"><a href="#{{ h.id }}">{{ h.text | safe }}</a></li>
+            {%- for section in tree.sections %}
+            <details{% if section == here %} open{% endif %}>
+              <summary>{{ section.title }}</summary>
+              <ul>
+                {%- for item in section.pages %}
+                <li><a href="{{ item.url }}"{% if item.url == page.url %} aria-current="page"{% endif %}>{{ item.title }}</a></li>
+                {%- endfor %}
+              </ul>
+            </details>
             {%- endfor %}
-          </ul>
-        </nav>
+          </nav>
+          <button type="button" class="ctl narrow-only" data-js data-mode-toggle>Thème sombre</button>
+        </div>
       </details>
-      {%- endif %}
-      <main id="contenu-principal" data-pagefind-body>
-        {{ content | safe }}
-      </main>
     </div>
+  </header>
+  <div class="doc">
+    {%- if here and here.pages[0].url != page.url %}
+    <nav class="crumb" aria-label="Fil d'Ariane"><a href="{{ here.pages[0].url }}">{{ here.title }}</a></nav>
+    {%- endif %}
+    {%- set toc = content | headings %}
+    {%- if toc.length > 1 %}
+    <details class="toc">
+      <summary>Sur cette page</summary>
+      <nav aria-label="Sur cette page">
+        <ul>
+          {%- for h in toc %}
+          <li class="l{{ h.level }}"><a href="#{{ h.id }}">{{ h.text | safe }}</a></li>
+          {%- endfor %}
+        </ul>
+      </nav>
+    </details>
+    {%- endif %}
+    <main id="contenu-principal" data-pagefind-body>
+      {{ content | safe }}
+    </main>
   </div>
   <dialog class="search" aria-label="Recherche dans la documentation">
     <form method="dialog"><button type="submit" class="ctl">Fermer</button></form>
