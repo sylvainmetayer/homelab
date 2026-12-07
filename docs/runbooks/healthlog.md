@@ -33,6 +33,7 @@ flowchart TD
     F -->|401 en série| G[Secret du webhook changé : Déconnecter avant, Connecter après]
     F -->|aucun| H{Synchronisation horaire OK ?}
     H -->|non| C
+    H -->|oui| I[Abonnement webhook perdu : Déconnecter puis Connecter]
 ```
 
 Withings, du plus probable au moins probable :
@@ -107,7 +108,7 @@ docker compose stop && systemctl --user start dc@healthlog
 
 - Le `.env` restauré ne survit pas au déploiement suivant s'il diffère de celui que dérive `backup_passphrase` : figer d'abord les clés dans SOPS (voir « Clé de chiffrement »).
 - Les dumps d'avant migration (`healthlog_backups`, hors borg) se rejouent avec le service `db-restore` du compose amont (`docs/ops/disaster-recovery.md` de HealthLog).
-- `borgmatic restore` rejoue le dump avec le `pg_restore` **de l'hôte** (Debian 13), pas celui du conteneur. Au relevé du 02/11/2026 (hôte 17.11, base PostgreSQL 18.6, format d'archive 1.16) il lisait le dump ; la base est depuis en PostgreSQL 19 : à revérifier au prochain essai.
+- `borgmatic restore` rejoue le dump avec le `pg_restore` **de l'hôte** (Debian 13), pas celui du conteneur. Avec l'hôte en 17.11, il lisait un dump PostgreSQL 18.6 (format d'archive 1.16) ; la base est depuis en PostgreSQL 19 : à revérifier au prochain essai.
 - S'il refuse un jour le dump (`unsupported version … in file header`, après une montée de Postgres), le rejouer avec le client du conteneur, depuis le dump extrait (borgmatic le met dans l'archive, au format custom, sous `borgmatic/postgresql_databases/<conteneur>:<port>/<base>`) :
 
 ```bash
@@ -118,7 +119,7 @@ cat '/root/restore/healthlog/borgmatic/postgresql_databases/healthlog-db:5432/he
 
 ### Restauration d'essai (sans toucher à l'appli)
 
-Tout dans un dossier `0700` de root et des conteneurs jetables : ni l'appli, ni sa base, ni `newt`. En `sylvain`, depuis `mise run ssh` :
+Tout dans un dossier `0700` de root et des conteneurs jetables : ni l'appli, ni sa base, ni `newt`. Compter 3 minutes en tout (extract 6 s, restore 12 s). En `sylvain`, depuis `mise run ssh` :
 
 ```bash
 sudo install -d -m 0700 /root/restore-drill/healthlog
@@ -180,7 +181,3 @@ sudo rm -rf /root/restore-drill/healthlog
 
 - Jamais de rotation de `backup_passphrase` sans figer d'abord les clés HealthLog (et celles des autres rôles qui en dérivent : Dawarich, TREK, MediaManager, Karakeep, Papra, Homebox).
 - Renovate ne fusionne jamais une montée de HealthLog : relire les notes de version et, si le chemin du webhook change, les sources listées dans `tofu/pangolin_config/path_bypass_images.json`.
-
-## Historique
-
-- 2026-11-02 : restauration d'essai sur la VM docker, ~3 min en tout (extract 6 s, restore 12 s) ; `pg_restore` de l'hôte (17.11) lisant un dump PostgreSQL 18.6 ; contre-épreuve de la clé (503 avec une mauvaise `ENCRYPTION_KEY`).

@@ -5,7 +5,7 @@ kDrive reçoit les envois du téléphone ; le NAS en garde une deuxième copie, 
 - `rclone copy`, jamais `sync` : un fichier supprimé dans kDrive, par erreur ou par un rançongiciel, **reste** sur le NAS.
 - Un fichier *remplacé* dans kDrive (modifié, ou chiffré sur place) dont la taille ou la date de modification change est recopié, et sa version précédente est **déplacée**, pas écrasée, dans `versions/<date et heure du passage>/` (`--backup-dir`).
 - Rien n'efface jamais rien côté NAS : `versions/` ne fait que grossir, son ménage est manuel.
-- Hors copie (`kdrive_sync_exclude_patterns`, `host_vars/nas`) : `Videos/`, `Backups/Synology/tv/` et `movies/` (films et séries, 1,27 To au relevé du 16/10) et les corbeilles digiKam `.dtrash/`.
+- Hors copie (`kdrive_sync_exclude_patterns`, `host_vars/nas`) : `Videos/`, `Backups/Synology/tv/` et `movies/` (films et séries, 1,27 To) et les corbeilles digiKam `.dtrash/`.
   - Ces films n'ont donc pas de copie sur le NAS par ce rôle. Le reste fait environ 0,95 To.
   - Une exclusion ne vaut que pour les passages à venir : ce qui est déjà dans `miroir/` y reste.
 
@@ -46,7 +46,7 @@ Message du moniteur ou de `journalctl -u kdrive-sync` :
   3. Préférer le retour arrière de kDrive (jusqu'à 3 mois) s'il suffit.
 - **Hors copie** (`Videos/`, `Backups/Synology/tv/` et `movies/`, `.dtrash/`) : rien sur le NAS, ni miroir ni versions. Seul kDrive (corbeille, retour arrière) peut le rendre.
 
-## Mise en place (une fois)
+## Mise en place (une fois, à refaire sur un NAS neuf)
 
 1. **Dossier partagé** : UGOS, Fichiers, Dossier partagé, Créer, `kdrive` sur le volume 1, lecture/écriture pour `sylvain`. Régler ses **instantanés** (Btrfs) comme dans « Protection » : ils protègent même d'un root du NAS compromis, ce que la copie seule ne fait pas.
 2. **Mot de passe d'application** : Manager Infomaniak, profil, « Mots de passe d'application » ([doc](https://www.infomaniak.com/fr/support/faq/2855)), nommé `nas-kdrive-sync`. Jamais le mot de passe du compte. Il ouvre tout le compte en écriture (WebDAV ne connaît pas de lecture seule) : il ne vit que dans SOPS et dans le compose 0600 du NAS.
@@ -120,7 +120,7 @@ Jamais automatique. Une fois les fichiers vérifiés, supprimer les dossiers dat
 
 ## Protection : pas de Borg, des instantanés
 
-Décision du 07/11 : **pas de sauvegarde Borg de kDrive**. Elle ne tient pas sur la Storage Box (~49 % d'1 Tio, pour ~0,95 To de miroir, versions du NAS en plus). La protection est :
+**Pas de sauvegarde Borg de kDrive.** Elle ne tient pas sur la Storage Box (~49 % d'1 Tio, pour ~0,95 To de miroir, versions du NAS en plus). La protection est :
 
 1. kDrive lui-même (versions, corbeille, retour arrière jusqu'à 3 mois) ;
 2. le miroir `miroir/` + `versions/` sur le NAS ;
@@ -128,7 +128,7 @@ Décision du 07/11 : **pas de sauvegarde Borg de kDrive**. Elle ne tient pas sur
 
 `kdrive_sync_backup_enabled` reste à `false`. Les instantanés ne sont pas dans le dépôt : UGOS les règle dans son interface, puis on les relit de temps en temps.
 
-**Réglage en place** (relevé le 2026-11-07) : un instantané par jour à 00:00 du dossier partagé `kdrive`, gardé 14 jours, depuis le 2026-11-04. Ils sont visibles sur le NAS par `btrfs subvolume list -s /volume1` (`@snapshot/share_folder/kdrive/`). Celui de 00:00 contient la copie de 04:00 de la nuit d'avant.
+**Réglage en place** : un instantané par jour à 00:00 du dossier partagé `kdrive`, gardé 14 jours. Ils sont visibles sur le NAS par `btrfs subvolume list -s /volume1` (`@snapshot/share_folder/kdrive/`). Celui de 00:00 contient la copie de 04:00 de la nuit d'avant.
 
 ### Régler les instantanés (UGOS)
 

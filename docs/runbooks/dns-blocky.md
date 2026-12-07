@@ -1,6 +1,6 @@
 # DNS : plus d'Internet, ou un site ne charge plus (Blocky)
 
-Le DNS de la maison passe par **Blocky** (rôle `ansible/roles/blocky`, [ADR 0012](../adr/0012-filtrage-dns-blocky.md)), en deux instances que le DHCP de la Bbox doit annoncer toutes les deux (au 05/11, aucun client ne les interrogeait : bascule non constatée, voir l'ADR).
+Le DNS de la maison passe par **Blocky** (rôle `ansible/roles/blocky`, [ADR 0012](../adr/0012-filtrage-dns-blocky.md)), en deux instances que le DHCP de la Bbox doit annoncer toutes les deux (bascule pas constatée à ce jour, voir l'ADR).
 
 - **Raspberry Pi**, 192.168.1.96 : déployé par `pi.yml` (CI au merge), conteneur `dc@blocky`, `/opt/apps/blocky`.
 - **LXC newt**, 192.168.1.200 : déployé par `lxc.yml` (à la main), binaire, `blocky.service`, `/etc/blocky`.

@@ -88,7 +88,7 @@ Toujours de jour et à la main, jamais pendant les sauvegardes (borgmatic à 01:
 2. Relire ce qu'apt propose de **retirer**.
 3. Avec `docker-ce` ou `containerd.io`, `dockerd` redémarre pendant l'installation. Ce qui relance les applis :
    - sur les hôtes à `dc@`, les unités `dc@` (attente bornée du démon, puis `docker compose up`) ;
-   - sur Pangolin, la restart policy de la stack, puis un drop-in de `docker.service` qui démarre gerbil et Traefik (Docker ne relance pas un conteneur dont le démarrage a échoué à l'ouverture du démon, [incident du 12/11/2026](../incidents/pangolin-traefik-reste-arrete.md)).
+   - sur Pangolin, la restart policy de la stack, puis un drop-in de `docker.service` qui démarre gerbil et Traefik (Docker ne relance pas un conteneur dont le démarrage a échoué à l'ouverture du démon, [incident](../incidents/pangolin-traefik-reste-arrete.md)).
 4. Avec un noyau, redémarrer (sinon `unattended-upgrades` le fera la nuit suivante, à l'heure de l'hôte) :
    ```bash
    sudo reboot
@@ -96,7 +96,7 @@ Toujours de jour et à la main, jamais pendant les sauvegardes (borgmatic à 01:
 
 ### Docker seul
 
-Le cas courant : `unattended-upgrades` a pris le reste, seul Docker attend (les versions installées diffèrent d'un hôte à l'autre : `docker --version` et le message ntfy du lundi). Pas automatique, exprès : `live-restore` est coupé ([container-hardening.md](../conventions/container-hardening.md), décision du 05/11), donc chaque mise à jour de `docker-ce` ou `containerd.io` coupe toutes les applis de l'hôte.
+Le cas courant : `unattended-upgrades` a pris le reste, seul Docker attend (les versions installées diffèrent d'un hôte à l'autre : `docker --version` et le message ntfy du lundi). Pas automatique, exprès : `live-restore` est coupé ([container-hardening.md](../conventions/container-hardening.md)), donc chaque mise à jour de `docker-ce` ou `containerd.io` coupe toutes les applis de l'hôte.
 
 1. Monter Docker seul, un hôte à la fois, de jour :
    ```bash
@@ -244,10 +244,3 @@ Acceptés faute de réglage dans l'interface :
 - Ne pas ajouter d'`unattended-upgrades` sur l'hôte Proxmox : il installerait `pve-*` ou un noyau VM allumées, sans redémarrage, et masquerait l'alerte.
 - Ne pas ouvrir `unattended-upgrades` au dépôt de Docker (`security_unattended_extra_origins`) : `dockerd` redémarrerait la nuit, avec toutes les applis, sans personne pour vérifier qu'elles reviennent.
 - Le moniteur du vérificateur tolère un lundi manqué, pas deux : un hôte éteint plus de deux semaines le met au rouge, attendu.
-
-## Historique
-
-- 2026-11-05 : `live-restore` laissé coupé (Docker Bench 2.13).
-- 2026-11-11 : pare-feu d'UGOS posé à la main.
-- 2026-11-12 : Traefik resté `Exited (0)` 4 minutes après une mise à jour de Docker sur Pangolin, sans aucun site public ([incident](../incidents/pangolin-traefik-reste-arrete.md)) ; le drop-in `docker.service.d/pangolin.conf` en découle.
-- 2026-11-23 : réglages d'UGOS relus par SSH ; signature SMB rendue obligatoire ; partage d'essai `nas-test` (export vers le Pi, `no_root_squash`) supprimé ; la base Debian du NAS avait 125 paquets en attente, dont 29 de sécurité.

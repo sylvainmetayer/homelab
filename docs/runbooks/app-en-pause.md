@@ -73,7 +73,7 @@ Le `check "target_health"` du plan signale la cible de l'app en échec tant que 
 
 ## Une autre appli
 
-Le même interrupteur se pose dans son rôle, sur le modèle de `roles/flip_planning` (ou, pour un rôle appliqué une fois, du Paperless-ngx d'avant sa suppression, dans l'historique git) :
+Le même interrupteur se pose dans son rôle, sur le modèle de `roles/flip_planning` :
 
 - `<app>_enabled` en défaut ;
 - état de l'unité qui en dépend ;
@@ -82,9 +82,3 @@ Le même interrupteur se pose dans son rôle, sur le modèle de `roles/flip_plan
 - un `side_effect.yml` Molecule qui passe par les deux états.
 
 Pour un rôle appliqué plusieurs fois, le modèle est `roles/flip_planning` (paramètre de rôle, notification retenue).
-
-## Historique
-
-- Octobre à novembre 2026 : Paperless-ngx en pause, puis supprimé (remplacé par Papra).
-- 2026-11-11 : Postiz en pause (retiré depuis) ; l'ancienne démo de Flip Planning en pause sur flip, jusqu'à son retrait le 2026-11-30 (la démo publique a son propre serveur, ADR 0038).
-- Novembre 2026 : le banc Keycloak et la vitrine publique de Flip Planning en pause jusqu'à leur retrait. Le banc Keycloak n'avait pas besoin de règle Renovate : ses images étaient écrites dans `flip.yml` sur le tag mobile `pr-72`, qu'aucun manager ne lit.

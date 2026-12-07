@@ -16,7 +16,7 @@ flowchart TD
 
 ## Les zones
 
-- **sylvainmetayer.fr** : envoie par Infomaniak (boîte, et tous les hôtes et applis via `pangolin_smtp_user`). DKIM `20230615._domainkey` (Infomaniak). DMARC `p=quarantine` (pct=100) depuis le 13/11/2026, rapports.
+- **sylvainmetayer.fr** : envoie par Infomaniak (boîte, et tous les hôtes et applis via `pangolin_smtp_user`). DKIM `20230615._domainkey` (Infomaniak). DMARC `p=quarantine` (pct=100), rapports.
 - **sylvain.dev** : envoie par SimpleLogin (alias, réponses). DKIM `dkim`, `dkim02`, `dkim03` (CNAME vers simplelogin.co). DMARC `p=quarantine` strict, rapports.
 - **metayer.dev** : SimpleLogin, DKIM idem, DMARC `p=quarantine` strict, rapports.
 - **sylvain.cloud** : n'envoie rien, pas de DKIM. DMARC `p=reject`, `v=spf1 -all` (MX nul en option, voir plus bas).
@@ -78,12 +78,12 @@ Une zone qui n'envoyait rien et se met à envoyer (sylvain.cloud) : enlever son 
 
 ## CAA : qui peut délivrer un certificat
 
-Pas du courrier, mais la même zone et le même destinataire de rapports : `tofu/dns/caa.tf` (tests : `caa_*` dans `tofu/dns/tests/dns.tftest.hcl`) publie à l'apex de chaque zone les autorités de certification (CA) qui ont le droit de délivrer un certificat pour ses noms (RFC 8659). Une CA absente de la liste refuse ; sans aucun CAA (le cas jusqu'au 2026-10-28), n'importe laquelle pouvait.
+Pas du courrier, mais la même zone et le même destinataire de rapports : `tofu/dns/caa.tf` (tests : `caa_*` dans `tofu/dns/tests/dns.tftest.hcl`) publie à l'apex de chaque zone les autorités de certification (CA) qui ont le droit de délivrer un certificat pour ses noms (RFC 8659). Une CA absente de la liste refuse ; sans aucun CAA, n'importe laquelle pouvait.
 
 Autorités de chaque zone (`issue`) :
 
 - **sylvainmetayer.fr, metayer.dev** : `letsencrypt.org`, pour :
-  - Traefik de Pangolin : DNS-01 pour les jokers, HTTP-01 pour les rares certificats par nom qui restent (apex sylvain.cloud et sylvain.dev, memoire.epsi, et print, bbox-internal, nas-internal dont les routeurs de ressources privées demandent encore le résolveur HTTP-01 ; les autres ont été retirés d'`acme.json` le 13/11/2026) ;
+  - Traefik de Pangolin : DNS-01 pour les jokers, HTTP-01 pour les rares certificats par nom qui restent (apex sylvain.cloud et sylvain.dev, memoire.epsi, et print, bbox-internal, nas-internal dont les routeurs de ressources privées demandent encore le résolveur HTTP-01 ) ;
   - Traefik du NAS (DNS-01, media et nas.sylvain.cloud) ;
   - PikaPods (budget.sylvain.cloud, CNAME hors Tofu vers `*.pikapod.net`, sans CAA).
 - **sylvain.dev, sylvain.cloud** : `letsencrypt.org`, `pki.goog`, `ssl.com`, pour Pangolin, Traefik du NAS, PikaPods (ci-dessus) et Cloudflare Pages (ref, www, r, planning sur sylvain.dev ; docs sur sylvain.cloud).
@@ -117,25 +117,18 @@ L'adresse iodef est `dmarc_report_address`, pas `pangolin_le_email` : un CAA est
 
 Symptôme d'un oubli : le service n'obtient pas son certificat, avec une erreur « CAA record … prevents issuance » dans ses logs ACME (sur Pangolin `docker logs traefik`, sur le NAS `docker logs nas-proxy`).
 
-## Premier apply d'une zone (fait, gardé pour une zone neuve)
+## Ajouter une zone
 
-1. Créer l'alias `dmarc@sylvainmetayer.fr` dans le Manager Infomaniak (Service Mail → Adresses → alias de la boîte), avant l'apply : sinon chaque rapport rebondit. Un filtre qui les range dans un dossier `DMARC` évite de les voir passer.
+1. Créer l'alias `dmarc@sylvainmetayer.fr` dans le Manager Infomaniak (Service Mail → Adresses → alias de la boîte) avant l'apply : sinon chaque rapport rebondit. Un filtre qui les range dans un dossier `DMARC` évite de les voir passer.
 2. Importer les enregistrements qui existaient déjà, sinon l'apply en crée un second et deux DMARC (ou deux SPF) sur un même nom valent erreur. Pas de bloc `import` : `tofu test` le refuse. Depuis la racine, mise actif :
    ```bash
    cd tofu/dns
-   tofu import 'ovh_domain_zone_record.dmarc["sylvain.dev"]'     5397217611.sylvain.dev
-   tofu import 'ovh_domain_zone_record.dmarc["metayer.dev"]'     5397217722.metayer.dev
-   tofu import 'ovh_domain_zone_record.spf["sylvainmetayer.fr"]' 5397225838.sylvainmetayer.fr
-   tofu import 'ovh_domain_zone_record.spf["metayer.dev"]'       5397217672.metayer.dev
-   tofu import 'ovh_domain_zone_record.spf["sylvain.dev"]'       5397217435.sylvain.dev
-   tofu import 'ovh_domain_zone_record.spf["sylvain.cloud"]'     5305117000.sylvain.cloud
+   tofu import 'ovh_domain_zone_record.dmarc["<zone>"]' <id>.<zone>
+   tofu import 'ovh_domain_zone_record.spf["<zone>"]' <id>.<zone>
    tofu plan
    ```
-   Le plan attendu, rien d'autre :
-   - 9 créations (DMARC de sylvainmetayer.fr et sylvain.cloud, trois `_report._dmarc`, trois `_smtp._tls`, le SPF de sylvain.cloud recréé en TXT) ;
-   - 5 modifications (les deux DMARC gagnent `rua=…`, le SPF de metayer.dev passe de `~all` à `-all`, les SPF de sylvainmetayer.fr et sylvain.dev ne changent que de TTL, 0 → 300 partout) ;
-   - 1 destruction (l'ancien enregistrement de type OVH `SPF` de sylvain.cloud, remplacé par un TXT).
-3. `tofu apply`, puis supprimer à la main, dans la zone DNS du Manager OVH, ce que Tofu ne gère pas et qui contredirait `mail.tf` : pour metayer.dev, l'enregistrement de type `SPF` `v=spf1 include:mx.ovh.com -all` et le TXT `v=spf1 include:mx.ovh.com -all 1|www.metayer.dev` (trois SPF à l'apex : permerror, SPF ne passait jamais). Garder le TXT `1|www.metayer.dev` seul : c'est le marqueur de la redirection web OVH.
+   Lire le plan avant l'apply : les créations attendues sont les DMARC, `_report._dmarc`, `_smtp._tls` et SPF qui n'existaient pas, les modifications les `rua=…`, le passage de `~all` à `-all` et les TTL.
+3. `tofu apply`, puis supprimer à la main, dans la zone DNS du Manager OVH, ce que Tofu ne gère pas et qui contredirait `mail.tf` : un enregistrement de type `SPF` ou un TXT `v=spf1 include:mx.ovh.com -all` en plus (plusieurs SPF à l'apex : permerror, SPF ne passe jamais). Garder le TXT `1|www.<zone>` : c'est le marqueur de la redirection web OVH.
 4. Vérifier (TTL 300 : quelques minutes) :
    ```bash
    for d in sylvainmetayer.fr sylvain.dev metayer.dev sylvain.cloud; do
@@ -158,9 +151,3 @@ sylvain.cloud garde pour l'instant les trois MX OVH (offre « redirect » sans r
    ```
 2. `sylvain_cloud_null_mx` vaut `true` par défaut dans `variables.tf` (fait) : appliquer, puis supprimer à la main `5 mx2.mail.ovh.net.` et `100 mx3.mail.ovh.net.` (un MX nul doit être le seul MX).
 3. Il ne couvre que l'apex : `x@foo.sylvain.cloud` retombe sur le A du joker (Pangolin, port 25 fermé), ce qui ne change rien à l'usurpation, que `p=reject` couvre aussi pour les sous-domaines.
-
-## Historique
-
-- 2026-10-28 : premiers CAA publiés (avant, aucun).
-- 2026-11-12 : sylvainmetayer.fr passe de `p=none` à `quarantine, pct=25`.
-- 2026-11-13 : monté à `pct=100` par décision, sans attendre la fin des deux semaines, sur 231/231 messages alignés du 30/10 au 10/11. Certificats par nom retirés d'`acme.json`.

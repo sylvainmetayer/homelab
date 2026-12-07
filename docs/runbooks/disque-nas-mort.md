@@ -6,8 +6,8 @@ Les noms de menus d'UGOS et le matériel ne sont pas décrits dans le dépôt : 
 
 ## Symptôme
 
-- Alerte du RAID dans UGOS (volume « dégradé », « défaillant » : intitulé à relever), page S.M.A.R.T. de `nas` dans Beszel rouge (disques `sda` et `sdb` suivis, `host_vars/nas` ; `sdc` retiré depuis son décrochage du 05/11).
-- Ou, plus tôt, le lundi : moniteur « S.M.A.R.T. NAS » et message ntfy (topic `scripts`) de `smart_check` sur une hausse des secteurs de `sda` ou `sdb` ([sante-des-disques.md](sante-des-disques.md)). `smart_check` est déployé sur le NAS (`nas.yml`, à la main ; timer présent au relevé du 11/11).
+- Alerte du RAID dans UGOS (volume « dégradé », « défaillant » : intitulé à relever), page S.M.A.R.T. de `nas` dans Beszel rouge (disques `sda` et `sdb` suivis, `host_vars/nas` ; `sdc` retiré depuis son décrochage).
+- Ou, plus tôt, le lundi : moniteur « S.M.A.R.T. NAS » et message ntfy (topic `scripts`) de `smart_check` sur une hausse des secteurs de `sda` ou `sdb` ([sante-des-disques.md](sante-des-disques.md)). `smart_check` est déployé sur le NAS (`nas.yml`, à la main ; timer présent).
 - Ou le NAS ne répond plus : moniteurs « Healthcheck NAS », « Certificats NAS », « kDrive vers NAS », « Backup Jellyfin » et « Backup Médias » rouges ensemble, agent Beszel `nas` hors ligne.
 
 ## Ce qui dépend du NAS
@@ -40,7 +40,7 @@ flowchart TD
 ```
 
 1. Un disque ou deux ? Regarder dans UGOS (gestionnaire de stockage : nom du menu à relever) et dans Beszel. Noter le **numéro de série** du disque fautif : c'est lui qu'on retire, pas le voisin.
-   - D'après `host_vars/nas`, `sda` et `sdb` (4 To) sont la paire du RAID : `md1` en raid1 sur `sda2` et `sdb2` (relevé du 05/11).
+   - D'après `host_vars/nas`, `sda` et `sdb` (4 To) sont la paire du RAID : `md1` en raid1 sur `sda2` et `sdb2`.
    - `cat /proc/mdstat` donne `[UU]`, et `[U_]` ou `[_U]` si un disque manque.
    - `sdc` est un disque USB, hors RAID.
 2. Le disque restant est-il sain ? Regarder son S.M.A.R.T. avant tout (Beszel). S'il est douteux, copier d'abord ce qui compte (Réparation A, étape 1).
@@ -59,7 +59,7 @@ flowchart TD
 
 1. **Constater ce qui est perdu** avec la liste ci-dessus. Si les disques sont sains et seul le boîtier est mort : essayer de les monter dans un boîtier Ugreen identique (reprise du RAID par UGOS : à vérifier) avant de les formater.
 2. **NAS neuf, dans UGOS** :
-   - IP `192.168.1.137` (en DHCP : réservation de la Bbox, relevé du 11/11, à refaire avec la MAC du NAS neuf, [bbox-remplacee.md](bbox-remplacee.md)) ;
+   - IP `192.168.1.137` (en DHCP : réservation de la Bbox, à refaire avec la MAC du NAS neuf, [bbox-remplacee.md](bbox-remplacee.md)) ;
    - compte `sylvain` avec la clé SSH ;
    - volume RAID 1 ;
    - application Docker d'UGOS (elle crée le dossier partagé `docker`) ;
@@ -79,7 +79,7 @@ flowchart TD
       ```bash
       sudo /volume1/docker/borgmatic/borgmatic --config /volume1/docker/borgmatic/borgmatic.d/jellyfin.yaml extract --archive latest --destination /volume1/docker/borgmatic/restore
       ```
-      Le conteneur n'a ni `CHOWN` ni `FOWNER` : borg ne rend alors pas les propriétaires et tout sort en `root:root`, sans erreur (vérifié le 2026-11-10 sur `config/config` de Jellyfin : `0:0` sans, `1000:10` avec).
+      Le conteneur n'a ni `CHOWN` ni `FOWNER` : borg ne rend alors pas les propriétaires et tout sort en `root:root`, sans erreur (sur `config/config` de Jellyfin : `0:0` sans, `1000:10` avec).
    3. Pour garder les propriétaires, lancer à la main `sudo docker compose --file /volume1/docker/borgmatic/compose.yaml run --rm --cap-add CHOWN --cap-add FOWNER borgmatic --config … extract …`, ou `chown -R 1000:10` sous `config/` avant le redémarrage.
    4. Recopier `config/` sous `/volume1/docker/jellyfin/`.
    5. Remettre les copies SQLite (`find /volume1/docker/borgmatic/restore -name '*.db'` : sous `var/lib/borgmatic-sqlite/jellyfin/`, monté au même chemin dans le conteneur, [README de borgmatic](../../ansible/roles/borgmatic/README.md) ; procédure SQLite dans [sauvegarde-et-restauration.md](sauvegarde-et-restauration.md)), puis redémarrer.
@@ -109,9 +109,9 @@ flowchart TD
 **Interface d'UGOS** (une séance, NAS sain) :
 
 - Le nom du menu de stockage (gestionnaire de stockage, Diagnostic 1).
-- Stockage, volume `volume1` : l'intitulé exact de l'alerte d'un RAID dégradé, le nom de l'assistant de réparation (A.3), et s'il existe un scrub planifié ([sante-des-disques.md](sante-des-disques.md), « Scrub Btrfs du NAS » : aucun au relevé du 05/11, un terminé le 07/11, aucune planification trouvée au relevé du 18/11).
-- Instantanés : rétention du dossier `media` (un par jour à 00:00 au relevé du 11/11 ; `kdrive` : un par jour, 14 jours, [kdrive-nas.md](kdrive-nas.md)).
-- Réseau : la MAC du NAS, que vise le bail réservé `192.168.1.137` de la Bbox (le NAS est en DHCP, relevé du 11/11).
+- Stockage, volume `volume1` : l'intitulé exact de l'alerte d'un RAID dégradé, le nom de l'assistant de réparation (A.3), et s'il existe un scrub planifié ([sante-des-disques.md](sante-des-disques.md), « Scrub Btrfs du NAS » : aucune planification trouvée ; un scrub lancé à la main a pris 3 h 18 pour 1,93 Tio).
+- Instantanés : rétention du dossier `media` (un par jour à 00:00, sur les mêmes disques ; `kdrive` : un par jour, 14 jours, [kdrive-nas.md](kdrive-nas.md)).
+- Réseau : la MAC du NAS, que vise le bail réservé `192.168.1.137` de la Bbox (le NAS est en DHCP, sans IP fixe dans UGOS).
 - Terminal ou SSH d'UGOS : un moyen de lire la clé d'hôte sans réseau (B.3).
 
 **Boîtier et disques** :
@@ -124,18 +124,3 @@ flowchart TD
 - Uptime Kuma : le moniteur « S.M.A.R.T. NAS » reçoit des pushes, preuve que `smart_check` est déployé sur le NAS (`nas.yml --tags smart_check`, à la main, [sante-des-disques.md](sante-des-disques.md)).
 - Existe-t-il une copie des médias ailleurs (disque, autre lieu) ? Sinon, B.5 n'a rien à remettre pour eux.
 - Hôte Proxmox, une fois le NAS revenu après une coupure : `pvesm status` montre `nas-backup` actif sans intervention (montage resté bloqué, B.6).
-
-## Historique
-
-- 2026-11-05 : `sdc` retiré du suivi après son décrochage ; relevé du RAID (`md1`, `[UU]`), aucun scrub Btrfs.
-- 2026-11-07 : un scrub de `/volume1` terminé (3 h 18 pour 1,93 Tio).
-- 2026-11-10 : propriétaires de `config/config` de Jellyfin vérifiés (`0:0` sans `CHOWN`/`FOWNER`, `1000:10` avec).
-- 2026-11-11 : relevé en lecture seule, en SSH sur le NAS (UGOS 1.21.1.0016).
-  - RAID : `md1`, RAID 1 sur `sda2` et `sdb2`, `[2/2] [UU]`, sain.
-  - Scrub Btrfs : seul celui du 07/11 ; rien ne dit dans le système qu'il est planifié (`e2scrub_all.timer` ne concerne pas Btrfs).
-  - Instantanés : 35 au total, un par jour à 00:00 pour `media`, `pve-backup` et `kdrive` (`@snapshot/share_folder/<dossier>/GMT+01_<date>`) : le dossier `media` en a donc bien, sur les mêmes disques.
-  - Réseau : `192.168.1.137` obtenue **par DHCP** (sur `eth0`), pas fixée dans UGOS : elle dépend d'un bail réservé dans la Bbox. MAC à relever sur place, hors du dépôt.
-  - `smart-check.timer` déployé (dernier passage le 09/11), ainsi que `borgmatic.timer` (02:30) et `kdrive-sync.timer` (04:00).
-  - Hôte Proxmox : `nas-backup` actif (`pvesm status`).
-- 2026-11-18 : toujours ce seul scrub, `pool_cron_plan` vide ([sante-des-disques.md](sante-des-disques.md), « Historique : relevés »).
-- Restent à voir sur place : les menus d'UGOS, la notice du boîtier, le BIOS, le bail réservé dans la Bbox, une copie éventuelle des médias ailleurs.
