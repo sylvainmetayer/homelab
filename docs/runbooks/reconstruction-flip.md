@@ -49,8 +49,10 @@ Hetzner est le seul accès hors réseau.
   sauvegarde, `docs/matrice-des-donnees.md`). La démo publique de Flip Planning
   n'est plus sur flip : elle est sur le VPS netcup `demo-planning`, sans
   sauvegarde (ADR 0038). Le Keycloak de production (`/auth`, déployé quand ses
-  secrets existent) : le dépôt ne dit pas s'il est dans Borg, à vérifier avant
-  de détruire quoi que ce soit.
+  secrets existent) y est : l'archive `flip_planning` porte le dump de sa base
+  avec celui de l'appli (`ansible/roles/flip_planning/tasks/main.yml`) ; le
+  realm se reconstruit par `tofu/keycloak_planning`, pas les comptes ni les
+  mots de passe, qui ne reviennent que par ce dump.
 
 ## Réparation
 
@@ -124,6 +126,9 @@ Hetzner est le seul accès hors réseau.
      conteneur s'appelle `<prefixe>-db`), rejouer le dump PostgreSQL avec
      `pg_restore` ; `compose.yaml` est déjà reposé par
      l'étape 4, ne pas les recopier de l'archive ;
+   - si le Keycloak de production est déployé, sa base est dans la même archive :
+     la rejouer de même (service `keycloak-db`, conteneur `<prefixe>-keycloak-db`)
+     avant de redémarrer l'appli (à confirmer au premier exercice) ;
    - redémarrer l'appli, puis vérifier avec les animateurs et le planning réels.
    - **OpenPost** : remettre `data/`, avec le `.env` de l'archive si
      `app_secrets_seed` a changé, puis rejouer `data/backup/openpost.dump`
