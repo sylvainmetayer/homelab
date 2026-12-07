@@ -49,6 +49,13 @@
       dest: ".env"
   notify: Restart immich service
 
+# Immich Swipe retiré (2026-12) : l'ancien déploiement a laissé ce fichier 0600
+# avec une clé d'API (révoquée depuis). À retirer du rôle une fois le Pi passé.
+- name: Remove the leftover Immich Swipe nginx configuration (carried an API key)
+  ansible.builtin.file:
+    path: "{{ immich_base_path }}/immich-swipe.conf"
+    state: absent
+
 - name: Ensure immich service is running (user systemd)
   ansible.builtin.systemd:
     name: dc@immich
