@@ -24,7 +24,7 @@ le template, Molecule le valide, une PR le relit, comme le reste du dépôt.
 - **Bascule du DHCP** à faire à la main dans la Bbox
   ([runbook](../runbooks/dns-blocky.md)) : pas encore faite.
 
-**État au 2026-11-11** : la bascule n'est pas faite. Un relevé de 4 jours (depuis le 01/11) n'a vu que l'hôte lui-même interroger chaque instance (`blocky-check`), bien que toutes deux répondent depuis le LAN ; les documents qui la disaient faite ont été corrigés.
+**État au 2026-11-11** : la bascule n'est pas faite. Un relevé de 4 jours (depuis le 01/11) n'a vu que l'hôte lui-même interroger chaque instance (`blocky-check`), bien que toutes deux répondent depuis le LAN ; il ne dit pas si la Bbox annonce Blocky sans que les baux aient été renouvelés ; les documents qui la disaient faite ont été corrigés.
 
 ## Alternatives écartées
 

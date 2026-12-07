@@ -43,7 +43,7 @@ Le 05/11, Sylvain choisit d'essayer **Pocket ID** (v2.19.1, passkeys seuls) à l
   - **panne de l'IdP** : plus sans effet. Le mur, BookStack, FreshRSS (web), l'interface de VictoriaLogs et Grocy n'ont plus de login local ; les autres applis gardent le leur, les clients mobiles leurs jetons ([acces-mobile.md](../acces-mobile.md)) ;
   - **secours** : le compte interne propriétaire de l'organisation (mot de passe et 2FA, jamais relié) par la page de login du tableau de bord Pangolin ; un interrupteur de secours par appli OIDC exclusive ([runbook](../runbooks/pocket-id.md)) ; le code à usage unique pour les passkeys ;
   - **compensation** : hors automerge Renovate, `mise run audit-pocket-id` à chaque montée, test de restauration, `ALLOW_OWN_ACCOUNT_EDIT=false` (Immich, Karakeep et MediaManager lient par e-mail sans vérification) ;
-  - **retour arrière** : celui ci-dessus, en retirant d'abord `skip_to_idp_id` et en rendant leur login local aux applis exclusives (une PR par appli).
+  - **retour arrière** : celui de la décision vaut toujours, en retirant d'abord `skip_to_idp_id` et en rendant leur login local aux applis exclusives (une PR par appli).
 
 ## Liens
 
