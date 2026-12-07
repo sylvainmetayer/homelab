@@ -75,7 +75,6 @@ locals {
     immich                  = local.immich_website
     immich_kiosk            = local.immich_kiosk_website
     immich_power_tools      = local.immich_power_tools_website
-    immich_swipe            = local.immich_swipe_website
     immich_selfie_timelapse = local.immich_selfie_timelapse_website
     jellystat               = local.jellystat_website
     karakeep                = local.karakeep_website

@@ -146,73 +146,6 @@
           - "'ports' not in immich_compose.services['immich-selfie-timelapse']"
           - "'newt' in immich_compose.services['immich-selfie-timelapse'].networks"
 
-    # Avec la clé (fake_secrets) : le nginx d'Immich Swipe passe /api/ à
-    # immich-server en posant la clé côté serveur, et préconfigure l'appli
-    # (README du rôle). Fichier 0600 : il porte la clé.
-    - name: Stat the Immich Swipe nginx configuration
-      ansible.builtin.stat:
-        path: "{{ immich_path }}/immich-swipe.conf"
-      register: immich_swipe_conf_stat
-
-    - name: Read the Immich Swipe nginx configuration
-      ansible.builtin.slurp:
-        src: "{{ immich_path }}/immich-swipe.conf"
-      register: immich_swipe_conf
-      no_log: true
-
-    - name: Assert Immich Swipe proxies the API with the server-side key
-      no_log: true
-      ansible.builtin.assert:
-        that:
-          - immich_swipe_conf_stat.stat.mode == '0600'
-          - immich_swipe_conf_stat.stat.pw_name == ansible_facts['user_id']
-          - "'./immich-swipe.conf:/etc/nginx/conf.d/default.conf:ro' in immich_compose.services['immich-swipe'].volumes"
-          - "'immich' in immich_compose.services['immich-swipe'].networks"
-          - "'set $immich http://immich-server:2283;' in conf" # NOSONAR
-          - "'proxy_set_header x-api-key \"molecule-immich-swipe-api-key\";' in conf"
-          - "\"localStorage.setItem('immich-swipe-config'\" in conf"
-          - "'ports' not in immich_compose.services['immich-swipe']"
-      vars:
-        conf: "{{ immich_swipe_conf.content | b64decode }}"
-
-    - name: Assert Immich Swipe is hardened and probed
-      ansible.builtin.assert:
-        that:
-          - swipe.cap_drop == ['ALL']
-          - swipe.cap_add | sort == ['CHOWN', 'DAC_OVERRIDE', 'SETGID', 'SETUID']
-          - swipe.security_opt == ['no-new-privileges:true']
-          - swipe.healthcheck.test[0] == 'CMD'
-        fail_msg: "Immich Swipe inattendu : {{ swipe }}"
-      vars:
-        swipe: "{{ immich_compose.services['immich-swipe'] }}"
-
-    # Mode aléatoire : GET /api/assets/random (retiré d'Immich v3) réécrit en
-    # POST /api/search/random {"size": N, ...} avec le filtre de l'ancien
-    # endpoint, N tiré de `count` par une map qui n'y laisse passer qu'un nombre.
-    - name: Assert Immich Swipe rewrites the random mode to Immich v3's search
-      no_log: true
-      ansible.builtin.assert:
-        that:
-          - "'map $immich_swipe_count $immich_swipe_random_size {' in conf"
-          - >-
-            '"~^([1-9][0-9]?|100)$"   $immich_swipe_count;' in conf
-          - "'\"~^[1-9][0-9]{2,}$\"      100;' in conf"
-          - "'set $immich_swipe_count $arg_count;' in random_location"
-          - "'rewrite ^ /api/search/random? break;' in random_location"
-          - "'proxy_method POST;' in random_location"
-          - "'proxy_set_header Content-Type application/json;' in random_location"
-          - >-
-            "proxy_set_body '{\"size\":$immich_swipe_random_size,\"withExif\":true," in random_location
-          - >-
-            '"filter":{"visibility":{"in":["archive","timeline"]},"trashedAt":{"eq":null}}}\';' in random_location
-          - "'proxy_set_header x-api-key \"molecule-immich-swipe-api-key\";' in random_location"
-          - "'proxy_set_header Cookie \"\";' in random_location"
-          - "'proxy_set_header Authorization \"\";' in random_location"
-      vars:
-        conf: "{{ immich_swipe_conf.content | b64decode }}"
-        # Du `location =` du mode aléatoire au `location ^~ /api/` qui le suit.
-        random_location: "{{ conf.split('location = /api/assets/random {')[1].split('location ^~ /api/')[0] }}"
-
     # Avec la clé (fake_secrets) : cadre photo plein écran, joint par Pangolin
     # seul (newt, derrière le SSO), jamais publié sur le LAN, durci, avec la
     # clé en lecture seule dans le compose (0600, vérifié plus haut).
@@ -268,10 +201,9 @@
       vars:
         power_tools: "{{ immich_compose.services['immich-power-tools'] }}"
 
-# Sans les clés de Kiosk et de Swipe, Power Tools coupé : ni immich-kiosk ni
+# Sans la clé de Kiosk, Power Tools coupé : ni immich-kiosk ni
 # immich-power-tools dans le compose (le redémarrage de dc@immich, en
-# --remove-orphans, retire alors leurs conteneurs), Swipe sans sa
-# configuration. Rendu hors de /opt/apps : le déploiement convergé n'est pas
+# --remove-orphans, retire alors leurs conteneurs). Rendu hors de /opt/apps : le déploiement convergé n'est pas
 # touché.
 - name: Verify the compose without the optional services
   hosts: all
@@ -292,7 +224,6 @@
       vars:
         immich_timelapse_api_key: ""
         immich_kiosk_api_key: ""
-        immich_swipe_api_key: ""
         immich_power_tools_enabled: false
       ansible.builtin.template:
         src: "{{ playbook_dir }}/../../roles/immich/templates/compose.yaml"
@@ -304,14 +235,13 @@
         src: "{{ immich_reduced_scratch.path }}/compose.yaml"
       register: immich_reduced_raw
 
-    - name: Assert Kiosk and Power Tools are absent and Swipe is unconfigured
+    - name: Assert Kiosk and Power Tools are absent
       vars:
         immich_reduced: "{{ immich_reduced_raw.content | b64decode | from_yaml }}"
       ansible.builtin.assert:
         that:
           - "'immich-kiosk' not in immich_reduced.services"
           - "'immich-power-tools' not in immich_reduced.services"
-          - "'volumes' not in immich_reduced.services['immich-swipe']"
           - "'immich-server' in immich_reduced.services"
         fail_msg: "Services du compose réduit : {{ immich_reduced.services.keys() | list }}"
 

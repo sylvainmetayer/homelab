@@ -46,7 +46,6 @@ Each app is an Ansible role (`ansible/roles/<role>`) deployed by the playbook of
 | App | Role | What it is |
 |---|---|---|
 | [Immich](https://immich.app/) | `immich` | Photo library. Machine learning runs first on the NAS (`immich_ml`), the Pi's own as the fallback. [Detail](#immich-detail). |
-| Immich Swipe | `immich` | Swipe interface to sort Immich photos, on `swipe-photos.sylvain.cloud`; Sylvain's API key kept server-side. [Detail](#immich-swipe-detail). |
 | [Immich Kiosk](https://github.com/damongolding/immich-kiosk) | `immich` | Full-screen photo frame of Immich on `kiosk.sylvain.cloud`, read-only API key. [Detail](#immich-kiosk-detail). |
 | [Immich Power Tools](https://github.com/immich-power-tools/immich-power-tools) | `immich` | Bulk management of Immich on `power-tools.sylvain.cloud`; each person signs in with their own Immich account. [Detail](#immich-power-tools-detail). |
 | [Immich Selfie Timelapse](https://hub.docker.com/r/arnaudcayrol/immich-selfie-timelapse) | `immich` | Selfie timelapse videos from an Immich person's photos, on `timelapse.sylvain.cloud`. [Detail](#immich-selfie-timelapse-detail). |
@@ -181,10 +180,6 @@ Photo library. Its machine learning runs first on the NAS (role `immich_ml`, Ope
 ### Blocky detail
 
 DNS resolver of the house with ad, tracker and malware blocking (HaGeZi lists), announced by the Bbox DHCP; two instances, a container on the Pi and a binary on the LXC. No public resource, no UI: the allowlist is a role variable. See [runbooks/dns-blocky.md](runbooks/dns-blocky.md)
-
-### Immich Swipe detail
-
-Swipe interface to sort Immich photos. Preconfigured: its nginx proxies `/api/` to `immich-server` with Sylvain's API key server-side (SOPS `immich_swipe_api_key`), no login screen, no CORS, random mode translated to Immich v3's `POST /api/search/random`. `swipe-photos.sylvain.cloud` behind the SSO with its own role `immich-swipe` (members added in the Pangolin UI), not Immich's (`ansible/roles/immich/README.md`)
 
 ### Immich Kiosk detail
 
