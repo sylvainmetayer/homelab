@@ -2,7 +2,7 @@
 
 Films, séries, musique, livres et livres audio, servis par Jellyfin sur le NAS
 Ugreen (rôle `ansible/roles/jellyfin`, playbook `ansible/nas.yml`). Chaque
-personne du foyer a son propre compte Jellyfin, sans SSO. Ce document dit comment
+personne du foyer a son propre compte Jellyfin ; le bouton « Se connecter avec Pocket ID » (greffon SSO-Auth) est un second chemin, le mot de passe local et Quick Connect restent ([login-unifie-applis.md](login-unifie-applis.md)). Ce document dit comment
 s'y connecter, comment déposer des fichiers et comment les préparer pour qu'ils
 se lisent sans transcodage.
 

@@ -1,15 +1,20 @@
 # Login unifié : support OIDC des applis
 
-> **Pocket ID** ([ADR 0030](adr/0030-pocket-id-fournisseur-identite-pilote.md), pilote le 2026-11-05,
-> clos le 2026-11-07) remplace Authelia (0016, remplacée) comme fournisseur. Toutes les applis
-> marquées « branché » ci-dessous l'utilisent, le foyer compris ; le mur Pangolin saute directement
-> vers lui. Les groupes autorisés se règlent dans le client Pocket ID, le claim `groups` exige le
-> scope `groups` et porte les noms internes des groupes ([runbooks/pocket-id.md](runbooks/pocket-id.md)).
-> Pocket ID n'a ni mot de passe ni TOTP.
+Qui se connecte comment, et ce que chaque appli sait faire avec OIDC. Fournisseur : **Pocket ID** ([ADR 0030](adr/0030-pocket-id-fournisseur-identite-pilote.md), qui remplace Authelia, ADR 0016 remplacée) ; il n'a ni mot de passe ni TOTP. Toutes les applis marquées « branché » ci-dessous l'utilisent, le foyer compris. Les groupes autorisés se règlent dans le client Pocket ID ; le claim `groups` exige le scope `groups` et porte les noms internes des groupes ([runbooks/pocket-id.md](runbooks/pocket-id.md)).
 
-Détail de l'[ADR 0016](adr/0016-login-unifie-oidc.md) (remplacée par 0030) : support
-OIDC de chaque appli à la version étudiée (le tableau date du 2026-10-29, quelques lignes ont été mises à jour depuis ; les versions déployées avancent avec Renovate, la vraie est dans le rôle de l'appli), effort, et ce qui
-reste en dehors. Ce qui n'a pu être sourcé est marqué « à confirmer ».
+```mermaid
+flowchart LR
+  user([Navigateur]) --> wall["Mur Pangolin<br/>(règles, pays, SSO)"]
+  wall -- "saute directement" --> pid["Pocket ID<br/>id.sylvain.cloud, passkey"]
+  pid -- "groupes = rôles Pangolin<br/>(réécrits à chaque login)" --> wall
+  wall --> app["Appli derrière le mur"]
+  app -- "OIDC natif (Immich, TREK, Nextcloud…)" --> pid
+  app -. "en-tête Remote-User (Grocy)<br/>oauth2-proxy (Prowlarr, qBittorrent)<br/>mod_auth_openidc (FreshRSS)" .-> pid
+  app -. "secours : mot de passe local<br/>(sauf Grocy, BookStack, FreshRSS : réglage à basculer)" .-> app
+  nas["NAS, Jellyfin<br/>(hors mur, client Pangolin)"] -- "greffon SSO-Auth (Jellyfin)" --> pid
+```
+
+Le tableau reprend l'[ADR 0016](adr/0016-login-unifie-oidc.md) : support OIDC de chaque appli à la version étudiée (étude du 2026-10-29, quelques lignes mises à jour depuis ; la version déployée est dans le rôle de l'appli, elle avance avec Renovate), effort, et ce qui reste en dehors. Ce qui n'a pu être sourcé est marqué « à confirmer ».
 
 | Appli (version étudiée) | OIDC | Source | Effort | Login local gardé |
 |---|---|---|---|---|
@@ -41,8 +46,10 @@ reste en dehors. Ce qui n'a pu être sourcé est marqué « à confirmer ».
 | Jellyfin 12.4 (branché, le foyer ; NAS) | greffon SSO-Auth (fork K0lin 5.1.1, `targetAbi` 12.0.0.0), fournisseur `pocketid` posé par le rôle `jellyfin` ; compte = `preferred_username`, **même nom = même compte** (un homonyme voit ses droits réécrits : `PreserveAdminPermissions`), créé sinon ; admin par le groupe `jellyfin-admin` ; PKCE par défaut du client Duende (non confirmé) | [v5.1.1](https://github.com/K0lin/jellyfin-plugin-sso/releases/tag/v5.1.1) | moyen (greffon communautaire) | oui : mots de passe locaux et Quick Connect (TV, applis) intacts |
 | Prowlarr, qBittorrent (branchés, `mediamanager-admin` ; NAS) | pas d'OIDC natif : oauth2-proxy v7.15.6 en forwardAuth du Traefik du NAS (rôle `nas_proxy`), PKCE S256, `--allowed-group=mediamanager-admin` (claim `groups`), un cookie `__Host-` par nom ; Pocket ID seul (Prowlarr `External`, qBittorrent dispensé pour le réseau du proxy), secours : tunnel SSH vers `127.0.0.1` ou `mediamanager_local_login` | — | — | — |
 | Monica 3.7.0, Speedtest Tracker 1.15.1, ntfy v2.34.0, Uptime Kuma 2.5.8 | aucun ([ntfy #1596](https://github.com/binwiederhier/ntfy/issues/1596), [Kuma #6539](https://github.com/louislam/uptime-kuma/issues/6539)) | code aux tags | — | **reste tel quel** : le mur Pangolin, puis leur compte |
-| Flip Planning, Betisier, Promptoramix | Keycloak à soi / public | — | — | **reste tel quel** : autres utilisateurs |
+| Flip Planning (branché, via Keycloak) | pas l'appli : le realm Keycloak `planning` fédère Pocket ID (IdP `pocket-id`, `tofu/keycloak_planning`, [README](../tofu/keycloak_planning/README.md)) ; client `flip-planning` réservé au groupe `flip-planning` ; secret du client lu dans le state de `pangolin_config` : appliquer ce module d'abord | — | — | oui (comptes Keycloak) |
+| Betisier, Promptoramix | public, sans compte | — | — | **reste tel quel** : autres utilisateurs |
 
-**Ordre suivi** (05 et 06/11) : pilote Homebox ; mur Pangolin (auto-provision,
-rôles depuis les groupes) ; Immich, TREK, Wishlist, Dawarich, Beszel, Nextcloud,
-Karakeep et les autres ; BookStack, FreshRSS et vmauth (OIDC exclusif) en dernier.
+## Historique
+
+- **2026-11-05** : pilote Pocket ID avec Homebox ; mur Pangolin (auto-provision, rôles depuis les groupes), puis Immich, TREK, Wishlist, Dawarich, Beszel, Nextcloud, Karakeep et les autres ; BookStack, FreshRSS et vmauth (OIDC exclusif) en dernier (05 et 06/11).
+- **2026-11-07** : pilote clos, Pocket ID remplace Authelia comme fournisseur.

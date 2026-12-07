@@ -1,21 +1,23 @@
 # Accès sans le SSO : applis mobiles, flux, liens de partage
 
-Toutes les ressources publiques de Pangolin sont derrière le SSO (le « mur »
-de connexion Pangolin), sauf trois (Betisier, Promptoramix, la démo de Flip
-Planning : [Ressources sans SSO](#ressources-sans-sso)). Mais un téléphone qui synchronise ses
-contacts, une appli mobile, un assistant hébergé ou un visiteur qui ouvre un
-lien de partage n'a pas de session Pangolin. Ce document recense, appli par
-appli, ce qui passe **sans** le SSO, quel client s'en sert et ce qui protège
-le contenu derrière. C'est le « mode mixte » : navigateur derrière le SSO,
-clients non interactifs par des ouvertures étroites.
+Toutes les ressources publiques de Pangolin sont derrière le SSO (le « mur » de connexion Pangolin), sauf trois : Betisier, Promptoramix et la démo de Flip Planning ([Ressources sans SSO](#ressources-sans-sso)). Or un téléphone qui synchronise ses contacts, une appli mobile, un assistant hébergé, un build sur Cloudflare ou un visiteur qui ouvre un lien de partage n'ont pas de session Pangolin. Ce document recense, appli par appli, ce qui passe **sans** le SSO, quel client s'en sert et ce qui protège le contenu derrière : le « mode mixte », navigateur derrière le SSO, clients non interactifs par des ouvertures étroites.
 
-Il décrit `tofu/pangolin_config` au 2026-11-01. Le code fait foi : chaque
-liste de chemins est la `local.<app>_*_paths` de `website_<app>.tf`, avec en
-commentaire la vérification faite par l'appli pour chaque chemin, et la
-liste complète des ouvertures est écrite en toutes lettres dans le test
-`path_bypasses_open_exactly_the_reviewed_paths`
-(`tofu/pangolin_config/tests/invariants.tftest.hcl`). Un chemin ajouté ou
-retiré là doit l'être ici aussi.
+Il décrit `tofu/pangolin_config` au 2026-12-07 (listes de chemins relues ce jour contre `local.path_bypasses` et les `website_*.tf`). Le code fait foi : chaque liste est la `local.<app>_*_paths` de `website_<app>.tf`, avec en commentaire la vérification faite par l'appli pour chaque chemin ; la liste complète des ouvertures est écrite dans le test `path_bypasses_open_exactly_the_reviewed_paths` (`tofu/pangolin_config/tests/invariants.tftest.hcl`). Un chemin ajouté ou retiré là doit l'être ici aussi.
+
+```mermaid
+flowchart TD
+  req([Requête sur une ressource publique]) --> bs{"Chemin avec un antislash ?"}
+  bs -- oui --> drop1["DROP (priorité 1)"]
+  bs -- non --> acc{"Règle ACCEPT de chemin ?<br/>(priorité 2 à 9)"}
+  acc -- oui --> open["Servi sans SSO, de tout pays<br/>l'appli vérifie son secret"]
+  acc -- non --> pass{"Règle PASS de chemin ?<br/>(priorité 3, 7)"}
+  pass -- oui --> tok["Filtre pays sauté<br/>jeton d'accès Pangolin exigé"]
+  pass -- non --> home{"IP de la maison ?<br/>(ACCEPT, priorité 9)"}
+  home -- oui --> open2["Servi sans SSO"]
+  home -- non --> ctry{"Pays FR, DE<br/>ou de voyage ?"}
+  ctry -- non --> drop2["DROP (priorité 99)"]
+  ctry -- oui --> sso["Mur SSO Pangolin<br/>puis Pocket ID"]
+```
 
 ## L'ordre des règles
 
@@ -26,7 +28,7 @@ règles passent **avant** le SSO (`rules.tf`) :
 | Priorité | Règle | Effet |
 |---|---|---|
 | 1 | `DROP` des chemins qui contiennent un `\` (`backslash_guard`), sur toute ressource qui a une règle de chemin | Pangolin ne normalise pas `\`, que Node change en `/` : `/shared/..\..\api/trips` passerait pour `/shared/*` |
-| 2 à 9 | `ACCEPT` de chemin (`local.path_bypasses`, 2 à 6 aujourd'hui), les trois `PASS` de chemin (TREK `/mcp`, Beszel, VictoriaLogs, à 3) | `ACCEPT` : servi tout de suite, **sans SSO et sans filtre pays**. `PASS` : saute les règles pays, garde l'authentification Pangolin |
+| 2 à 9 | `ACCEPT` de chemin (`local.path_bypasses`, 2 à 6 aujourd'hui), les `PASS` de chemin (priorité 3 : TREK `/mcp`, Beszel, VictoriaLogs, le site `sylvain.dev`, la démo ; 7 pour Karakeep) | `ACCEPT` : servi tout de suite, **sans SSO et sans filtre pays**. `PASS` : saute les règles pays, garde l'authentification Pangolin |
 | 9 | `ACCEPT` de l'IP de la maison (`home_ip`, Immich, Dawarich, TREK) | toute la ressource, sans SSO, depuis la connexion de la maison |
 | 10, 11 | `PASS` pays FR, DE | vers l'authentification (SSO) |
 | 20 | `PASS` pays de voyage (`var.travel_countries`) | idem, jusqu'à la date de fin |
@@ -46,17 +48,27 @@ partage, mot de passe, clé d'API, signature), jamais Pangolin.
 | Flip Planning (`flip-planning.sylvain.cloud`) | `/mcp/*` | assistants hébergés (Claude, ChatGPT, Le Chat, Gemini) | clé partagée `PLANNING_MCP_API_KEY` (en-tête `X-Api-Key`), 401 sans elle |
 | Flip Planning (`flip-planning.sylvain.cloud`) | `/auth/realms/planning/*`, `/auth/resources/*` (Keycloak) | l'appli elle-même (découverte du realm, clés, jetons, via le NAT de Pangolin), navigateurs, clients MCP hébergés (enregistrement dynamique, hors FR et DE) | la connexion et les politiques de client de Keycloak. Le realm `master` et la console d'admin (`/auth/admin`) restent derrière le SSO Pangolin, le PIN et le filtre pays |
 | Demo Planning (`demo-planning.sylvain.dev`) | `/mcp/*` | idem | sa propre `PLANNING_MCP_API_KEY`, distincte de la production |
-| Guestroll (`guestroll.sylvain.cloud`) | `/e/*`, `/g/*`, `/api/e/*`, `/api/g/*`, `/api/media/*`, `/api/messages/*/audio`, `/_next/static/*`, `/favicon.ico`, `/icon.svg`, `/apple-icon.png` | les invités d'un événement (QR code) et les destinataires d'un lien de galerie, sans compte | le slug de l'événement (8 caractères au hasard, renouvelable) ou le jeton du lien, code d'accès en option ; chaque photo, vidéo ou message vocal revérifie le cookie de l'invité (404 sinon) ; écritures limitées en débit et vérifiées same-origin. `/admin` et `/api/admin/*` restent derrière le SSO |
-| HealthLog (`sante.sylvain.cloud`) | `/api/withings/webhook/**` (un seul segment après `webhook/` : ni `/api/withings/webhook`, ni plus profond, ni le reste de `/api/withings/`) | serveurs de Withings : vérification de l'URL (HEAD/GET) puis une notification (POST) par mesure | secret de 64 caractères hexadécimaux dans le chemin (`WITHINGS_WEBHOOK_SECRET`), comparé à chaque verbe, 401 sinon, débit limité ; le corps ne fait que dire quoi aller chercher dans l'API Withings. Le callback OAuth et toute l'appli restent derrière le SSO |
-| Karakeep (`keep.sylvain.cloud`) | `/public/lists/*`, `/_next/static/*`, `/api/public/*`, `/api/trpc/publicBookmarks.getPublicBookmarksInList`, `/api/v1/rss/lists/*` | lien d'une liste publique, son flux RSS | liste marquée publique ; images et fichiers signés par le serveur, avec expiration ; RSS d'une liste privée seulement avec son `rssToken`. La procédure tRPC est écrite en entier : `publicBookmarks.*` laissait passer un lot tRPC avec `apiKeys.exchange` |
+| Guestroll (`guestroll.sylvain.cloud`) | `/e/*`, `/g/*`, `/api/e/*`, `/api/g/*`, `/api/media/*`, `/api/messages/*/audio`, `/_next/static/*`, `/favicon.ico`, `/icon.svg`, `/apple-icon.png` | les invités d'un événement (QR code) et les destinataires d'un lien de galerie, sans compte | le slug de l'événement (8 caractères au hasard, renouvelable) ou le jeton du lien, code d'accès en option ; chaque photo, vidéo ou message vocal revérifie le cookie de l'invité (404 sinon) ; écritures limitées en débit et vérifiées same-origin (note) |
+| HealthLog (`sante.sylvain.cloud`) | `/api/withings/webhook/**` (un seul segment après `webhook/` : ni `/api/withings/webhook`, ni plus profond, ni le reste de `/api/withings/`) | serveurs de Withings : vérification de l'URL (HEAD/GET) puis une notification (POST) par mesure | secret de 64 caractères hexadécimaux dans le chemin (`WITHINGS_WEBHOOK_SECRET`), comparé à chaque verbe, 401 sinon, débit limité ; le corps ne fait que dire quoi aller chercher dans l'API Withings (note) |
+| Karakeep (`keep.sylvain.cloud`) | `/public/lists/*`, `/_next/static/*`, `/api/public/*`, `/api/trpc/publicBookmarks.getPublicBookmarksInList`, `/api/v1/rss/lists/*` | lien d'une liste publique, son flux RSS | liste marquée publique ; images et fichiers signés par le serveur, avec expiration (note) |
 | Monica (`crm.sylvain.dev`) | `/dav/*`, `/.well-known/carddav`, `/.well-known/caldav` | contacts et agenda du téléphone (CardDAV, CalDAV) | HTTP Basic avec un jeton d'accès personnel de Monica (pas le mot de passe du compte). **Désactivés** aujourd'hui, voir « Verrouillage PHP » |
 | Nextcloud (`sylvain.cloud`, l'apex), clients | `/status.php`, `/index.php/204`, `/remote.php/*`, `/ocs/v1.php/*`, `/ocs/v2.php/*`, `/index.php/login/v2` (exact), `/login/v2/poll`, `/index.php/login/v2/poll`, `/index.php/core/wipe/*`, `/index.php/core/preview`, `/index.php/core/preview.png`, `/index.php/apps/files_trashbin/preview`, `/index.php/apps/files_versions/preview`, `/index.php/apps/files/api/v1/thumbnail/*`, `/index.php/apps/cospend/api-priv/*`, `/index.php/apps/cospend/api/ping` (exact), `/.well-known/caldav`, `/.well-known/carddav` (`local.nextcloud_client_paths`) | clients de synchronisation (bureau, Android, iOS), DAVx5, Thunderbird, appli Android Cospend | mot de passe d'application seulement sur DAV, OCS et les routes de Cospend (`token_auth_enforced`, rôle `nextcloud`) ; la moitié navigateur du login flow v2, le formulaire de connexion et les réglages restent derrière le SSO. Tout OCS est ouvert : un mot de passe d'application administrateur y atteint aussi l'API de provisioning |
-| Nextcloud, partages | `/s/*`, `/public.php/*`, l'API et les aperçus de `files_sharing`, theming, `/dist/*`, les dossiers statiques de `/core`, les fichiers statiques des applis (`/apps/*/js/*`… et `/custom_apps`), `/csrftoken`, la visionneuse PDF, les points publics de Text (`local.nextcloud_share_paths`, liste complète dans le test) | visiteur d'un lien de partage public | jeton aléatoire du partage, mot de passe et expiration facultatifs, vérifiés par `files_sharing`. `/apps/*/js/*` et ses voisins valent pour tout chemin de `/apps` qui contient un segment `js` (`css`, `img`, `l10n`) : sans SSO, mais pas sans l'authentification de Nextcloud. `/core/*` n'est jamais ouvert en entier (`/core/ajax/update.php`) |
+| Nextcloud, partages | `/s/*`, `/public.php/*`, l'API et les aperçus de `files_sharing`, theming, `/dist/*`, les dossiers statiques de `/core`, les fichiers statiques des applis (`/apps/*/js/*`… et `/custom_apps`), `/csrftoken`, la visionneuse PDF, les points publics de Text (`local.nextcloud_share_paths`, liste complète dans le test) | visiteur d'un lien de partage public | jeton aléatoire du partage, mot de passe et expiration facultatifs, vérifiés par `files_sharing` (note) |
+| Enclosed (`pwpush.sylvain.cloud`) | `/0*`, `/assets/*`, `/api/notes/0*`, `/api/notes/0*/exists` (`local.enclosed_read_paths`) | le destinataire d'une note : lecture seule, par le lien reçu | identifiant de la note (ULID en minuscules, qui commence par `0`) et clé de déchiffrement dans le fragment du lien ; une note se détruit à sa première lecture. La création (`/`, `POST /api/notes`) reste derrière le SSO : un `*` seul entre deux `/` aurait aussi ouvert `/api/notes`, d'où `0*` |
 | ntfy (`ntfy.sylvain.cloud`) | `/`, `/uptime-kuma`, `/scripts`, `/github`, `/canary`, `/healthlog`, `/mediamanager`, `/guestroll`, `/*/json`, `/*/ws`, `/*/auth` | appli ntfy du téléphone (abonnements) ; publieurs : Uptime Kuma, scripts des hôtes, CI GitHub, webhook Canarytokens.org, HealthLog, MediaManager, Guestroll, chacun sur son topic | comptes de ntfy : rien sans authentification (`auth-default-access: deny-all`), le téléphone sous le compte `sylvain`, chaque producteur avec un jeton en écriture seule sur son topic. L'interface web reste derrière le SSO |
 | Promptoramix (`promptoramix.sylvain.cloud`) | `/coup` et `/health` seulement (le reste : DROP) | fonctions edge Supabase du tournoi Linkx, sans plage d'IP fixe | signature HMAC de chaque POST (`LINKX_SECRET`) ; `/health` ne révèle rien. Pangolin ne filtre pas la méthode HTTP. Plus aucune ouverture d'appli entière |
 | TREK (`travels.sylvain.cloud`), OAuth du MCP | `/.well-known/oauth-protected-resource/mcp`, `/.well-known/oauth-protected-resource`, `/.well-known/oauth-authorization-server`, `/.well-known/oauth-authorization-server/mcp`, `/.well-known/openid-configuration`, `/mcp/.well-known/oauth-protected-resource`, `/mcp/.well-known/oauth-authorization-server`, `/mcp/.well-known/openid-configuration`, `/oauth/token` | serveurs des assistants (Claude.ai…) | documents de découverte statiques ; `/oauth/token` exige le code PKCE ou le jeton de rafraîchissement plus le secret du client, débit limité par TREK. Restent derrière le SSO : `/oauth/authorize`, `/oauth/consent`, `/oauth/register`, `/oauth/revoke`, `/oauth/userinfo` |
-| TREK, partages | `/assets/*`, `/theme-boot.js`, `/shell-guard.js`, `/icons/icon.svg`, `/icons/icon-white.svg`, `/icons/apple-touch-icon-180x180.png`, `/shared/*`, `/api/shared/*`, `/public/journey/*`, `/api/public/journey/*`, `/uploads/covers/*`, `/uploads/places/*` | lien de partage d'un voyage, album de voyage | jeton de 24 octets aléatoires (voyage : 90 jours ; album : sans expiration, révoqué en le supprimant), vérifié à chaque requête. `/uploads/covers/*` et `/uploads/places/*` n'ont **aucun** jeton : le nom de fichier (UUID) suffit, et une URL déjà donnée répond encore après la révocation du partage |
-| Wishlist (`cadeaux.sylvain.cloud`) | `/lists/*`, `/_app/*`, `/fonts/*`, `/api/assets/*`, `/api/users/public`, `/api/lists/*/items/*/claims` | la famille, par un lien de liste publique envoyé par message | liste publique (l'administrateur du groupe l'autorise), réservation refusée (404) sur une liste non publique ; `/lists/create` et la gestion des listes redirigent vers la connexion. Les images (`/api/assets/*`) sont servies sans contrôle : noms `<slug>-<horodatage>.webp`. `/api/users/public` crée un invité sans session ni accès |
+| TREK, partages | `/assets/*`, `/theme-boot.js`, `/shell-guard.js`, `/icons/icon.svg`, `/icons/icon-white.svg`, `/icons/apple-touch-icon-180x180.png`, `/shared/*`, `/api/shared/*`, `/public/journey/*`, `/api/public/journey/*`, `/uploads/covers/*`, `/uploads/places/*` | lien de partage d'un voyage, album de voyage | jeton de 24 octets aléatoires (voyage : 90 jours ; album : sans expiration, révoqué en le supprimant), vérifié à chaque requête (note) |
+| Wishlist (`cadeaux.sylvain.cloud`) | `/lists/*`, `/_app/*`, `/fonts/*`, `/api/assets/*`, `/api/users/public`, `/api/lists/*/items/*/claims` | la famille, par un lien de liste publique envoyé par message | liste publique (l'administrateur du groupe l'autorise), réservation refusée (404) sur une liste non publique (note) |
+
+Notes :
+
+- **Guestroll** : `/admin` et `/api/admin/*` restent derrière le SSO 
+- **HealthLog** : Le callback OAuth et toute l'appli restent derrière le SSO 
+- **Karakeep** : RSS d'une liste privée seulement avec son `rssToken`. La procédure tRPC est écrite en entier : `publicBookmarks.*` laissait passer un lot tRPC avec `apiKeys.exchange` 
+- **Nextcloud, partages** : `/apps/*/js/*` et ses voisins valent pour tout chemin de `/apps` qui contient un segment `js` (`css`, `img`, `l10n`) : sans SSO, mais pas sans l'authentification de Nextcloud. `/core/*` n'est jamais ouvert en entier (`/core/ajax/update.php`) 
+- **TREK, partages** : `/uploads/covers/*` et `/uploads/places/*` n'ont **aucun** jeton : le nom de fichier (UUID) suffit, et une URL déjà donnée répond encore après la révocation du partage 
+- **Wishlist** : `/lists/create` et la gestion des listes redirigent vers la connexion. Les images (`/api/assets/*`) sont servies sans contrôle : noms `<slug>-<horodatage>.webp`. `/api/users/public` crée un invité sans session ni accès 
 
 ## Chemins qui gardent l'authentification Pangolin (`PASS` + jeton d'accès)
 
@@ -70,6 +82,8 @@ la ressource (`pangolin_resource_access_token`), envoyé en en-têtes
 | TREK | `/mcp` (exact, priorité 3) | assistants : jetons `claude-ai` (dans l'URL du connecteur, Claude.ai n'envoie pas d'en-tête) et `claude-code` (`tofu output -json trek_mcp_client_access_tokens`) | jeton OAuth de TREK. Depuis la maison aussi, le jeton Pangolin est exigé : le `PASS` passe avant l'`ACCEPT` de l'IP |
 | Beszel (`monitoring.sylvain.cloud`) | `/api/beszel/agent-connect` (exact, priorité 3) | agents de Pangolin, de flip et du VPS de la démo, un jeton par agent (`beszel_agent_hub_headers`) | jeton de l'agent (`X-Token`), puis son empreinte, figée à la première connexion. Les agents du LAN passent par le port publié sur la VM docker, pas par Pangolin |
 | VictoriaLogs (`logs.sylvain.cloud`) | `/insert/jsonline` (exact, priorité 3) | agents Vector de Pangolin, de flip et du VPS de la démo, un jeton par agent (`log_agent_access_tokens`) | compte vmauth de l'agent, en écriture seule sur ce chemin. Les agents du LAN passent par le port publié sur la VM docker, pas par Pangolin |
+| TREK, Dawarich, FreshRSS, Karakeep (build de `sylvain.dev`) | TREK `/api/v1/stats`, `/api/v1/trips`, `/api/v1/trips/**` ; Dawarich `/api/v1/stats`, `/api/v1/countries/visited` ; FreshRSS `/api/query.php` ; Karakeep `/api/v1/lists/<id>/bookmarks` (priorité 7, créé seulement quand `SITE_KARAKEEP_LIST_ID` existe) | le build du site `sylvain.dev` sur Cloudflare Pages (hors FR et DE), un jeton par appli (sorties `trek_site_build_access_token`, `dawarich_site_build_access_token`, `rss_site_build_access_token`, `karakeep_site_build`) | clé d'API de l'appli (TREK : portées `stats`, `trips`, `places` ; FreshRSS : jeton de requête `t=`) ; chemins exacts, sans joker ([tofu/site/README.md](../tofu/site/README.md)). Dawarich et Karakeep n'ont pas de clé à portée : elle ouvre tout le compte, d'où ces chemins exacts seuls |
+| Demo Planning (`demo-planning.sylvain.dev`) | `/*` (`demo_planning_worldwide`, priorité 3) | tout visiteur, de tout pays | aucune authentification Pangolin (la ressource n'a pas de SSO) : le `PASS` ne sert qu'à sauter le filtre pays ([ADR 0038](adr/0038-demo-planning-publique.md)) |
 
 Sans règle de chemin, d'autres clients passent le SSO avec un jeton d'accès,
 mais **restent soumis au filtre pays** (FR, DE et les pays de voyage) :
