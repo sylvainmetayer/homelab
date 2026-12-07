@@ -65,6 +65,10 @@ main li + li, main li > ul, main li > ol { margin-top: var(--space-2xs); }
 main li > p + * { margin-top: var(--space-xs); }
 main hr { border: 0; border-top: var(--rule-hair) solid var(--color-rule); margin: var(--space-xl) 0; }
 main img { background: var(--color-plate); border-radius: var(--radius-card); }
+/* Schémas SVG (1200 de large au dessin) : la colonne de lecture les réduit à un texte de 7 px. Ils débordent dans les marges (des deux côtés, de la gauche seule quand le sommaire tient la marge de droite) et défilent sous 60rem. */
+main p:has(> a > img[src$=".svg"]) { --out: clamp(0px, (100vw - var(--measure)) / 2 - var(--gutter), 26rem); margin-inline: calc(-1 * var(--out)); overflow-x: auto; }
+main p:has(> a > img[src$=".svg"]) img { min-width: 60rem; }
+@media (min-width: 80.01rem) { main p:has(> a > img[src$=".svg"]) { margin-right: 0; } }
 main blockquote { margin-inline: 0; padding-left: var(--space-lg); border-left: 2px solid var(--color-ink); }
 main blockquote > * + * { margin-top: var(--space-xs); }
 
