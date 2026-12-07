@@ -38,6 +38,21 @@ FOWNER borgmatic --config … extract …`
 
 ## Diagnostic
 
+```mermaid
+flowchart TD
+    A[Moniteur Backup rouge ou borgmatic.service failed] --> B[journalctl -u borgmatic.service -n 300]
+    B --> C{Message}
+    C -->|Permission denied publickey| D[Hôte neuf : setup, backup.yaml, playbook de l'hôte]
+    C -->|Host key verification failed| E[known_hosts de root : tag backup]
+    C -->|Failed to create/acquire the lock| F[pgrep -a borg vide : break-lock]
+    C -->|mariadb-dump, pg_dump, sqlite3| G[Remettre la base en route : appli-en-panne.md]
+    C -->|passphrase incorrect| H[backup_passphrase changée sans migrer les dépôts]
+    D --> V[Run à la main, moniteur UP]
+    E --> V
+    F --> V
+    G --> V
+```
+
 Sur l'hôte de l'appli (exemple : `rss` sur la VM docker).
 
 ```bash
@@ -131,11 +146,8 @@ restore` des dumps SQL, cas SQLite) est dans
    écrite sans cesse (README du rôle `borgmatic`).
 6. **Dépôt lui-même effacé ou abîmé** : les snapshots de la Storage Box
    (9 quotidiens, `tofu/pangolin/storage_box.tf`) se lisent depuis le compte
-   principal. **Jouée à blanc le 11/11/2026** (audit sv6) sur Homebox puis
-   Nextcloud, depuis le snapshot de 03:36 UTC, jusqu'à l'extraction du dump de
-   la base de Nextcloud (253 Mo, 352 tables, « Dump completed ») ; la mise en
-   place à la place du dépôt vivant (les deux `mv` du dernier pas) n'a pas été
-   jouée.
+   principal. Jouée à blanc, sauf la mise en place à la place du dépôt
+   vivant (les deux `mv` du dernier pas) : voir « Historique ».
    - *Le shell de la Storage Box n'exécute qu'une commande par connexion* :
      `ssh -p 23 <compte> cmd1; cmd2` ne lance que `cmd1`. Une connexion par
      commande.
@@ -199,8 +211,8 @@ restore` des dumps SQL, cas SQLite) est dans
 ## Restauration d'essai (sans toucher à l'appli)
 
 Dans `/root/restore-drill/<app>` (`0700`, root), jamais sur `/` ni dans
-`/opt/apps`, l'appli vivante laissée en marche. Fait le 02/11/2026 pour
-HealthLog et Papra.
+`/opt/apps`, l'appli vivante laissée en marche. Déjà faite pour HealthLog et Papra
+(« Historique »).
 
 - **PostgreSQL** : base jetable de la même image, en tmpfs, sans port
   publié ni `newt`, et `borgmatic restore --container <conteneur jetable>`
@@ -242,7 +254,7 @@ données sont celles attendues.
 ## Prévention
 
 - Une restauration d'essai de temps en temps (plus haut ; la dernière :
-  HealthLog et Papra, 02/11/2026) : c'est le seul vrai test d'une
+  « Historique ») : c'est le seul vrai test d'une
   sauvegarde. Le test de restauration de la CI
   (`.github/restore-test/README.md`) rejoue les bases et extrait 20
   fichiers chaque quinzaine, sans les comparer au vivant ni démarrer
@@ -259,8 +271,7 @@ Borg sauvegarde les applis ; le job vzdump de Proxmox (`tofu/proxmox/backup.tf`,
 entiers, sur le storage `nas-backup` : l'export NFS `/volume1/pve-backup` du
 NAS (`host_vars/nas`, publié par `nas.yml` pour l'IP de l'hôte, 192.168.1.26).
 Plus sur `local` : la racine de l'hôte (94 Go) ne tient pas trois archives de la
-VM docker (vzdump écrit la nouvelle avant d'élaguer les anciennes), d'où les
-« No space left on device » chaque soir du 30/09 au 27/10/2026.
+VM docker (vzdump écrit la nouvelle avant d'élaguer les anciennes).
 
 Mise en place, dans l'ordre :
 
@@ -279,10 +290,7 @@ Mise en place, dans l'ordre :
    `ansible-playbook pve.yml --tags vzdump` (`tmpdir: /var/tmp` dans
    `/etc/vzdump.conf`).
 4. Lancer le job une fois (Datacenter → Sauvegarde → Exécuter maintenant), puis
-   faire de la place sur `local` : les deux archives de la VM docker du 28 et
-   29/09 (`/var/lib/vz/dump/vzdump-qemu-100-*`, ~51 Gio), l'archive partielle du
-   29/08 (`.vma.dat` et son `.tmp`), les archives du LXC 200 et de l'ancien
-   LXC 102.
+   faire de la place sur `local` des anciennes archives (« Historique »).
 
 Diagnostic d'un échec : le journal de la tâche (interface, ou
 `/mnt/pve/nas-backup/dump/*.log`), `pvesm status` (`nas-backup` actif ?), un
@@ -301,3 +309,19 @@ chaque dimanche, ou `docker image prune -a` à la main.
 Ces archives sont restaurées à l'essai le 2 et le 16 du mois sur l'hôte
 (LXC démarré sans réseau, archive de la VM vérifiée en entier) :
 [test-restauration-vm.md](test-restauration-vm.md).
+
+## Historique
+
+- 30/09 au 27/10/2026 : « No space left on device » chaque soir sur le job
+  vzdump, qui écrivait sur `local` ; remplacé par le storage `nas-backup`.
+- Mise en place du job vzdump sur le NAS : l'étape 4 faisait de la place sur
+  `local` en retirant les deux archives de la VM docker du 28 et 29/09
+  (`/var/lib/vz/dump/vzdump-qemu-100-*`, ~51 Gio), l'archive partielle du 29/08
+  (`.vma.dat` et son `.tmp`), les archives du LXC 200 et de l'ancien LXC 102.
+- 02/11/2026 : restauration d'essai de HealthLog et de Papra.
+- 11/11/2026 (audit sv6) : restauration d'un dépôt depuis un snapshot de la
+  Storage Box, jouée à blanc sur Homebox puis Nextcloud, depuis le snapshot de
+  03:36 UTC, jusqu'à l'extraction du dump de la base de Nextcloud (253 Mo,
+  352 tables, « Dump completed ») ; la mise en place à la place du dépôt
+  vivant n'a pas été jouée. Le réglage `zfs_enabled` était alors éteint : il
+  est épinglé depuis.

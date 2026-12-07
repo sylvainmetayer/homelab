@@ -5,10 +5,25 @@ qui ne prévient pas, et les contrôles à faire à la main. Une fois le disque
 mort : [disque-nas-mort.md](disque-nas-mort.md),
 [hote-proxmox-mort.md](hote-proxmox-mort.md).
 
-Écrit le 05/11/2026 depuis le dépôt et le code de Beszel 0.21.1 (version de
-l'image du hub). Hors de la section « Relevés », rien ici n'a été relevé sur un
+Écrit le 05/11/2026 depuis le dépôt et le code de Beszel 0.21.1 (l'image du
+hub est aujourd'hui en 0.21.2 : ce qui est lu dans le code est à revérifier). Hors de la section « Historique : relevés », rien ici n'a été relevé sur un
 hôte : ce qui touche le matériel, UGOS ou l'interface de Beszel est marqué « à
 vérifier ».
+
+## Une alerte sonne : premier réflexe
+
+```mermaid
+flowchart TD
+    A[Alerte] --> B{Laquelle ?}
+    B -->|Beszel : disque FAILED| C[Copier ce qui compte, puis disque-nas-mort.md ou hote-proxmox-mort.md]
+    B -->|Moniteur S.M.A.R.T. hôte down ou message ntfy scripts| D[Lire le message : N constats]
+    D --> E[smartctl -H -A sur le disque nommé]
+    E --> F{Seuil du tableau trimestriel franchi ?}
+    F -->|oui| C
+    F -->|non, hausse isolée| G[Noter dans Historique, relire au prochain contrôle]
+    D -->|disque illisible| H[Pont USB ou permission : page S.M.A.R.T. de Beszel]
+    B -->|Thin pool Proxmox down| I[lvs -a sur pve : libérer de la place]
+```
 
 ## Ce que le dépôt fait déjà
 
@@ -90,11 +105,11 @@ smartctl -H -A -d sntrealtek /dev/sda   # sur le Pi (voir sa ligne ci-dessous)
 
 | Disque | À lire | Remplacer ou racheter quand |
 |---|---|---|
-| NAS (HDD ; `sdc` fait exception, voir « Relevés ») | 5 `Reallocated_Sector_Ct`, 197 `Current_Pending_Sector`, 198 `Offline_Uncorrectable` (valeur brute, `RAW_VALUE`) ; 199 `UDMA_CRC_Error_Count` (câble) | 197 ou 198 supérieur à 0 : copier ce qui compte et remplacer le disque, sans attendre qu'il croisse. 5 supérieur à 0 **et en hausse** d'un contrôle à l'autre : idem. 199 en hausse : changer le câble ou le pont USB |
+| NAS (HDD ; `sdc` fait exception, voir « Historique : relevés ») | 5 `Reallocated_Sector_Ct`, 197 `Current_Pending_Sector`, 198 `Offline_Uncorrectable` (valeur brute, `RAW_VALUE`) ; 199 `UDMA_CRC_Error_Count` (câble) | 197 ou 198 supérieur à 0 : copier ce qui compte et remplacer le disque, sans attendre qu'il croisse. 5 supérieur à 0 **et en hausse** d'un contrôle à l'autre : idem. 199 en hausse : changer le câble ou le pont USB |
 | `pve` (SSD SATA) | l'attribut d'usure du modèle : 177 `Wear_Leveling_Count`, 173, 169, 202, 231 ou 233 (valeur **normalisée** `VALUE`, 100 neuf, qui descend ; sur certains modèles le brut est le pourcentage déjà consommé, lire le nom de l'attribut) ; 232 `Available_Reservd_Space` | normalisée sous 20 : racheter ; sous 10 : sans attendre. Le modèle n'est pas dans le dépôt (SSD 512 Go, usure à 100 au premier relevé) |
 | `pi` (NVMe, pont USB) | `smartctl -H -A -d sntrealtek /dev/sda` : `Percentage Used`, `Available Spare`, `Media and Data Integrity Errors` | `Percentage Used` au-delà de 80 : racheter ; `Available Spare` sous 20 ou erreurs d'intégrité non nulles : sans attendre. Si le pont ne remonte rien, ce contrôle est le seul |
 
-Noter la date et les valeurs en bas de ce fichier (« Relevés »), pour voir la
+Noter la date et les valeurs en bas de ce fichier (« Historique : relevés »), pour voir la
 pente. Une pente vaut mieux qu'un seuil.
 
 ## Scrub Btrfs du NAS
@@ -103,7 +118,7 @@ UGOS n'est pas géré par le dépôt (aucune modification système d'UGOS) : le 
 `nas` ne touche que les réglages NFS. **Pas de timer posé par le dépôt**, parce
 qu'un `btrfs scrub` programmé de l'extérieur ajoute une unité systemd au système
 d'UGOS, peut doubler un scrub qu'UGOS programme déjà, et que le RAID 1 est
-un `md` sous Btrfs (`md1`, puis LVM, voir « Relevés »), ce
+un `md` sous Btrfs (`md1`, puis LVM, voir « Historique : relevés »), ce
 qui change ce que le scrub répare.
 
 **À vérifier dans UGOS** (menu à chercher : stockage, volume `volume1`,
@@ -165,7 +180,7 @@ Déploiement : `pi.yml` par la CI (installe `smartmontools`, absent du Pi),
 et `ansible-playbook nas.yml --tags smart_check`, après un `tofu apply` de
 `tofu/pangolin_config` (les trois moniteurs), sans quoi rien n'est poussé.
 
-## Relevés
+## Historique : relevés
 
 **05/11/2026.** Valeurs brutes, heures de marche entre parenthèses.
 
