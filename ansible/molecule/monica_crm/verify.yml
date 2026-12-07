@@ -67,6 +67,8 @@
           - monica_crm_storage.stat.uid == 1000
           - monica_crm_storage.stat.mode == '0700'
           - "'MONICA_SELF_HOSTED=true' in monica_crm_env"
+          - "'MONICA_REGISTRATION_ENABLED=false' in monica_crm_env"
+          - "'MONICA_MAGIC_LINK_ENABLED=false' in monica_crm_env"
           - "'APP_URL=https://crm.sylvain.cloud' in monica_crm_env"
           - "'APP_TRUSTED_PROXIES=*' in monica_crm_env"
           - "'DB_CONNECTION=mariadb' in monica_crm_env"
