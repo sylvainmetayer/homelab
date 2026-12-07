@@ -41,9 +41,13 @@ au démarrage : avant de merger une montée, lancer une sauvegarde
 5. Relier Pocket ID au compte : réglages, sécurité, « Pocket ID ». Monica ne
    relie pas par e-mail : sans cette étape, le bouton Pocket ID de la page de
    connexion répond qu'un compte utilise déjà l'adresse.
-6. Fermer l'inscription dans l'espace d'administration. Tant qu'elle est
-   ouverte, toute personne du groupe `monica-crm` peut créer un compte (seul
-   ce groupe passe le mur : `/register` n'est pas ouvert sans SSO).
+
+L'inscription est fermée par le rôle (`MONICA_REGISTRATION_ENABLED=false`,
+`templates/env.j2`) : pour une instance neuve ou pour ajouter quelqu'un du
+foyer, la passer à `true` le temps de créer le compte, redéployer, puis la
+refermer. Les réglages d'instance se décident dans `env.j2`, pas dans
+`/admin/configuration` : une valeur saisie là est stockée en base et prend le
+pas sur le `.env`.
 
 ## Connexion et secours
 
