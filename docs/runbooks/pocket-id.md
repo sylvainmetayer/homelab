@@ -24,7 +24,7 @@ reste le secours si Pocket ID tombe.
 flowchart TD
     A[Pocket ID ne répond plus ou un passkey manque] --> B{Quoi ?}
     B -->|Moniteur Pocket ID rouge| C[1. Redémarrer le conteneur]
-    C --> D[2. Le temps du retour : compte interne au mur,<br>mots de passe locaux, bascule par appli]
+    C --> D[Le temps du retour : compte interne au mur,<br>mots de passe locaux, bascule par appli]
     B -->|Tous les passkeys perdus| E[2. Code d'accès unique sur l'hôte]
     B -->|Clé de chiffrement ou de signature à changer| F[3. Rotations]
     B -->|Montée de version cassée| G[4. Archive borg d'avant]

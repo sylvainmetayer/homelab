@@ -633,7 +633,8 @@ jamais collées dans une messagerie).
 
 ### F.4 Service systemd, avec mise à jour automatique (1.4)
 
-Pas de fichier propre : l'unité de 1.3, puis les commandes « PC neuf » de 1.4
+Pas de fichier propre : l'unité de 1.3, puis les commandes de « Mettre à jour un
+PC déjà installé » de 1.4, qui valent aussi pour un PC neuf une fois 1.3 faite
 (le fichier `auto-update.conf` y remplace `ExecStart` et pose le
 `ExecStartPre`). L'état obtenu est celui du modèle `newt.service.j2` du rôle
 avec `newt_service_self_update: true` : le binaire vit dans l'état du service

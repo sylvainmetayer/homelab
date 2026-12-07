@@ -153,7 +153,9 @@ Rotation :
    range par `sops set` sans passer par le terminal. Pour le NAS et Pangolin,
    refaire la consumer key à la main par le lien `createToken` de `nas_proxy`
    ou `pangolin` (`defaults/main.yml`), puis `sops set`.
-3. Vérifier la bascule (colonne « Après la bascule »).
+3. Vérifier la bascule (colonne « Après la bascule »). Pour Tofu, après les
+   étapes 3 à 5 du pas à pas (validation de l'URL, plans vides, écriture
+   éprouvée).
 4. Supprimer l'ancienne application dans la console OVH : cela révoque tous
    ses identifiants.
 
@@ -230,7 +232,8 @@ sans modification (`git -C secrets status`) :
 3. Ouvrir l'URL, se connecter au compte OVH, choisir la durée de validité
    proposée et valider. Aucune API ne fait cette étape ; tant qu'elle n'est pas
    faite, Tofu échoue avec la clé rangée.
-4. Vérifier qu'un plan est vide dans chaque module :
+4. Vérifier qu'un plan est vide dans chaque module (échec : « Retour arrière »
+   plus bas) :
    - `mise run plan-pangolin` (`tofu/pangolin` déclare le provider) ;
    - `mise run plan-ref` et `mise run plan-planning`, `GITHUB_TOKEN` exporté
      avant (`export GITHUB_TOKEN="$(gh auth token)"`) ;

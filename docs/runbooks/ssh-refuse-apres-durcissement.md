@@ -44,8 +44,8 @@ seulement « connexion fermée » ou « algorithm negotiation failed ».
    # depuis le client à tester : ssh -p 2222 <n'importe qui>@192.168.1.164
    ```
 
-   Le rapport liste ses échanges de clés ; il en faut au moins un de la
-   table ci-dessus.
+   Le rapport liste ses échanges de clés ; il en faut au moins un du
+   tableau « Algorithmes offerts » en fin de page.
 
 ## Réparation
 
@@ -140,7 +140,7 @@ mention.
 | borgmatic → Storage Box, `backup.yaml`, `restore-test.yaml` | client sortant | non concerné (durcissement serveur seulement ; `ssh_client_hardening: false` laisse `/etc/ssh/ssh_config` tel quel) |
 | Beszel (agent ↔ hub) | son propre protocole sur WebSocket | non concerné (pas de sshd) |
 | `ssh_login_notify` | `pam_exec` de sshd, après l'authentification | non concerné : un client refusé à la négociation ne notifie rien |
-| Proxmox (`tofu/proxmox` en SSH vers `pve`), NAS | hôtes hors rôle `security` | non concernés par les algorithmes (le NAS n'a que « clé seulement », voir plus bas) |
+| Proxmox (`tofu/proxmox` en SSH vers `pve`), NAS | hôtes hors rôle `security` | non concernés par les algorithmes (le NAS n'a que « clé seulement », voir la table des hôtes plus haut) |
 
 Clés d'hôte : `ansible/known_hosts` et la CI n'épinglent que l'ed25519 de
 chaque hôte, qui ne change pas. Le `~/.ssh/known_hosts` du poste a aussi les
