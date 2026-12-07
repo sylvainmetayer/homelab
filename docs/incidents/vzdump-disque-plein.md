@@ -34,5 +34,10 @@ archives de la VM docker ne tenaient pas.
 - Test de restauration :
   [test-restauration-vm.md](../runbooks/test-restauration-vm.md).
 
+Vérifié le 2026-12-07 : le storage `nas-backup`, `keep-last` et le fleecing
+sont dans `tofu/proxmox/backup.tf` ; le README de `vzdump_restore_test`
+confirme que l'archive de la VM est vérifiée (`vma verify`) et jamais
+restaurée.
+
 Sources : [ADR 0026](../adr/0026-vzdump-sur-le-nas-seul.md) ;
 [sauvegarde-et-restauration.md](../runbooks/sauvegarde-et-restauration.md).
