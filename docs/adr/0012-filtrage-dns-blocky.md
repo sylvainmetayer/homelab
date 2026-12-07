@@ -15,21 +15,29 @@ dépôt et déployé par Ansible ; un DNS réglé dans une UI y ferait exception
 
 **Blocky**, parce que sa configuration est un fichier YAML : un rôle Ansible
 le template, Molecule le valide, une PR le relit, comme le reste du dépôt.
-Deux instances, que le DHCP de la Bbox doit annoncer toutes les deux : le Pi
-(conteneur) et le LXC newt (binaire, pas de Docker). Listes HaGeZi Pro et
-TIF medium ; amont en DoT chez Quad9 et Mullvad (Quad9 remplacé par DNS4EU sans filtre le 2026-11-24 : il refuse toute requête venue de France, REFUSED EDE 18). Bascule du DHCP à faire à la
-main dans la Bbox ([runbook](../runbooks/dns-blocky.md)), pas encore faite.
 
-Relevé du 2026-11-05 (lecture seule) : depuis leur démarrage (01/11, soit
-près de quatre jours, bien plus que les 24 h), le compteur de requêtes de
-chaque instance (`blocky_query_total`, global, une série par client, journal
-des requêtes coupé) ne porte qu'une série : l'hôte lui-même, qui envoie les 2
-requêtes par 5 min de `blocky-check` (`queries_total=2210`). Aucun autre client
-n'a interrogé le Pi ni le LXC, alors que tous deux répondent depuis le LAN
-(requête de test depuis un poste). Un poste du LAN, en DHCP, a la Bbox pour
-DNS. Ce que le relevé ne dit pas : si la Bbox annonce Blocky sans que les baux
-aient été renouvelés. architecture.md, dns-blocky.md, bbox-remplacee.md et
-coupure-de-courant.md affirmaient la bascule faite : elle ne l'est pas (confirmé le 2026-11-11).
+- **Deux instances**, que le DHCP de la Bbox doit annoncer toutes les deux :
+  le Pi (conteneur) et le LXC newt (binaire, pas de Docker).
+- **Listes** HaGeZi Pro et TIF medium ; amont en DoT chez Quad9 et Mullvad
+  (Quad9 remplacé par DNS4EU sans filtre le 2026-11-24 : il refuse toute
+  requête venue de France, REFUSED EDE 18).
+- **Bascule du DHCP** à faire à la main dans la Bbox
+  ([runbook](../runbooks/dns-blocky.md)) : pas encore faite.
+
+**Relevé du 2026-11-05** (lecture seule) :
+
+- Depuis leur démarrage (01/11, soit près de quatre jours, bien plus que les
+  24 h), le compteur de requêtes de chaque instance (`blocky_query_total`,
+  global, une série par client, journal des requêtes coupé) ne porte qu'une
+  série : l'hôte lui-même, qui envoie les 2 requêtes par 5 min de
+  `blocky-check` (`queries_total=2210`).
+- Aucun autre client n'a interrogé le Pi ni le LXC, alors que tous deux
+  répondent depuis le LAN (requête de test depuis un poste). Un poste du LAN,
+  en DHCP, a la Bbox pour DNS.
+- Ce que le relevé ne dit pas : si la Bbox annonce Blocky sans que les baux
+  aient été renouvelés.
+- architecture.md, dns-blocky.md, bbox-remplacee.md et coupure-de-courant.md
+  affirmaient la bascule faite : elle ne l'est pas (confirmé le 2026-11-11).
 
 ## Alternatives écartées
 

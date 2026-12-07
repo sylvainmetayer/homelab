@@ -1,5 +1,12 @@
 # 0005. Base de Pangolin : rétention des journaux bornée
 
+> État au 2026-12-07 : la rétention est déclarée en Tofu (`pangolin_org` dans
+> `tofu/pangolin_config/org.tf`), plus « hors code » : un Pangolin reconstruit
+> la retrouve par le plan. Les requêtes sont à **7 jours** (et non 30 :
+> commit `278cfdd2`, la base faisait 924 Mo le 12/11/2026 à 30 jours) ;
+> connexions 30 jours, accès et actions 90 jours, inchangés. Le `VACUUM` reste
+> sans trace dans le dépôt.
+
 - **Statut** : acceptée (rétention) ; VACUUM à confirmer
 - **Date** : 2026-10-28
 

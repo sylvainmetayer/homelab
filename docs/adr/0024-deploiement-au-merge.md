@@ -1,5 +1,11 @@
 # 0024. Le merge sur `main` déploie : quatre playbooks en CI, Tofu et le reste à la main
 
+> État au 2026-12-07 : un push sur `docs/` ne lance plus `deploy-docker-app`
+> (les chemins du workflow n'ont plus `docs/`, `mkdocs.yml` ni l'étiquette
+> `docs_site`). Le site docs.sylvain.cloud est construit par Cloudflare Pages
+> depuis `docs-site/` ([README](../../docs-site/README.md),
+> [`tofu/docs`](../../tofu/docs/README.md)) ; le rôle Ansible `docs_site` n'existe plus.
+
 - **Statut** : acceptée (fenêtre de calme : [0029](0029-fenetre-de-calme-du-deploiement.md))
 - **Date** : 2026-08-05 (docker, écrit le 2026-08-02 ; pi, pangolin), 2026-09-30 (flip)
 
