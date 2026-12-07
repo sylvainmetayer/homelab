@@ -275,7 +275,9 @@ Voici comment créer ton compte. Important :
    d'adresse, valide.
 3. Remplis la fiche, puis touche « Ajouter une clé d'accès » (pas « Ignorer »)
    et pose ton doigt comme pour déverrouiller le téléphone.
-Le pas-à-pas complet (ce lien-ci, tu peux le toucher) :
+
+Le pas-à-pas complet, si tu veux le lire avant (ce lien-ci seulement, tu
+peux le toucher) :
 https://docs.sylvain.cloud/creer-son-compte/
 Appelle-moi si ça coince.
 ```
