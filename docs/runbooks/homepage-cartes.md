@@ -83,7 +83,7 @@ Les cartes **Beszel** (le lien et le groupe Hôtes) lisent aussi le hub
 elles-mêmes, en superuser, depuis `172.16.97.3`. « Erreur API » sur des cartes
 différentes à chaque rechargement : `429`, règle `_superusers:auth` absente du
 hub. Sur toutes, sans changement : `403`, adresse absente des « Superuser IPs ».
-Réglages : [La supervision](../architecture.md#la-supervision-beszel).
+Réglages : [La supervision](../supervision.md#homepage-et-ses-widgets).
 
 « Absente » sur Maintenance : le nom de `homepage_kuma_maintenance_monitors`
 ne correspond plus à aucune sonde de `/metrics` (renommée dans

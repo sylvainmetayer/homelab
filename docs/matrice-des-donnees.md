@@ -65,10 +65,10 @@ dans la maison. Toutes les applis de ce tableau y sont, sauf mention.
 
 | Donnée | Étage | Copies | Survit à la maison | Reprise (est.) | Test | Non protégé |
 |---|---|---|---|---|---|---|
-| **VM docker entière** (disque ~190 Gio virtuels, ~105 Gio écrits) | 3 | vzdump nocturne 21:00 sur le NAS, 2 dernières archives, seule copie ([ADR 0026](adr/0026-vzdump-sur-le-nas-seul.md)) | non (même maison que le NAS) | VM elle-même jamais restaurée ; reconstruite depuis Borg sur un serveur jetable le 12/11/2026 en **39 min** ([exercice](runbooks/reconstruction-vm-docker.md) : 17 applis restaurées et contrôlées, FreshRSS et Open WebUI comprises ; 37 min le 09/11) | archive lue en entier (`vma verify`) le 2 et le 16, **pas restaurée** : l'hôte n'a pas la mémoire ; présence de l'archive de la nuit contrôlée chaque matin (moniteur « Sauvegarde vzdump ») | archives non chiffrées (secrets des applis dedans) ; perte max 1 jour |
+| **VM docker entière** (~190 Gio virtuels, ~105 Gio écrits) | 3 | vzdump 21:00 sur le NAS, 2 dernières archives, seule copie ([ADR 0026](adr/0026-vzdump-sur-le-nas-seul.md)) | non (même maison que le NAS) | VM jamais restaurée telle quelle ; reconstruite depuis Borg en **39 min** (note) | archive lue en entier le 2 et le 16, **pas restaurée** (note) | archives non chiffrées (secrets des applis dedans) ; perte max 1 jour |
 | **LXC newt** (id 200 : Newt du site `proxmox-lxc`, Blocky) | 3 | vzdump (NAS) ; recréable par `tofu/proxmox` + `lxc.yml` | non | < 1 h (est.) | restauré sur un id jetable, démarré sans réseau, le 2 et le 16 | `lxc.yml` ne tourne jamais en CI |
-| **Configuration de l'hôte Proxmox** (`/etc/pve` = base `config.db` de pmxcfs : storages, utilisateurs, realm OpenID, jetons, pare-feu, SDN, jobs, ACME ; plus `/etc/network/interfaces`, `hosts`, `hostname`, `resolv.conf`) | 2 | Borg `pve_config` à 01:00 (sous-compte `pve`, copie `VACUUM INTO` de la base, rôle `pve_config_backup`). Reproduisibles par le dépôt : invités (`tofu/proxmox`), pare-feu et SSH (`pve_hardening`), `vzdump.conf` (`pve.yml`) | oui (Borg) | < 1 h après l'installation (est.), [hote-proxmox-mort.md](runbooks/hote-proxmox-mort.md) « A bis » : **jamais jouée** | CI (copie SQLite, table `tree`) | installation de l'hôte « à la main » ; `fstab`, LVM, clés d'hôte SSH exprès hors archive |
-| Nextcloud | 1 (par prudence : calendriers Perso et Top nous nommés dans le dépôt, contenu des fichiers non précisé) | Borg : `compose`, `config`, `data`, `redis` + dump MariaDB | oui | quelques heures (est.), plus long si `data` est gros (taille non relevée) | CI | rien hors du dernier jour ; la copie horaire des agendas, tâches et contacts vers Infomaniak (rôle temporaire `dav_copy`, ajouté le 12/11/2026, timer allumé une fois son état posé) n'est pas une sauvegarde |
+| **Configuration de l'hôte Proxmox** (`/etc/pve`, réseau : note) | 2 | Borg `pve_config` à 01:00 (sous-compte `pve`, rôle `pve_config_backup`, copie `VACUUM INTO`) ; reproductibles par le dépôt : invités (`tofu/proxmox`), pare-feu et SSH (`pve_hardening`), `vzdump.conf` (`pve.yml`) | oui (Borg) | < 1 h après l'installation (est.), [hote-proxmox-mort.md](runbooks/hote-proxmox-mort.md) « A bis » : **jamais jouée** | CI (copie SQLite, table `tree`) | installation de l'hôte « à la main » ; `fstab`, LVM, clés d'hôte SSH exprès hors archive |
+| Nextcloud | 1 (note) | Borg : `compose`, `config`, `data`, `redis` + dump MariaDB | oui | quelques heures (est.), plus long si `data` est gros (taille non relevée) | CI | rien hors du dernier jour ; la copie `dav_copy` n'est pas une sauvegarde (note) |
 | Dawarich (historique de position) | 1 | Borg : `storage`, `public`, `watched`, `redis` + dump PostgreSQL | oui | ~1 h (est.) | CI | clés dérivées de `backup_passphrase` (voir « Secrets ») |
 | HealthLog (poids, tension, sommeil, analyses) | 1 | Borg : dump PostgreSQL + `compose.yaml` + `.env` | oui | ~1 h (est.) | CI ; la clé de chiffrement de l'appli n'y est pas éprouvée | dump interne de l'appli coupé ; `healthlog_backups` hors Borg ; `ENCRYPTION_KEY` dérivée de `backup_passphrase` |
 | Papra (documents scannés) | 1 | Borg : `app-data` (SQLite + originaux), `.env` | oui | ~10 min pour 795 Mo (mesuré le 02/11 : extraction 21 s) | CI | a remplacé Paperless-ngx (retiré le 07/11/2026, dépôt Borg détruit) |
@@ -89,65 +89,87 @@ dans la maison. Toutes les applis de ce tableau y sont, sauf mention.
 | Homepage, Enclosed, PairDrop, BentoPDF, Neonova, Vitrine asso | 3 | aucune ; sans état ou jetable, redéployés par Ansible | sans objet | < 30 min chacune (est.) | non | notes d'Enclosed éphémères exprès |
 | VictoriaLogs (journaux, 30 jours) | 3 | aucune, « reproductibles » | non | sans objet | non | tous les journaux |
 
+Notes :
+
+- **VM docker entière** : exercice du 12/11/2026 sur un serveur jetable, 17 applis restaurées et contrôlées, FreshRSS et Open WebUI comprises ([exercice](runbooks/reconstruction-vm-docker.md)) ; 37 min le 09/11. L'archive vzdump est lue en entier (`vma verify`) mais pas restaurée : l'hôte n'a pas la mémoire. La présence de l'archive de la nuit est contrôlée chaque matin (moniteur « Sauvegarde vzdump »).
+- **Configuration de l'hôte Proxmox** : `/etc/pve` est la base `config.db` de pmxcfs (storages, utilisateurs, realm OpenID, jetons, pare-feu, SDN, jobs, ACME), plus `/etc/network/interfaces`, `hosts`, `hostname`, `resolv.conf`.
+- **Nextcloud** : étage 1 par prudence (calendriers Perso et Top nous nommés dans le dépôt, contenu des fichiers non précisé). La copie horaire des agendas, tâches et contacts vers Infomaniak (rôle temporaire `dav_copy`, ajouté le 12/11/2026, timer allumé une fois son état posé) n'est pas une sauvegarde.
+
 ### Raspberry Pi (`pi`)
 
 | Donnée | Étage | Copies | Survit à la maison | Reprise (est.) | Test | Non protégé |
 |---|---|---|---|---|---|---|
-| **Immich : originaux** (`library`) | 1 | Borg `immich` à 01:00 : `library` entier (originaux, vignettes, vidéos transcodées), `timelapse_output`, `timelapse_config`. **Seule copie** en plus du disque USB du Pi (pas de vzdump) | oui (Borg) | non mesuré ; `library` pèse 484 Go (relevé du 18/11/2026 : 383 Go d'originaux, 74 Go de vidéos transcodées, 26 Go de vignettes ; disque du Pi à 59 %) ; extraction depuis la Storage Box, une journée ou plus (est.) | CI : liste de l'archive, dump de la base et échantillon seulement ; originaux non extraits en entier | un fichier envoyé depuis la dernière nuit ; blocs corrompus hors échantillon (ADR 0017) |
+| **Immich : originaux** (`library`) | 1 | Borg `immich` à 01:00 : `library` entier (originaux, vignettes, vidéos transcodées), `timelapse_output`, `timelapse_config`. **Seule copie** en plus du disque USB du Pi (pas de vzdump) | oui (Borg) | non mesuré : extraction depuis la Storage Box, une journée ou plus (est.) | CI partielle (note) | un fichier envoyé depuis la dernière nuit ; blocs corrompus hors échantillon (ADR 0017) |
 | Immich : base PostgreSQL | 1 | même dépôt, dump fait dans le conteneur `immich_postgres` | oui | ~1 h (est.) | CI : dump rejoué, table non vide | — |
 | Immich Swipe, Kiosk, Power Tools, Selfie Timelapse | 3 | Swipe, Kiosk et Power Tools sans état ; sorties du timelapse dans le dépôt Borg ci-dessus | oui | < 30 min (est.) | non | clés d'API dans SOPS |
 | Blocky (DNS) | 3 | aucune, config par Ansible ; une 2e instance sur le LXC | oui (via le dépôt) | < 30 min (est.) | non | — |
 | Système du Pi | 3 | aucune ; `pi.yml` reconfigure | sans objet | non trouvé dans le dépôt (installation « à la main ») | non | image de l'OS, installation de base |
 
+Note : `library` pèse 484 Go au relevé du 18/11/2026 (383 Go d'originaux, 74 Go de vidéos transcodées, 26 Go de vignettes ; disque du Pi à 59 %). Le test de restauration liste l'archive, rejoue le dump de la base et lit un échantillon ; les originaux ne sont pas extraits en entier.
+
 ### NAS Ugreen (UGOS, RAID 1)
 
-Disques surveillés par l'agent Beszel : `sda`, `sdb` (SATA), voir `host_vars/nas` (`sdc`, USB, laissé hors de l'agent : un décrochage l'empêcherait de démarrer) ;
-par `smart_check` (alerte hebdomadaire de `nas.yml`, déployée : dernier passage le lundi 16/11, relevé du 18/11) : `sda` et `sdb` ; `sdc`, vu de retour le 26/11, ajouté à `nas.yml` (#1647), suivi une fois `nas.yml --tags smart_check` lancé à la main.
+Disques surveillés : voir la note « Disques » sous le tableau.
 
 | Donnée | Étage | Copies | Survit à la maison | Reprise (est.) | Test | Non protégé |
 |---|---|---|---|---|---|---|
-| **Médias** (`media` : films, séries, musique, livres) | 2 | RAID 1 et instantanés Btrfs d'UGOS. Borg `media` à 02:30 pour livres, livres audio, musique et clips de jeux (18 Go au relevé du 17/11, rôle `jellyfin`) ; **films et séries (484 Go) hors Borg** | oui pour livres, musique, clips ; non pour films et séries | films et séries : à ré-obtenir ; le reste : extraction de 18 Go, non mesurée | CI pour le dépôt `media` : liste de l'archive et échantillon de fichiers ; films et séries : non | panne des deux disques, vol, incendie, suppression au-delà des instantanés (un par jour à 00:00, 15 gardés, relevé du 17/11) |
+| **Médias** (`media` : films, séries, musique, livres) | 2 | RAID 1 et instantanés Btrfs d'UGOS. Borg `media` à 02:30 pour livres, livres audio, musique et clips de jeux (18 Go au relevé du 17/11, rôle `jellyfin`) ; **films et séries (484 Go) hors Borg** | oui pour livres, musique, clips ; non pour films et séries | films et séries : à ré-obtenir ; le reste : extraction de 18 Go, non mesurée | CI pour le dépôt `media` : liste de l'archive et échantillon ; films et séries : non | panne des deux disques, vol, incendie, suppression au-delà des instantanés (un par jour à 00:00, 15 gardés, relevé du 17/11) |
 | Jellyfin : config et base | 2 | Borg `jellyfin` à 02:30 (conteneur borgmatic), copies SQLite | oui | ~30 min (est.) | CI | médias (ligne précédente) |
-| **Miroir de kDrive** (`kdrive` : `miroir/` + `versions/`) | 2 | `rclone copy` à 04:00, jamais de suppression ; **pas dans Borg** (décision du 07/11 : ne tient pas sur la Storage Box ; `kdrive_sync_backup_enabled: false`) ; instantanés Btrfs d'UGOS sur `kdrive`, réglés à la main : un par jour à 00:00, gardés 14 jours (relevé du 07/11, [kdrive-nas.md](runbooks/kdrive-nas.md)) | non (l'original est chez Infomaniak) | re-copie depuis kDrive : non mesuré, ~0,95 To (relevé du 16/10) | non | films et `Videos/` exclus de la copie ; miroir et NAS dans la même maison (perte simultanée avec kDrive = rien) ; un fichier changé sans que ni la taille ni la date ne bougent (ou revenu à une date plus ancienne) n'est pas recopié |
+| **Miroir de kDrive** (`kdrive` : `miroir/` + `versions/`) | 2 | `rclone copy` à 04:00, jamais de suppression ; **pas dans Borg** (note) ; instantanés Btrfs d'UGOS sur `kdrive`, réglés à la main : un par jour à 00:00, gardés 14 jours (relevé du 07/11, [kdrive-nas.md](runbooks/kdrive-nas.md)) | non (l'original est chez Infomaniak) | re-copie depuis kDrive : non mesuré, ~0,95 To (relevé du 16/10) | non | films et `Videos/` exclus de la copie ; miroir et NAS dans la même maison ; un fichier changé sans que ni la taille ni la date ne bougent (ou revenu à une date plus ancienne) n'est pas recopié |
 | **Archives vzdump** (`pve-backup`) | 3 | voir la VM docker | non | — | voir la VM docker | non chiffrées, sans partage SMB, export réservé à l'IP de l'hôte |
 | Machine learning d'Immich sur le NAS (`immich_ml`) | 3 | aucune ; sans état, redéployé par Ansible | sans objet | < 30 min (est.) | non | — |
 | Config de MediaManager, qBittorrent, Prowlarr | 3 | Borg (avec le dump de la base) | oui | ~30 min (est.) | exclu | voir plus haut |
-| Système UGOS (dossiers partagés, comptes, droits) | 2 | Borg `ugos_config` : exports NFS, `smb.conf`, `smbshare.conf`, `crontab`, `sshd_config` (rôle `nas`) ; **pas** les comptes, droits ni règles d'instantanés (base interne d'UGOS), ni la config de la Bbox | oui | non mesuré ; dossiers partagés, comptes et droits refaits à la main dans l'interface | non | réglages faits dans l'interface UGOS ; mots de passe Samba (`smbpasswd`, `samba.json`) et clés SSH d'hôte exclus volontairement |
+| Système UGOS (dossiers partagés, comptes, droits) | 2 | Borg `ugos_config` : exports NFS, `smb.conf`, `smbshare.conf`, `crontab`, `sshd_config` (rôle `nas`) ; **pas** les comptes, droits ni règles d'instantanés (base interne d'UGOS), ni la config de la Bbox | oui | non mesuré ; refaits à la main dans l'interface | non | réglages faits dans l'interface UGOS ; mots de passe Samba (`smbpasswd`, `samba.json`) et clés SSH d'hôte exclus volontairement |
+
+Notes :
+
+- **Disques** : l'agent Beszel surveille `sda` et `sdb` (SATA, `host_vars/nas`) ; `sdc` (USB) reste hors de l'agent, un décrochage l'empêcherait de démarrer. `smart_check` (alerte hebdomadaire de `nas.yml`, déployée) suit `sda` et `sdb` ; `sdc`, revu le 26/11, est ajouté à `nas.yml` (#1647) et suivi une fois `nas.yml --tags smart_check` lancé à la main.
+- **Miroir de kDrive** : pas dans Borg par décision du 07/11 (ne tient pas sur la Storage Box ; `kdrive_sync_backup_enabled: false`).
 
 ### Pangolin (Hetzner, nbg1)
 
 | Donnée | Étage | Copies | Survit à la maison | Reprise | Test | Non protégé |
 |---|---|---|---|---|---|---|
-| Pangolin : base SQLite, `config/` (certificats, clés), `compose.yaml` | 2 (porte l'accès public et les identifiants des sites : les Newt se reconnectent seuls si la base revient, [reconstruction-pangolin.md](runbooks/reconstruction-pangolin.md)) | Borg `pangolin` à 01:00 (~10 Go, dont ~7,7 Go de copies de migration) ; en plus 7 images quotidiennes Hetzner de la VM (restent chez Hetzner) | oui | ~45 min de bout en bout (**mesuré** le 28/10 sur une VM jetable) | CI | journaux Traefik exclus ; perte max 1 jour |
+| Pangolin : base SQLite, `config/` (certificats, clés), `compose.yaml` | 2 (note) | Borg `pangolin` à 01:00 (~10 Go, dont ~7,7 Go de copies de migration) ; en plus 7 images quotidiennes Hetzner de la VM (restent chez Hetzner) | oui | ~45 min de bout en bout (**mesuré** le 28/10 sur une VM jetable) | CI | journaux Traefik exclus ; perte max 1 jour |
 | Pocket ID ([ADR 0030](adr/0030-pocket-id-fournisseur-identite-pilote.md)) : base SQLite (comptes, passkeys, clients OIDC), `data/`, `.env` (clé de chiffrement) | 3 (les passkeys se refont par un code créé sur l'hôte, [pocket-id.md](runbooks/pocket-id.md)) | Borg `pocket_id` de la VM Pangolin | oui | ~15 min (est.) | CI | rien |
 | ntfy ([ADR 0037](adr/0037-ntfy-sur-la-vm-pangolin.md)) : `config`, `user.db` (réglages et abonnements de l'interface web) | 3 (comptes et jetons sont déclarés par le rôle et recréés au démarrage) | Borg `ntfy` de la VM Pangolin | oui | ~15 min (est.) | CI | `cache.db` (messages de 30 jours au plus, déjà reçus) |
 
-### flip (Hetzner, fsn1, sans IP publique)
+Note : étage 2 parce que Pangolin porte l'accès public et les identifiants des sites ; les Newt se reconnectent seuls si la base revient ([reconstruction-pangolin.md](runbooks/reconstruction-pangolin.md)).
+
+### flip (Hetzner, fsn1, sans IP publique) et demo-planning (netcup)
 
 | Donnée | Étage | Copies | Survit à la maison | Reprise (est.) | Test | Non protégé |
 |---|---|---|---|---|---|---|
 | Flip Planning, production | 2 | Borg `flip_planning` : `compose.yaml` + dumps PostgreSQL (appli et Keycloak) ; pas d'image Hetzner (`backups = false`) | oui | ~1 h (est.), plus la reconstruction de la VM | CI | — |
 | Flip Planning, démo publique (VPS netcup) | 3 | aucune : base remise au dump de référence toutes les 30 min (ADR 0038) | sans objet | le temps d'un `demo-planning.yml` | non | rien (données fictives) |
 | Guestroll (VPS netcup de la démo, ADR 0039) : base (albums, comptes, qui a envoyé quoi) | 2 | Borg `guestroll` (sous-compte `demo-planning`) : copie SQLite (`VACUUM INTO`) + `compose.yaml` + `.env` | oui | ~30 min (est.), plus un VPS à commander si l'hôte est perdu | CI | envois depuis la dernière nuit : les fichiers restent dans le bucket, sans leur album |
-| Guestroll : photos, vidéos, messages vocaux des invités | 3 | bucket S3 OVH `guestroll-sylvain` (3 zones, Paris), versionné : une suppression faite dans l'appli se rattrape 30 jours (pas celle d'une clé volée) ; ZIP complet chaque nuit dans `guestroll-backup-sylvain` (même projet OVH, 3 gardés) ; **hors Borg** | oui | sans objet (rien à restaurer tant que le bucket existe) | non | la perte du bucket ou du projet OVH : exporter (zip) les albums qui comptent |
+| Guestroll : photos, vidéos, messages vocaux des invités | 3 | bucket S3 OVH `guestroll-sylvain` (3 zones, Paris), versionné ; ZIP complet chaque nuit dans `guestroll-backup-sylvain` (même projet OVH, 3 gardés) ; **hors Borg** | oui | sans objet (rien à restaurer tant que le bucket existe) | non | la perte du bucket ou du projet OVH : exporter (zip) les albums qui comptent |
 | Promptoramix | 3 | aucune ; son volume est un journal de coups, hors sauvegarde | non | sans objet | non | ce journal |
 | OpenPost (publications planifiées) | 3 | Borg `openpost` : `data` (médias et `backup/openpost.dump`, le `pg_dump` du PostgreSQL embarqué), `compose.yaml`, `.env` | oui | ~30 min (est.) | CI | publications planifiées depuis la dernière nuit |
+
+Note : le versioning du bucket de Guestroll rattrape pendant 30 jours une suppression faite dans l'appli, pas celle d'une clé volée.
 
 ## Hors de la maison, mentionné dans le dépôt
 
 | Donnée | Étage | Où | Copies | Survit à la maison | Test | Non protégé |
 |---|---|---|---|---|---|---|
-| **Dépôts Borg** de tous les hôtes | 1 | Storage Box Hetzner `bx11`, `fsn1`, un sous-compte par hôte | 9 instantanés quotidiens de la même box ; `delete_protection` ; **aucune autre copie** | oui, c'est la copie hors site | CI (tous les dépôts de `apps.json`) | Hetzner est le seul hébergeur ; usage contrôlé le lundi (alerte à 80 %) : 51,6 % le 16/11/2026 (529 Gio sur 1024, dont 25 Gio d'instantanés) ; le dépôt `media`, créé le 18/11, y ajoute 17,9 Go après déduplication |
+| **Dépôts Borg** de tous les hôtes | 1 | Storage Box Hetzner `bx11`, `fsn1`, un sous-compte par hôte | 9 instantanés quotidiens de la même box ; `delete_protection` ; **aucune autre copie** | oui, c'est la copie hors site | CI (tous les dépôts de `apps.json`) | Hetzner est le seul hébergeur ; usage contrôlé le lundi, alerte à 80 % (note) |
 | **kDrive** (envois du téléphone, bases KeePass synchronisées) | 1 | Infomaniak ; le NAS en garde un miroir | miroir NAS (voir plus haut) | oui, chez Infomaniak | — | — |
 | **Bases KeePass** | 1 | poste : `kdrive/keepass/*.kdbx` | copie avant enregistrement, historique horodaté sur le poste ; restic **horaire** vers un bucket OVH (Object Lock 30 jours) | oui : OVH et kDrive | `restic check` + restauration comparée, mensuel ; test à froid trimestriel ([sauvegarde-keepass.md](runbooks/sauvegarde-keepass.md)) | les deux premières couches sont sur le poste ; perte max 1 h |
-| **States Tofu** | 1 | bucket OVH `homelab-tf-state-sylvain`, versionné ([opentofu.md](conventions/opentofu.md)) | versions du bucket | oui | non | tous chiffrés, `pangolin_config` avec une passphrase dédiée (migré le 12/11/2026 ; Ansible lit ses sorties par `tofu output`) ; passphrases de chiffrement dans SOPS |
+| **States Tofu** | 1 | bucket OVH `homelab-tf-state-sylvain`, versionné ([opentofu.md](conventions/opentofu.md)) | versions du bucket | oui | non | tous chiffrés (passphrases dans SOPS), `pangolin_config` avec une passphrase dédiée (migré le 12/11/2026) |
 | **Secrets** (`secrets.sops.yaml`, `ansible.sops.yaml`, inventaire de rotation) | 1 | dépôt privé `homelab-secrets` sur GitHub, sous-module ([ADR 0018](adr/0018-secrets-depot-prive.md)) | clones sur les postes ; chiffré pour 3 clés age (`perso`, `pro`, `secours`) + CI | oui, côté GitHub | à chaque PR : destinataires vérifiés au Lint ; clé `secours` ouverte chaque trimestre ([test-cle-secours.md](runbooks/test-cle-secours.md)) | emplacement des clés `pro` et `secours` : « à vérifier » dans [perte-cle-ou-poste.md](runbooks/perte-cle-ou-poste.md) |
-| `backup_passphrase` (une seule pour tous les dépôts Borg) | 1 | SOPS ; le runbook demande de la garder aussi dans un gestionnaire de mots de passe | — | à vérifier | — | sans elle, aucun dépôt ne s'ouvre ; les 26 secrets d'appli dérivés (HealthLog, TREK, Dawarich…) suivent la graine `app_secrets_seed`, égale à elle tant que la clé SOPS `app_secrets_master` n'existe pas ([ADR 0034](adr/0034-graine-des-secrets-d-appli.md)) |
+| `backup_passphrase` (une seule pour tous les dépôts Borg) | 1 | SOPS ; le runbook demande de la garder aussi dans un gestionnaire de mots de passe | — | à vérifier | — | sans elle, aucun dépôt ne s'ouvre ; les 26 secrets d'appli dérivés suivent la graine `app_secrets_seed` (note) |
 | Mot de passe du dépôt restic des KeePass | 1 | papier + SOPS des dotfiles | — | lieu du papier non trouvé dans le dépôt | trimestriel (test à froid) | — |
 | Code, runbooks, Tofu, Ansible | 1 | dépôt GitHub public ; docs aussi sur `docs.sylvain.cloud` | clones locaux | oui | CI | le site de docs est servi par Cloudflare Pages (sans Pangolin ni SSO) : il survit à une panne de la maison ou de Pangolin, GitHub reste la source |
 | DNS (`tofu/dns`), sites Pages (Cloudflare) | 3 | enregistrements dans le dépôt ; sites dans leurs dépôts | — | oui | non | — |
 | Uptime Kuma (PikaPods) | 3 | moniteurs déclarés dans `tofu/pangolin_config` ; dix moniteurs créés à la main et les réglages de notification sont hors Tofu | partiellement recréables : le déclaré revient par `tofu apply`, le reste est à refaire à la main | oui | non | les moniteurs manuels et les notifications ; historique des mesures : non trouvé dans le dépôt |
 | Actual Budget (`budget.sylvain.cloud`, PikaPods, comptes du foyer) | 2 | chez PikaPods | option Backups du pod, active (confirmé par Sylvain le 11/11/2026 ; destination et rétention réglées dans PikaPods, hors dépôt) | oui si la destination n'est pas à la maison (non relevé) | non : restauration jamais essayée | ce qui a été saisi depuis la dernière sauvegarde du pod |
+
+Notes :
+
+- **Dépôts Borg** : usage de la Storage Box 51,6 % au 16/11/2026 (529 Gio sur 1024, dont 25 Gio d'instantanés) ; le dépôt `media`, créé le 18/11, y ajoute 17,9 Go après déduplication.
+- **`backup_passphrase`** : les 26 secrets d'appli dérivés (HealthLog, TREK, Dawarich…) suivent la graine `app_secrets_seed`, égale à elle tant que la clé SOPS `app_secrets_master` n'existe pas ([ADR 0034](adr/0034-graine-des-secrets-d-appli.md)).
+- **States Tofu** : Ansible lit les sorties de `pangolin_config` par `tofu output`.
 
 ## Par sinistre
 
@@ -163,71 +185,41 @@ par `smart_check` (alerte hebdomadaire de `nas.yml`, déployée : dernier passag
 
 ## Les deux points tranchés
 
-1. **Originaux d'Immich : oui, dans Borg.** Le rôle `immich` met en sources
-   `<immich_base_path>/library` (`UPLOAD_LOCATION=./library` dans
-   `templates/env.j2`), `timelapse_output`, `timelapse_config`, `compose.yaml`,
-   `.env`, et ajoute le dump PostgreSQL (`ansible/roles/immich/tasks/main.yml`).
-   Seules exclusions : `*.log` et `*.tmp` (défauts de `borgmatic`). Ce que le
-   test de restauration en prouve est mince : la liste de l'archive, le dump
-   et un échantillon ([restore-test/README.md](../.github/restore-test/README.md)).
-2. **`/etc/pve` : sauvegardé depuis le 10/11/2026** (relevé sur l'hôte : rien
-   ne le sauvegardait avant). Borg `pve_config`, rôle `pve_config_backup` ;
-   restauration écrite, jamais jouée. **Scrub Btrfs du NAS : aucun planifié
-   par le dépôt, par choix** (UGOS n'est pas géré par Ansible : [sante-des-disques.md](runbooks/sante-des-disques.md),
-   « Scrub Btrfs du NAS ») ; au relevé du 05/11, aucun scrub n'avait tourné
-   (`btrfs scrub status` : « no stats available ») ; un a tourné le 07/11 (3 h 18, aucune erreur), aucun depuis au relevé du 18/11 : rien ne
-   montre un scrub planifié dans UGOS. Le S.M.A.R.T. des disques est lu par Beszel
-   (verdict global) ; le code prévoit en plus `smart_check` chaque lundi
-   (secteurs et usure, alerte sur une hausse, #1207), déployé à la main
-   par `pve.yml` et `nas.yml` : en place sur les deux (timer `smart-check`, dernier passage le 16/11, relevé du 18/11).
+1. **Originaux d'Immich : oui, dans Borg.** Le rôle `immich` met en sources `<immich_base_path>/library` (`UPLOAD_LOCATION=./library` dans `templates/env.j2`), `timelapse_output`, `timelapse_config`, `compose.yaml`, `.env`, et ajoute le dump PostgreSQL (`ansible/roles/immich/tasks/main.yml`). Seules exclusions : `*.log` et `*.tmp` (défauts de `borgmatic`). Ce que le test de restauration en prouve : voir la note du tableau du Pi ([restore-test/README.md](../.github/restore-test/README.md)).
+2. **`/etc/pve` : sauvegardé depuis le 10/11/2026** (rien ne le sauvegardait avant) : Borg `pve_config`, rôle `pve_config_backup` ; restauration écrite, jamais jouée.
+3. **Scrub Btrfs du NAS : aucun planifié par le dépôt, par choix** (UGOS n'est pas géré par Ansible : [sante-des-disques.md](runbooks/sante-des-disques.md), « Scrub Btrfs du NAS »). Rien ne montre un scrub planifié dans UGOS (relevés : [historique](#historique)). Le S.M.A.R.T. est lu par Beszel (verdict global) et par `smart_check` chaque lundi (secteurs et usure, alerte sur une hausse, #1207), déployé à la main par `pve.yml` et `nas.yml`, en place sur les deux.
 
 ## Limites décidées (faits, pas des manques)
 
-- vzdump sur le NAS seul, sans copie hors site ([ADR 0026](adr/0026-vzdump-sur-le-nas-seul.md)) :
-  le NAS perdu, plus d'image de la VM ni du LXC.
-- Écartés le 05/11/2026 par Sylvain : copie froide hors Hetzner, Borg en
-  ajout seul (append-only), miroir GitHub, archive du courrier.
-- La perte d'un compte fournisseur (Hetzner, OVH, Infomaniak, GitHub) n'est
-  pas un scénario visé.
+- vzdump sur le NAS seul, sans copie hors site ([ADR 0026](adr/0026-vzdump-sur-le-nas-seul.md)) : le NAS perdu, plus d'image de la VM ni du LXC.
+- Écartés le 05/11/2026 par Sylvain : copie froide hors Hetzner, Borg en ajout seul (append-only), miroir GitHub, archive du courrier.
+- La perte d'un compte fournisseur (Hetzner, OVH, Infomaniak, GitHub) n'est pas un scénario visé.
 
 ## Les trous
 
-Ce que la matrice montre et qui n'est ni décidé ni couvert. Aucun achat
-proposé ici.
+Ce que la matrice montre et qui n'est ni décidé ni couvert. Aucun achat proposé ici.
 
-1. **Films et séries du NAS** (484 Go) : ni Borg ni copie hors de la maison ; RAID 1 et
-   instantanés Btrfs seulement (un par jour à 00:00, 15 gardés au relevé du 17/11). Le reste
-   des médias est dans Borg (`media`), testé par échantillon.
-2. **Immich, seule copie hors site** : une archive Borg par nuit ; `library` pèse 484 Go, dont 383 Go
-   d'originaux (relevé du 18/11), durée d'extraction complète jamais relevée ; aucun test n'extrait les
-   originaux en entier.
-3. **Hôte Proxmox** : l'installation de l'hôte n'est pas décrite ; la
-   restauration de `/etc/pve` depuis Borg n'a jamais été jouée ; la VM n'a
-   jamais été restaurée en test, seulement lue.
-4. **Scrub Btrfs du NAS** : aucun planifié par le dépôt (choix écrit), aucun n'avait tourné au 05/11, un le 07/11 (sans erreur), aucun depuis au 18/11 : pas de scrub planifié visible, à régler dans UGOS ([sante-des-disques.md](runbooks/sante-des-disques.md)). **Usure et secteurs en attente** des disques : Beszel n'alerte que sur le verdict global ; le rôle `smart_check` (alerte ntfy hebdomadaire sur une hausse, `pve`, Pi, NAS) comble le trou : déployé sur les trois (`pve.yml` et `nas.yml` à la main, le Pi par la CI ; timer `smart-check` vu sur les trois le 18/11, dernier passage le 16/11).
-5. **Rangement des clés** : clés age `pro` et `secours`, mot de passe papier
-   des KeePass, `backup_passphrase` hors SOPS : lieux non écrits dans le
-   dépôt. S'ils sont dans la maison, ils partent avec elle.
-6. **`backup_passphrase` unique** : sa perte ferme tous les dépôts Borg et
-   les colonnes chiffrées de HealthLog et Dawarich.
-7. **Données sans sauvegarde** : démo publique de Flip Planning (remise au
-   dump de référence, ADR 0038), journal de Promptoramix, miroir kDrive
-   (hors Borg), fichiers de Guestroll (bucket OVH versionné, une seule
-   copie, ADR 0039).
-8. **Le test de restauration ne prouve pas l'appli** : pas de démarrage, pas
-   de comparaison au vivant, échantillon de 20 fichiers ≤ 5 Mio, aucun
-   contrôle de tous les blocs ; la clé de chiffrement de HealthLog n'est pas
-   éprouvée.
-9. **Temps de reprise** : deux reprises mesurées, Pangolin (45 min) et la VM
-   docker reconstruite depuis Borg sur un serveur jetable (12/11/2026, 39 min,
-   [runbook](runbooks/reconstruction-vm-docker.md)). Restent non mesurés : la
-   restauration complète de la VM elle-même (archive vzdump) et la reprise du
-   Pi. flip a son runbook ([reconstruction-flip.md](runbooks/reconstruction-flip.md)),
-   jamais joué.
-10. **Autres que Sylvain** : aucun document du dépôt ne s'adresse au foyer
-    ou à la famille pour reprendre quoi que ce soit. Non vérifié ligne à ligne.
-11. **Jours sans nuit réussie** : un dépôt dont le dump échoue chaque nuit
-    garde une vieille archive qui se restaure (cas de Nextcloud en octobre
-    2026) ; seul le contrôle d'âge du test (28 h) et le moniteur le voient.
-12. **Classement** : les étages 1 à 3 de cette page sont une proposition ;
-    le dépôt ne dit pas qui utilise quoi, sauf Immich, Wishlist et Jellyfin.
+| # | Trou |
+|---|---|
+| 1 | **Films et séries du NAS** (484 Go) : ni Borg ni copie hors de la maison ; RAID 1 et instantanés Btrfs seulement (un par jour à 00:00, 15 gardés au relevé du 17/11). Le reste des médias est dans Borg (`media`), testé par échantillon. |
+| 2 | **Immich, seule copie hors site** : une archive Borg par nuit ; `library` pèse 484 Go, dont 383 Go d'originaux (relevé du 18/11) ; durée d'extraction complète jamais relevée, aucun test n'extrait les originaux en entier. |
+| 3 | **Hôte Proxmox** : installation non décrite ; restauration de `/etc/pve` depuis Borg jamais jouée ; VM jamais restaurée en test, seulement lue. |
+| 4 | **Scrub Btrfs du NAS** : pas de scrub planifié visible, à régler dans UGOS. **Usure et secteurs en attente** : Beszel n'alerte que sur le verdict global ; `smart_check` (ntfy hebdomadaire sur une hausse ; `pve` et NAS à la main, le Pi par la CI) comble le trou. |
+| 5 | **Rangement des clés** : clés age `pro` et `secours`, mot de passe papier des KeePass, `backup_passphrase` hors SOPS : lieux non écrits dans le dépôt. S'ils sont dans la maison, ils partent avec elle. |
+| 6 | **`backup_passphrase` unique** : sa perte ferme tous les dépôts Borg et les colonnes chiffrées de HealthLog et Dawarich. |
+| 7 | **Données sans sauvegarde** : démo publique de Flip Planning (remise au dump de référence, ADR 0038), journal de Promptoramix, miroir kDrive (hors Borg), fichiers de Guestroll (bucket OVH versionné, une seule copie, ADR 0039). |
+| 8 | **Le test de restauration ne prouve pas l'appli** : pas de démarrage, pas de comparaison au vivant, échantillon de 20 fichiers de 5 Mio au plus, aucun contrôle de tous les blocs ; la clé de chiffrement de HealthLog n'est pas éprouvée. |
+| 9 | **Temps de reprise** : deux mesurés, Pangolin (45 min) et la VM docker reconstruite depuis Borg sur un serveur jetable (12/11/2026, 39 min, [runbook](runbooks/reconstruction-vm-docker.md)). Non mesurés : la restauration complète de la VM elle-même (archive vzdump) et la reprise du Pi. flip a son runbook ([reconstruction-flip.md](runbooks/reconstruction-flip.md)), jamais joué. |
+| 10 | **Autres que Sylvain** : aucun document du dépôt ne s'adresse au foyer ou à la famille pour reprendre quoi que ce soit. Non vérifié ligne à ligne. |
+| 11 | **Jours sans nuit réussie** : un dépôt dont le dump échoue chaque nuit garde une vieille archive qui se restaure (cas de Nextcloud en octobre 2026) ; seuls le contrôle d'âge du test (28 h) et le moniteur le voient. |
+| 12 | **Classement** : les étages 1 à 3 de cette page sont une proposition ; le dépôt ne dit pas qui utilise quoi, sauf Immich, Wishlist et Jellyfin. |
+
+## Historique
+
+| Date | Fait |
+|---|---|
+| 2026-11-05 | Scrub Btrfs du NAS : aucun n'avait tourné (`btrfs scrub status` : « no stats available »). |
+| 2026-11-07 | Un scrub a tourné sur le NAS (3 h 18, aucune erreur) ; aucun depuis au relevé du 18/11. |
+| 2026-11-10 | `/etc/pve` sauvegardé par Borg (`pve_config`). |
+| 2026-11-16 | Dernier passage de `smart_check` sur le NAS et pve, relevé du 18/11 (timer `smart-check` vu sur les trois hôtes, le Pi par la CI). |
+| 2026-11-26 | `sdc` (USB) du NAS revu et ajouté à `nas.yml` (#1647). |

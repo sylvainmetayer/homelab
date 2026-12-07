@@ -1,0 +1,97 @@
+<svg viewBox="0 0 1200 800" role="img" aria-label="Chaque hôte sauvegarde ses applis avec Borg vers la Storage Box de Hetzner, seule copie hors de la maison ; la VM docker et le LXC ont en plus un vzdump sur le NAS, dans la même maison ; films et séries n'ont que le RAID et les instantanés du NAS ; les bases KeePass partent par restic vers un bucket OVH." xmlns="http://www.w3.org/2000/svg">
+<style>
+/* Fichier autonome : ses couleurs suivent le thème du système, pas celui du site. */
+:root{--surface:#ffffff;--node:#eef1f6;--zone-a:#e4e9f2;--zone-b:#e6efe9;--ink:#172033;--muted:#5b667a;--line:#c3cad6;--line-strong:#8e99ab;--req:#3b4fd8;--tun:#0b8068;--tun-soft:#d9f0ea;--bak:#a85d00;--display:system-ui,sans-serif;font-family:system-ui,-apple-system,'Segoe UI',sans-serif}
+@media (prefers-color-scheme:dark){:root{--surface:#1a2130;--node:#232c3d;--zone-a:#151b27;--zone-b:#131d1b;--ink:#e6eaf2;--muted:#98a3b6;--line:#333e52;--line-strong:#55627a;--req:#8ea0ff;--tun:#4fd1b3;--tun-soft:#16352f;--bak:#f0b35a}}
+.bg{fill:var(--surface)}
+.zone-a { fill: var(--zone-a); stroke: var(--line); }
+.zone-b { fill: var(--zone-b); stroke: var(--line); }
+.host { fill: var(--surface); stroke: var(--line-strong); }
+.node { fill: var(--node); stroke: var(--line); }
+.chip { fill: var(--tun-soft); stroke: var(--tun); }
+svg text { fill: var(--ink); font-size: 12px; }
+svg .t { font-family: var(--display); font-weight: 600; font-size: 13.5px; }
+svg .b { font-weight: 600; }
+svg .s { fill: var(--muted); font-size: 11px; }
+svg .h { fill: var(--muted); font-size: 10px; font-weight: 600; letter-spacing: 0.08em; }
+svg .z { fill: var(--muted); font-size: 12px; font-weight: 600; }
+svg .c { font-size: 11px; font-weight: 600; fill: var(--tun); }
+svg .l-req { fill: var(--req); font-size: 11.5px; font-weight: 500; }
+svg .l-tun { fill: var(--tun); font-size: 11.5px; font-weight: 500; }
+svg .l-bak { fill: var(--bak); font-size: 11.5px; font-weight: 500; }
+.e { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.e-req { stroke: var(--req); stroke-width: 2; }
+.e-tun { stroke: var(--tun); stroke-width: 3; }
+.e-bak { stroke: var(--bak); stroke-width: 2; stroke-dasharray: 6 5; }
+.e-aux { stroke: var(--line-strong); stroke-width: 1.5; }
+.m-req { fill: var(--req); } .m-tun { fill: var(--tun); } .m-bak { fill: var(--bak); } .m-aux { fill: var(--line-strong); }
+</style>
+<defs>
+          <marker id="a-req" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path class="m-req" d="M0,0 L8,4 L0,8 z"/></marker>
+          <marker id="a-tun" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path class="m-tun" d="M0,0 L8,4 L0,8 z"/></marker>
+          <marker id="a-bak" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path class="m-bak" d="M0,0 L8,4 L0,8 z"/></marker>
+          <marker id="a-aux" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path class="m-aux" d="M0,0 L8,4 L0,8 z"/></marker>
+        </defs>
+<rect class="bg" width="100%" height="100%"/>
+<rect class="zone-b" x="20" y="40" width="440" height="262" rx="12"/><text class="z" x="36" y="62">Maison · sauvegardes Borg, qui survivent à sa perte</text>
+<rect class="zone-a" x="20" y="320" width="440" height="198" rx="12"/><text class="z" x="36" y="342">Serveurs distants · Borg aussi</text>
+<rect class="zone-b" x="20" y="536" width="440" height="252" rx="12"/><text class="z" x="36" y="558">Maison · ne survit pas à sa perte, sauf mention</text>
+<rect class="node" x="40" y="76" width="400" height="44" rx="6"/>
+<text class="b" x="52" y="95">VM docker</text>
+<text class="s" x="52" y="111">Borg 01:00 : dumps BDD, copies SQLite</text>
+<rect class="node" x="40" y="130" width="400" height="44" rx="6"/>
+<text class="b" x="52" y="149">Hôte Proxmox (pve)</text>
+<text class="s" x="52" y="165">Borg 01:00 : base /etc/pve</text>
+<rect class="node" x="40" y="184" width="400" height="44" rx="6"/>
+<text class="b" x="52" y="203">Raspberry Pi</text>
+<text class="s" x="52" y="219">Borg 01:00 : Immich, 484 Go d'originaux</text>
+<rect class="node" x="40" y="238" width="400" height="44" rx="6"/>
+<text class="b" x="52" y="257">NAS, conteneur borgmatic</text>
+<text class="s" x="52" y="273">Borg 02:30 : config, livres, musique, clips</text>
+<rect class="node" x="40" y="352" width="400" height="44" rx="6"/>
+<text class="b" x="52" y="371">VM Pangolin</text>
+<text class="s" x="52" y="387">Borg 01:00 + 7 images Hetzner (restent chez Hetzner)</text>
+<rect class="node" x="40" y="406" width="400" height="44" rx="6"/>
+<text class="b" x="52" y="425">flip</text>
+<text class="s" x="52" y="441">Borg</text>
+<rect class="node" x="40" y="460" width="400" height="44" rx="6"/>
+<text class="b" x="52" y="479">VPS demo-planning</text>
+<text class="s" x="52" y="495">Borg : base de Guestroll ; photos dans le bucket S3</text>
+<rect class="node" x="40" y="568" width="400" height="44" rx="6"/>
+<text class="b" x="52" y="587">NAS : films et séries, 484 Go</text>
+<text class="s" x="52" y="603">RAID 1 et instantanés Btrfs d'UGOS, rien d'autre</text>
+<rect class="node" x="40" y="622" width="400" height="44" rx="6"/>
+<text class="b" x="52" y="641">NAS : miroir de kDrive</text>
+<text class="s" x="52" y="657">rclone 04:00, sans suppression ; l'original est chez Infomaniak</text>
+<rect class="node" x="40" y="676" width="400" height="44" rx="6"/>
+<text class="b" x="52" y="695">NAS : archives vzdump</text>
+<text class="s" x="52" y="711">vzdump 21:00 de la VM docker et du LXC : 2 dernières, seule copie</text>
+<rect class="node" x="40" y="730" width="400" height="44" rx="6"/>
+<text class="b" x="52" y="749">Poste de Sylvain : bases KeePass</text>
+<text class="s" x="52" y="765">restic toutes les heures</text>
+<path class="e e-bak" d="M440,98 H470"/>
+<path class="e e-bak" d="M440,152 H470"/>
+<path class="e e-bak" d="M440,206 H470"/>
+<path class="e e-bak" d="M440,260 H470"/>
+<path class="e e-bak" d="M440,374 H470"/>
+<path class="e e-bak" d="M440,428 H470"/>
+<path class="e e-bak" d="M440,482 H470"/>
+<path class="e e-bak" d="M470,98 V482"/>
+<path class="e e-bak" d="M470,260 H518" marker-end="url(#a-bak)"/>
+<rect class="host" x="520" y="76" width="660" height="236" rx="8"/><text class="t" x="534" y="100">Storage Box Hetzner (fsn1)</text>
+<text x="534" y="132">Un dépôt Borg chiffré par appli : backup/&lt;hôte&gt;/&lt;appli&gt;</text>
+<text x="534" y="156">Un sous-compte par hôte : un root compromis ne voit que son dossier</text>
+<text x="534" y="180">Rétention Borg : 7 quotidiennes, 4 hebdomadaires, 6 mensuelles, 1 annuelle</text>
+<text x="534" y="204">9 instantanés quotidiens de la box, qu'aucun hôte ne peut effacer</text>
+<text x="534" y="228">delete_protection : l'API refuse sa suppression</text>
+<text class="s" x="534" y="270">Seule copie hors site des applis : la perte de la maison laisse tout ce qui est en Borg.</text>
+<text class="s" x="534" y="288">Un moniteur Uptime Kuma par appli alerte quand une nuit manque.</text>
+<rect class="host" x="520" y="568" width="330" height="170" rx="8"/><text class="t" x="534" y="592">Buckets S3 OVH</text>
+<text x="534" y="620">KeePass : restic, Object Lock 30 jours</text>
+<text x="534" y="644">Guestroll : versionné + ZIP chaque nuit</text>
+<text x="534" y="668">States Tofu : versionnés, chiffrés</text>
+<path class="e e-bak" d="M440,758 H518" marker-end="url(#a-bak)"/>
+<rect class="host" x="870" y="568" width="310" height="80" rx="8"/><text class="t" x="884" y="592">GitHub</text><text x="884" y="616">homelab-secrets (privé), code public</text>
+<rect class="host" x="870" y="660" width="310" height="78" rx="8"/><text class="t" x="884" y="684">Infomaniak kDrive</text><text x="884" y="708">envois du téléphone, KeePass synchronisé</text>
+<text class="h" x="884" y="540">AUTRES COPIES HORS DE LA MAISON</text>
+</svg>
