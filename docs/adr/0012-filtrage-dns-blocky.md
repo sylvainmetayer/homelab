@@ -24,20 +24,7 @@ le template, Molecule le valide, une PR le relit, comme le reste du dépôt.
 - **Bascule du DHCP** à faire à la main dans la Bbox
   ([runbook](../runbooks/dns-blocky.md)) : pas encore faite.
 
-**Relevé du 2026-11-05** (lecture seule) :
-
-- Depuis leur démarrage (01/11, soit près de quatre jours, bien plus que les
-  24 h), le compteur de requêtes de chaque instance (`blocky_query_total`,
-  global, une série par client, journal des requêtes coupé) ne porte qu'une
-  série : l'hôte lui-même, qui envoie les 2 requêtes par 5 min de
-  `blocky-check` (`queries_total=2210`).
-- Aucun autre client n'a interrogé le Pi ni le LXC, alors que tous deux
-  répondent depuis le LAN (requête de test depuis un poste). Un poste du LAN,
-  en DHCP, a la Bbox pour DNS.
-- Ce que le relevé ne dit pas : si la Bbox annonce Blocky sans que les baux
-  aient été renouvelés.
-- architecture.md, dns-blocky.md, bbox-remplacee.md et coupure-de-courant.md
-  affirmaient la bascule faite : elle ne l'est pas (confirmé le 2026-11-11).
+**État au 2026-11-11** : la bascule n'est pas faite. Un relevé de 4 jours (depuis le 01/11) n'a vu que l'hôte lui-même interroger chaque instance (`blocky-check`), bien que toutes deux répondent depuis le LAN ; les documents qui la disaient faite ont été corrigés.
 
 ## Alternatives écartées
 

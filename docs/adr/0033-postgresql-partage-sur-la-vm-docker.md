@@ -5,28 +5,13 @@
 
 ## Contexte
 
-Étude (aucun changement d'infra). Mesures du 2026-11-10 sur la VM docker (11,7 Gio, 1,4 Gio de swap utilisé, 4,7 Gio disponibles), compteurs cgroup en lecture. `pic` = `memory.peak` depuis le démarrage du conteneur (page cache compris) ; `anon+swap` = ce que l'instance occupe pour de bon ; `PSS` = mémoire résidente proportionnelle de ses processus.
-
-| Base | Appli | Image | limite / réserv. | pic | anon+swap | PSS | Taille |
-|---|---|---|---|---|---|---|---|
-| jellystat-db | Jellystat | postgres 18.6 | 512 / 128 Mio | 156 | 17 | 30 | 18 Mo |
-| healthlog-db | HealthLog | postgres 18.6 (+`pg_stat_statements`) | 1 Gio / 256 Mio | 209 | 27 | 75 | 50 Mo |
-| dawarich-db | Dawarich | postgis 17-3.5 (PostGIS) | 3 Gio / 2 Gio | 3072 (= limite) | 85 | 222 | 5,1 Go |
-| nextcloud_db | Nextcloud | mariadb 12.3.3 (LTS tenue) | 1 Gio / 512 Mio | 416 | 383 | 123 | 880 Mo |
-| betisier_db, bookstack_db, monica_v4_db | Bétisier, BookStack, Monica | linuxserver/mariadb 11.8.9 | 512 / 512 / 768 Mio | 184, 109, 117 | 146, 96, 108 | 162, 7, 14 | 156, 275, 260 Mo |
-
-Hors VM : Immich (Pi, PG 14 + VectorChord + pgvecto.rs), MediaManager (NAS, PG 17), Flip Planning (flip, PG 18.6) ne sont pas concernées. `shared_buffers` = 128 Mio partout (défaut), 3 à 4 connexions. Sur 11,7 Gio, les trois PostgreSQL pèsent 129 Mio d'`anon+swap` : le reste est du page cache, que le noyau partage déjà entre bases.
+Étude, aucun changement d'infra. Mesures du 2026-11-10 sur la VM docker (11,7 Gio, 1,4 Gio de swap, 4,7 Gio disponibles), compteurs cgroup. Trois PostgreSQL tournent sur la VM : Jellystat et HealthLog (PG 18.6, sans extension, `shared_buffers` 128 Mio, 3 à 4 connexions) et Dawarich (PostGIS 17, 5,1 Go, à son plafond de 3 Gio de `memory.peak`, page cache compris). Les trois pèsent **129 Mio** d'`anon+swap` en tout : le reste est du page cache, que le noyau partage déjà entre bases. Immich (Pi), MediaManager (NAS) et Flip Planning (flip) ne sont pas concernées.
 
 ## Décision
 
 Garder une instance par appli : pas de PostgreSQL partagé. **Statu quo**, à rouvrir si deux autres applis PG 18 sans extension arrivent.
 
-Gain de mutualisation, **estimé** (PSS d'une instance au repos, pas mesuré sur une instance fusionnée) : une instance en moins économise ses ~10 processus et ses `shmem` (23 à 54 Mio), soit 30 à 75 Mio.
-
-| Variante | Gain | Condition |
-|---|---|---|
-| Partielle : Jellystat + HealthLog (seules du même majeur 18, sans extension) | 30 à 75 Mio, soit 0,3 à 0,6 % de la RAM ; 1,5 Gio de limites déclarées ramenés à 1 Gio | aucune |
-| Complète : + Dawarich | au plus ~160 Mio (1,4 %) : ses 892 Mio de page cache et ses 5 Go restent | passer d'abord Dawarich de PG 17 à 18 avec une image PostGIS 18 (`pg_upgrade`, 5 Go) |
+Gain de mutualisation **estimé** (PSS d'une instance au repos, pas mesuré sur une instance fusionnée) : une instance en moins économise 30 à 75 Mio, soit 0,3 à 0,6 % de la RAM pour Jellystat + HealthLog (les seules du même majeur, sans extension) ; au plus ~160 Mio (1,4 %) en y ajoutant Dawarich, après l'avoir passé de PG 17 à 18 avec une image PostGIS 18 (`pg_upgrade`, 5 Go).
 
 ## Alternatives écartées
 

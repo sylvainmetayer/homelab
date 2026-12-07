@@ -17,8 +17,8 @@ conso par appli ni plafond.
 - **Une clé virtuelle par appli**, lue par Ansible dans le state
   (`ai_gateway_keys`), jamais en SOPS (seule la clé Anthropic l'est).
 - **Deux budgets par clé et pour l'organisation**, `monthly` (fenêtre glissante
-  de 30 jours) : tokens, bloquant ; dollars, suivi seul. Retirés le 2026-11-13
-  (fosrl/pangolin#4077), remis le 2026-11-22 avec Pangolin 1.27.0.
+  de 30 jours) : tokens, bloquant ; dollars, suivi seul. Retirés du 2026-11-13 au 2026-11-22
+  (1.26 ne bloquait jamais un budget périodique, fosrl/pangolin#4077), remis avec Pangolin 1.27.0.
 - **Format OpenAI** pour les applis qui ne parlent que lui : le point
   compatible d'Anthropic (`openai_chat`).
 - **Pas de filtre FR/DE** : Pangolin refuse toute règle sur une ressource
@@ -37,8 +37,6 @@ conso par appli ni plafond.
 
 - Conso par appli dans Pangolin ; une clé qui fuit se remplace seule (`-replace`).
 - Budgets sur 30 jours glissants : un plafond trop juste se relève par PR.
-- **Mise à jour du 2026-11-13** : budgets retirés du code (1.26 ne bloquait jamais
-  un budget périodique). **2026-11-22** : remis avec 1.27.0, voir le runbook.
 - Pas d'embeddings (Anthropic n'en sert pas) ; si Pangolin tombe, l'IA des applis aussi.
 
 ## Liens

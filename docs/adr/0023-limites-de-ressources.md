@@ -5,11 +5,7 @@
 
 ## Contexte
 
-La VM docker a 3 cœurs et 12 Gio. Des plafonds `cpus:` de 0,25 à 1,50 et `mem_limit`
-ont été posés le 2026-08-29 (`7db528a6`, sans message d'explication). Une semaine
-plus tard : 24,5 vCPU et 23 Gio déclarés pour 3,5 % de CPU et 5 Gio de RSS mesurés.
-Ce qui gênait : gramps en boucle d'OOM, `dawarich-db` et `rss` à leur plafond,
-cache évincé, disque sollicité ; services monothread freinés (`4cef7c44`).
+La VM docker a 3 cœurs et 12 Gio. Des plafonds `cpus:` et `mem_limit` posés le 2026-08-29 déclaraient une semaine plus tard 24,5 vCPU et 23 Gio pour 3,5 % de CPU et 5 Gio de RSS mesurés ; gramps bouclait en OOM, des bases touchaient leur plafond (cache évincé, disque sollicité), des services monothread étaient freinés.
 
 ## Décision
 
@@ -21,13 +17,11 @@ cache évincé, disque sollicité ; services monothread freinés (`4cef7c44`).
 
 ## Alternatives écartées
 
-- **Quotas CPU partout** (en place du 2026-08-29 au 2026-09-05) : un quota sous
+- **Quotas CPU partout** : un quota sous
   un cœur freine un pic monothread même sur un hôte au repos.
 - **Plafonds serrés** : un conteneur à son plafond n'est pas toujours tué (gramps
   l'était) : il perd son cache et sollicite le disque, le goulot de cette VM.
-- **Aucune limite** (avant `65c73419`, 2026-08-03, dawarich seul ; ailleurs jusqu'au
-  2026-08-29) : pas un choix, rien ne l'imposait avant l'incident d'août 2026 qui
-  a déclenché les limites (confirmé par Sylvain le 2026-11-11).
+- **Aucune limite** : pas un choix, rien ne l'imposait avant l'incident d'août 2026 qui a déclenché les limites.
 
 ## Conséquences
 

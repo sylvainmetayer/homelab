@@ -29,7 +29,7 @@ donc la base ne faisait que grossir ([ADR 0005](../adr/0005-retention-journaux-p
   (accès, actions), ADR 0005.
 - À confirmer : le `VACUUM` de la base, dont l'ADR 0005 ne trouve aucune trace.
 
-Vérifié le 2026-12-07 : `app.yaml.j2` sauvegarde les SQLite par `sqlite3` (`.backup`, ou `VACUUM INTO` pour une base en WAL). La rétention est aujourd'hui déclarée dans `tofu/pangolin_config/org.tf` : requêtes à 7 jours (plus 30), connexions 30, accès et actions 90 (ADR 0005). Le `VACUUM` reste sans trace.
+Vérifié le 2026-12-07 : sauvegarde par `sqlite3` en place ; rétention déclarée dans `tofu/pangolin_config/org.tf` (ADR 0005) ; le `VACUUM` reste sans trace.
 
 Sources : ADR 0001 et 0005 ;
 [reconstruction-pangolin.md](../runbooks/reconstruction-pangolin.md) (taille

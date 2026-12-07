@@ -1,9 +1,7 @@
 # 0016. Login unifié : Authelia comme fournisseur OIDC, de Pangolin et des applis
 
-- **Statut** : remplacée par [0030](0030-pocket-id-fournisseur-identite-pilote.md) (Pocket ID, pilote le 2026-11-05, adopté le 2026-11-07) ; le comparatif reste la référence
+- **Statut** : remplacée par [0030](0030-pocket-id-fournisseur-identite-pilote.md) (Pocket ID, pilote le 2026-11-05, adopté le 2026-11-07) ; la raison des rejets reste la référence
 - **Date** : 2026-10-29
-
-Plus long que le modèle, à dessein : le comparatif des IdP est gardé ici.
 
 ## Contexte
 
@@ -17,42 +15,9 @@ Exigence ajoutée : passkeys **et** un login classique, mot de passe + TOTP (ou 
 
 Contraintes de place : l'IdP ne peut pas être derrière le mur qu'il sert. Candidate : la VM Pangolin (CX23, 2 vCPU / 4 Gio partagés avec Pangolin, Traefik, CrowdSec), SQLite ou petit Postgres, sauvegardé par borgmatic.
 
-## Comparatif (relevé le 2026-10-29)
+## Comparatif
 
-Sécurité : GHSA publiées sur le dépôt depuis le 2025-01-01 (dont high/critical) ;
-un projet qui publie ses CVE ailleurs est sous-compté. RAM : annoncée, à mesurer.
-
-| IdP (version) | Mot de passe + TOTP | WebAuthn 2ᵉ facteur | Passkey seul | OIDC : groupes, PKCE, refresh, groupes par client | Reset / SMTP | RAM, stockage | Admin | Tofu | Sécurité 2025-26 | Santé | Pangolin |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| [Pocket ID](https://pocket-id.org/docs/guides/sign-in-methods) v2.19.1 | **non**, par conception ([#937](https://github.com/pocket-id/pocket-id/issues/937) « not planned ») | — | oui | oui, oui, oui, oui (allowed groups) | codes de login par e-mail (SMTP) ou par l'admin ; QR depuis un autre appareil | ~30 Mio (à confirmer), SQLite ou Postgres | UI | communautaire `trozz/pocketid` | 17 (6) | 28 versions en 12 mois | [guide officiel](https://docs.pangolin.net/manage/identity-providers/pocket-id) |
-| [Authelia](https://www.authelia.com/configuration/second-factor/webauthn/) v4.39.28 | oui | oui | oui depuis 4.39 (`enable_passkey_login`), compte un facteur : en `two_factor`, mot de passe ensuite, peut-être derrière `experimental_enable_passkey_upgrade` (à confirmer) | oui, oui, oui, oui (`authorization_policy` par client) ; [OpenID Certified](https://www.authelia.com/blog/we-are-now-openid-certified/) (5 profils) | reset et changement de mot de passe, enrôlement TOTP/WebAuthn vérifié par e-mail (SMTP) | ~30 Mio (à confirmer), SQLite ou Postgres | fichier YAML, pas d'UI admin | aucun (config Ansible) | 4 (0) | 15 versions en 12 mois (correctifs 4.39), 3 mainteneurs bénévoles | [guide Authelia](https://www.authelia.com/integration/openid-connect/clients/pangolin/) |
-| LLDAP v0.6.3 + Authelia | oui (Authelia) | oui | oui | comme Authelia, groupes gérés dans LLDAP | reset en libre-service par LLDAP ou Authelia (SMTP) | + ~10 Mio (à confirmer), SQLite | UI LLDAP | communautaire `tasansga/lldap` | 0 (0) LLDAP | LLDAP : 2 versions en 15 mois | comme Authelia |
-| [VoidAuth](https://github.com/voidauth/voidauth) v1.17.1 | oui | oui | oui (comptes passkey seul) | oui, oui, oui, oui ; MFA exigible par appli ou groupe | reset par e-mail (SMTP), invitations | Node, ~100 Mio (à confirmer), SQLite ou Postgres | UI | communautaire, inutilisé | 5 (3) dont 1 critical (2026-09) | né en 2025-04, un mainteneur quasi seul | guide VoidAuth |
-| [Rauthy](https://github.com/sebadob/rauthy) v0.37.2 | **pas de TOTP** (à confirmer) | oui | oui (UV exigé) | oui, oui, oui, à confirmer | e-mail (SMTP) | ~40 Mio annoncés, Hiqlite (SQLite + Raft) ou Postgres | UI | aucun | 3 (1) | un mainteneur principal, versions mensuelles | OIDC générique |
-| [Kanidm](https://kanidm.github.io/kanidm/stable/accounts/authentication_and_credentials.html) v1.11.2 | oui | oui (passkey) | oui | oui, imposé, oui, oui (scope maps) | **pas d'e-mail** : jeton de reset donné par l'admin | ~50 Mio (à confirmer), base intégrée ; TLS imposé même derrière Traefik | CLI surtout | communautaires, inutilisés | 10 (4) | versions trimestrielles | OIDC générique |
-| Tinyauth v5.2.0 | oui (utilisateurs en variables, TOTP) | **non** | **non** | oui (certifié Basic OP), à confirmer pour le reste | non | ~20 Mio (à confirmer), SQLite | fichier | aucun | 9 (6) | un mainteneur | OIDC générique |
-| Casdoor v4.24.0 | oui | oui | oui | oui, oui, oui, oui | e-mail/SMS (SMTP) | Go ~100 Mio (à confirmer), SQLite/MySQL/Postgres | UI | communautaire, inutilisé | 0 GHSA, CVE publiées ailleurs (à confirmer) | versions hebdomadaires, éditeur Casbin | OIDC générique |
-| Logto v1.45.0 | oui (+ codes e-mail/SMS) | oui | oui depuis 1.38 | oui, oui, oui, à confirmer | e-mail (SMTP) | Node + **Postgres** obligatoire, ~300 Mio (à confirmer) | UI | aucun | 13 (10) | éditeur (Silverhand), mensuel | OIDC générique |
-| Zitadel v4.20.0 | oui (+ OTP e-mail/SMS) | oui | oui | oui (rôles de projet), oui, oui, oui | e-mail (SMTP) | **Postgres** obligatoire, ~500 Mio (à confirmer) | UI | officiel `zitadel/zitadel` | 58 (41) | éditeur, hebdomadaire | [guide officiel](https://docs.pangolin.net/manage/identity-providers/zitadel) |
-| Authentik 2026.8.5 | oui | oui | oui (flux) | oui, oui, oui, oui (bindings) | e-mail (SMTP) | **Postgres** + serveur + worker, ≥ 2 Gio d'hôte (à confirmer) | UI | officiel `goauthentik/authentik` | 29 (22) | éditeur, mensuel | OIDC générique |
-| Keycloak 26.8.1 | oui | oui | oui (26.4+, à confirmer) | oui, oui, oui, oui | e-mail (SMTP) | JVM ~1,3 Gio + **Postgres** | UI | officiel `keycloak/keycloak` (mûr) | 33 (14) | Red Hat / CNCF, mensuel | OIDC générique ; déjà connu (banc Flip) |
-
-Sources des versions, GHSA et dates : API GitHub de chaque dépôt et registre
-OpenTofu, relevés le 2026-10-29.
-
-## Shortlist notée
-
-Sur 5 : méthodes de login voulues / poids sur la VM Pangolin / code (Ansible,
-Tofu) / sécurité et santé / Pangolin / confort (UI, libre-service).
-
-| IdP | Login | Poids | Code | Sécurité | Pangolin | Confort | Total /30 |
-|---|---|---|---|---|---|---|---|
-| **Authelia** (fichier d'utilisateurs) | 5 | 5 | 4 | 5 | 4 | 2 | **25** |
-| Authelia + LLDAP | 5 | 4 | 3 | 4 | 4 | 4 | 24 |
-| Pocket ID | 2 | 5 | 3 | 2 | 5 | 5 | 22 |
-| VoidAuth | 5 | 4 | 2 | 1 | 4 | 5 | 21 |
-| Kanidm | 4 | 4 | 2 | 3 | 3 | 2 | 18 |
-| Keycloak | 5 | 1 | 5 | 3 | 3 | 4 | 21, mais hors VM Pangolin |
+Douze IdP comparés le 2026-10-29 (versions, GHSA, RAM, Tofu, guide Pangolin : relevés dans l'historique git). Notes sur 30 de la shortlist (login voulu, poids sur la VM Pangolin, code, sécurité et santé, Pangolin, confort) : Authelia 25, Authelia + LLDAP 24, Pocket ID 22, VoidAuth 21, Keycloak 21 mais hors VM Pangolin, Kanidm 18. Les rejets sont ci-dessous.
 
 ## Décision
 
