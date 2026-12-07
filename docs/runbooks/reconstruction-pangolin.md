@@ -5,17 +5,35 @@ dépôt). Une reconstruction repart de `debian-13` nu + `user_data.yaml`, puis
 `00-setup.yaml` et `pangolin.yaml`, puis la restauration de `/opt/pangolin`
 (config, base SQLite, certificats Let's Encrypt) depuis son dépôt Borg.
 
+```mermaid
+flowchart TD
+    A[VM Pangolin perdue ou irrécupérable] --> B{Serveur encore chez Hetzner<br>et pas de compromission ?}
+    B -->|oui| C[Reprise rapide : restaurer l'image de la veille<br>console Hetzner, Backups, Restore]
+    C --> C2[pangolin.yaml --check --diff puis sans --check,<br>tofu plan de pangolin_config]
+    B -->|non : compromission, projet Hetzner perdu, serveur supprimé| D[Reconstruction depuis Borg]
+    D --> D1[1 serveur, 2 DNS, 3 clé d'hôte, 4 setup + clé de sauvegarde]
+    D1 --> D2[5 restaurer /opt/pangolin, Pocket ID, ntfy]
+    D2 --> D3[6 le reste de la play, 7 known_hosts par PR]
+    D3 --> V[Vérification]
+    C2 --> V
+```
+
 **Avant tout cela, la reprise rapide** : les sauvegardes Hetzner de la VM
 sont actives (`backups = true`, 7 images glissantes, une par jour). Si le
 serveur existe encore chez Hetzner et que la panne n'est pas une
-compromission, restaurer l'image de la veille (console Hetzner → serveur →
-Backups → Restore) : même IP, même clé d'hôte, pas de DNS ni de
-`known_hosts` à toucher, base SQLite de la veille. L'image ramène le disque
-à son état d'alors : ensuite, `ansible-playbook pangolin.yaml --check --diff`
-puis sans `--check` (ce qui a été déployé depuis), et `tofu plan` dans
-`tofu/pangolin_config` (ressources, cibles, jetons ou sites créés depuis
-l'image manquent dans la base restaurée : `tofu apply` les recrée). Après
-une compromission, ou si le projet Hetzner est perdu, c'est la
+compromission :
+
+1. Restaurer l'image de la veille (console Hetzner → serveur → Backups →
+   Restore) : même IP, même clé d'hôte, pas de DNS ni de `known_hosts` à
+   toucher, base SQLite de la veille. L'image ramène le disque à son état
+   d'alors.
+2. Rejouer ce qui a été déployé depuis : `ansible-playbook pangolin.yaml
+   --check --diff`, puis sans `--check`.
+3. `tofu plan` dans `tofu/pangolin_config` : ressources, cibles, jetons ou
+   sites créés depuis l'image manquent dans la base restaurée, `tofu apply` les
+   recrée.
+
+Après une compromission, ou si le projet Hetzner est perdu, c'est la
 reconstruction ci-dessous, depuis Borg (hors Hetzner).
 
 ## Symptôme
@@ -189,7 +207,7 @@ curl -sSI https://hall.sylvain.cloud | head -1
 - flip sort de nouveau sur Internet ([flip-injoignable.md](flip-injoignable.md)).
 - Le lendemain, le moniteur de sauvegarde de Pangolin est UP.
 
-## Répétition
+## Répéter la reconstruction (faite le 2026-10-28)
 
 Faite le 2026-10-28 sur une VM jetable (`cx23`, `debian-13`, sans réseau
 privé), détruite ensuite : ~45 min de bout en bout, sans incident bloquant.

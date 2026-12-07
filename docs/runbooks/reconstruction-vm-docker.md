@@ -7,14 +7,26 @@ quand ni l'hôte Proxmox ni l'archive vzdump n'existent plus). Elle ferme deux
 trous écrits : « VM jamais restaurée » ([matrice des données](../matrice-des-donnees.md))
 et « hébergeur provisoire : non préparé » (perte-totale-maison, étage 2).
 
-Statut : **joué une fois, le 09/11/2026** : 37 min de la création du serveur
-aux contrôles, 15 applis restaurées et vérifiées sur les 17 dépôts Borg joués (beszel et healthlog exclus) (feuille de temps plus
-bas). Les deux trous restants sont dans « Constats de l'exercice ».
+Statut : **joué deux fois**. Le 09/11/2026 : 37 min de la création du serveur
+aux contrôles, 15 applis restaurées et vérifiées sur les 17 dépôts Borg joués
+(beszel et healthlog exclus). Le 12/11/2026 : 39 min, 17 applis. Feuilles de
+temps et constats : « Historique des exercices » en fin de page.
 
 **Données personnelles réelles sur le disque d'un hébergeur** (Nextcloud, photos
 de lieux de Dawarich, documents de Papra, bases de toutes les applis) pendant
 quelques heures. La destruction du serveur fait partie de la procédure, et se
 vérifie (« Destruction »).
+
+```mermaid
+flowchart LR
+    T0[T0 créer le serveur] --> T1[T1 clé d'hôte, inventaire]
+    T1 --> T2[T2 base : --tags setup]
+    T2 --> T3[T3 applis à vide, drill-check grocy, --tags app]
+    T3 --> T4[T4 drill-restore-app par appli]
+    T4 --> T5[T5 reconvergence --tags app]
+    T5 --> T6[T6 drill-check + contrôle à l'œil]
+    T6 --> T7[T7 détruire et vérifier]
+```
 
 ## Symptôme
 
@@ -29,19 +41,39 @@ Une copie mal isolée casse la production (un second Newt prend son trafic ; une
 appli restaurée écrit au foyer avec les vrais identifiants). Chaque point, et où
 il est tenu :
 
-| Risque | Garde | Preuve |
-|---|---|---|
-| Un second Newt vole le site `docker` | rôle `newt` exclu (`when: not drill_mode`) ; réseau `newt` créé sans Newt | `docker.yml`, rôle `docker_drill` |
-| Pangolin, DNS | rien n'est créé : aucune ressource, aucun enregistrement. La copie n'a pas d'URL publique | aucun fichier `tofu/pangolin_config` ni `tofu/dns` touché |
-| Borg écrit chez la production | sous-compte **restore-test** (lecture seule côté Storage Box) ; `borg-readonly` refuse `create`, `prune`, `compact`, `delete`…, `repo-create` jamais joué ; `borgmatic.timer` et `.service` masqués | `tofu/pangolin/storage_box.tf`, rôles `borgmatic`, `docker_drill` ; `systemctl is-enabled borgmatic.timer` donne `masked` |
-| Rapports vers la production (Uptime Kuma, ntfy, VictoriaLogs, Telegram, Beszel, alertes) | `terraform_outputs = {}` (toutes les URL push, tous les clients OIDC, toutes les clés IA tombent à vide) ; rôles de rapport exclus ; `00-setup.yaml` (`ssh_login_notify`, `canary`) ne tourne pas sur le groupe `drill` | [README du rôle](../../ansible/roles/docker_drill/README.md), table par rôle |
-| Jetons qui tournent à l'usage (Withings de HealthLog) | HealthLog exclu | idem |
-| Courrier et IMAP avec les vrais identifiants | pare-feu Hetzner : sortie en liste blanche (DNS, NTP, 80, 443, 23), ni 25/465/587/2525, ni IMAP, ni SSH | `tofu test` de `tofu/pangolin` (`drill_is_isolated_from_production`) |
-| Le serveur est pris pour Pangolin ou flip | label `role=drill` : groupe Ansible `drill` seul (ni `hetzner`, ni `pangolin`, ni `flip`), aucun réseau privé, aucun NAT | `tofu test`, `.github/scripts/test_hetzner_inventory.py` |
-| Ports publiés par Docker (beszel 8090, vmauth 9428) | pare-feu Hetzner : seul tcp/22, depuis l'IP du poste en /32 ; IPv6 coupée ; ces rôles ne sont de toute façon pas joués | `tofu test` |
-| Clé d'hôte SSH | Tofu génère l'ed25519 et l'injecte par cloud-init ; la ligne `known_hosts` vient du state (`ansible/known_hosts.drill`, hors dépôt) ; `StrictHostKeyChecking=yes` ; aucun `ssh-keyscan` | `drill.tf`, `hetzner.py` |
-| Un `docker.yml` lancé sans y penser | `hosts: "{{ drill_target \| default('docker') }}"` : sans `-e drill_target=drill`, la production ; et un `assert` refuse l'hôte dont le groupe `drill` et `drill_mode` ne vont pas ensemble | `docker.yml` |
-| Un merge qui déploie pendant l'exercice | rien du dépôt n'est modifié par l'exercice ; mais **un merge sur `main` déploie la production** comme d'habitude : ne pas fusionner de PR touchant les rôles pendant l'exercice (comme dans perte-totale-maison) | `docs/conventions/ci.md` |
+- **Un second Newt vole le site `docker`**
+  - Garde : rôle `newt` exclu (`when: not drill_mode`) ; réseau `newt` créé sans Newt.
+  - Preuve : `docker.yml`, rôle `docker_drill`.
+- **Pangolin, DNS**
+  - Garde : rien n'est créé : aucune ressource, aucun enregistrement. La copie n'a pas d'URL publique.
+  - Preuve : aucun fichier `tofu/pangolin_config` ni `tofu/dns` touché.
+- **Borg écrit chez la production**
+  - Garde : sous-compte **restore-test** (lecture seule côté Storage Box) ; `borg-readonly` refuse `create`, `prune`, `compact`, `delete`…, `repo-create` jamais joué ; `borgmatic.timer` et `.service` masqués.
+  - Preuve : `tofu/pangolin/storage_box.tf`, rôles `borgmatic`, `docker_drill` ; `systemctl is-enabled borgmatic.timer` donne `masked`.
+- **Rapports vers la production (Uptime Kuma, ntfy, VictoriaLogs, Telegram, Beszel, alertes)**
+  - Garde : `terraform_outputs = {}` (toutes les URL push, tous les clients OIDC, toutes les clés IA tombent à vide) ; rôles de rapport exclus ; `00-setup.yaml` (`ssh_login_notify`, `canary`) ne tourne pas sur le groupe `drill`.
+  - Preuve : [README du rôle](../../ansible/roles/docker_drill/README.md), table par rôle.
+- **Jetons qui tournent à l'usage (Withings de HealthLog)**
+  - Garde : HealthLog exclu.
+  - Preuve : idem.
+- **Courrier et IMAP avec les vrais identifiants**
+  - Garde : pare-feu Hetzner : sortie en liste blanche (DNS, NTP, 80, 443, 23), ni 25/465/587/2525, ni IMAP, ni SSH.
+  - Preuve : `tofu test` de `tofu/pangolin` (`drill_is_isolated_from_production`).
+- **Le serveur est pris pour Pangolin ou flip**
+  - Garde : label `role=drill` : groupe Ansible `drill` seul (ni `hetzner`, ni `pangolin`, ni `flip`), aucun réseau privé, aucun NAT.
+  - Preuve : `tofu test`, `.github/scripts/test_hetzner_inventory.py`.
+- **Ports publiés par Docker (beszel 8090, vmauth 9428)**
+  - Garde : pare-feu Hetzner : seul tcp/22, depuis l'IP du poste en /32 ; IPv6 coupée ; ces rôles ne sont de toute façon pas joués.
+  - Preuve : `tofu test`.
+- **Clé d'hôte SSH**
+  - Garde : Tofu génère l'ed25519 et l'injecte par cloud-init ; la ligne `known_hosts` vient du state (`ansible/known_hosts.drill`, hors dépôt) ; `StrictHostKeyChecking=yes` ; aucun `ssh-keyscan`.
+  - Preuve : `drill.tf`, `hetzner.py`.
+- **Un `docker.yml` lancé sans y penser**
+  - Garde : `hosts: "{{ drill_target | default('docker') }}"` : sans `-e drill_target=drill`, la production ; et un `assert` refuse l'hôte dont le groupe `drill` et `drill_mode` ne vont pas ensemble.
+  - Preuve : `docker.yml`.
+- **Un merge qui déploie pendant l'exercice**
+  - Garde : rien du dépôt n'est modifié par l'exercice ; mais **un merge sur `main` déploie la production** comme d'habitude : ne pas fusionner de PR touchant les rôles pendant l'exercice (comme dans perte-totale-maison).
+  - Preuve : `docs/conventions/ci.md`.
 
 **Ne jamais lancer `backup.yaml` pour la copie** : elle autoriserait une clé de la
 copie chez un sous-compte de production, en écriture. La copie n'a pas de clé
@@ -165,93 +197,7 @@ connexion locale de l'appli, avec le compte du foyer, suffit pour voir ses donn�
 
 **T7. Détruire** (voir plus bas).
 
-### Feuille de temps
-
-À remplir pendant chaque exercice (hh:mm, durées en minutes) ; noter ce qui a bloqué.
-
-Exercice du 09/11/2026 (cpx42, fsn1 ; durées par appli en secondes, tirées des
-lignes `RESTORE-RESULT`) :
-
-| Étape | Début | Fin | Durée | Remarque |
-|---|---|---|---|---|
-| T0 création du serveur (apply + SSH joignable) | 21:50 | 21:52 | 2 | `cx53` indisponible : `cpx42` |
-| T1 clé d'hôte, inventaire, ping | 21:52 | 21:52 | < 1 | `tofu -chdir=tofu/proxmox init` nécessaire pour que l'inventaire se charge |
-| T2 base (`--tags setup`) | 21:52 | 21:57 | 5 | dont deux échecs : rôles Galaxy absents ; masque de `borgmatic.timer` (corrigé) |
-| T3 applis à vide (dont tirage des images) | 21:57 | 22:06 | 9 | 8 min le premier passage, 1 min le second (`--tags app`) |
-| T4 Nextcloud (extraction / base) | 22:06 | 22:08 | 1,6 | 98 s : extraction 47, MariaDB 45 |
-| T4 Dawarich | 22:10 | 22:11 | 1,5 | 92 s (base 60, 2,4 M points) ; échec au premier essai : PostGIS (corrigé) |
-| T4 Papra | 22:09 | 22:09 | 0,2 | 11 s |
-| T4 les autres | 22:11 | 22:20 | 9 | betisier 36, grocy 14, homebox 5, jellystat 33, karakeep 84, monica_v4 37, ntfy 4, speedtest_tracker 16, trek 35, wiki 44, wishlist 5, yamtrack 8 ; grocy relancée (base créée à la première requête) ; openwebui et rss : voir Constats |
-| T5 reconvergence | 22:20 | 22:22 | 2 | |
-| T6 contrôles (`drill-check`) | 22:22 | 22:27 | 5 | 4 échecs : Nextcloud (sonde, corrigée), Open WebUI ×2, rss ; contrôle à l'œil par tunnel non fait |
-| **Total T0 à T6** | 21:50 | 22:27 | **37** | dont ~10 min de corrections ; les restaurations seules : ~13 min |
-| T7 destruction vérifiée | 22:25 | 22:27 | 2 | 3 destructions, API : 0 serveur, volume, pare-feu, image `role=drill` |
-
-Exercice du 12/11/2026 (cpx42, fsn1 ; mené par Claude, sans correction du rôle
-en cours de route) :
-
-| Étape | Début | Fin | Durée | Remarque |
-|---|---|---|---|---|
-| T0 création du serveur | 18:14 | 18:14 | < 1 | `curl` sans `-4` rendait une IPv6, refusée par le pare-feu (commande corrigée) |
-| T1 clé d'hôte, inventaire, ping | 18:14 | 18:15 | < 1 | |
-| T2 base (`--tags setup`) | 18:15 | 18:17 | 2 | ok=224, aucun échec, `borgmatic.timer` masqué |
-| T3 applis à vide | 18:17 | 18:32 | 15 | 8 min le premier passage, `drill-check` à vide, 2 min le second |
-| T4 Nextcloud | 18:32 | 18:34 | 1,3 | 78 s : extraction 27, MariaDB 44 |
-| T4 Dawarich | 18:34 | 18:35 | 1,4 | 81 s (base 69) |
-| T4 Papra | 18:35 | 18:35 | 0,2 | 9 s |
-| T4 les autres | 18:35 | 18:41 | 6 | betisier 36, homebox 5, jellystat 33, karakeep 68, monica_v4 35, ntfy 5, openwebui 6, rss 9, speedtest_tracker 8, trek 17, wiki 38, wishlist 5, yamtrack 8 ; grocy refusée (voir Constats) |
-| T5 reconvergence | 18:42 | 18:46 | 3 | |
-| T6 contrôles (`drill-check`) | 18:46 | 18:53 | 7 | 2 échecs, Grocy seul ; après un appel HTTP, `--tags grocy` et sa restauration (8 s) : tout passe ; contrôle à l'œil par tunnel non fait |
-| **Total T0 à T6** | 18:14 | 18:53 | **39** | dont ~5 min pour Grocy ; les restaurations seules : 7,5 min pour 17 applis |
-| T7 destruction vérifiée | 18:53 | 18:57 | 4 | 3 destructions, plus aucune ressource `drill` dans le state ; clé borg détruite (`shred`) |
-
-### Constats de l'exercice (12/11/2026)
-
-- **FreshRSS et Open WebUI restaurées** (727 flux, 1 compte) : les deux écarts
-  du 09/11 sont clos.
-- **Grocy, encore** : `drill-check` à vide sondait `/robots.txt`, un fichier
-  statique qui ne fait pas naître `grocy.db` ; le second passage ne trouvait
-  qu'un fichier vide. La sonde vise maintenant `/` (PHP), et la procédure place
-  `drill-check grocy` entre les deux passages du T3. Vérifié le 12/11 sur une
-  installation neuve en local (même image, même authentification par en-tête) :
-  `/robots.txt` et `/login` (302, celui du healthcheck) ne créent pas la base,
-  `/` (302) la crée. L'enchaînement entier reste à confirmer au prochain exercice.
-- Beszel et HealthLog restent exclus de la copie, par conception.
-
-### Constats de l'exercice (09/11/2026)
-
-- **FreshRSS (`rss`) non restaurée.** Sur une installation vide, FreshRSS ne
-  crée sa base `data/users/<compte>/db.sqlite` qu'au bout de son assistant
-  d'installation : Ansible ne la voit pas, la configuration borgmatic n'en
-  liste aucune, et `drill-restore-app` refuse de remettre les copies de
-  l'archive (il ne sait pas où). Corrigé, à confirmer au prochain exercice :
-  le rôle `rss` déclare le compte (`rss_default_user`) et l'image s'installe
-  seule au premier démarrage (`FRESHRSS_INSTALL`, `FRESHRSS_USER`) ; la base
-  existe au second passage `--tags app`, comme pour les autres applis (le
-  premier peut passer avant la fin de l'installation). L'archive du 10/11
-  porte bien la copie `opt_apps_rss_freshrss_data_users_sylvain_db.sqlite`.
-- **Open WebUI : pas d'archive.** L'appli venait d'être déployée, sa première
-  sauvegarde n'avait pas tourné : rien à restaurer, base vide. Attendu.
-- **Applis dont la base SQLite naît à la première requête** (Grocy) : le second
-  passage `--tags app` ne suffit pas tant que personne n'a ouvert l'appli. Faire
-  une requête HTTP sur chaque appli avant ce passage (ce qu'a fait l'exercice
-  pour Grocy).
-- **PostgreSQL avec extension** (Dawarich, PostGIS) : le dump ne peut pas
-  supprimer l'extension dont dépend une table créée au démarrage à vide.
-  `drill-restore-app` recrée désormais chaque base PostgreSQL vide avant de
-  rejouer le dump.
-- **Nextcloud** refuse une sonde par IP (`Trusted domain error`, 400) :
-  `drill-check` envoie maintenant `Host: nextcloud`. Données vérifiées
-  (`installed: true`, 35.0.2, 25 864 fichiers).
-- Débit de la Storage Box, même datacenter : 47 s pour l'archive de Nextcloud,
-  79 s pour celle de Karakeep. Un sinistre réel reconstruirait sans doute
-  ailleurs, plus lentement.
-
-Ce qui change la lecture : le débit de la Storage Box (même datacenter que la
-copie, alors qu'un sinistre réel reconstruirait ailleurs) ; le disque NVMe du
-cloud, bien plus rapide que le SSD SATA de la VM de production ; le temps d'accès
-au Docker Hub. Le noter dans « Remarque » avant de recopier un chiffre dans la
-matrice.
+La feuille de temps des exercices passés et leurs constats sont dans « Historique des exercices » (fin de page) : à remplir de la même façon à chaque exercice (hh:mm, durées en minutes, ce qui a bloqué).
 
 ## Vérification : applis de la VM docker
 
@@ -340,3 +286,91 @@ avec ce que l'exercice aura montré) :
   ajoutée à la VM docker (README de `docker_drill`).
 - Garder `tofu test` de `tofu/pangolin` vert : il prouve le pare-feu et l'absence
   de réseau privé.
+
+## Historique des exercices
+
+### Feuilles de temps
+
+Exercice du 09/11/2026 (cpx42, fsn1 ; durées par appli en secondes, tirées des
+lignes `RESTORE-RESULT`) :
+
+| Étape | Début | Fin | Durée | Remarque |
+|---|---|---|---|---|
+| T0 création du serveur (apply + SSH joignable) | 21:50 | 21:52 | 2 | `cx53` indisponible : `cpx42` |
+| T1 clé d'hôte, inventaire, ping | 21:52 | 21:52 | < 1 | `tofu -chdir=tofu/proxmox init` nécessaire pour que l'inventaire se charge |
+| T2 base (`--tags setup`) | 21:52 | 21:57 | 5 | dont deux échecs : rôles Galaxy absents ; masque de `borgmatic.timer` (corrigé) |
+| T3 applis à vide (dont tirage des images) | 21:57 | 22:06 | 9 | 8 min le premier passage, 1 min le second (`--tags app`) |
+| T4 Nextcloud (extraction / base) | 22:06 | 22:08 | 1,6 | 98 s : extraction 47, MariaDB 45 |
+| T4 Dawarich | 22:10 | 22:11 | 1,5 | 92 s (base 60, 2,4 M points) ; échec au premier essai : PostGIS (corrigé) |
+| T4 Papra | 22:09 | 22:09 | 0,2 | 11 s |
+| T4 les autres | 22:11 | 22:20 | 9 | betisier 36, grocy 14, homebox 5, jellystat 33, karakeep 84, monica_v4 37, ntfy 4, speedtest_tracker 16, trek 35, wiki 44, wishlist 5, yamtrack 8 ; grocy relancée (base créée à la première requête) ; openwebui et rss : voir Constats |
+| T5 reconvergence | 22:20 | 22:22 | 2 | |
+| T6 contrôles (`drill-check`) | 22:22 | 22:27 | 5 | 4 échecs : Nextcloud (sonde, corrigée), Open WebUI ×2, rss ; contrôle à l'œil par tunnel non fait |
+| **Total T0 à T6** | 21:50 | 22:27 | **37** | dont ~10 min de corrections ; les restaurations seules : ~13 min |
+| T7 destruction vérifiée | 22:25 | 22:27 | 2 | 3 destructions, API : 0 serveur, volume, pare-feu, image `role=drill` |
+
+Exercice du 12/11/2026 (cpx42, fsn1 ; mené par Claude, sans correction du rôle
+en cours de route) :
+
+| Étape | Début | Fin | Durée | Remarque |
+|---|---|---|---|---|
+| T0 création du serveur | 18:14 | 18:14 | < 1 | `curl` sans `-4` rendait une IPv6, refusée par le pare-feu (commande corrigée) |
+| T1 clé d'hôte, inventaire, ping | 18:14 | 18:15 | < 1 | |
+| T2 base (`--tags setup`) | 18:15 | 18:17 | 2 | ok=224, aucun échec, `borgmatic.timer` masqué |
+| T3 applis à vide | 18:17 | 18:32 | 15 | 8 min le premier passage, `drill-check` à vide, 2 min le second |
+| T4 Nextcloud | 18:32 | 18:34 | 1,3 | 78 s : extraction 27, MariaDB 44 |
+| T4 Dawarich | 18:34 | 18:35 | 1,4 | 81 s (base 69) |
+| T4 Papra | 18:35 | 18:35 | 0,2 | 9 s |
+| T4 les autres | 18:35 | 18:41 | 6 | betisier 36, homebox 5, jellystat 33, karakeep 68, monica_v4 35, ntfy 5, openwebui 6, rss 9, speedtest_tracker 8, trek 17, wiki 38, wishlist 5, yamtrack 8 ; grocy refusée (voir Constats) |
+| T5 reconvergence | 18:42 | 18:46 | 3 | |
+| T6 contrôles (`drill-check`) | 18:46 | 18:53 | 7 | 2 échecs, Grocy seul ; après un appel HTTP, `--tags grocy` et sa restauration (8 s) : tout passe ; contrôle à l'œil par tunnel non fait |
+| **Total T0 à T6** | 18:14 | 18:53 | **39** | dont ~5 min pour Grocy ; les restaurations seules : 7,5 min pour 17 applis |
+| T7 destruction vérifiée | 18:53 | 18:57 | 4 | 3 destructions, plus aucune ressource `drill` dans le state ; clé borg détruite (`shred`) |
+
+#### Constats de l'exercice (12/11/2026)
+
+- **FreshRSS et Open WebUI restaurées** (727 flux, 1 compte) : les deux écarts
+  du 09/11 sont clos.
+- **Grocy, encore** : `drill-check` à vide sondait `/robots.txt`, un fichier
+  statique qui ne fait pas naître `grocy.db` ; le second passage ne trouvait
+  qu'un fichier vide. La sonde vise maintenant `/` (PHP), et la procédure place
+  `drill-check grocy` entre les deux passages du T3. Vérifié le 12/11 sur une
+  installation neuve en local (même image, même authentification par en-tête) :
+  `/robots.txt` et `/login` (302, celui du healthcheck) ne créent pas la base,
+  `/` (302) la crée. L'enchaînement entier reste à confirmer au prochain exercice.
+- Beszel et HealthLog restent exclus de la copie, par conception.
+
+#### Constats de l'exercice (09/11/2026)
+
+- **FreshRSS (`rss`) non restaurée.** Sur une installation vide, FreshRSS ne
+  crée sa base `data/users/<compte>/db.sqlite` qu'au bout de son assistant
+  d'installation : Ansible ne la voit pas, la configuration borgmatic n'en
+  liste aucune, et `drill-restore-app` refuse de remettre les copies de
+  l'archive (il ne sait pas où). Corrigé, à confirmer au prochain exercice :
+  le rôle `rss` déclare le compte (`rss_default_user`) et l'image s'installe
+  seule au premier démarrage (`FRESHRSS_INSTALL`, `FRESHRSS_USER`) ; la base
+  existe au second passage `--tags app`, comme pour les autres applis (le
+  premier peut passer avant la fin de l'installation). L'archive du 10/11
+  porte bien la copie `opt_apps_rss_freshrss_data_users_sylvain_db.sqlite`.
+- **Open WebUI : pas d'archive.** L'appli venait d'être déployée, sa première
+  sauvegarde n'avait pas tourné : rien à restaurer, base vide. Attendu.
+- **Applis dont la base SQLite naît à la première requête** (Grocy) : le second
+  passage `--tags app` ne suffit pas tant que personne n'a ouvert l'appli. Faire
+  une requête HTTP sur chaque appli avant ce passage (ce qu'a fait l'exercice
+  pour Grocy).
+- **PostgreSQL avec extension** (Dawarich, PostGIS) : le dump ne peut pas
+  supprimer l'extension dont dépend une table créée au démarrage à vide.
+  `drill-restore-app` recrée désormais chaque base PostgreSQL vide avant de
+  rejouer le dump.
+- **Nextcloud** refuse une sonde par IP (`Trusted domain error`, 400) :
+  `drill-check` envoie maintenant `Host: nextcloud`. Données vérifiées
+  (`installed: true`, 35.0.2, 25 864 fichiers).
+- Débit de la Storage Box, même datacenter : 47 s pour l'archive de Nextcloud,
+  79 s pour celle de Karakeep. Un sinistre réel reconstruirait sans doute
+  ailleurs, plus lentement.
+
+Ce qui change la lecture : le débit de la Storage Box (même datacenter que la
+copie, alors qu'un sinistre réel reconstruirait ailleurs) ; le disque NVMe du
+cloud, bien plus rapide que le SSD SATA de la VM de production ; le temps d'accès
+au Docker Hub. Le noter dans « Remarque » avant de recopier un chiffre dans la
+matrice.

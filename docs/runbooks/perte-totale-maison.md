@@ -14,6 +14,18 @@ Rien n'a été rejoué de bout en bout. Les durées viennent de la matrice
 marqué « à vérifier ». Le dépôt est public : aucun lieu de rangement, aucune
 valeur de secret n'est écrit ici ; ils se notent hors du dépôt (« Prévention »).
 
+```mermaid
+flowchart TD
+    S[Maison sinistrée] --> E1[Étage 1 : comptes, clé age, clé SSH, accès Borg]
+    E1 -->|sops decrypt, borg list, SSH Pangolin| E2[Étage 2 : réseau, DNS, où reconstruire]
+    E2 -->|LAN, Internet, hall.sylvain.cloud| E3[Étage 3 : hôte Proxmox ou machine de remplacement]
+    E2 -.->|Immich peut démarrer ici, en parallèle| E5
+    E3 -->|VM 100 et LXC 200 en cours| E4[Étage 4 : VM docker]
+    E4 -->|dc@* sans échec, site docker en ligne| E5[Étage 5 : applis du foyer]
+    E5 -->|donnée vue, sauvegarde de 01:00 verte| E6[Étage 6 : le reste, NAS, vzdump, sécurité]
+    E6 --> V[Vérification, puis merges qui déploient]
+```
+
 ## Symptôme
 
 Plus de réseau local, plus d'hôte Proxmox, de Pi ni de NAS, et plus de poste
@@ -22,8 +34,10 @@ en 503 ou en page de maintenance de Pangolin, le Newt des sites `docker`, `pi`,
 `nas` et `proxmox-lxc` hors ligne. Les moniteurs Uptime Kuma (PikaPods) et
 Telegram préviennent, ntfy aussi (il tourne sur la VM Pangolin,
 [ADR 0037](../adr/0037-ntfy-sur-la-vm-pangolin.md)) ; Beszel, VictoriaLogs,
-Homepage et le site de documentation étaient sur la VM docker et se taisent. **Lire cette page sur
-GitHub** (`docs/runbooks/perte-totale-maison.md`) ou dans un clone.
+Homepage étaient sur la VM docker et se taisent. **Lire cette page** sur
+https://docs.sylvain.cloud (site public sur Cloudflare Pages, indépendant de la
+maison et de Pangolin), sur GitHub (`docs/runbooks/perte-totale-maison.md`) ou
+dans un clone.
 
 ## Diagnostic : ce qui reste, ce qui est perdu
 
@@ -200,7 +214,7 @@ temps, vérification par appli). Ce qui suit vaut pour une VM sur Proxmox.
    (arrêter son minuteur borgmatic).
 
 **Pas de merge qui déploie pendant la reprise.** Un merge sur `main` qui touche
-`ansible/roles/**`, un playbook ou `docs/**` lance `deploy-docker-app` : tant
+`ansible/roles/**` ou un playbook lance `deploy-docker-app` : tant
 que le LXC et les sites ne sont pas revenus, il échoue, et une fois revenus il
 déploie sur des hôtes à moitié restaurés
 ([deploiement-ci-casse.md](deploiement-ci-casse.md)). Travailler sur des
@@ -327,7 +341,7 @@ boucle trouvée, et on passe à la suivante en admettant ce qu'on a.
 | 10 | Lire le state Tofu (`mise exec -- tofu -chdir=tofu/pangolin output`, en lecture seule) | clés S3 et phrase de chiffrement **dans les SOPS** (9) | le state est la porte de l'inventaire et de la clé `restore-test` |
 | 11 | Ouvrir la console Hetzner et se connecter en SSH à Pangolin (sans rien modifier) | compte (3 ou 6), clé SSH (5) | clé SSH sur le poste perdu : boucle A |
 | 12 | Lister un dépôt Borg : `borg list --bypass-lock <dépôt>` (étape 5 de [intrusion-premiere-heure.md](intrusion-premiere-heure.md)) | `backup_passphrase` (9, ou une copie hors SOPS), clé `restore-test` (10) | la phrase de passe est-elle ailleurs que dans SOPS ? |
-| 13 | Lire cette page et les runbooks sans le site de docs (SSO de Pangolin) | GitHub | la doc privée n'est pas lisible si Pangolin tombe : GitHub suffit |
+| 13 | Lire cette page et les runbooks sans rien de la maison | docs.sylvain.cloud (Cloudflare Pages, public, hors Pangolin) ou GitHub | la doc reste lisible si la maison et Pangolin tombent |
 | 14 | Joindre le foyer (téléphone, messagerie) et lui dire ce qui se passe | le téléphone | personne d'autre que Sylvain n'a la procédure |
 
 **À la fin.** Pour chaque boucle trouvée, une action : un papier imprimé hors
