@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import path from "node:path";
 import test from "node:test";
-import { navTree, pageUrl, rewriteUrl, slugify } from "../lib.js";
+import { headings, navTree, pageUrl, rewriteUrl, slugify } from "../lib.js";
 
 const repoDir = path.resolve(import.meta.dirname, "../..");
 const opts = { docsDir: path.join(repoDir, "docs"), repoDir, repoUrl: "https://example.test/r" };
@@ -37,4 +37,12 @@ test("navTree : accueil et README en tête, dossiers groupés", () => {
   const tree = navTree([page("zebre.md", "Zèbre"), page("adr/0002-b.md", "B"), page("index.md", "Accueil"), page("adr/README.md", "ADR"), page("adr/0001-a.md", "A")]);
   assert.deepEqual(tree.top.map((p) => p.title), ["Accueil", "Zèbre"]);
   assert.deepEqual(tree.sections.map((s) => [s.title, s.pages.map((p) => p.title)]), [["ADR", ["ADR", "A", "B"]]]);
+});
+
+test("headings liste les titres 2 et 3 avec leur id, sans balises", () => {
+  const html = '<h1 id="a">A</h1><h2 id="b" tabindex="-1">B <code>x</code></h2><p>p</p><h3 id="c">C</h3><h4 id="d">D</h4>';
+  assert.deepEqual(headings(html), [
+    { level: 2, id: "b", text: "B x" },
+    { level: 3, id: "c", text: "C" },
+  ]);
 });

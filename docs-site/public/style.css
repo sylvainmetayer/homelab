@@ -1,18 +1,126 @@
-/* Mise en page minimale, en attendant la phase de design. */
-:root { color-scheme: light dark; font-family: system-ui, sans-serif; line-height: 1.55; }
-body { margin: 0; }
-header { padding: .75rem 1rem; border-bottom: 1px solid color-mix(in srgb, currentColor 20%, transparent); font-weight: 700; }
-.skip { position: absolute; left: -999rem; }
-.skip:focus { left: 1rem; top: .5rem; }
-.page { display: flex; flex-wrap: wrap; gap: 2rem; padding: 1rem; }
-nav { flex: 0 0 17rem; font-size: .9rem; }
-nav ul { list-style: none; padding-left: .5rem; margin: .25rem 0 .75rem; }
-nav summary { cursor: pointer; font-weight: 600; }
-nav [aria-current] { font-weight: 700; }
-main { flex: 1 1 30rem; min-width: 0; max-width: 60rem; }
-main img { max-width: 100%; height: auto; }
-table { display: block; overflow-x: auto; border-collapse: collapse; }
-th, td { border: 1px solid color-mix(in srgb, currentColor 25%, transparent); padding: .3rem .6rem; text-align: left; vertical-align: top; }
-pre { overflow-x: auto; padding: .75rem; background: color-mix(in srgb, currentColor 8%, transparent); }
-code { font-size: .9em; }
-blockquote { margin-left: 0; padding-left: 1rem; border-left: .25rem solid color-mix(in srgb, currentColor 30%, transparent); }
+/* Hallmark · shape: app screen · genre: modern-minimal · theme: custom · idea: "la notice d'intervention du homelab : un rail sapin, des étapes numérotées à l'étiquette ambre" · vibe: "notice d'atelier, sapin, étiquette ambre" · redesign: full
+ * paper: oklch(97.5% 0.006 150) · accent: oklch(80% 0.16 85) · display: Hepta Slab · body: IBM Plex Sans · outlier: IBM Plex Mono (code)
+ * nav: rail latéral sapin (119 pages, 5 groupes), barre repliée sous 60rem · signature: les étapes numérotées des runbooks · states: recherche vide, en cours, sans résultat (Pagefind)
+ * axes: light/slab-serif/chromatic-amber · posture: restrained, le sapin du rail et des blocs de code est une surface déclarée (--color-field) · modes: light+dark · contrast: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S3 R4 V5 · weakest: S, une coquille de docs va à n'importe quel dépôt ; les étapes numérotées des runbooks et le rail sapin portent ce qui est propre à celui-ci */
+/* Hallmark · waive 49b · des intitulés de parcours écrits dans un tableau Markdown du tutoriel · le texte des docs reste tel quel, il passe à la ligne sur téléphone */
+/* Hallmark · dismissed 23 · l'ambre ne couvre que le survol d'un lien et des pastilles d'étape de 40px, loin des 5% d'un écran */
+/* 49a reste signalé : les liens du menu sont les titres des 119 pages, longs par nature ; les tronquer cacherait le nom d'un runbook en plein incident */
+@import url("./tokens.css");
+@import url("./base.css");
+
+body { font-weight: var(--weight-body); }
+
+.skip { position: absolute; left: var(--space-md); top: var(--space-xs); z-index: var(--z-tooltip); transform: translateY(-300%); padding: var(--space-xs) var(--space-md); background: var(--color-accent); color: var(--color-accent-ink); border-radius: var(--radius-card); }
+.skip:focus { transform: none; }
+
+/* Coquille : le rail du menu à gauche, la page et son sommaire centrés dans le reste. */
+.shell { display: grid; grid-template-columns: var(--rail) minmax(0, 1fr); min-height: 100dvh; }
+.rail { --color-focus: var(--color-accent); --ctl-bg: var(--color-field-2); --ctl-bg-hover: var(--color-field-rule); --ctl-ink: var(--color-field-ink); --ctl-edge: var(--color-field-rule); position: sticky; top: 0; height: 100dvh; overflow-y: auto; padding: var(--space-lg) var(--space-md) var(--space-xl); background: var(--color-field); color: var(--color-field-ink); scrollbar-color: var(--color-field-rule) var(--color-field); }
+.rail-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm); }
+.wordmark { flex: 1 0 100%; font-family: var(--font-display); font-weight: 700; font-size: var(--text-xl); letter-spacing: var(--tracking-display); text-decoration: none; }
+.rail-head [data-search] { flex: 1; justify-content: space-between; }
+.menu { margin-top: var(--space-lg); }
+
+/* Boutons : une seule recette, teintée par la surface qui les porte. */
+.ctl { --_bg: var(--ctl-bg, var(--color-paper-2)); position: relative; display: inline-flex; align-items: center; gap: var(--space-xs); height: var(--control); padding: 0 var(--space-sm); border: var(--rule-hair) solid var(--ctl-edge, var(--color-rule)); border-radius: var(--radius-card); background: var(--_bg); color: var(--ctl-ink, var(--color-ink)); font-size: var(--text-sm); white-space: nowrap; cursor: pointer; transition: background-color var(--dur-micro) var(--ease-out); }
+.ctl::after { content: ""; position: absolute; inset: calc(-1 * var(--space-2xs)); }
+.ctl:hover { --_bg: var(--ctl-bg-hover, var(--color-paper-3)); }
+.ctl:active { transform: translateY(1px); }
+.ctl:disabled { opacity: 0.55; cursor: not-allowed; }
+.ctl kbd { border-color: currentColor; opacity: 0.8; }
+html:not(.js) .ctl[data-js], .ctl.menu-toggle { display: none; }
+
+/* Menu */
+.menu ul { list-style: none; margin: var(--space-2xs) 0 var(--space-md); padding: 0; }
+.menu a { display: block; padding: var(--space-2xs) var(--space-sm); border-radius: var(--radius-card); color: var(--color-field-muted); font-size: var(--text-sm); line-height: 1.4; text-decoration: none; }
+.menu a:hover { background: var(--color-field-2); color: var(--color-field-ink); }
+.menu a:active { background: var(--color-field-rule); }
+.menu a[aria-current] { background: var(--color-field-2); color: var(--color-field-ink); box-shadow: inset 3px 0 0 var(--color-accent); }
+.menu summary { padding: var(--space-xs) var(--space-sm); border-radius: var(--radius-card); font-size: var(--text-sm); font-weight: 600; cursor: pointer; }
+.menu summary:hover { background: var(--color-field-2); }
+.menu [data-mode-toggle] { margin: var(--space-md) var(--space-sm) 0; }
+
+/* Page */
+.doc { display: grid; grid-template-columns: minmax(0, var(--measure)) var(--toc); gap: var(--gap-columns); justify-content: center; align-items: start; padding: var(--space-2xl) var(--gutter) var(--space-3xl); }
+main { grid-column: 1; grid-row: 1; min-width: 0; line-height: 1.7; }
+main > * + * { margin-top: var(--space-md); }
+main p:not([class]), main li { max-width: 56ch; }
+main h1, main h2, main h3, main h4 { font-family: var(--font-display); font-weight: 650; color: var(--color-ink); letter-spacing: var(--tracking-display); line-height: 1.2; }
+main h1 { font-size: var(--text-3xl); margin-bottom: var(--space-lg); }
+main h2 { font-size: var(--text-xl); margin-top: var(--space-2xl); padding-top: var(--space-lg); border-top: var(--rule-hair) solid var(--color-rule); }
+main h3 { font-size: var(--text-lg); margin-top: var(--space-xl); }
+main h4 { font-size: var(--text-md); margin-top: var(--space-lg); }
+main a { color: var(--color-link); }
+main a:hover { background: var(--color-accent); color: var(--color-accent-ink); }
+main a:active { background: var(--color-paper-3); color: var(--color-ink); }
+main ul, main ol { margin-bottom: 0; padding-left: var(--space-lg); }
+main li + li, main li > ul, main li > ol { margin-top: var(--space-2xs); }
+main li > p + * { margin-top: var(--space-xs); }
+main hr { border: 0; border-top: var(--rule-hair) solid var(--color-rule); margin: var(--space-xl) 0; }
+main img { background: var(--color-plate); border-radius: var(--radius-card); }
+main blockquote { color: var(--color-ink); margin-inline: 0; padding: var(--space-md) var(--space-lg); background: var(--color-paper-2); border-radius: var(--radius-card); }
+main blockquote > * + * { margin-top: var(--space-xs); }
+
+/* Signature : les étapes d'une procédure, numérotées à l'étiquette ambre.
+   counter(list-item) suit les attributs start et value du Markdown. */
+main > ol { list-style: none; padding-left: 0; }
+main > ol > li { position: relative; min-height: var(--space-xl); padding-left: calc(var(--space-xl) + var(--space-md)); }
+main > ol > li::before { content: counter(list-item); position: absolute; left: 0; top: 0; display: grid; place-items: center; width: var(--space-xl); height: var(--space-xl); background: var(--color-accent); color: var(--color-accent-ink); border-radius: var(--radius-card); font-family: var(--font-display); font-weight: 650; font-size: var(--text-lg); font-variant-numeric: tabular-nums; line-height: 1; }
+main > ol > li + li { margin-top: var(--space-md); }
+
+/* Code : le sapin du rail. */
+code, kbd, pre { font-family: var(--font-outlier); }
+:not(pre) > code { padding: var(--space-3xs) var(--space-2xs); background: var(--color-paper-2); border-radius: var(--radius-card); font-size: 0.9em; overflow-wrap: break-word; }
+kbd { padding: 0 var(--space-2xs); border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-card); font-size: 0.85em; }
+pre { --color-focus: var(--color-accent); margin-bottom: 0; padding: var(--space-md) var(--space-lg); overflow-x: auto; background: var(--color-field); color: var(--color-field-ink); border-radius: var(--radius-card); font-size: var(--text-sm); line-height: 1.6; tab-size: 2; scrollbar-color: var(--color-field-rule) var(--color-field); }
+pre.mermaid { background: var(--color-paper-2); color: var(--color-ink); text-align: center; }
+.token.comment, .token.prolog, .token.doctype { color: var(--code-comment); }
+.token.string, .token.attr-value, .token.char, .token.inserted { color: var(--code-string); }
+.token.keyword, .token.function, .token.builtin, .token.property, .token.key, .token.atrule, .token.tag, .token.selector { color: var(--code-keyword); }
+.token.number, .token.boolean, .token.variable, .token.constant, .token.deleted { color: var(--code-number); }
+.token.punctuation, .token.operator { color: var(--color-field-muted); }
+
+/* Tableaux : filets horizontaux, défilement dans la colonne. */
+table { display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse; font-size: var(--text-sm); line-height: 1.5; }
+th, td { padding: var(--space-xs) var(--space-sm); border-bottom: var(--rule-hair) solid var(--color-rule); text-align: left; vertical-align: top; }
+th { border-bottom-color: var(--color-ink); font-weight: 600; white-space: nowrap; }
+th:first-child, td:first-child { padding-left: 0; }
+
+/* Sommaire de la page */
+.toc { grid-column: 2; grid-row: 1; position: sticky; top: var(--space-xl); max-height: calc(100dvh - 2 * var(--space-xl)); overflow-y: auto; font-size: var(--text-sm); line-height: 1.4; }
+.toc summary { font-weight: 600; cursor: pointer; }
+.toc ul { list-style: none; margin: var(--space-sm) 0 0; padding: 0 0 0 var(--space-sm); border-left: var(--rule-hair) solid var(--color-rule); }
+.toc li + li { margin-top: var(--space-xs); }
+.toc .l3 { padding-left: var(--space-md); }
+.toc a { color: var(--color-muted); text-decoration: none; }
+.toc a:hover { color: var(--color-ink); text-decoration: underline; }
+.toc a:active { color: var(--color-link); }
+
+/* Recherche */
+.search { --pagefind-ui-scale: 0.9; --pagefind-ui-primary: var(--color-link); --pagefind-ui-text: var(--color-ink); --pagefind-ui-background: var(--color-paper); --pagefind-ui-border: var(--color-rule); --pagefind-ui-tag: var(--color-paper-2); --pagefind-ui-border-width: 1px; --pagefind-ui-border-radius: 4px; --pagefind-ui-font: var(--font-body); width: min(44rem, 100% - 2 * var(--space-md)); max-height: 80dvh; margin-top: 10dvh; padding: var(--space-lg); overflow-y: auto; background: var(--color-paper); color: var(--color-ink); border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-card); }
+.search::backdrop { background: var(--color-scrim); }
+.search > form { display: flex; justify-content: flex-end; margin-bottom: var(--space-sm); }
+.search mark { background: var(--color-accent); color: var(--color-accent-ink); }
+
+.lost { max-width: var(--measure); margin-inline: auto; padding: var(--space-2xl) var(--gutter); }
+.lost .wordmark { display: block; margin-bottom: var(--space-lg); }
+
+@media (max-width: 80rem) {
+  .doc { grid-template-columns: minmax(0, var(--measure)); }
+  .toc { grid-column: 1; position: static; max-height: none; padding: var(--space-sm) var(--space-md); background: var(--color-paper-2); border-radius: var(--radius-card); }
+  main { grid-row: 2; }
+}
+@media (max-width: 60rem) {
+  :root { --gutter: 16px; }
+  .shell { grid-template-columns: minmax(0, 1fr); }
+  .rail { z-index: var(--z-sticky-nav); height: auto; max-height: 100dvh; padding: var(--space-sm) var(--space-md); }
+  .wordmark { flex: 1; }
+  .rail-head [data-search] { flex: none; }
+  .rail-head [data-search] kbd { display: none; }
+  .js .ctl.menu-toggle { display: inline-flex; }
+  .js .menu { display: none; }
+  .js.menu-open .menu { display: block; padding-bottom: var(--space-lg); }
+  .doc { padding-top: var(--space-xl); }
+  main h1 { font-size: var(--text-2xl); }
+}

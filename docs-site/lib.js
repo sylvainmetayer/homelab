@@ -64,3 +64,13 @@ export function navTree(pages) {
   }
   return { top, sections: [...sections.values()] };
 }
+
+// Sommaire d'une page : ses titres de niveau 2 et 3, lus dans le HTML rendu
+// (les id viennent de markdown-it-anchor), balises internes retirées.
+export function headings(html) {
+  return [...html.matchAll(/<h([23])[^>]*\sid="([^"]+)"[^>]*>(.*?)<\/h\1>/gs)].map(([, level, id, inner]) => ({
+    level: Number(level),
+    id,
+    text: inner.replace(/<[^>]+>/g, "").trim(),
+  }));
+}

@@ -1,0 +1,60 @@
+/* Polices servies par le site (paquets @fontsource, copiés par eleventy.config.js). */
+@font-face { font-family: "Hepta Slab Variable"; src: url("/fonts/hepta-slab-latin-wght-normal.woff2") format("woff2-variations"); font-weight: 100 900; font-style: normal; font-display: swap; }
+@font-face { font-family: "IBM Plex Sans Variable"; src: url("/fonts/ibm-plex-sans-latin-wght-normal.woff2") format("woff2-variations"); font-weight: 100 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "IBM Plex Sans Variable"; src: url("/fonts/ibm-plex-sans-latin-wght-italic.woff2") format("woff2-variations"); font-weight: 100 700; font-style: italic; font-display: swap; }
+@font-face { font-family: "IBM Plex Mono"; src: url("/fonts/ibm-plex-mono-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+
+:root {
+  color-scheme: light dark;
+  --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px; --space-4xl: 144px;
+  --text-xs: 0.75rem; --text-sm: 0.875rem; --text-md: 1rem; --text-lg: 1.2rem; --text-xl: 1.44rem; --text-2xl: 1.728rem; --text-3xl: 2.074rem;
+  --text-display-s: 1.44rem; --text-display: 1.728rem; --text-section: 1.2rem; --text-title: 1rem; --text-lead: 1rem;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms;
+  --color-error: oklch(52% 0.19 27); --color-success: oklch(50% 0.12 150);
+  --container: 1440px; --gutter: 40px; --gap-columns: 40px; --section-gap-s: 120px; --section-gap: 144px; --section-gap-l: 176px;
+  --rail: 18.5rem; --measure: 46rem; --toc: 15rem; --control: 36px;
+  --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
+
+  /* Papier vert-gris froid, encre sapin, une étiquette ambre comme seul signal. */
+  --color-paper: oklch(97.5% 0.006 150); --color-paper-2: oklch(94.5% 0.009 150); --color-paper-3: oklch(91% 0.012 150);
+  --color-ink: oklch(21% 0.02 160); --color-ink-2: oklch(35% 0.02 160); --color-muted: oklch(45% 0.02 160);
+  --color-rule: oklch(86% 0.012 150);
+  --color-link: oklch(37% 0.09 160);
+  --color-accent: oklch(80% 0.16 85); --color-accent-ink: oklch(22% 0.04 85); --color-focus: oklch(50% 0.15 75);
+  /* Le rail du menu et les blocs de code : le même sapin sombre dans les deux modes. */
+  --color-field: oklch(27% 0.04 165); --color-field-2: oklch(33% 0.04 165); --color-field-ink: oklch(94% 0.012 150); --color-field-muted: oklch(78% 0.025 155); --color-field-rule: oklch(40% 0.035 165);
+  --code-comment: oklch(72% 0.03 160); --code-string: oklch(86% 0.11 85); --code-keyword: oklch(84% 0.09 190); --code-number: oklch(84% 0.08 40);
+  --color-scrim: oklch(21% 0.02 160 / 0.55);
+  --color-plate: oklch(97.5% 0.006 150);
+
+  --font-display: "Hepta Slab Variable", ui-serif, serif; --font-body: "IBM Plex Sans Variable", ui-sans-serif, system-ui, sans-serif; --font-outlier: "IBM Plex Mono", ui-monospace, monospace;
+  --radius-card: 4px; --radius-pill: 999px; --rule-hair: 1px; --shadow-card: none;
+  --tracking-display: -0.02em;
+  --weight-body: 400;
+}
+
+[data-mode="dark"] {
+  --color-paper: oklch(17% 0.012 160); --color-paper-2: oklch(20.5% 0.014 160); --color-paper-3: oklch(24% 0.016 160);
+  --color-ink: oklch(93% 0.01 150); --color-ink-2: oklch(83% 0.012 150); --color-muted: oklch(70% 0.015 155);
+  --color-rule: oklch(31% 0.016 160);
+  --color-link: oklch(82% 0.09 160);
+  --color-accent: oklch(84% 0.13 85); --color-focus: oklch(84% 0.15 85);
+  --color-field: oklch(21.5% 0.025 165); --color-field-2: oklch(26% 0.028 165); --color-field-rule: oklch(33% 0.03 165);
+  --color-scrim: oklch(8% 0.01 160 / 0.7);
+  --weight-body: 350;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-mode]) {
+    --color-paper: oklch(17% 0.012 160); --color-paper-2: oklch(20.5% 0.014 160); --color-paper-3: oklch(24% 0.016 160);
+    --color-ink: oklch(93% 0.01 150); --color-ink-2: oklch(83% 0.012 150); --color-muted: oklch(70% 0.015 155);
+    --color-rule: oklch(31% 0.016 160);
+    --color-link: oklch(82% 0.09 160);
+    --color-accent: oklch(84% 0.13 85); --color-focus: oklch(84% 0.15 85);
+    --color-field: oklch(21.5% 0.025 165); --color-field-2: oklch(26% 0.028 165); --color-field-rule: oklch(33% 0.03 165);
+    --color-scrim: oklch(8% 0.01 160 / 0.7);
+    --weight-body: 350;
+  }
+}
+[data-mode="light"] { color-scheme: light; }
+[data-mode="dark"] { color-scheme: dark; }
