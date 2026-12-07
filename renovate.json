@@ -469,6 +469,17 @@
       ]
     },
     {
+      "description": "Monica (role monica_crm): its image is the moving tag main-apache, so the version noted in path_bypass_images.json never changes and a digest bump never touches that file: the guard below does not fire. This rule gives the compose digest bump the same treatment: its own PR (out of the weekly digest PR), never automerged, with the re-read note",
+      "matchPackageNames": [
+        "ghcr.io/monicahq/monica"
+      ],
+      "groupName": null,
+      "automerge": false,
+      "prBodyNotes": [
+        "**Chemins publics sans SSO** : cette PR monte le digest de `main-apache` (branche `main` de Monica, migrations jouées au démarrage). Avant de merger, lire les commits depuis le digest actuel et, dans les sources, les fichiers de `reread` de l'entrée `Monica` de `tofu/pangolin_config/path_bypass_images.json`. Une route non authentifiée apparue sous un préfixe de `monica_crm_mcp_public_paths` : corriger `tofu/pangolin_config/website_monica_crm.tf` dans cette PR."
+      ]
+    },
+    {
       "description": "Guard, kept last: an update of path_bypass_images.json never automerges, and its PR says what to re-read before the manual merge. Renovate automerges a branch only if every update in it does, so an image added there later blocks its whole group (compose and json share the depName, hence the group) instead of skipping the re-read",
       "matchFileNames": [
         "tofu/pangolin_config/path_bypass_images.json"

@@ -20,7 +20,9 @@ Quatre conteneurs (`/opt/apps/monica_crm`, `dc@monica_crm`) :
 
 L'image n'a qu'une étiquette, `main-apache`, qui suit la branche `main` : le
 compose la fige par digest, Renovate propose chaque nouveau digest, jamais en
-automerge. Avant de merger une montée : relire les sources listées dans
+automerge. `main` n'est pas une version publiée et l'image joue ses migrations
+au démarrage : avant de merger une montée, lancer une sauvegarde
+(`sudo /root/.local/bin/borgmatic --config /etc/borgmatic.d/monica_crm.yaml create`) et relire les sources listées dans
 `tofu/pangolin_config/path_bypass_images.json` (les chemins ouverts sans SSO).
 
 `APP_KEY` et le mot de passe de la base sont dérivés de `app_secrets_seed`

@@ -68,7 +68,7 @@
           - monica_crm_storage.stat.mode == '0700'
           - "'MONICA_SELF_HOSTED=true' in monica_crm_env"
           - "'APP_URL=https://crm.sylvain.cloud' in monica_crm_env"
-          - "'APP_TRUSTED_PROXIES=172.16.0.0/12' in monica_crm_env"
+          - "'APP_TRUSTED_PROXIES=10.0.0.0/8,172.16.0.0/12,192.168.0.0/16' in monica_crm_env"
           - "'DB_CONNECTION=mariadb' in monica_crm_env"
           - "'QUEUE_CONNECTION=database' in monica_crm_env"
           # « base64: » puis 32 octets, le format que Laravel attend.

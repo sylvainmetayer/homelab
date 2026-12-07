@@ -12,10 +12,11 @@ monica_crm_domain: crm.sylvain.cloud
 monica_crm_app_key: "base64:{{ ((app_secrets_seed ~ '-monica-crm-app-key') | hash('sha256'))[:32] | b64encode }}"
 monica_crm_db_password: "{{ (app_secrets_seed ~ '-monica-crm-db') | hash('sha256') }}"
 
-# Réseaux d'où Traefik (par Newt) joint le conteneur : le pool d'adresses par
-# défaut de Docker, dont le bridge `newt`. Sans lui, Monica ignore
-# X-Forwarded-Proto et écrit des liens en http.
-monica_crm_trusted_proxies: 172.16.0.0/12
+# Réseaux d'où Traefik (par Newt) joint le conteneur : les trois plages
+# privées, comme l'Apache de l'image (remoteip.conf), le bridge `newt` n'ayant
+# pas de sous-réseau fixe. Sans elles, Monica ignore X-Forwarded-Proto et
+# écrit des liens et des adresses de retour OAuth en http.
+monica_crm_trusted_proxies: 10.0.0.0/8,172.16.0.0/12,192.168.0.0/16
 
 # Connexion par Pocket ID (tofu/pangolin_config/pocket_id.tf, client
 # monica-crm) : le fournisseur OpenID Connect générique de Monica (OIDC_*),
