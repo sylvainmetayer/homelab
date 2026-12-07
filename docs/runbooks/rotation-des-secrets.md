@@ -59,6 +59,12 @@ flowchart TD
 - En local, depuis la racine : `python3 -I .github/scripts/check_secret_rotation.py --due`
   (sans `PUSH_URL`, rien n'est poussé).
 
+Une entrée `estimated: true` porte la date du dernier commit qui a changé la
+valeur chiffrée de la clé (les re-chiffrements complets d'un fichier, après un
+changement de destinataires suivi de `sops rotate`, ne comptent pas : ils ne
+touchent pas aux secrets), ou la date de son ajout si elle n'a jamais été
+tournée.
+
 ## Règles communes
 
 - **Jamais de valeur à l'écran ni dans un fichier.** Une valeur nouvelle se
@@ -159,12 +165,13 @@ Rotation :
 4. Supprimer l'ancienne application dans la console OVH : cela révoque tous
    ses identifiants.
 
-> **Ne jamais révoquer** les applications des jokers TLS (`pangolin_ovh_*`,
-> `nas_ovh_*`) ni celle du plugin ACME de Proxmox : leur suppression coupe
-> l'émission des certificats. Leur ancien identifiant ne se révoque qu'une
-> fois leur remplaçant validé par un renouvellement réussi, jamais pendant la
-> rotation de Tofu. L'ancienne application de Tofu, elle, se supprime une fois
-> la nouvelle validée.
+##### Ne jamais révoquer
+
+Les applications des jokers TLS (`pangolin_ovh_*`, `nas_ovh_*`) et celle du
+plugin ACME de Proxmox : leur suppression coupe l'émission des certificats.
+Leur ancien identifiant ne se révoque qu'une fois leur remplaçant validé par un
+renouvellement réussi, jamais pendant la rotation de Tofu. L'ancienne
+application de Tofu, elle, se supprime une fois la nouvelle validée.
 
 #### Applications du compte OVH hors rotation de Tofu
 
@@ -1198,16 +1205,3 @@ déconnexion, et n'apporte rien sans fuite.
   passe au vert et le moniteur « Rotation des secrets » est « up ».
 - `git -C secrets log -p secrets-rotation.yaml` : chaque rotation a son commit, avec la
   date et `estimated: false`.
-
-## Historique
-
-- 28/10/2026 : première version de l'inventaire. Ses dates sont **estimées**
-  (`estimated: true`) : le dernier commit qui a changé la valeur chiffrée de la
-  clé, sans compter les re-chiffrements complets d'un fichier (changement de
-  destinataires suivi de `sops rotate`, le 05/08/2026 pour le fichier Ansible,
-  le 22/10/2026 pour le fichier racine), qui changent toutes les valeurs
-  chiffrées sans toucher aux secrets. Une clé jamais tournée depuis son ajout
-  porte donc la date de son ajout.
-- 30/10/2026 : le fichier racine `secrets.sops.yaml`, jusque-là à la racine du
-  dépôt, passe dans le sous-module `secrets/`.
-- 23/10/2026 : rotation des clés S3 des states par une seconde ressource (`tofu/s3_state/user.tf`), méthode reprise dans « Clés S3 des states ».

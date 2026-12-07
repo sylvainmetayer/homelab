@@ -1,7 +1,7 @@
 # Pocket ID : le fournisseur d'identité
 
 Décision et risques : [ADR 0030](../adr/0030-pocket-id-fournisseur-identite-pilote.md)
-(pilote du 05/11, clos le 07/11). Pocket ID (`id.sylvain.cloud`, rôle `pocket_id`
+(pilote clos). Pocket ID (`id.sylvain.cloud`, rôle `pocket_id`
 sur la VM Pangolin) est un fournisseur OIDC à **passkeys seuls**. Le foyer s'y
 connecte : au mur Pangolin et à chaque appli qui sait faire de l'OIDC
 ([login-unifie-applis.md](../login-unifie-applis.md)). Le compte interne
@@ -10,7 +10,7 @@ reste le secours si Pocket ID tombe.
 
 ## Ce que ça change et ne change pas
 
-| | Depuis le 06/11 |
+| | Effet |
 |---|---|
 | Mur SSO de Pangolin | la page de login d'une ressource **saute directement** vers Pocket ID (`skip_to_idp_id`, `websites.tf`). Pangolin crée l'utilisateur externe à sa première connexion et **réécrit ses rôles à chaque connexion** d'après ses groupes Pocket ID (un groupe par rôle d'appli, même nom). Les comptes internes gardent leurs rôles posés à la main et se connectent par la page de login du tableau de bord, qui garde le formulaire local |
 | Clients mobiles (Immich, Karakeep, Papra, Grocy, Nextcloud, ntfy, flux) | **aucun effet** : ils passent par des jetons d'accès Pangolin, des en-têtes, des mots de passe d'application ou des chemins ouverts ([acces-mobile.md](../acces-mobile.md)), jamais par la page de login du mur |
@@ -170,10 +170,10 @@ accès au mur Pangolin (étape 5).
   l'interrupteur. Le secret n'est relu par aucun rôle : après une rotation
   du `random_password`, le ressaisir ici, et après une restauration ou une
   reconstruction du hub, vérifier que le fournisseur est toujours là.
-  Adresses différentes (cas du 05/11 : compte Beszel créé avec l'adresse
+  Adresses différentes (compte Beszel créé avec l'adresse
   de service de `beszel_admin_email`) : dans l'admin PocketBase, collection
   `users`, changer l'e-mail de l'enregistrement pour celui de Pocket ID,
-  `verified` coché ; `beszel_admin_email` ne sert qu'au premier démarrage du hub, mais reporter la nouvelle adresse dans `beszel_systems_user_email` (host_vars/docker) : `config.yml` la lit, et une adresse inconnue du hub le fait sortir au démarrage, en boucle (incident du 11/11).
+  `verified` coché ; `beszel_admin_email` ne sert qu'au premier démarrage du hub, mais reporter la nouvelle adresse dans `beszel_systems_user_email` (host_vars/docker) : `config.yml` la lit, et une adresse inconnue du hub le fait sortir au démarrage, en boucle.
   Mot de passe gardé.
 - **Dawarich** (le foyer, groupe `dawarich`) : chaque personne a déjà un
   compte Dawarich, est dans le groupe `dawarich`, et son e-mail Pocket ID
@@ -183,7 +183,7 @@ accès au mur Pangolin (étape 5).
   connexion, un défi demande le mot de passe Dawarich ; un compte avec 2FA
   est alors relié mais renvoyé vers la page de login, à refaire une fois.
   **Admin / utilisateur : réglé dans Dawarich** (Administration,
-  Utilisateurs) : la 1.19.0 (constat du 06/11/2026) ne lisait aucun rôle
+  Utilisateurs) : la 1.19.0 ne lisait aucun rôle
   dans l'OIDC, d'où pas de groupe `dawarich-admin` ; l'image est en 1.22.0 :
   à revérifier sur 1.22.0 (notes de version sans mention d'OIDC). Les traceurs gardent leur clé d'API.
 - **Immich** (le foyer, groupe `immich` ; admins aussi dans `immich-admin`,
@@ -232,7 +232,7 @@ accès au mur Pangolin (étape 5).
   le bouton Pocket ID finit sur `/api/auth/error` (« account not linked »).
   Avant la première connexion de chacun, depuis `ansible/` :
   `ansible docker -b -m shell -a "cd /opt/apps/papra/app-data/db && sqlite3 db.sqlite \"VACUUM INTO 'db.sqlite.avant-verif'\" && sqlite3 db.sqlite \"UPDATE users SET email_verified=1 WHERE email='<adresse>'; SELECT changes();\""`
-  (doit afficher `1` ; fait pour Sylvain le 2026-11-06). L'inscription
+  (doit afficher `1`). L'inscription
   fermée empêche toute création. Mot de passe gardé. Pas de rôle par claim.
 - **Yamtrack** (le foyer, groupe `yamtrack`) : rien à saisir, le rôle pose
   `SOCIAL_PROVIDERS` et `SOCIALACCOUNT_PROVIDERS` (allauth, PKCE). **Aucune
@@ -276,8 +276,7 @@ accès au mur Pangolin (étape 5).
   installe l'app `user_oidc` (magasin d'applis) et pose le fournisseur
   « Pocket ID » par `occ user_oidc:provider` (rejoué à chaque passage).
   **Liaison par uid** (`preferred_username`), jamais par e-mail : le nom
-  d'utilisateur Pocket ID doit être l'uid Nextcloud (vérifié le
-  2026-11-06 : `sylvain`, `marielea` ; un uid ne se renomme pas, on aligne
+  d'utilisateur Pocket ID doit être l'uid Nextcloud (un uid ne se renomme pas : on aligne
   Pocket ID). Aucune création de compte (`disable_account_creation`), pas
   de synchro de groupes (elle retirerait `admin`) : groupes et admin dans
   Nextcloud. Formulaire local gardé (`/login?direct=1`), mots de passe
@@ -324,8 +323,7 @@ accès au mur Pangolin (étape 5).
 - **BookStack** (le foyer, groupe `wiki`) : `AUTH_METHOD=oidc` posé par le
   rôle `wiki`, **exclusif**. Avant la bascule, poser l'identifiant Pocket ID
   (`users.id` de la base Pocket ID = `sub`) dans `external_auth_id` de
-  chaque compte BookStack (table `users`, fait le 2026-11-06 pour Sylvain
-  et Marie-Léa) ; sans lui, BookStack refuse ou crée un compte. Rôles dans
+  chaque compte BookStack (table `users`) ; sans lui, BookStack refuse ou crée un compte. Rôles dans
   BookStack. Secours : `wiki_oidc_force_standard: true`, relancer le rôle.
 - **Grocy** (groupe `grocy`) : pas d'OIDC ; Grocy fait confiance à
   l'en-tête `Remote-User` de Pangolin (nom d'utilisateur Pangolin = Pocket
@@ -345,7 +343,7 @@ accès au mur Pangolin (étape 5).
   « Mes applis » de Pocket ID aux seuls membres du groupe de son rôle. Une
   nouvelle appli y entre d'elle-même (test `tofu test`).
 
-## Mise en place (faite les 05 et 06/11, à rejouer pour une reconstruction)
+## Mise en place (à rejouer pour une reconstruction)
 
 Étapes de Sylvain, dans l'ordre. Le merge de la PR ne déploie rien de visible :
 sans la clé SOPS de l'étape 1, ni conteneur ni routeur (`pangolin.yaml` la
@@ -404,8 +402,7 @@ saute en le disant).
    ID » : Pangolin crée l'utilisateur externe et lui donne ces rôles, à chaque
    connexion. Un admin d'appli (`trek-admin`) est aussi dans le groupe de
    base (`trek`), sinon le mur l'arrête. Aucun groupe reconnu : « No policies
-   matched ». Un utilisateur externe créé à la main avant (le cas de Sylvain
-   jusqu'au 06/11) n'est jamais synchronisé : le supprimer dans Pangolin, il
+   matched ». Un utilisateur externe créé à la main avant n'est jamais synchronisé : le supprimer dans Pangolin, il
    revient à la connexion suivante. Le compte interne n'est ni lié ni modifié.
    **Licence Enterprise activée exigée** (page Licence de Pangolin) : sans
    elle, Pangolin ne garde que le premier rôle, sans prévenir (constat sur la
@@ -454,7 +451,7 @@ un contrôle échoue.
   `redirect_uri` piégées, codes entre clients, rejeu de code, refresh après
   rotation et après retrait du groupe.
 
-Résultats connus de la v2.19.1 (06/11/2026 ; l'image est en v2.19.3, non rejoués), à ne pas reprendre pour une
+Résultats connus de la v2.19.1 (non rejoués sur les versions suivantes), à ne pas reprendre pour une
 régression : PKCE `plain` accepté (activé en dur), ancien refresh token
 valable une minute après rotation (période de grâce voulue). Les en-têtes
 `nosniff`, `Referrer-Policy`, `Permissions-Policy` et CORP sont posés par le
@@ -479,13 +476,3 @@ Avant les scanners, ton IP en liste blanche CrowdSec le temps du passage
 create pocket-id-audit -d "audit Pocket ID"` (une fois, l'`add` échoue sans
 elle) puis `sudo docker exec crowdsec cscli allowlists add pocket-id-audit
 <ip> -e 4h` (`docs/runbooks/crowdsec.md`).
-
-## Historique
-
-- 05/11/2026 : pilote sur Homebox.
-- 06/11/2026 : toutes les applis OIDC et le foyer, BookStack, FreshRSS et vmauth
-  (OIDC exclusif) compris, et le saut direct du mur vers Pocket ID. Comptes
-  internes Pangolin gardés.
-- 07/11/2026 : pilote clos sans attendre ses critères (ADR 0030, « Fin du
-  pilote ») : chaque montée de version de Pocket ID passe donc par l'audit de
-  sécurité.

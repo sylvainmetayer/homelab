@@ -80,7 +80,7 @@ dans un clone.
   reconstruit **depuis Borg appli par appli**, pas depuis une image.
 - **L'installation de l'hôte Proxmox** (système, réseau, disques). Sa
   configuration (`/etc/pve` : storages, realm OpenID, jetons, ACME) n'est pas
-  perdue : elle est dans Borg (dépôt `pve_config`, depuis le 10/11/2026), à
+  perdue : elle est dans Borg (dépôt `pve_config`), à
   remettre à l'étage 3 ([hote-proxmox-mort.md](hote-proxmox-mort.md), partie
   **A bis**, jamais jouée).
 - **Le miroir kDrive du NAS et son historique `versions/`** (anciennes versions
@@ -180,8 +180,7 @@ Où reconstruire, si la maison n'existe plus : le dépôt suppose un LAN
 - **Un hébergeur provisoire** (serveur Hetzner Cloud) : la VM docker a sa copie
   jetable, `tofu/pangolin/drill.tf` (éteinte par défaut), reconstruite depuis
   Borg par [reconstruction-vm-docker.md](reconstruction-vm-docker.md). Jouée
-  deux fois (09 et 12/11/2026, ~40 min : feuilles de temps dans ce runbook là-bas) ;
-  la bascule en production (Newt, sauvegardes) n'y est pas rédigée. Le reste de la maison (NAS, Pi, Blocky) n'a pas
+  deux fois (~40 min) ; la bascule en production (Newt, sauvegardes) n'y est pas rédigée. Le reste de la maison (NAS, Pi, Blocky) n'a pas
   d'équivalent.
 
 En attendant, Pangolin et flip tiennent : Flip Planning reste en ligne. Si
@@ -228,8 +227,8 @@ par Tofu).
 ### Étage 4. VM docker
 
 Sans machine Proxmox, la VM se reconstruit sur un serveur Hetzner Cloud jetable :
-[reconstruction-vm-docker.md](reconstruction-vm-docker.md) (procédure, feuille de
-temps, vérification par appli). Ce qui suit vaut pour une VM sur Proxmox.
+[reconstruction-vm-docker.md](reconstruction-vm-docker.md) (procédure, durées de
+référence, vérification par appli). Ce qui suit vaut pour une VM sur Proxmox.
 
 1. Depuis `ansible/`, avec `--check --diff` d'abord : `ansible-playbook
    00-setup.yaml --limit docker`, puis `docker.yml --tags setup` (Docker,
@@ -256,7 +255,7 @@ appli par appli de [sauvegarde-et-restauration.md](sauvegarde-et-restauration.md
 en **arrêtant l'appli avant** de rejouer son dump. Proposition d'ordre :
 
 1. **Immich d'abord, en tâche de fond** : l'extraction de `library` est la
-   plus longue (`library` : 484 Go au 18/11/2026 ; durée jamais relevée). Immich ne dépend ni de
+   plus longue (`library` : environ 480 Go ; durée jamais relevée). Immich ne dépend ni de
    Proxmox ni de la VM docker, seulement des étages 1 et 2 : il peut démarrer
    dès l'étage 2 passé, en parallèle des étages 3 et 4. Le Pi n'existe plus ;
    [pi-mort.md](pi-mort.md) suppose un Pi réinstallé. Sur un autre support

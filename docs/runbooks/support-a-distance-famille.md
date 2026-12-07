@@ -50,10 +50,10 @@ pas par le client VNC du navigateur.
 
 Versions des commandes ci-dessous : Newt **1.20.0** (le rôle `newt_service`
 vise maintenant 1.20.1 ; ces installations à la main gardent les sommes de la
-1.20.0 du tableau 0.4, et Newt se met à jour seul, 1.4), relais du commit
-`ed9d923d`. Ce qui n'a été essayé que sur le poste de Sylvain (Fedora) est
-marqué **non testé** : à vérifier à la première installation, et à corriger ici
-(historique en fin de fiche).
+1.20.0 du tableau 0.4, et Newt se met à jour seul, 1.4), Pangolin 1.25.3 (l'image
+est en `ee-1.27.2`, à revérifier), relais du commit `ed9d923d`. Ce qui n'a été
+essayé que sur le poste de Sylvain (Fedora) est marqué **non testé** : à
+vérifier à la première installation, et à corriger ici.
 
 ## 0. Avant de partir (chez soi, avec le dépôt)
 
@@ -145,7 +145,7 @@ lit pas plus ; au-delà ils sont ignorés), lettres et chiffres, rien d'autre
   `newt_linux_amd64` ou `newt_windows_amd64.exe` (release 1.20.0),
   `grd-vnc-relay.py`, l'installeur UltraVNC.
 
-Empreintes SHA-256 de la release Newt 1.20.0 (lues sur GitHub le 08/11) :
+Empreintes SHA-256 de la release Newt 1.20.0 (lues sur GitHub) :
 
 | Fichier | SHA-256 |
 |---|---|
@@ -564,7 +564,7 @@ fermée (sinon personne ne peut accepter). Sans fenêtre : laisser
 > **Rien de cette partie n'a tourné sur un vrai PC Fedora** (écrite d'après les
 > fichiers du dépôt, la politique SELinux de Fedora 44 lue avec `matchpathcon`
 > sur le poste de Sylvain, où SELinux est **désactivé** : aucun refus n'a pu
-> être observé, et le POC du 08/11). Chaque point **non testé** est marqué
+> être observé, et le POC). Chaque point **non testé** est marqué
 > comme tel ; à corriger ici à la première installation.
 
 Site et ressource de papa : déjà faits (0.1). La cible vise 127.0.0.1:5901
@@ -711,7 +711,7 @@ Ce que la méthode de la fiche suppose : le **VNC de la session ouverte** de
 GNOME Remote Desktop (service utilisateur), derrière le relais
 `grd-vnc-relay` (grd n'offre que le TLS anonyme, que le navigateur refuse).
 C'est la méthode du POC sur le poste de Sylvain (Fedora 44, GNOME, Wayland),
-qui a marché le 08/11 : on garde celle-là.
+qui a marché : on garde celle-là.
 
 - **RDP** : inutilisable depuis le navigateur sur GNOME (le client RDP du
   navigateur n'annonce pas RDPGFX, voir `support-a-distance.md`) ; pas de
@@ -834,13 +834,3 @@ Côté Pangolin : une PR qui retire l'entrée de `local.remote_desktops`, le
 `pangolin_site` et ses deux sorties ; plan depuis `main` (destruction du site,
 de la ressource, de sa cible, de ses règles et de sa liaison de rôle), puis
 apply. Jamais à la main dans l'interface : le code de `main` le recréerait.
-
-## Historique
-
-- 08/11/2026 : POC VNC par relais sur le poste de Sylvain (Fedora 44, GNOME,
-  Wayland) ; versions alors vérifiées : Newt 1.20.0, Pangolin 1.25.3 (l'image
-  est depuis en `ee-1.27.2`, à revérifier), relais du commit `ed9d923d`. Les
-  empreintes du tableau 0.4 ont été lues sur GitHub ce jour.
-- 13/11/2026 : décision de laisser Newt se mettre à jour seul sur ces PC
-  (1.4) ; partie F (Fedora) écrite et site `pc-papa` créé dans
-  `remote_support.tf`.

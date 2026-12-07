@@ -6,10 +6,8 @@ journaux (`tofu/pangolin_config/org.tf`), les lignes effacées laissent des page
 libres que SQLite réutilise, sans rendre la place au disque. Un `VACUUM` réécrit
 le fichier sans elles.
 
-Jouée le 18/11/2026, six jours après le passage de la rétention du journal des
-requêtes de 30 à 7 jours : 924 569 600 → 631 439 360 octets (−293 Mo),
-Pangolin arrêté **1 min 15**, de nouveau `healthy` 22 s plus tard : compter près de
-deux minutes de coupure.
+Compter près de deux minutes de coupure : Pangolin arrêté 1 min 15 pour une base
+de 0,9 Go, puis `healthy` 22 s après son démarrage.
 
 ## Faut-il le faire
 
@@ -21,12 +19,10 @@ marche :
 sudo python3 -c "import sqlite3; c=sqlite3.connect('file:/opt/pangolin/config/db/db.sqlite?mode=ro', uri=True); print({p: c.execute('pragma '+p).fetchone()[0] for p in ('page_size','page_count','freelist_count')})"
 ```
 
-`freelist_count × page_size` est la place qu'un `VACUUM` rendrait (69 941 pages
-de 4096 octets le 18/11, soit 286 Mo, 31 % du fichier). En dessous de quelques
+`freelist_count × page_size` est la place qu'un `VACUUM` rendrait. En dessous de quelques
 dizaines de Mo, ne rien faire.
 
-Ne pas comparer deux tailles lues dans deux unités : 924 Mo (décimaux) et
-882 Mio sont le même fichier (confusion du 13/11).
+Ne pas comparer deux tailles lues dans deux unités (Mo décimaux, Mio).
 
 ## Ce que ça coupe
 
@@ -40,7 +36,7 @@ applis publiques peuvent alerter pendant la coupure.
 
 Compter en libre sur le disque trois fois la taille de la base : la copie
 d'avant, le fichier temporaire du `VACUUM` et le `-wal` qu'il remplit
-(`df -h /opt/pangolin` ; 22 Go libres pour 0,9 Go de base le 18/11).
+(`df -h /opt/pangolin`).
 
 ## Procédure
 
@@ -76,13 +72,12 @@ ls -l "$DB" "$COPIE"
 ```
 
 Depuis le poste, le même script passe par Ansible :
-`ansible pangolin -m script --become -a vacuum-pangolin.sh` depuis `ansible/`
-(c'est ainsi qu'il a tourné le 18/11).
+`ansible pangolin -m script --become -a vacuum-pangolin.sh` depuis `ansible/`.
 
 ## Vérifier
 
 - `docker compose ps` dans `/opt/pangolin` : `pangolin` revient `healthy` en
-  moins d'une minute (22 s le 18/11).
+  moins d'une minute.
 - `https://hall.sylvain.cloud` répond 200, une appli derrière le mur 401 sans
   session.
 - Le mode du journal est toujours `wal` (`VACUUM` le garde) : la sauvegarde

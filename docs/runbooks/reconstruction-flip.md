@@ -17,8 +17,7 @@ flowchart TD
     E --> V[Vérification]
 ```
 
-**Pas de reprise rapide par image Hetzner**, et c'est voulu (décision du
-2026-11-11) : `backups = false` sur `hcloud_server.flip`, on n'active pas les
+**Pas de reprise rapide par image Hetzner**, et c'est voulu : `backups = false` sur `hcloud_server.flip`, on n'active pas les
 sauvegardes Hetzner de flip (quelques euros par mois). **Borg est la seule copie**
 de Flip Planning (production) : un dépôt Borg abîmé ou une clé
 `backup_passphrase` perdue, et il n'y a plus rien
@@ -177,7 +176,7 @@ curl -sSI https://deb.debian.org | head -1          # la sortie par Pangolin mar
 
 - Jouer ce runbook une fois, puis corriger ce fichier de ce qui a
   surpris (c'est la seule façon de lui retirer le « jamais joué » du titre).
-- Pas d'image Hetzner pour flip (décision du 2026-11-11) : le temps de reprise
+- Pas d'image Hetzner pour flip (voulu) : le temps de reprise
   est celui d'une reconstruction complète, non mesuré (estimation : ~1 h de
   [matrice-des-donnees.md](../matrice-des-donnees.md), plus le serveur).
 - Surveiller les moniteurs « Backup » de flip : c'est la seule copie.

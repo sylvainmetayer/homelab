@@ -114,8 +114,7 @@ Deux contrôles :
    (pour se convaincre de l'isolement ; le script la fait à chaque fois) :
    la même boucle avec `SOPS_AGE_KEY_FILE=/dev/null` doit afficher deux
    `ÉCHEC` (« Failed to get the data key »), alors que, sans `env -i` ni
-   `HOME` vide, elle affiche deux `ok` grâce à `keys.txt` (vérifié le
-   2026-10-28).
+   `HOME` vide, elle affiche deux `ok` grâce à `keys.txt`.
 3. Deux `ok` : mettre `dernier_test` (en tête de ce fichier) à la date du
    jour à la main.
 
