@@ -8,6 +8,23 @@ fait comme il est : le contexte d'une décision, ce qui a été choisi, ce qui a
 [runbooks/](../runbooks/README.md), ce qui s'est passé dans
 [incidents/](../incidents/README.md).
 
+## Les 10 décisions qui comptent
+
+Celles qui façonnent le plus le reste ; l'[index](#index) les donne toutes.
+
+1. [0002](0002-pangolin-seule-entree-publique.md) : **Pangolin est la seule entrée publique**, France et Allemagne seulement ; tout passe par lui, rien n'est ouvert sur la maison.
+2. [0015](0015-acces-de-secours-wireguard.md) : **pas de porte de secours WireGuard** (rejetée) : Pangolin est la porte unique, et s'il tombe, c'est la console Hetzner et les runbooks.
+3. [0030](0030-pocket-id-fournisseur-identite-pilote.md) : **Pocket ID**, le fournisseur d'identité (SSO du mur Pangolin et des applis) ; exception assumée au filtre FR/DE.
+4. [0018](0018-secrets-depot-prive.md) : **les secrets (SOPS + age) vivent dans un dépôt privé**, sous-module `secrets/` ; ce dépôt-ci est public.
+5. [0001](0001-sauvegardes-borgmatic.md) : **Borgmatic et Borg vers la Storage Box**, un sous-compte par hôte, restauration testée en CI deux fois par mois.
+6. [0026](0026-vzdump-sur-le-nas-seul.md) : **vzdump sur le NAS seul**, sans copie hors site : les images de la VM docker et du LXC n'ont qu'une copie, le hors site reste Borg.
+7. [0019](0019-flip-sans-ipv4-publique.md) : **flip sans IP publique** : NAT et rebond SSH par Pangolin, un point unique accepté.
+8. [0029](0029-fenetre-de-calme-du-deploiement.md) : **le merge déploie** ([0024](0024-deploiement-au-merge.md)), mais pas de 19:00 à 08:00 (Paris) ; le rattrapage se fait au matin.
+9. [0031](0031-certificats-jokers.md) : **un certificat joker par domaine** (DNS-01) au lieu d'un par nom : la liste des sous-domaines ne s'allonge plus dans les journaux publics.
+10. [0037](0037-ntfy-sur-la-vm-pangolin.md) : **ntfy sur la VM Pangolin**, hors de la maison : une coupure de courant ne coupe plus les notifications.
+
+Pas dans la liste mais de même poids : [0021](0021-provider-pangolin-du-fork.md) (le provider Pangolin vient d'un fork, tant que l'amont n'a pas repris les correctifs).
+
 ## Quand en écrire un
 
 - Un choix structurant : un outil plutôt qu'un autre, une règle qui vaut pour

@@ -1,0 +1,73 @@
+# Calendrier : ce qui expire et ce qui revient
+
+Une page pour répondre à « qu'est-ce qui arrive bientôt, et qu'est-ce que je dois faire moi-même ? ». Quatre parties : ce qui tourne tout seul (et ce qui alerte s'il s'arrête), les corvées à faire à la main, les échéances datées, et les comptes chez les fournisseurs (ce qui s'arrête si l'un d'eux expire). Les durées et les dates viennent du dépôt ; ce qu'il ne dit pas est marqué **à vérifier**. Aucun identifiant de compte n'est écrit ici.
+
+## 1. Automatique
+
+Rien à faire, sauf quand le moniteur ou l'alerte correspondant sonne ([Alertes : quoi faire](supervision.md#alertes-quoi-faire)).
+
+| Quoi | Quand | Où c'est écrit |
+|---|---|---|
+| vzdump (VM docker, LXC newt) | chaque soir, 21:00 | [test-restauration-vm.md](runbooks/test-restauration-vm.md) |
+| Borgmatic (docker, Pangolin, Pi, flip) | chaque nuit, 01:00 ; NAS 02:30 | [sauvegarde-et-restauration.md](runbooks/sauvegarde-et-restauration.md) |
+| Copie de kDrive vers le NAS | chaque jour, 04:00 | [kdrive-nas.md](runbooks/kdrive-nas.md) |
+| Test de restauration Borg (CI) | le 1er et le 15, 10:00 UTC | [ci.md](conventions/ci.md#scheduled-checks) |
+| Test de restauration vzdump (LXC) | le 2 et le 16, 10:00 ; fraîcheur des archives chaque matin, 07:30 | [test-restauration-vm.md](runbooks/test-restauration-vm.md) |
+| Quota de la Storage Box, rotation des secrets, Trivy, résumé Renovate, tests complets | chaque lundi (05:00 à 13:00 UTC) | [ci.md](conventions/ci.md#scheduled-checks) |
+| Rattrapage du déploiement | 06:00, 07:00, 09:00 UTC chaque jour ; rien de 19:00 à 08:00 Paris | [ci.md](conventions/ci.md), [ADR 0029](adr/0029-fenetre-de-calme-du-deploiement.md) |
+| Mises à jour de sécurité Debian | chaque nuit | [mises-a-jour-hotes.md](runbooks/mises-a-jour-hotes.md) |
+| Avis de mises à jour en attente, alerte S.M.A.R.T. hebdomadaire | chaque lundi matin (08:00, 07:30) | [mises-a-jour-hotes.md](runbooks/mises-a-jour-hotes.md), [sante-des-disques.md](runbooks/sante-des-disques.md) |
+| Rapport mémoire des conteneurs | chaque lundi, 09:00 | [resource-limits.md](conventions/resource-limits.md) |
+| Rapport des coûts | contrôle chaque matin 07:00, message le 1er du mois | [supervision.md](supervision.md) |
+| Alertes sur les journaux, contrôle de la clé de CI, alerte « aucun abonné » de ntfy | toutes les 5 ou 10 minutes | [supervision.md](supervision.md) |
+| Remise à zéro de la démo Flip Planning | toutes les 30 minutes | [ADR 0038](adr/0038-demo-planning-publique.md) |
+| Élagage des images Docker inutilisées | chaque dimanche, 04:30 | [docker_service](../ansible/roles/docker_service/README.md) |
+| GeoLite2 (filtre FR/DE de Pangolin) | chaque mercredi, 02:30 | [rôle pangolin](../ansible/roles/pangolin/README.md) |
+| Certificats jokers `*.sylvain.cloud` et `*.sylvain.dev` (Let's Encrypt, DNS-01), Pangolin et NAS | renouvelés par Traefik ; moniteurs « Certificat … » et contrôle du NAS chaque matin | [ADR 0031](adr/0031-certificats-jokers.md) |
+
+Les moteurs de ces horaires : les crons de `.github/workflows/`, et les `*_schedule` des rôles (`OnCalendar`). Si une ligne change, ce tableau est à corriger avec.
+
+## 2. Corvées périodiques
+
+À faire à la main. Une ligne qui a un moniteur ou une date lue par la CI prévient seule.
+
+| Corvée | Période | Comment | Prévient |
+|---|---|---|---|
+| Tester la clé age `secours` hors ligne | chaque trimestre | `mise run test-cle-secours <fichier-de-clé>` ([test-cle-secours.md](runbooks/test-cle-secours.md)) | oui : moniteur « Rotation des secrets » à « down » après 100 jours sans test |
+| Rotations des secrets | `provider` chaque année, `application` tous les deux ans, bases et chiffrement sur incident | [rotation-des-secrets.md](runbooks/rotation-des-secrets.md). L'inventaire (`secrets-rotation.yaml`) est dans le dépôt privé `secrets/`, pas ici | oui : moniteur « Rotation des secrets », 30 jours avant l'échéance |
+| Clé WireGuard et certificat de ProtonVPN pour MediaManager | chaque année (le certificat lié à la clé expire au bout d'un an) | « Prolonger » ou générer une autre clé, voir la rotation dans le [README du rôle](../ansible/roles/mediamanager/README.md). Expiré, le tunnel ne monte plus : rien ne fuit, mais **aucun moniteur ne le dit** | non |
+| Renouvellement des noms de domaine chez OVH | chaque année (montant « Domaines » du [rapport des coûts](../ansible/roles/cost_report/README.md)) | Renouvellement automatique : **à vérifier** (rien n'est écrit dans le dépôt) ; sans renouvellement, tout s'arrête (DNS, certificats, mail) | non |
+| Test de la sauvegarde KeePass | chaque trimestre | [sauvegarde-keepass.md](runbooks/sauvegarde-keepass.md#test-trimestriel) | notification en cas d'échec du test mensuel ; le test trimestriel : **à vérifier** |
+| Santé des disques, contrôle trimestriel | chaque trimestre | [sante-des-disques.md](runbooks/sante-des-disques.md) | non |
+| Revue des montants du rapport des coûts | à chaque échéance d'abonnement | `ansible/roles/cost_report/defaults/main/abonnements.yml` | non |
+
+## 3. Échéances datées
+
+| Date | Quoi | Ce qu'il y a à faire |
+|---|---|---|
+| **11/12/2026** | Budget de tokens de Karakeep (passerelle IA) | Ramener `budget_tokens` de la clé `karakeep` de 40 M à 5 M dans `tofu/pangolin_config/ai_gateway.tf` : son rattrapage de novembre est alors sorti de la fenêtre de 30 jours. Le `check "karakeep_ai_budget_stale"` avertit à chaque plan tant que ce n'est pas fait. |
+| **Fin décembre 2026 / début janvier 2027** | `dav_copy`, copie Nextcloud vers Infomaniak | Rôle temporaire (« parallèle » avant la bascule des téléphones) : fin prévue, date exacte **à fixer**. Puis `remove-app`, et révoquer les mots de passe d'application. Détail : [hôtes et capacité](hotes-et-capacite.md#essais-et-applis-gelees). |
+| Samedis 19/12/2026, 09/01, 23/01, 06/02/2027 | Exercices « jamais joués » | Datés dans [la liste des runbooks](runbooks/README.md#jamais-joues) : restauration Borg du NAS, restauration complète de la VM docker depuis vzdump, reconstruction de flip, perte totale « sur table ». Les autres exercices y sont « non planifié ». |
+| **Mars 2027** | Blocky : bascule du DHCP de la Bbox ? | Décision à prendre vers mars 2027. Aujourd'hui seul le poste de Sylvain utilise Blocky ([ADR 0012](adr/0012-filtrage-dns-blocky.md), [dns-blocky.md](runbooks/dns-blocky.md)). |
+| **Fin mars 2027** | Monica 3.7 (gelée) | Réévaluer : la 3.7 reste en pause jusque-là (ses contacts sont dans Monica 6, `crm.sylvain.cloud`). Voir [hôtes et capacité](hotes-et-capacite.md#essais-et-applis-gelees). |
+| **06/2028** | kDrive (Infomaniak, 3 To, 3 ans) | Échéance du forfait : renouveler ou changer de stockage avant la fin ; le miroir vers le NAS ([kdrive-nas.md](runbooks/kdrive-nas.md)) laisse le temps. |
+
+## 4. Comptes fournisseurs
+
+Ce qui s'arrête si le compte expire, est suspendu ou n'est plus payé. Les identifiants ne sont pas dans cette page ; les jetons et leur rotation sont dans [rotation-des-secrets.md](runbooks/rotation-des-secrets.md).
+
+| Fournisseur | Ce qu'il porte | Ce qui s'arrête s'il expire | Renouvellement | Runbook |
+|---|---|---|---|---|
+| Hetzner Cloud | VM Pangolin, VM flip, réseau privé, Storage Box (dépôts Borg de tous les hôtes) | Pangolin : tout le public et le SSO ; flip ; plus de sauvegardes hors site | facturation mensuelle ; moyen de paiement : **à vérifier** | [reconstruction-pangolin.md](runbooks/reconstruction-pangolin.md), [rotation](runbooks/rotation-des-secrets.md#hetzner) |
+| netcup | VPS `demo-planning` (démo publique de Flip Planning, Guestroll) | la démo et Guestroll ; la base de Guestroll est dans Borg | à vérifier (VPS commandé à la main dans la console) | [demo-planning-usage.md](runbooks/demo-planning-usage.md) |
+| OVH | noms de domaine, DNS, bucket S3 (states Tofu, KeePass, Guestroll), défi DNS-01 des certificats jokers | domaines perdus, certificats non renouvelés, states Tofu injoignables | domaines : **à vérifier** ; clés d'API : annuelles | [rotation](runbooks/rotation-des-secrets.md#ovh), [dmarc.md](runbooks/dmarc.md) |
+| Infomaniak | kDrive (3 To, jusqu'en 06/2028), cinq boîtes mail, SMTP des applis, API de la passerelle IA, destination de `dav_copy` | mail et SMTP des applis, kDrive, passerelle IA | kDrive : jusqu'à 06/2028 ; mail : annuel, **à vérifier** | [kdrive-nas.md](runbooks/kdrive-nas.md), [rotation](runbooks/rotation-des-secrets.md) |
+| Cloudflare | sites Pages (`docs.sylvain.cloud`, `planning.sylvain.dev`, vitrines) | ces sites ; la doc de secours (ce site) devient illisible | gratuit, sans échéance : **à vérifier** | [planning-vitrine.md](runbooks/planning-vitrine.md), [rotation](runbooks/rotation-des-secrets.md#cloudflare) |
+| PikaPods | Actual Budget et Uptime Kuma (la supervision) | Actual Budget ; **les moniteurs et leurs alertes** | annuel (62 € dans le rapport des coûts) ; renouvellement automatique : **à vérifier** | [supervision.md](supervision.md) |
+| MaxMind | GeoLite2, le filtre de pays de Pangolin | la base de pays n'est plus mise à jour | compte gratuit, clé de licence : **à vérifier** | [rôle pangolin](../ansible/roles/pangolin/README.md) |
+| ProtonVPN | tunnel WireGuard de MediaManager (NAS) | MediaManager ne télécharge plus (rien ne fuit) | certificat annuel, à prolonger à la main | [README du rôle](../ansible/roles/mediamanager/README.md) |
+| GitHub | dépôt, CI, déploiement au merge, Renovate, environnements, secrets Actions | plus de déploiement ni de tests ; le dépôt public reste cloné sur le poste | gratuit ; jetons : voir la rotation | [deploiement-ci-casse.md](runbooks/deploiement-ci-casse.md) |
+| Canarytokens (Thinkst) | clés AWS pièges et webhook vers ntfy | plus de jeton piège AWS ; les autres pièges (fichier, compte SSH) restent | sans échéance connue : **à vérifier** | [jeton-piege.md](runbooks/jeton-piege.md) |
+| Telegram | canal d'alerte des moniteurs et de Beszel | les alertes n'arrivent plus que sur ntfy | gratuit | [rotation](runbooks/rotation-des-secrets.md#bot-telegram) |
+
+Fournisseurs de modèles de la passerelle IA (Anthropic, OpenRouter, Infomaniak) : une clé chacun, rotation annuelle dans [rotation-des-secrets.md](runbooks/rotation-des-secrets.md) ; sans eux seules les applis qui s'en servent tombent.

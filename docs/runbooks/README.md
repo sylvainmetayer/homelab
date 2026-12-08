@@ -8,6 +8,14 @@ communes sont en bas, dans « Avant de commencer ». La carte
 d'ensemble est dans [../architecture.md](../architecture.md), le pourquoi des
 choix dans [../adr/](../adr/README.md).
 
+> **Premier réflexe**
+>
+> 1. **Pangolin répond-il ?** Ouvrir `https://hall.sylvain.cloud`. Non : [pangolin-injoignable.md](pangolin-injoignable.md) d'abord (les applis publiques, le SSO et ntfy en dépendent).
+> 2. **Qu'est-ce qui est rouge ?** Uptime Kuma, et les alertes ntfy et Telegram du téléphone : un seul moniteur, c'est une appli ([appli-en-panne.md](appli-en-panne.md)) ; tout est rouge, c'est un hôte ou Pangolin. Chaque message et son premier geste : [supervision.md](../supervision.md#alertes-quoi-faire).
+> 3. **Ne pas faire** : `-i` avec Ansible (l'inventaire vient d'`ansible.cfg`) ; `tofu apply` de `pangolin_config` sans avoir lu le plan ; `backup.yaml` ou Newt sur la copie d'exercice de la VM docker ; viser `flip.internal` avec Ansible ; merger un rôle ou un playbook pendant une reprise (un merge déploie en production).
+> 4. **Ordre de reprise** : Pangolin ([reconstruction-pangolin.md](reconstruction-pangolin.md)), puis Pocket ID (sur la VM Pangolin, [pocket-id.md](pocket-id.md)), puis la VM docker ([reconstruction-vm-docker.md](reconstruction-vm-docker.md), ou [hote-proxmox-mort.md](hote-proxmox-mort.md)), puis le reste (flip, Pi, NAS). Toute la maison perdue : les six étages de [perte-totale-maison.md](perte-totale-maison.md), qui commencent par les secrets et l'accès.
+> 5. **Partir** : [mode-absence.md](mode-absence.md). Ce qui revient seul et ce qui expire : [calendrier.md](../calendrier.md).
+
 | Incident | Fichier |
 |---|---|
 | Une appli répond 503, ou son moniteur Uptime Kuma est rouge | [appli-en-panne.md](appli-en-panne.md) |

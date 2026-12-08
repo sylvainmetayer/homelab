@@ -15,7 +15,7 @@ flowchart LR
 
 ## Ce qui bouge sans personne
 
-Le calendrier du dépôt, pour savoir quoi couper et quoi laisser.
+Le calendrier du dépôt, pour savoir quoi couper et quoi laisser. Ce qui expire pendant l'absence (clés, domaines, échéances datées) : [calendrier.md](../calendrier.md).
 
 | Quoi | Quand | Source |
 |---|---|---|
