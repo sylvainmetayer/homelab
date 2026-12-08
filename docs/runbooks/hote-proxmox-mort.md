@@ -145,7 +145,7 @@ Pas d'archive : tout est hors site, rien n'est perdu, mais rien n'est rapide. M�
 
 ## Prévention
 
-- **Le Pi est un point de défaillance unique pour tout l'Internet de la maison** (constaté par Sylvain, décembre 2026) : l'hôte Proxmox mort emporte le Blocky du LXC, il ne reste que celui du Pi.
+- **Le Pi est un point de défaillance unique pour le DNS du poste de Sylvain** (constaté par Sylvain, décembre 2026 ; toute la maison après la bascule du DHCP, reportée) : l'hôte Proxmox mort emporte le Blocky du LXC, il ne reste que celui du Pi.
 - Ne garder qu'une copie des archives sur le NAS est un risque accepté (ADR 0026).
 - Droits du jeton Proxmox et configuration de l'ACME : dans l'archive Borg `pve_config` (A bis), pas encore écrits dans le dépôt.
 - Jouer A bis une fois sur un Proxmox jetable (VM imbriquée) : jamais fait.
