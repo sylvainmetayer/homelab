@@ -8,7 +8,7 @@ services:
     # borg 1.4 dans l'image comme le borg des hôtes (la Storage Box n'a qu'un
     # serveur borg 1.x). Renovate fait monter les deux ensemble (groupe
     # borgmatic).
-    image: ghcr.io/borgmatic-collective/borgmatic:2.2.1@sha256:bb71add79eec5e9b0c7e69311b78429ff308d647da75372b70a9c1f3180845ce
+    image: ghcr.io/borgmatic-collective/borgmatic:2.2.2@sha256:66da4e0545e884feb48aea663326be6b64eeebe76714449a633796d06904e95b
     # borgmatic directement, sans l'init s6 ni le cron de l'image : le
     # timer systemd de l'hôte décide de l'heure.
     entrypoint: ["borgmatic"]
