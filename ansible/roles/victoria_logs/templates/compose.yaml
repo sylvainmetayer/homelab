@@ -51,7 +51,7 @@ services:
   auth:
     # Un proxy sans état : quelques dizaines de Mio au plus.
     mem_limit: 64m
-    image: docker.io/victoriametrics/vmauth:v1.157.0@sha256:f2691155bd12c39153ec26439e5d1b145f3bedc326d6b4c72965b06220f1c092
+    image: docker.io/victoriametrics/vmauth:v1.158.0@sha256:40858d99ad669061db5ef48863f78d13e02edce45c53dcad0e4101ca8a7b3661
     container_name: victoria-logs-auth
     user: "{{ ansible_facts['user_uid'] }}:{{ ansible_facts['user_gid'] }}"
     read_only: true
