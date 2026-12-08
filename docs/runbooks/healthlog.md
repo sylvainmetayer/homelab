@@ -6,7 +6,7 @@ Rôle `healthlog`, VM docker, `dc@healthlog`, dossier `/opt/apps/healthlog`. Deu
 
 - Moniteur « Healthcheck HealthLog » DOWN, page de maintenance de Pangolin sur `https://sante.sylvain.cloud`.
 - Ou : les pesées Withings n'arrivent plus, ou seulement à l'heure pleine (la synchronisation horaire rattrape, le webhook ne marche plus).
-- Ou : après une rotation de `backup_passphrase`, HealthLog ne démarre plus (contrôle de la clé de chiffrement au démarrage).
+- Ou : après une rotation de la graine (`app_secrets_master`), HealthLog ne démarre plus (contrôle de la clé de chiffrement au démarrage).
 
 ## Diagnostic
 
@@ -52,7 +52,7 @@ Withings, du plus probable au moins probable :
 - **Conteneur planté** : `systemctl --user restart dc@healthlog`. Le reste : [appli-en-panne.md](appli-en-panne.md).
 - **Ouverture du webhook disparue** : `tofu apply` dans `tofu/pangolin_config` (Sylvain), après lecture du plan.
 - **Jeton Withings expiré ou révoqué** : Intégrations, Withings, **Déconnecter**, puis **Connecter Withings** et consentir sur withings.com. HealthLog se réabonne au webhook à la connexion.
-- **Secret du webhook changé** (dérivé de `backup_passphrase`, ou clé SOPS `healthlog_withings_webhook_secret`) : l'ancien abonnement reste chez Withings. Toujours **Déconnecter avant** de déployer le nouveau secret, **Connecter après**.
+- **Secret du webhook changé** (dérivé de la graine, ou clé SOPS `healthlog_withings_webhook_secret`) : l'ancien abonnement reste chez Withings. Toujours **Déconnecter avant** de déployer le nouveau secret, **Connecter après**.
   - Déjà fait dans le mauvais ordre : l'abonnement à l'ancienne URL reste chez Withings, qui y envoie chaque mesure en `401` (sans effet sur les données).
   - Pour le retirer : remettre l'ancien secret (clé SOPS `healthlog_withings_webhook_secret`), déployer, Déconnecter, puis déployer le nouveau et Connecter.
 - **Secret client Withings fuité** : en régénérer un dans le Partner Hub, le recoller dans HealthLog, reconnecter ([rotation-des-secrets.md](rotation-des-secrets.md)).
@@ -130,7 +130,7 @@ sudo /root/.local/bin/borgmatic restore --config /etc/borgmatic.d/healthlog.yaml
 docker compose stop && systemctl --user start dc@healthlog
 ```
 
-- Le `.env` restauré ne survit pas au déploiement suivant s'il diffère de celui que dérive `backup_passphrase` : figer d'abord les clés dans SOPS (voir « Clé de chiffrement »).
+- Le `.env` restauré ne survit pas au déploiement suivant s'il diffère de celui que dérive la graine : figer d'abord les clés dans SOPS (voir « Clé de chiffrement »).
 - Les dumps d'avant migration (`healthlog_backups`, hors borg) se rejouent avec le service `db-restore` du compose amont (`docs/ops/disaster-recovery.md` de HealthLog).
 - `borgmatic restore` rejoue le dump avec le `pg_restore` **de l'hôte** (Debian 13), pas celui du conteneur. Avec l'hôte en 17.11, il lisait un dump PostgreSQL 18.6 (format d'archive 1.16) ; la base est depuis en PostgreSQL 19 : à revérifier au prochain essai.
 - S'il refuse un jour le dump (`unsupported version … in file header`, après une montée de Postgres), le rejouer avec le client du conteneur, depuis le dump extrait (borgmatic le met dans l'archive, au format custom, sous `borgmatic/postgresql_databases/<conteneur>:<port>/<base>`) :
@@ -203,5 +203,5 @@ sudo rm -rf /root/restore-drill/healthlog
 
 ## Prévention
 
-- Jamais de rotation de `backup_passphrase` sans figer d'abord les clés HealthLog (et celles des autres rôles qui en dérivent : Dawarich, TREK, MediaManager, Karakeep, Papra, Homebox).
+- Jamais de rotation de la graine (`app_secrets_master`) sans figer d'abord les clés HealthLog (et celles des autres rôles qui en dérivent : Dawarich, TREK, MediaManager, Karakeep, Papra, Homebox).
 - Renovate ne fusionne jamais une montée de HealthLog : relire les notes de version et, si le chemin du webhook change, les sources listées dans `tofu/pangolin_config/path_bypass_images.json`.
