@@ -1,9 +1,11 @@
 # Resource, target and monitors: local.websites (websites.tf).
 #
 # Health data: behind the SSO wall and the country rules like every resource,
-# then HealthLog's own login. One path open without the SSO, the Withings
-# notifications (healthlog_withings_webhook_paths below); no access token
-# (ansible/roles/healthlog/README.md, « Accès »):
+# then HealthLog's own login. Paths open without the SSO: the Withings
+# notifications (healthlog_withings_webhook_paths below) and the MCP's OAuth
+# surface (healthlog_mcp_public_paths, end of file); `/mcp` itself is a PASS
+# with access tokens for the assistants. No token for people
+# (ansible/roles/healthlog/README.md, « Accès », « Connecteur MCP »):
 #
 # - Withings OAuth callback (/api/withings/callback): a top-level GET
 #   redirect from withings.com in the user's own browser, which carries the
@@ -78,4 +80,81 @@ locals {
   healthlog_withings_webhook_paths = {
     "/api/withings/webhook/**" = 2
   }
+}
+
+# MCP server (HealthLog's `mcp` module, a per-account switch in Settings →
+# Modules, off by default: /mcp answers 404 until it is on), driven by
+# Claude.ai from its own servers, in the US, and by Open WebUI. Same two
+# treatments as Monica (website_monica_crm.tf), read off the HealthLog
+# v1.49.0 sources: src/app/mcp/route.ts, src/app/.well-known/*,
+# src/app/api/mcp/oauth/*, src/lib/mcp/oauth/{config,metadata}.ts.
+#
+# 1. `/mcp` itself: PASS, not ACCEPT. The country rules are skipped but
+#    Pangolin's authentication stays: an SSO session or one of the access
+#    tokens below (`?p_token=<id>.<token>` in the URL, Claude.ai takes no
+#    custom header). HealthLog then demands its own Bearer `hlk_` (OAuth,
+#    scope health:read, 60 minutes, refresh rotated), bound to /mcp and
+#    refused on every REST route; admin is cookie-only, unreachable here.
+#
+# 2. OAuth's public surface, ACCEPT, through local.path_bypasses (rules.tf),
+#    called server to server with neither session nor token:
+#    - Discovery: static JSON, 404 while APP_URL is unset.
+#    - `/api/mcp/oauth/register`: dynamic registration, stateless (the
+#      client_id is a signed artifact carrying its redirect URIs, no row
+#      written), rate limited per IP. Claude.ai prefers a client-id metadata
+#      document, which HealthLog fetches itself.
+#    - `/api/mcp/oauth/token`: code exchange (PKCE S256, single use, audience
+#      bound to <APP_URL>/mcp, client bound) and refresh.
+#
+# Deliberately not opened: /api/mcp/oauth/authorize (the consent page, in the
+# person's own browser, which has the SSO session), /api/mcp/tokens and
+# /api/mcp/connections (the settings page's API), the rest of /api.
+locals {
+  healthlog_mcp_public_paths = {
+    # The first is the one HealthLog's 401 points to (WWW-Authenticate
+    # resource_metadata); the second names the endpoints below.
+    "/.well-known/oauth-protected-resource"   = 2
+    "/.well-known/oauth-authorization-server" = 2
+
+    "/api/mcp/oauth/register" = 2
+    "/api/mcp/oauth/token"    = 2
+  }
+}
+
+# Matches `/mcp` and `/mcp/` (Pangolin drops empty segments), nothing under it.
+resource "pangolin_resource_rule" "healthlog_mcp" {
+  resource_id = pangolin_resource.website["healthlog"].id
+  action      = "PASS"
+  match       = "PATH"
+  value       = "/mcp"
+  priority    = 3
+  enabled     = true
+}
+
+# One token per client, so one is revoked without touching the others.
+# `persist_session` left to Pangolin's default (false): see trek_mcp_clients.
+#
+# `openwebui`: read by the openwebui role (its backend calls the MCP by the
+# public URL, Sylvain signing in to HealthLog by OAuth).
+#
+# Read them with `tofu output -json healthlog_mcp_client_access_tokens`.
+resource "pangolin_resource_access_token" "healthlog_mcp_clients" {
+  for_each = toset(["claude-ai", "openwebui"])
+
+  resource_id = pangolin_resource.website["healthlog"].id
+  title       = "${pangolin_resource.website["healthlog"].name} MCP ${each.key}"
+}
+
+output "healthlog_mcp_client_access_tokens" {
+  description = "HEALTHLOG - Accès Pangolin au MCP : en-têtes, ou URL de connecteur (Claude.ai)"
+  value = {
+    for client, token in pangolin_resource_access_token.healthlog_mcp_clients : client => {
+      headers = {
+        "P-Access-Token-Id" = tostring(token.id)
+        "P-Access-Token"    = token.token
+      }
+      connector_url = "https://${pangolin_resource.website["healthlog"].full_domain}/mcp?p_token=${token.id}.${token.token}"
+    }
+  }
+  sensitive = true
 }

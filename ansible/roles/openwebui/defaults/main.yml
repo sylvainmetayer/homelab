@@ -79,6 +79,18 @@ openwebui_mcp_monica_url: >-
 openwebui_mcp_monica_oauth_client_info: "{{ openwebui_monica_oauth_client_info | default('') }}"
 openwebui_mcp_monica_enabled: "{{ openwebui_mcp_monica_url | length > 0 and openwebui_mcp_monica_oauth_client_info | length > 0 }}"
 
+# Outil « Santé » : le serveur MCP de HealthLog (rôle healthlog), même schéma
+# que Monica : URL publique portant le jeton Pangolin `openwebui`
+# (website_healthlog.tf), puis OAuth 2.1 avec le compte HealthLog de Sylvain
+# (lecture seule, health:read). Client OAuth enregistré une fois à la main
+# (README) ; son enregistrement chiffré est la clé SOPS
+# openwebui_healthlog_oauth_client_info. Rendu seulement quand les deux existent.
+openwebui_mcp_healthlog_url: >-
+  {{ ((terraform_outputs.healthlog_mcp_client_access_tokens.value | default({})).openwebui
+  | default({})).connector_url | default('') }}
+openwebui_mcp_healthlog_oauth_client_info: "{{ openwebui_healthlog_oauth_client_info | default('') }}"
+openwebui_mcp_healthlog_enabled: "{{ openwebui_mcp_healthlog_url | length > 0 and openwebui_mcp_healthlog_oauth_client_info | length > 0 }}"
+
 # Recherche web : un SearXNG privé dans le compose d'Open WebUI, sans aucune
 # exposition (ni ressource Pangolin, ni port publié, ni réseau newt) : il ne
 # sert qu'à Open WebUI, par un réseau interne partagé avec lui seul. Sans état :

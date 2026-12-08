@@ -19,7 +19,7 @@ Each app is an Ansible role (`ansible/roles/<role>`) deployed by the playbook of
 | [Papra](https://papra.app/) | `papra` | The document app (replaced Paperless-ngx in November 2026): scanned documents with OCR, tags, full-text search, on `papra.sylvain.cloud`. [Detail](#papra-detail). |
 | [Dawarich](https://dawarich.app/) | `dawarich` | Location history |
 | [TREK](https://github.com/liketrek/TREK) | `trek` | Trip planner |
-| [HealthLog](https://github.com/MBombeck/HealthLog) | `healthlog` | Health log (weight, blood pressure, sleep, labs) on `sante.sylvain.cloud`; only the Withings notifications are open without SSO. [Detail](#healthlog-detail). |
+| [HealthLog](https://github.com/MBombeck/HealthLog) | `healthlog` | Health log (weight, blood pressure, sleep, labs) on `sante.sylvain.cloud`; only the Withings notifications and the MCP's OAuth surface are open without SSO. [Detail](#healthlog-detail). |
 | [Karakeep](https://karakeep.app/) | `karakeep` | Bookmarks and read-later |
 | [Wishlist](https://github.com/cmintey/wishlist) | `wishlist` | Gift wishlists shared with family; a public list's link opens without SSO |
 | [Homebox](https://homebox.software/) | `homebox` | Home inventory (items, locations, receipts, warranties) on `homebox.sylvain.cloud`. [Detail](#homebox-detail). |
@@ -111,7 +111,7 @@ The document app (it replaced Paperless-ngx in November 2026): scanned documents
 
 ### HealthLog detail
 
-Health log on `sante.sylvain.cloud` (weight, blood pressure, sleep, labs; Withings by OAuth2, Health Connect export import, Claude through a personal Anthropic API key), behind the SSO and its own login; only the Withings notifications (`/api/withings/webhook/**`, one segment, guarded by a 64-hex secret in the path) are open without SSO. PolyForm Noncommercial license: personal use only ([role README](../ansible/roles/healthlog/README.md))
+Health log on `sante.sylvain.cloud` (weight, blood pressure, sleep, labs; Withings by OAuth2, Health Connect export import, Claude through a personal Anthropic API key), behind the SSO and its own login; only the Withings notifications (`/api/withings/webhook/**`, one segment, guarded by a 64-hex secret in the path) and the MCP connector's OAuth discovery, registration and token endpoints are open without SSO; `/mcp` itself (read-only, `health:read`) takes a Pangolin access token, for Claude.ai and Open WebUI. PolyForm Noncommercial license: personal use only ([role README](../ansible/roles/healthlog/README.md))
 
 ### Guestroll detail
 

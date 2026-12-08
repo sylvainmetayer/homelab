@@ -59,8 +59,9 @@ Procédure : [docs/runbooks/pocket-id.md](../../../docs/runbooks/pocket-id.md).
 ## Accès
 
 Derrière le SSO Pangolin, les règles pays (FR, DE) et le login de HealthLog.
-Un seul chemin ouvert sans SSO, les notifications de Withings ; aucun jeton
-d'accès Pangolin (`tofu/pangolin_config/website_healthlog.tf`).
+Ouverts sans SSO : les notifications de Withings, et la surface OAuth du
+connecteur MCP (section « Connecteur MCP ») ; jetons d'accès Pangolin pour le
+seul `/mcp` (`tofu/pangolin_config/website_healthlog.tf`).
 
 - **Callback OAuth Withings** (`/api/withings/callback`) : une redirection
   de withings.com vers sante.sylvain.cloud, dans le navigateur de
@@ -184,12 +185,6 @@ dédié : enregistrer un champ vide la garde) coupe ces appels.
 workspace dédié, avec sa propre limite de dépense, pour ne pas couper les autres
 usages du compte Anthropic.
 
-**Pas de connecteur MCP** : décision du 02/11/2026. Le module `mcp` reste coupé
-et `/mcp` reste derrière le SSO. Brancher claude.ai ou ChatGPT, qui appellent
-depuis leurs serveurs, demanderait d'ouvrir `/mcp` et les chemins OAuth dans
-`local.path_bypasses`, donc un second accès sans SSO aux données de santé
-(`docs/self-hosting/mcp.md` de l'amont).
-
 **Modèle** : son nom vit en base, ni Renovate ni les moniteurs ne le voient. À
 son retrait, l'appli reste verte mais les appels IA échouent et les cartes ne
 se rafraîchissent plus. Vérifier avec **Tester le fournisseur actif**
@@ -215,6 +210,30 @@ personnelle. Le modèle reste celui du champ personnalisé (`claude-opus-5-5`).
 Le journal des appels de la passerelle est gardé 90 jours depuis le 12/11/2026 :
 prompts et réponses (données de santé) en clair dans la base de Pangolin et ses
 sauvegardes (`docs/runbooks/passerelle-ia.md`).
+
+## Connecteur MCP (Claude.ai, Open WebUI)
+
+Décision du 08/12/2026 (revient sur celle du 02/11, qui gardait `/mcp` fermé) :
+le serveur MCP de HealthLog est branché à Claude.ai et à Open WebUI, en lecture
+seule, comme celui de Monica (`tofu/pangolin_config/website_healthlog.tf`) :
+
+- `/mcp` : `PASS` (saute le filtre pays, Claude.ai appelle des États-Unis), le
+  jeton d'accès Pangolin exigé (`claude-ai`, `openwebui` : sortie
+  `healthlog_mcp_client_access_tokens`, `connector_url` à coller), puis le
+  jeton `hlk_` de HealthLog obtenu par OAuth.
+- Ouverts sans SSO (`ACCEPT`, `healthlog_mcp_public_paths`) : la découverte
+  OAuth (`/.well-known/oauth-protected-resource`,
+  `/.well-known/oauth-authorization-server`), l'enregistrement
+  (`/api/mcp/oauth/register`, sans état, limité en débit) et le jeton
+  (`/api/mcp/oauth/token`, PKCE, usage unique, audience `<APP_URL>/mcp`). La
+  page d'accord (`/api/mcp/oauth/authorize`) reste derrière le SSO.
+- Rien sans le module **MCP** allumé pour le compte (Réglages → Modules) :
+  `/mcp` répond 404. Jeton `health:read` seulement, refusé sur toute route REST ;
+  l'administration (cookie seul) est hors d'atteinte par MCP.
+- Branchement : Claude.ai, Réglages → Connecteurs → connecteur personnalisé,
+  URL `connector_url` de `claude-ai`, puis accord dans HealthLog ; Open WebUI :
+  README du rôle `openwebui`, « Outil Santé ». Révoquer : Réglages → Connecteur
+  MCP → Connexions (HealthLog), et `tofu apply -replace` du jeton Pangolin.
 
 ## Clé de chiffrement
 

@@ -27,8 +27,8 @@
     "image": "ghcr.io/mbombeck/healthlog",
     "version": "v1.49.0",
     "compose": "ansible/roles/healthlog/templates/compose.yaml",
-    "paths": "tofu/pangolin_config/website_healthlog.tf (healthlog_withings_webhook_paths)",
-    "reread": "src/app/api/withings/webhook (all of it: [token]/route.ts, the legacy route.ts and any new route under it: still the secret compared on every verb, 401 otherwise), src/lib/withings/webhook-handler.ts (rate limit, the body only names what to fetch), src/lib/withings/sync.ts (getWithingsWebhookCallbackUrl: the secret still one path segment)",
+    "paths": "tofu/pangolin_config/website_healthlog.tf (healthlog_withings_webhook_paths, healthlog_mcp_public_paths)",
+    "reread": "src/app/api/withings/webhook (all of it: [token]/route.ts, the legacy route.ts and any new route under it: still the secret compared on every verb, 401 otherwise), src/lib/withings/webhook-handler.ts (rate limit, the body only names what to fetch), src/lib/withings/sync.ts (getWithingsWebhookCallbackUrl: the secret still one path segment); MCP: src/lib/mcp/oauth/metadata.ts (the endpoints the discovery names: still under /api/mcp/oauth, authorize included), src/app/.well-known/oauth-* (static, 404 without APP_URL), src/app/api/mcp/oauth/register/route.ts (stateless, rate limited, public clients only), src/app/api/mcp/oauth/token/route.ts (PKCE, single use, audience and client binding), src/app/mcp/route.ts (Bearer hlk_ demanded, module gate, no cookie)",
     "releases": "https://github.com/MBombeck/HealthLog/releases"
   },
   "Karakeep": {
