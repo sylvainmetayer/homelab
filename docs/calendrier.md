@@ -13,7 +13,7 @@ Rien à faire, sauf quand le moniteur ou l'alerte correspondant sonne ([Alertes 
 | Copie de kDrive vers le NAS | chaque jour, 04:00 | [kdrive-nas.md](runbooks/kdrive-nas.md) |
 | Test de restauration Borg (CI) | le 1er et le 15, 10:00 UTC | [ci.md](conventions/ci.md#scheduled-checks) |
 | Test de restauration vzdump (LXC) | le 2 et le 16, 10:00 ; fraîcheur des archives chaque matin, 07:30 | [test-restauration-vm.md](runbooks/test-restauration-vm.md) |
-| Quota de la Storage Box, rotation des secrets, Trivy, résumé Renovate, tests complets | chaque lundi (05:00 à 13:00 UTC) | [ci.md](conventions/ci.md#scheduled-checks) |
+| Quota de la Storage Box, rotation des secrets, Trivy, résumé Renovate, tests complets | chaque lundi (03:30 à 13:00 UTC) | [ci.md](conventions/ci.md#scheduled-checks) |
 | Rattrapage du déploiement | 06:00, 07:00, 09:00 UTC chaque jour ; rien de 19:00 à 08:00 Paris | [ci.md](conventions/ci.md), [ADR 0029](adr/0029-fenetre-de-calme-du-deploiement.md) |
 | Mises à jour de sécurité Debian | chaque nuit | [mises-a-jour-hotes.md](runbooks/mises-a-jour-hotes.md) |
 | Avis de mises à jour en attente, alerte S.M.A.R.T. hebdomadaire | chaque lundi matin (08:00, 07:30) | [mises-a-jour-hotes.md](runbooks/mises-a-jour-hotes.md), [sante-des-disques.md](runbooks/sante-des-disques.md) |
@@ -23,7 +23,7 @@ Rien à faire, sauf quand le moniteur ou l'alerte correspondant sonne ([Alertes 
 | Remise à zéro de la démo Flip Planning | toutes les 30 minutes | [ADR 0038](adr/0038-demo-planning-publique.md) |
 | Élagage des images Docker inutilisées | chaque dimanche, 04:30 | [docker_service](../ansible/roles/docker_service/README.md) |
 | GeoLite2 (filtre FR/DE de Pangolin) | chaque mercredi, 02:30 | [rôle pangolin](../ansible/roles/pangolin/README.md) |
-| Certificats jokers `*.sylvain.cloud` et `*.sylvain.dev` (Let's Encrypt, DNS-01), Pangolin et NAS | renouvelés par Traefik ; moniteurs « Certificat … » et contrôle du NAS chaque matin | [ADR 0031](adr/0031-certificats-jokers.md) |
+| Certificats jokers `*.sylvain.cloud` et `*.sylvain.dev` (Let's Encrypt, DNS-01), Pangolin et NAS | renouvelés par Traefik ; contrôle du NAS chaque matin 07:00 (moniteur « Certificats NAS ») ; pas de moniteur sur les jokers de Pangolin : les trois « Certificat … » ne couvrent que `print`, `bbox-internal`, `nas-internal` | [ADR 0031](adr/0031-certificats-jokers.md) |
 
 Les moteurs de ces horaires : les crons de `.github/workflows/`, et les `*_schedule` des rôles (`OnCalendar`). Si une ligne change, ce tableau est à corriger avec.
 
@@ -68,6 +68,6 @@ Ce qui s'arrête si le compte expire, est suspendu ou n'est plus payé. Les iden
 | ProtonVPN | tunnel WireGuard de MediaManager (NAS) | MediaManager ne télécharge plus (rien ne fuit) | certificat annuel, à prolonger à la main | [README du rôle](../ansible/roles/mediamanager/README.md) |
 | GitHub | dépôt, CI, déploiement au merge, Renovate, environnements, secrets Actions | plus de déploiement ni de tests ; le dépôt public reste cloné sur le poste | gratuit ; jetons : voir la rotation | [deploiement-ci-casse.md](runbooks/deploiement-ci-casse.md) |
 | Canarytokens (Thinkst) | clés AWS pièges et webhook vers ntfy | plus de jeton piège AWS ; les autres pièges (fichier, compte SSH) restent | sans échéance connue : **à vérifier** | [jeton-piege.md](runbooks/jeton-piege.md) |
-| Telegram | canal d'alerte des moniteurs et de Beszel | les alertes n'arrivent plus que sur ntfy | gratuit | [rotation](runbooks/rotation-des-secrets.md#bot-telegram) |
+| Telegram | canal d'alerte des moniteurs, de Beszel et des connexions SSH | les moniteurs n'alertent plus que sur ntfy ; Beszel (e-mail + Telegram) et les connexions SSH (Telegram seul) perdent leur canal | gratuit | [rotation](runbooks/rotation-des-secrets.md#bot-telegram) |
 
 Fournisseurs de modèles de la passerelle IA (Anthropic, OpenRouter, Infomaniak) : une clé chacun, rotation annuelle dans [rotation-des-secrets.md](runbooks/rotation-des-secrets.md) ; sans eux seules les applis qui s'en servent tombent.

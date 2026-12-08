@@ -19,7 +19,7 @@ Uptime Kuma dit si une appli répond et si ses sauvegardes passent ; Beszel dit 
 
 ### Alertes : quoi faire
 
-Une ligne par type de message : d'où il vient, ce qu'il dit, ce qu'il veut dire, le premier geste. Les titres sont ceux écrits dans les scripts des rôles ; un titre ou un canal que le dépôt ne donne pas est marqué **à vérifier**. Topics ntfy : `uptime-kuma` (moniteurs), `scripts` (hôtes), `github` (CI), `canary` (Canarytokens). Les moniteurs Uptime Kuma sonnent aussi sur Telegram.
+Une ligne par type de message : d'où il vient, ce qu'il dit, ce qu'il veut dire, le premier geste. Les titres sont ceux écrits dans les scripts des rôles ; un titre ou un canal que le dépôt ne donne pas est marqué **à vérifier**. Topics ntfy cités ici : `uptime-kuma` (moniteurs), `scripts` (hôtes), `canary` (Canarytokens) ; `github` (Renovate, Trivy) et ceux de quelques applis ne sont pas détaillés. Les moniteurs Uptime Kuma sonnent aussi sur Telegram.
 
 | Source et canal | Exemple de message | Sens | Première action | Peut attendre le matin ? |
 |---|---|---|---|---|
@@ -40,7 +40,7 @@ Une ligne par type de message : d'où il vient, ce qu'il dit, ce qu'il veut dire
 | Test de restauration Borg (CI), moniteur « Restore test », Telegram + ntfy | moniteur down avec l'appli en cause | une archive a plus de 28 h, manque un dump attendu, ou ne se restaure pas | [sauvegarde-et-restauration.md](runbooks/sauvegarde-et-restauration.md), [README du test](https://github.com/sylvainmetayer/homelab/blob/main/.github/restore-test/README.md) | oui, mais pas deux semaines |
 | Test de restauration vzdump, moniteurs « Test restauration vzdump » et « Sauvegarde vzdump », Telegram + ntfy | moniteur down avec la cause | l'archive de la VM docker ou du LXC est absente, trop vieille ou illisible : c'est la seule copie de l'image ([ADR 0026](adr/0026-vzdump-sur-le-nas-seul.md)) | [test-restauration-vm.md](runbooks/test-restauration-vm.md) | oui, mais à traiter dans la journée |
 | Rotation des secrets (CI, lundi 06:30 UTC), moniteur « Rotation des secrets », Telegram + ntfy | moniteur down avec les noms des clés | un secret tombe sous 30 jours d'échéance, ou le test trimestriel de la clé `secours` a plus de 100 jours | [rotation-des-secrets.md](runbooks/rotation-des-secrets.md#comment-lalerte-arrive), [test-cle-secours.md](runbooks/test-cle-secours.md) | oui |
-| Beszel, e-mail + Telegram (ntfy : **à vérifier**) | hôte muet 5 min, CPU, mémoire, disque, température, S.M.A.R.T. passé à FAILED | un hôte ou un disque sort de ses seuils | [disque-plein-vm-lente.md](runbooks/disque-plein-vm-lente.md), [sante-des-disques.md](runbooks/sante-des-disques.md) ; hôte muet : le runbook de l'hôte | oui, sauf hôte muet ou S.M.A.R.T. FAILED |
+| Beszel, e-mail + Telegram (pas ntfy : `beszel_alerts_webhooks` ne pose que Telegram) | hôte muet 5 min, CPU, mémoire, disque, température, S.M.A.R.T. passé à FAILED | un hôte ou un disque sort de ses seuils | [disque-plein-vm-lente.md](runbooks/disque-plein-vm-lente.md), [sante-des-disques.md](runbooks/sante-des-disques.md) ; hôte muet : le runbook de l'hôte | oui, sauf hôte muet ou S.M.A.R.T. FAILED |
 
 « Peut attendre » vaut pour un jour ordinaire. Les échéances qui reviennent seules : [calendrier.md](calendrier.md).
 
