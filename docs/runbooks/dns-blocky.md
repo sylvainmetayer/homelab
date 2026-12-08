@@ -1,6 +1,6 @@
 # DNS : plus d'Internet, ou un site ne charge plus (Blocky)
 
-Le DNS de la maison passe par **Blocky** (rôle `ansible/roles/blocky`, [ADR 0012](../adr/0012-filtrage-dns-blocky.md)), en deux instances que le DHCP de la Bbox doit annoncer toutes les deux (constaté par Sylvain, décembre 2026 : quand le Blocky du Pi est arrêté, la maison n'a plus d'Internet du tout ; voir l'ADR).
+Le DNS de la maison passe par **Blocky** (rôle `ansible/roles/blocky`, [ADR 0012](../adr/0012-filtrage-dns-blocky.md)), en deux instances. **Aujourd'hui, Blocky est le DNS du seul poste de Sylvain** (réglé sur le poste) ; le reste de la maison utilise le DNS de la Bbox. La bascule du DHCP de la Bbox est reportée, à réévaluer vers mars 2027 (voir l'ADR). Constaté par Sylvain, décembre 2026 : quand le Blocky du Pi est arrêté, ce poste n'a plus de résolution de noms.
 
 - **Raspberry Pi**, 192.168.1.96 : déployé par `pi.yml` (CI au merge), conteneur `dc@blocky`, `/opt/apps/blocky`.
 - **LXC newt**, 192.168.1.200 : déployé par `lxc.yml` (à la main), binaire, `blocky.service`, `/etc/blocky`.
@@ -9,11 +9,11 @@ Chacune résout en DNS-over-TLS chez DNS4EU (sans filtre) et Mullvad, bloque les
 
 ## Contournement d'urgence
 
-**Constaté par Sylvain, décembre 2026 : Blocky du Pi arrêté, la maison n'a plus d'Internet du tout. C'est le premier geste.** Plus rien ne résout et pas le temps de chercher : **remettre le DNS de la Bbox** dans son DHCP (voir « Bascule du DHCP de la Bbox », retour arrière), puis renouveler le bail des appareils (Wi-Fi coupé puis rallumé). Internet revient, sans filtrage. Un seul poste : lui donner `192.168.1.254` comme DNS à la main.
+**Constaté par Sylvain, décembre 2026 : Blocky du Pi arrêté, son poste n'a plus d'Internet du tout. C'est le premier geste.** Plus rien ne résout sur le poste : lui donner `192.168.1.254` (la Bbox) comme DNS à la main. Internet revient, sans filtrage. Si un jour le DHCP de la Bbox annonce Blocky à toute la maison (voir « Bascule du DHCP de la Bbox »), le geste devient : remettre le DNS de la Bbox dans son DHCP, puis renouveler le bail des appareils (Wi-Fi coupé puis rallumé).
 
 ## Symptôme
 
-- « Plus d'Internet » sur tous les appareils, alors que la Bbox est synchronisée (une IP en ping marche : `ping 1.1.1.1`, mais pas `ping example.com`).
+- « Plus d'Internet » sur le poste de Sylvain (les autres appareils, sur le DNS de la Bbox, marchent), alors que la Bbox est synchronisée (une IP en ping marche : `ping 1.1.1.1`, mais pas `ping example.com`).
 - Un site ou une appli ne charge plus, ou une partie seulement (connexion à la banque, lien d'un e-mail, paiement) : un domaine bloqué à tort.
 - Moniteur Uptime Kuma « DNS Raspberry Pi » ou « DNS LXC newt » rouge (Telegram et ntfy) : la vérification locale de l'hôte (`blocky-check.timer`, toutes les 5 minutes) a échoué, ou ne pousse plus.
 
@@ -35,7 +35,7 @@ flowchart TD
    dig +short @192.168.1.200 example.com    # une IP : le LXC répond
    dig +short @192.168.1.254 example.com    # la Bbox, sans Blocky
    ```
-   Le Pi muet, ou les deux : contournement ci-dessus (constaté en décembre 2026 : Blocky du Pi arrêté, plus d'Internet du tout), puis l'étape 2 sur chaque hôte. Le LXC seul muet : tester `ping example.com` depuis un poste ; ce cas n'a pas été constaté, pas de bascule à supposer, au moindre doute contournement.
+   Le Pi muet, ou les deux : contournement ci-dessus (constaté en décembre 2026 : Blocky du Pi arrêté, plus d'Internet sur le poste de Sylvain), puis l'étape 2 sur chaque hôte. Le LXC seul muet : tester `ping example.com` depuis un poste ; ce cas n'a pas été constaté, pas de bascule à supposer, au moindre doute contournement.
 2. Sur l'hôte en panne (`mise run ssh_pi`, `mise run ssh_newt`) :
    ```bash
    # Pi
@@ -80,10 +80,10 @@ Le moniteur repasse vert au push suivant (5 minutes au plus).
 
 ## Bascule du DHCP de la Bbox
 
-Faite par Sylvain dans l'interface de la Bbox (https://mabbox.bytel.fr ou http://192.168.1.254), une fois les deux instances déployées et vérifiées (Vérification ci-dessus, depuis un poste).
+**Pas faite : reportée, à décider vers mars 2027** (après environ trois mois sur le seul poste de Sylvain). À faire par Sylvain dans l'interface de la Bbox (https://mabbox.bytel.fr ou http://192.168.1.254), une fois les deux instances déployées et vérifiées (Vérification ci-dessus, depuis un poste).
 
 1. Régler le **serveur DHCP** du réseau local (menu « Réseau local » ou « Services de la Box » → « DHCP » selon le modèle, intitulé à confirmer) : DNS primaire `192.168.1.200` (LXC newt), DNS secondaire `192.168.1.96` (Pi). Noter avant les valeurs d'origine (en général la Bbox elle-même).
-2. Vérifier que le Pi et le LXC ont une IP fixe (bail réservé dans la Bbox pour le Pi, IP statique du LXC dans `tofu/proxmox`) : une IP de DNS qui change, c'est toute la maison sans DNS.
+2. Vérifier que le Pi et le LXC ont une IP fixe (bail réservé dans la Bbox pour le Pi, IP statique du LXC dans `tofu/proxmox`) : une IP de DNS qui change, ce serait toute la maison sans DNS une fois la bascule faite.
 3. Renouveler le bail d'un poste (Wi-Fi coupé puis rallumé), puis `resolvectl status` (Linux) ou les détails du Wi-Fi (téléphone) : les deux IP de Blocky.
 4. **IPv6** : la Bbox annonce aussi son propre DNS en IPv6 (RA/DHCPv6), que les clients peuvent préférer, sans filtrage. Vérifier sur un poste (`resolvectl status` : un serveur `2a01:…` ou `fe80::…` à côté des IPv4). S'il y est, chercher dans la Bbox le réglage du DNS IPv6 annoncé (à confirmer selon le modèle) ; sinon le filtrage n'est que partiel, décision à prendre (couper l'IPv6 du LAN, ou l'accepter).
 
@@ -104,6 +104,6 @@ Hors de la maison, le téléphone passe par Blocky si le client Pangolin est con
 
 ## Prévention
 
-- **Le Pi est un point de défaillance unique pour tout l'Internet de la maison** : constaté par Sylvain (décembre 2026), le Blocky du Pi arrêté, plus aucun appareil n'a Internet, et la présence du LXC n'y a rien changé (son état à ce moment-là n'a pas été relevé). Arrêter, redémarrer ou mettre à jour le Pi (`pi.yml`, mises à jour Debian) coupe la maison ; la parade est le contournement d'urgence ci-dessus. Les menus de la Bbox restent « à confirmer ».
+- **Le Pi est un point de défaillance unique pour le poste de Sylvain, et le serait pour toute la maison après la bascule du DHCP** : constaté par Sylvain (décembre 2026), le Blocky du Pi arrêté, son poste n'a plus Internet, et la présence du LXC n'y a rien changé (son état à ce moment-là n'a pas été relevé). Arrêter, redémarrer ou mettre à jour le Pi (`pi.yml`, mises à jour Debian) coupe ce poste ; la parade est le contournement d'urgence ci-dessus. Les menus de la Bbox restent « à confirmer ».
 - Une montée de version de Blocky (Renovate, groupe `blocky`) change l'image du Pi **et** le binaire du LXC, avec `blocky_binary_sha256` : le merge déploie le Pi, `lxc.yml --tags blocky` le LXC. Vérifier que le Pi répond (`dig @192.168.1.96`) avant de lancer `lxc.yml` : les deux instances ne tombent jamais ensemble sur une version cassée.
 - Les listes HaGeZi sont tirées de GitHub une fois par jour. Une liste injoignable, disparue ou renommée peut continuer d'être servie depuis sa copie sur disque (`cachePath`) sans que rien n'alerte : la vérification ne teste qu'un nom de la liste `ads`, et ne voit donc qu'une liste `ads` jamais chargée, rien pour `threats`. Après une montée de version ou une longue coupure, lire les `import succeeded count=…` dans les logs.

@@ -75,7 +75,7 @@ Ce que le dépôt dit déjà : le contrôle du lundi compte les données et les 
 
 **Proposition, à valider** : la conduite à tenir.
 
-1. **Voir ce qui occupe la place.** Le message du contrôle donne le total, les données et les instantanés. Par dépôt : `borg info` sur le dépôt (c'est ce que le runbook du Pi utilise pour la photothèque, environ 494 Go à la source), ou la taille des dossiers `backup/<hôte>/<appli>` depuis le compte principal. Les gros dépôts attendus sont ceux d'Immich (les originaux sont dans Borg) et de la VM docker.
+1. **Voir ce qui occupe la place.** Le message du contrôle donne le total, les données et les instantanés. Par dépôt : `borg info` sur le dépôt (c'est ce que le runbook du Pi utilise pour la photothèque, 488 Go à la source, mesuré le 08/12/2026), ou la taille des dossiers `backup/<hôte>/<appli>` depuis le compte principal. Les gros dépôts attendus sont ceux d'Immich (les originaux sont dans Borg) et de la VM docker.
 2. **Ne pas désactiver le plan d'instantanés.** Les instantanés de la box (9 jours) sont le filet contre un hôte compromis, pas une économie.
 3. **Libérer sans perdre de protection**, dans cet ordre :
    - exclure ce qui n'a pas à être sauvegardé d'une appli (`borgmatic_app_exclude_patterns`, un `borgmatic_exclude_patterns` partagé) ; l'espace revient au prochain `compact` ;

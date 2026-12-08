@@ -25,8 +25,8 @@ donc la base ne faisait que grossir ([ADR 0005](../adr/0005-retention-journaux-p
 - SQLite sauvegardé par le `sqlite3 ".backup"` de l'hôte, jamais par
   `sqlite_databases` de borgmatic (PR #715, ADR 0001 ; règle reprise dans
   `AGENTS.md`).
-- Rétention des journaux ramenée à 30 jours (requêtes, connexions) et 90 jours
-  (accès, actions), ADR 0005.
+- Rétention des journaux bornée : requêtes 7 jours, connexions 30 jours,
+  accès et actions 90 jours (`tofu/pangolin_config/org.tf`, ADR 0005).
 - À confirmer : le `VACUUM` de la base, dont l'ADR 0005 ne trouve aucune trace.
 
 Vérifié le 2026-12-07 : sauvegarde par `sqlite3` en place ; rétention déclarée dans `tofu/pangolin_config/org.tf` (ADR 0005) ; le `VACUUM` reste sans trace.

@@ -79,8 +79,8 @@ vzdump, pas d'image.
    $borgmatic extract --config $config --archive latest --path opt/apps/immich --destination /
    ```
 
-   Le dossier `library` (les photos) pèse ce que pèse la photothèque (environ
-   494 Go ; `borg info` donne la taille) : sur le SSD de 931,5 Go
+   Le dossier `library` (les photos) pèse ce que pèse la photothèque (488 Go,
+   dont 386 Go d'originaux, mesuré le 08/12/2026 ; `borg info` donne la taille) : sur le SSD de 931,5 Go
    elle ne tient pas deux fois, d'où l'extraction directe en place, sans copie
    intermédiaire.
 6. **La base** : la démarrer seule, puis rejouer le dump, Immich arrêté
@@ -121,7 +121,7 @@ vzdump, pas d'image.
 
 ## Prévention
 
-- **Le Pi est un point de défaillance unique pour tout l'Internet de la maison** (constaté par Sylvain, décembre 2026 : Blocky du Pi arrêté, plus d'Internet du tout). Le garder à jour et sain, et savoir faire le contournement de [dns-blocky.md](dns-blocky.md) sans lui.
+- **Le Pi est un point de défaillance unique pour le DNS du poste de Sylvain** (constaté par Sylvain, décembre 2026 : Blocky du Pi arrêté, plus d'Internet sur ce poste ; le reste de la maison utilise le DNS de la Bbox, jusqu'à la bascule du DHCP, à réévaluer vers mars 2027). Le garder à jour et sain, et savoir faire le contournement de [dns-blocky.md](dns-blocky.md) sans lui.
 - Garder `backup/pi/immich` éprouvé : le test de restauration de la CI le
   rejoue le 1er et le 15 du mois (base et échantillon de fichiers, pas la
   photothèque entière).

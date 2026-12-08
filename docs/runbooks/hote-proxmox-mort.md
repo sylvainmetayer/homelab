@@ -10,7 +10,7 @@ L'hôte (`pve`, 192.168.1.26, nœud `proxmox`) porte la VM docker (id 100) et le
 - Plus d'accès à la maison par le client Pangolin (le Newt du site `proxmox-lxc` est dans le LXC), la CI ne déploie plus ni docker ni pi.
 - **Beszel, VictoriaLogs et Homepage sont sur la VM docker** : plus de mesures ni de journaux. Les alertes continuent sur Telegram et ntfy (Uptime Kuma est chez PikaPods, ntfy sur la VM Pangolin, [ADR 0037](../adr/0037-ntfy-sur-la-vm-pangolin.md)).
 - Ne tombent pas : Immich (Newt du Pi), Flip Planning, Pangolin, les sites Cloudflare Pages.
-- Le Blocky du LXC tombe avec l'hôte ; celui du Pi reste. Constaté par Sylvain (décembre 2026) : quand le **Blocky du Pi** est arrêté, la maison n'a plus d'Internet du tout ([ADR 0012](../adr/0012-filtrage-dns-blocky.md)). Le cas inverse (LXC arrêté, Pi vivant) n'a pas été constaté : tester `ping example.com` depuis un poste ; sans réponse, **premier geste** : le contournement d'urgence de [dns-blocky.md](dns-blocky.md) (DNS de la Bbox remis dans son DHCP ; menus « à confirmer »).
+- Le Blocky du LXC tombe avec l'hôte ; celui du Pi reste. Constaté par Sylvain (décembre 2026) : quand le **Blocky du Pi** est arrêté, son poste (le seul réglé sur Blocky, le reste de la maison utilise le DNS de la Bbox) n'a plus d'Internet du tout ([ADR 0012](../adr/0012-filtrage-dns-blocky.md)). Le cas inverse (LXC arrêté, Pi vivant) n'a pas été constaté : tester `ping example.com` depuis un poste ; sans réponse, **premier geste** : le contournement d'urgence de [dns-blocky.md](dns-blocky.md) (DNS de la Bbox remis à la main sur le poste).
 
 ## Diagnostic
 
@@ -93,7 +93,13 @@ flowchart TD
    ```
 4. **Puis la VM** (190 Gio de disque : le test bimensuel ne fait que vérifier l'archive, la restauration complète n'a **jamais été essayée**, durée à vérifier). Elle démarre sur deux fichiers cloud-init `snippets` du storage `local` (`user_data_file_id` et `vendor_data_file_id`, `tofu/proxmox/proxmox_docker_vm.tf`), absents de vzdump comme de l'archive `pve_config` : sur un hôte réinstallé, **`qm start` échoue tant qu'ils ne sont pas recréés**. Les recréer d'abord, depuis le poste, par un apply ciblé sur ces deux fichiers seulement (un apply complet verrait leur id inconnu et remplacerait la VM, `tofu/proxmox/README.md`) :
    ```bash
-   tofu -chdir=tofu/proxmox apply \
+   mise exec -- tofu -chdir=tofu/proxmox plan \
+     -target=proxmox_virtual_environment_file.docker_user_config \
+     -target=proxmox_virtual_environment_file.docker_vendor_config
+   ```
+   Relire : **2 créations, rien d'autre** (un apply ciblé applique aussi les dépendances des cibles). Alors seulement :
+   ```bash
+   mise exec -- tofu -chdir=tofu/proxmox apply \
      -target=proxmox_virtual_environment_file.docker_user_config \
      -target=proxmox_virtual_environment_file.docker_vendor_config
    ```
@@ -116,13 +122,13 @@ Pas d'archive : tout est hors site, rien n'est perdu, mais rien n'est rapide. M�
 
 ### D. Remettre Tofu et Ansible d'accord
 
-1. `tofu -chdir=tofu/proxmox plan` : stockage `nas-backup` (déjà créé) et job vzdump à recréer (rien à faire pour les deux si A bis les a remis : à vérifier), jamais un `must be replaced` sur la VM ou le LXC (les invités restaurés sont retrouvés par leur id).
+1. `mise exec -- tofu -chdir=tofu/proxmox plan` : stockage `nas-backup` (déjà créé) et job vzdump à recréer (rien à faire pour les deux si A bis les a remis : à vérifier), jamais un `must be replaced` sur la VM ou le LXC (les invités restaurés sont retrouvés par leur id).
 2. Le storage créé à la main s'importe par la CLI (`tofu import`, identifiant à vérifier dans la doc du provider).
 3. Le job a un id fixe : si l'apply le refuse comme déjà pris (remis par A bis), l'importer (commande de `tofu/proxmox/backup.tf`) :
    ```bash
-   tofu -chdir=tofu/proxmox import proxmox_backup_job.nightly backup-cbfcde61-8413
+   mise exec -- tofu -chdir=tofu/proxmox import proxmox_backup_job.nightly backup-cbfcde61-8413
    ```
-4. Depuis `ansible/`, avec `--check --diff` d'abord : `ansible-playbook pve.yml`. Ordre des rôles : sauvegarde de la configuration, agent Beszel, agent de journaux, avis de connexion SSH, test de restauration, avis de mises à jour, `smart_check`, `thin_pool_check`, `pve_hardening` (une session root de secours ouverte), puis la tâche `/etc/vzdump.conf`. Ajouter `lxc.yml` (à la main) si le LXC doit être remis d'équerre.
+4. Depuis `ansible/`, avec `--check --diff` d'abord : `ansible-playbook pve.yml`. Ordre des rôles : `borgmatic`, sauvegarde de la configuration, agent Beszel, agent de journaux, avis de connexion SSH, test de restauration, avis de mises à jour, `smart_check`, `thin_pool_check`, `pve_hardening` (une session root de secours ouverte), puis la tâche `/etc/vzdump.conf`. Ajouter `lxc.yml` (à la main) si le LXC doit être remis d'équerre.
 5. La sauvegarde de la configuration repart avec une clé neuve : `ansible-playbook pve.yml --tags setup`, puis `backup.yaml`, puis `pve.yml` complet (sinon le `repo-create` de `pve_config_backup` est refusé par le sous-compte).
 
 ## Vérification
@@ -151,5 +157,5 @@ Sur l'hôte actuel, tant qu'il marche : ce que la réparation suppose et que le 
 
 - **Shell de l'hôte** : `pvesm status` liste `local` avec le contenu `snippets` (ce que l'apply ciblé de B.4 suppose sans A bis) ; c'est le cas sur l'hôte actuel (`local` : `snippets,vztmpl,backup,iso`), à relire sur une machine neuve.
 - **BIOS du mini PC** : « Restore on AC Power Loss », à mettre sur « Power On ». Mal réglé : l'hôte est resté éteint après une vraie coupure ([coupure-de-courant.md](coupure-de-courant.md), « À faire sur place ») ; à reporter sur une machine neuve.
-- **Interface de la Bbox** : les DNS annoncés par le DHCP, attendus `192.168.1.200` puis `192.168.1.96` ([bbox-remplacee.md](bbox-remplacee.md)) ; et les menus du contournement d'urgence ([dns-blocky.md](dns-blocky.md)).
+- **Interface de la Bbox** : les DNS annoncés par le DHCP, ceux de la Bbox tant que la bascule vers Blocky n'est pas faite ([bbox-remplacee.md](bbox-remplacee.md)) ; et les menus du contournement d'urgence ([dns-blocky.md](dns-blocky.md)).
 - **Uptime Kuma** : « Backup Proxmox config » vert chaque matin ; depuis le poste, `borg list --bypass-lock --last 3` de A bis (étape 1) liste des archives récentes.

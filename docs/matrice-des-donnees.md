@@ -108,7 +108,7 @@ Notes :
 | Blocky (DNS) | 3 | aucune, config par Ansible ; une 2e instance sur le LXC | oui (via le dépôt) | < 30 min (est.) | non | — |
 | Système du Pi | 3 | aucune ; `pi.yml` reconfigure | sans objet | non trouvé dans le dépôt (installation « à la main ») | non | image de l'OS, installation de base |
 
-Note : `library` pèse 484 Go au relevé du 18/11/2026 (383 Go d'originaux, 74 Go de vidéos transcodées, 26 Go de vignettes ; disque du Pi à 59 %). Le test de restauration liste l'archive, rejoue le dump de la base et lit un échantillon ; les originaux ne sont pas extraits en entier.
+Note : le dossier `library` pèse 488 Go, mesuré le 08/12/2026 sur le Pi (386 Go d'originaux, 75 Go de vidéos transcodées, 27 Go de vignettes). Le test de restauration liste l'archive, rejoue le dump de la base et lit un échantillon ; les originaux ne sont pas extraits en entier.
 
 ### NAS Ugreen (UGOS, RAID 1)
 
@@ -205,7 +205,7 @@ Ce que la matrice montre et qui n'est ni décidé ni couvert. Aucun achat propos
 | # | Trou |
 |---|---|
 | 1 | **Films et séries du NAS** (484 Go) : ni Borg ni copie hors de la maison ; RAID 1 et instantanés Btrfs seulement (un par jour à 00:00, 15 gardés au relevé du 17/11). Le reste des médias est dans Borg (`media`), testé par échantillon. |
-| 2 | **Immich, seule copie hors site** : une archive Borg par nuit ; `library` pèse 484 Go, dont 383 Go d'originaux (relevé du 18/11) ; durée d'extraction complète jamais relevée, aucun test n'extrait les originaux en entier. |
+| 2 | **Immich, seule copie hors site** : une archive Borg par nuit ; `library` pèse 488 Go, dont 386 Go d'originaux (mesuré le 08/12/2026) ; durée d'extraction complète jamais relevée, aucun test n'extrait les originaux en entier. |
 | 3 | **Hôte Proxmox** : installation non décrite ; restauration de `/etc/pve` depuis Borg jamais jouée ; VM jamais restaurée en test, seulement lue. |
 | 4 | **Scrub Btrfs du NAS** : pas de scrub planifié visible, à régler dans UGOS. **Usure et secteurs en attente** : Beszel n'alerte que sur le verdict global ; `smart_check` (ntfy hebdomadaire sur une hausse ; `pve` et NAS à la main, le Pi par la CI) comble le trou. |
 | 5 | **Rangement des clés** : les clés age `pro` et `secours` sont rangées ([perte-cle-ou-poste.md](runbooks/perte-cle-ou-poste.md) ; `secours` a une copie dans KeePass, hors de la maison). Restent sans lieu écrit : la copie hors ligne de `secours` (voulu, le dépôt est public), le mot de passe papier des KeePass et `backup_passphrase` hors SOPS. S'ils sont dans la maison, ils partent avec elle. |

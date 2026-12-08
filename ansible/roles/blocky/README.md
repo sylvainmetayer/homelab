@@ -2,8 +2,8 @@
 
 Blocky filtre le DNS du réseau local ([ADR 0012](../../../docs/adr/0012-filtrage-dns-blocky.md)) :
 listes HaGeZi (publicité, traqueurs, malveillants), résolveurs amont en
-DNS-over-TLS (DNS4EU sans filtre, Mullvad). Deux instances, que le DHCP de la Bbox annonce
-toutes les deux. Procédure d'incident et bascule du DHCP :
+DNS-over-TLS (DNS4EU sans filtre, Mullvad). Deux instances. Aujourd'hui Blocky n'est le DNS que du poste de Sylvain (réglé sur le poste) ;
+la bascule du DHCP de la Bbox est reportée, à réévaluer vers mars 2027. Procédure d'incident et bascule du DHCP :
 [docs/runbooks/dns-blocky.md](../../../docs/runbooks/dns-blocky.md).
 
 ## Deux modes (`blocky_mode`)
