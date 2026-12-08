@@ -12,7 +12,7 @@ services:
     # recommande (nginx, php-fpm, cron du planificateur et CLI Ookla dans un
     # seul conteneur s6) ; son init démarre en root, puis rend config/ à
     # PUID/PGID et tourne en abc.
-    image: lscr.io/linuxserver/speedtest-tracker:1.15.1@sha256:132d35a355474be17822e2ff3df4866407187ca978a768935fea06f52ae24493
+    image: lscr.io/linuxserver/speedtest-tracker:1.15.3@sha256:1ff9474d33d9a97c48888b4141a0b106b0738b8a0d0b19831ed387b997aa1586
     container_name: speedtest-tracker
     # /bin/ping est setuid et l'option neutralise ce bit : le contrôle de
     # connexion d'avant chaque test (CheckForInternetConnectionJob, en abc)

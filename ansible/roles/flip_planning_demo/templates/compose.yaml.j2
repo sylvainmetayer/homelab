@@ -2,7 +2,7 @@
 services:
   traefik:
     # Même version que le Traefik de Pangolin (rôle pangolin).
-    image: docker.io/traefik:v3.8.0@sha256:cd3078e07dfe0c551b1df6fca2697c52f35da0a18c7bd81da4d3b1f012405098
+    image: docker.io/traefik:v3.8.1@sha256:e7db1d52872c35deece0a5094549bd49ff8f63f940b88b92b9fc6a48a80c729a
     container_name: {{ flip_planning_demo_proxy_container }}
     # 2× le pic mesuré : 114 Mio le 2026-12-01, 400 visiteurs sur l'espace
     # animateur (README). À 128m, c'était le conteneur le plus près de sa limite.
