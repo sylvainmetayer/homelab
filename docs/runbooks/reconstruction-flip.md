@@ -1,5 +1,7 @@
 # Reconstruction de flip depuis Borg
 
+Jamais joué de bout en bout : exercice prévu le 23/01/2027 (voir [runbooks/README](README.md#jamais-joues)).
+
 **Jamais joué.** Ce runbook est écrit d'après `ansible/flip.yml`, `tofu/pangolin/flip.tf`
 et les répétitions de [reconstruction-pangolin.md](reconstruction-pangolin.md) et de
 [reconstruction-vm-docker.md](reconstruction-vm-docker.md) ; chaque étape est à

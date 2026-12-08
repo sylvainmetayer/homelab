@@ -10,7 +10,7 @@ flowchart LR
     D --> E[Retour : lire, réactiver, relire les commits]
 ```
 
-- Les commandes `gh` ci-dessous qui ne viennent pas d'une page du dépôt sont marquées « à vérifier ».
+- Les commandes `gh` ci-dessous ont été relues le 08/12/2026 contre `gh --help` (gh 2.106.0) : la syntaxe est vérifiée, pas l'effet sur le dépôt réel (couper `deploy-docker-app.yaml` pour essayer arrêterait les déploiements). Ce qui reste « à vérifier » est dit à l'endroit même.
 - Pendant l'absence, le seul chemin vers la maison est Pangolin (le client Pangolin, puis le LXC newt) : aucun accès de secours WireGuard n'existe ([ADR 0015](../adr/0015-acces-de-secours-wireguard.md), rejetée). Pangolin tombé, il reste la console Hetzner.
 
 ## Ce qui bouge sans personne
@@ -40,9 +40,9 @@ Dans cet ordre, la veille ou l'avant-veille. Jamais pendant un déploiement en c
 
 1. **Ne rien laisser d'ouvert à moitié.** Merger ou fermer les PR de Sylvain ; pas de `tofu apply` ni de playbook en attente (un plan non appliqué reste une dérive que personne ne verra).
 2. **Renovate** : aucun interrupteur unique dans le dépôt, deux leviers.
-   - Les PR déjà ouvertes avec fusion automatique : les lister (`gh pr list --author "app/renovate"`, à vérifier) et retirer la fusion automatique de chacune (`gh pr merge --disable-auto <n>`, à vérifier). Renovate peut la remettre à son prochain passage tant qu'il n'est pas en pause : d'où le point suivant, puis l'étape 3, qui est le vrai filet.
+   - Les PR déjà ouvertes avec fusion automatique : les lister (`gh pr list --author "app/renovate"` ; `gh pr list --help` offre aussi `--app` pour filtrer par application GitHub, mais le nom d'application de Renovate n'a pas été relevé : à vérifier) et retirer la fusion automatique de chacune (`gh pr merge --disable-auto <n>` : l'option existe, `gh pr merge --help`). Renovate peut la remettre à son prochain passage tant qu'il n'est pas en pause : d'où le point suivant, puis l'étape 3, qui est le vrai filet.
    - Empêcher les suivantes : mettre l'application Renovate en pause dans les réglages GitHub (hors dépôt, à vérifier), ou, par une PR qui ne déploie rien (`renovate.json` n'est dans aucun chemin de `deploy-docker-app`), `"enabled": false` au niveau racine de `renovate.json`. Les règles « Paused apps » utilisent déjà `enabled: false` ([app-en-pause.md](app-en-pause.md)) ; le niveau racine n'a pas été essayé ici : à vérifier avec une PR de test.
-3. **Déploiements** : désactiver le workflow `deploy-docker-app.yaml` (onglet Actions de GitHub, la même coupure que [intrusion-premiere-heure.md](intrusion-premiere-heure.md), étape 6 ; en ligne de commande `gh workflow disable deploy-docker-app.yaml`, à vérifier).
+3. **Déploiements** : désactiver le workflow `deploy-docker-app.yaml` (onglet Actions de GitHub, la même coupure que [intrusion-premiere-heure.md](intrusion-premiere-heure.md), étape 6 ; en ligne de commande `gh workflow disable deploy-docker-app.yaml` : la commande prend un identifiant ou un nom de workflow, et `gh workflow view deploy-docker-app.yaml` retrouve bien ce fichier ; l'effet sur les `schedule` n'a pas été essayé).
    - Même si une PR fusionne, rien n'atteint les hôtes. Cela coupe aussi les `schedule` quotidiens du matin (ADR 0029), qui rattrapent sinon `main`.
    - Au retour, le premier run déploie tout ce qui a changé depuis le dernier run **réussi** (`conventions/ci.md`) : rien n'est perdu.
 4. Une PR qui ne touche que `docs/**` ne déploie rien sur les hôtes : Cloudflare Pages reconstruit `docs.sylvain.cloud`, sans risque pour eux.
@@ -64,7 +64,7 @@ Les tâches planifiées de GitHub (lundi) restent actives : ce sont elles qui al
   - Storage Box sous les 80 % ([../conventions/ci.md](../conventions/ci.md)).
 - **Les alertes arrivent** : Telegram et ntfy reçoivent un message de test ; l'alerte « aucun abonné » de ntfy est muette (le téléphone est abonné, [ntfy-topic-retire.md](../incidents/ntfy-topic-retire.md)).
 - **L'accès à distance marche** : le client Pangolin du poste emporté ouvre l'hôte Proxmox ou une ressource privée ; une clé SSH autorisée est sur le poste emporté ; la console Hetzner (Pangolin, flip) est atteignable avec ses seconds facteurs ([pangolin-injoignable.md](pangolin-injoignable.md) dit quand l'ouvrir ; ce que le dépôt ne dit pas : où sont ces seconds facteurs).
-- **Copies à jour** : lancer `restore-test.yaml` à la main s'il date de plus d'une semaine (`gh workflow run restore-test.yaml`, à vérifier).
+- **Copies à jour** : lancer `restore-test.yaml` à la main s'il date de plus d'une semaine (`gh workflow run restore-test.yaml` : `restore-test.yaml` déclare `workflow_dispatch`, et `gh workflow view restore-test.yaml` le retrouve).
 
 ## Pendant l'absence : ce que le foyer peut faire, et ne pas faire
 
@@ -94,7 +94,7 @@ Le foyer ne gère pas le homelab. Il est les yeux et les mains sur place, et ne 
 ## Au retour
 
 1. Lire ce qui est arrivé : alertes ntfy et Telegram, `gh run list` (rien n'a déployé), moniteurs Uptime Kuma, la nuit dernière.
-2. Relire les commits fusionnés pendant l'absence, **puis** réactiver le workflow (`gh workflow enable deploy-docker-app.yaml`, à vérifier). La réactivation seule ne lance rien : le premier run (prochain push, `schedule` du matin ou `workflow_dispatch`) les déploie tous. Si des PR Renovate ont fusionné, regarder leurs moniteurs ensuite ([deploiement-ci-casse.md](deploiement-ci-casse.md)).
+2. Relire les commits fusionnés pendant l'absence, **puis** réactiver le workflow (`gh workflow enable deploy-docker-app.yaml`, même syntaxe que `disable`). La réactivation seule ne lance rien : le premier run (prochain push, `schedule` du matin ou `workflow_dispatch`) les déploie tous. Si des PR Renovate ont fusionné, regarder leurs moniteurs ensuite ([deploiement-ci-casse.md](deploiement-ci-casse.md)).
 3. Remettre Renovate (application ou PR inverse de `renovate.json`). Les versions parues pendant l'absence arrivent le lundi suivant.
 4. Rejouer les contrôles de « Avant le départ, 2 » qui ont une échéance (sauvegarde de la nuit, mises à jour en attente, rotations).
 

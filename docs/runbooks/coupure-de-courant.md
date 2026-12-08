@@ -1,5 +1,7 @@
 # Coupure de courant : exercice et retour du secteur
 
+Jamais joué de bout en bout : exercice non planifié (voir [runbooks/README](README.md#jamais-joues)).
+
 Aucun onduleur aujourd'hui : une coupure éteint d'un coup le NAS, l'hôte Proxmox, le Pi et la Bbox. Procédure, pas un incident. Une vraie coupure : aller directement à « Au retour du secteur ». L'exercice sert à prouver à froid que tout revient seul, avant que ça n'arrive pour de vrai.
 
 L'exercice n'a **jamais été joué**, mais une vraie coupure a eu lieu : le NAS et le Pi sont revenus seuls, **pas l'hôte Proxmox** (rallumé à distance par Wake-on-LAN, VM docker et LXC ont suivi par `onboot`). Les étapes 7 à 9 n'ont pas été relevées ce jour-là.

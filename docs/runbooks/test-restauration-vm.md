@@ -1,5 +1,7 @@
 # Test de restauration des sauvegardes vzdump (VM docker, LXC newt)
 
+La restauration complète de la VM docker n'a jamais été jouée (le test ne fait que `vma verify`) : exercice prévu le 09/01/2027 (voir [runbooks/README](README.md#jamais-joues)).
+
 Le job vzdump de Proxmox (21:00) sauvegarde la VM docker (id 100) et le LXC
 newt (200) sur le storage `nas-backup`. Le 2 et le 16 de chaque mois à 10:00,
 un test les restaure ou les vérifie ; chaque matin à 07:30, un contrôle lit
