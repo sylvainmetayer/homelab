@@ -5,7 +5,7 @@ services:
     # liste des pairs connectés en mémoire. Valeur prudente, à recaler sur
     # memory.peak (rapport mem_report) après quelques semaines.
     mem_limit: 128m
-    image: ghcr.io/schlagmichdoch/pairdrop:v1.11.2@sha256:c4b30977264a76e335740089e693a52a0d0d616330dec7f93c7b96beef7b4a02
+    image: ghcr.io/schlagmichdoch/pairdrop:v1.11.3@sha256:14f2f9da12c7c26708b0077ca1c425a2bef799c333408baf0540ca4d7a9f0205
     container_name: {{ pairdrop_container_name }}
     # L'image démarre en root par `npm start` ; `user:` + l'appel direct de
     # node (HOME/npm inutiles) la font tourner sans privilège, système de

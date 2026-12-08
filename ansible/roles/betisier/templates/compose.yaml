@@ -38,7 +38,7 @@ services:
     stop_grace_period: 60s
     networks:
       - betisier
-    image: lscr.io/linuxserver/mariadb:11.8.10@sha256:4d9fb8985c06b2099d8421fb4070c4db0f61f3973e3b6828f6607cb0853f292d
+    image: lscr.io/linuxserver/mariadb:11.8.10@sha256:86d717f66b8319b6505aaf7864aac806959f2689a2aba70c85639a073eb6c5e7
     container_name: betisier_db
     security_opt:
       - no-new-privileges:true

@@ -20,4 +20,4 @@ roles:
   - src: geerlingguy.docker
     version: 8.0.1
   - src: andrewrothstein.starship
-    version: v1.3.0
+    version: v1.3.2
