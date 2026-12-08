@@ -53,6 +53,7 @@ flowchart TD
   - SSH : `sudo ufw insert 1 deny from <IP>` (un `deny` simple s'ajoute **après** les `allow` et ne bloque rien).
   - 80/443 : les ports publiés par Docker contournent ufw. Utiliser `docker exec crowdsec cscli decisions add --ip <IP> --duration 24h` (le bouncer ne couvre que `websecure`) ou le pare-feu de la console Hetzner.
 - **flip** : pas d'IP publique, détacher du réseau privé dans la console Hetzner (à vérifier).
+- **demo-planning** (VPS netcup) : SSH n'est ouvert qu'à Pangolin, le web passe par son Newt (sortant) ; couper depuis la console netcup (éteindre le VPS) ; la démo est fictive, Guestroll tient des photos d'invités (à vérifier : prévenir l'organisateur d'un événement en cours).
 
 ### 2. Garder les traces, avant toute reconstruction
 
@@ -75,6 +76,7 @@ Accès en `sylvain` ou en root : **reconstruire** (règle de jeton-piege.md). Le
 
 - **Pangolin** : [reconstruction-pangolin.md](reconstruction-pangolin.md), depuis Borg et non l'image Hetzner.
 - **flip** : `tofu/pangolin` (serveur), `flip.yml`, bases depuis `backup/flip/*`.
+- **demo-planning** : [reconstruction-demo-planning.md](reconstruction-demo-planning.md) (VPS netcup, base de Guestroll depuis `backup/demo-planning/*`, bucket S3 à garder tel quel : versionné).
 - **VM docker** : **pas depuis vzdump** (l'archive peut porter l'intrus). Tofu, `docker.yml`, Borg appli par appli ([hote-proxmox-mort.md](hote-proxmox-mort.md), C).
 - **LXC newt** : recréé par Tofu, puis `lxc.yml` ; rien à restaurer.
 - **Pi** : [pi-mort.md](pi-mort.md).

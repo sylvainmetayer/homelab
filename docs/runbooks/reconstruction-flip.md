@@ -49,7 +49,9 @@ Hetzner est le seul accès hors réseau.
 - Ce qui n'est **pas** dans Borg : Promptoramix (journal de coups, hors
   sauvegarde, `docs/matrice-des-donnees.md`). La démo publique de Flip Planning
   n'est plus sur flip : elle est sur le VPS netcup `demo-planning`, sans
-  sauvegarde (ADR 0038). Le Keycloak de production (`/auth`, déployé quand ses
+  sauvegarde (ADR 0038), avec Guestroll ; sa reconstruction est
+  [reconstruction-demo-planning.md](reconstruction-demo-planning.md) (hôte voisin :
+  commandé à la main chez netcup, sans Tofu, un Borg qui ne porte que la base de Guestroll). Le Keycloak de production (`/auth`, déployé quand ses
   secrets existent) y est : l'archive `flip_planning` porte le dump de sa base
   avec celui de l'appli (`ansible/roles/flip_planning/tasks/main.yml`) ; le
   realm se reconstruit par `tofu/keycloak_planning`, pas les comptes ni les
