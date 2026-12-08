@@ -45,12 +45,15 @@ dans un clone.
 
 **Reste, hors de la maison** (colonne « Survit à la maison » de la matrice) :
 
-- **Dépôts Borg de tous les hôtes** (applis, Immich, Pangolin, flip, Jellyfin)
+- **Dépôts Borg de tous les hôtes** (applis, Immich, Pangolin, flip, Guestroll, Jellyfin)
   - Où : Storage Box Hetzner, 9 instantanés quotidiens.
   - Pour l'ouvrir : `backup_passphrase` + une clé SSH d'un sous-compte (étage 1).
 - **Pangolin et flip**
   - Où : VM Hetzner, intactes.
   - Pour l'ouvrir : clé SSH, ou console Hetzner.
+- **demo-planning** (démo publique, Guestroll)
+  - Où : VPS netcup, intact ; ses fichiers dans un bucket S3 d'OVH.
+  - Pour l'ouvrir : clé SSH par le rebond de Pangolin, ou console netcup ; reconstruction : [reconstruction-demo-planning.md](reconstruction-demo-planning.md).
 - **Secrets (SOPS)**
   - Où : dépôt privé `homelab-secrets` sur GitHub.
   - Pour l'ouvrir : compte GitHub + une clé age (`perso`, `pro` ou `secours`).

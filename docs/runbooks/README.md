@@ -22,6 +22,7 @@ choix dans [../adr/](../adr/README.md).
 | Reconstruction complète de Pangolin depuis Borg | [reconstruction-pangolin.md](reconstruction-pangolin.md) |
 | Reconstruction de flip (Flip Planning, Promptoramix) depuis Borg, sans image Hetzner : **jamais joué** | [reconstruction-flip.md](reconstruction-flip.md) |
 | Reconstruction de la VM docker depuis Borg, sur un serveur Hetzner Cloud jetable : exercice chronométré, et hébergeur provisoire d'un sinistre | [reconstruction-vm-docker.md](reconstruction-vm-docker.md) |
+| Reconstruction du VPS demo-planning (démo publique de Flip Planning, Guestroll) : base de Guestroll depuis Borg, bucket S3 intact, dump de référence de la démo à refaire, SMTP netcup : **jamais joué** | [reconstruction-demo-planning.md](reconstruction-demo-planning.md) |
 | Un hôte a changé de clé d'hôte SSH | [cle-hote-ssh-changee.md](cle-hote-ssh-changee.md) |
 | Mettre une appli en pause durablement, la reprendre (procédure, pas un incident) | [app-en-pause.md](app-en-pause.md) |
 | Renommage du tableau de bord Pangolin en hall.sylvain.cloud (fait) : retour arrière, suite (migrer les clients, retirer l'ancien nom) (procédure, pas un incident) | [renommage-pangolin-hall.md](renommage-pangolin-hall.md) |
@@ -85,6 +86,7 @@ runbook.
 | Coupure de courant, exercice à froid : [coupure-de-courant.md](coupure-de-courant.md) | une vraie coupure a eu lieu, pas l'exercice ; les étapes 7 à 9 n'ont pas été relevées | non planifié | le runbook, étape par étape |
 | Rotation des clés S3 après les anciennes versions du state : [rotation-des-secrets.md](rotation-des-secrets.md) | marquée « non testé » (le fichier racine est à tourner entier) | non planifié | la section concernée du runbook |
 | TikTok et YouTube dans OpenPost : [openpost-reseaux-sociaux.md](openpost-reseaux-sociaux.md) | écrits d'après la doc amont, pas encore essayés | non planifié | au premier branchement |
+| Reconstruction du VPS demo-planning depuis Borg : [reconstruction-demo-planning.md](reconstruction-demo-planning.md) | Borg est la seule copie de la base de Guestroll ; le VPS est commandé à la main chez netcup, sans Tofu ; la durée n'est pas mesurée | non planifié | écrire d'abord une variante sur un VPS jetable (ni le site Pangolin `demo-planning` ni le sous-compte en écriture), puis les étapes du runbook |
 | Support à distance de la famille : [support-a-distance-famille.md](support-a-distance-famille.md) | plusieurs étapes « non testé » (Debian, Windows, SELinux, relais) | non planifié | les mentions « non testé » du fichier, sur place |
 
 Les durées de la VM docker reconstruite depuis Borg et de Pangolin sont mesurées
@@ -111,6 +113,7 @@ mise run ssh        # VM docker (IP lue dans l'inventaire proxmox.py)
 mise run ssh_pi     # Raspberry Pi (réseau local seulement)
 mise run ssh_newt   # LXC Newt du site proxmox-lxc (réseau local seulement)
 mise run ssh_flip   # flip, par rebond sur Pangolin
+mise run ssh_demo   # demo-planning (VPS netcup), par rebond sur Pangolin
 ssh sylvain@pangolin.sylvain.cloud   # Pangolin (pas de tâche mise)
 ssh sylvain@192.168.1.137            # NAS (réseau local seulement)
 ssh root@192.168.1.26                # hôte Proxmox (LAN, ou pve.internal avec le client Pangolin)

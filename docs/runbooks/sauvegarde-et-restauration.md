@@ -96,13 +96,14 @@ sudo /root/.local/bin/borgmatic --config /etc/borgmatic.d/rss.yaml --verbosity 1
   ansible-playbook <playbook de l'hôte>                 # repo-create et configs borgmatic
   ```
 
-  `backup.yaml` lit la clé de `docker`, `pi`, `pangolin`, `flip`, `nas` et
-  `pve` et **refuse tout si l'une manque** (hôte pas encore reconstruit) : le
+  `backup.yaml` lit la clé de `docker`, `pi`, `pangolin`, `flip`, `nas`, `pve` et
+  `demo-planning` et **refuse tout si l'une manque** (hôte pas encore reconstruit) : le
   limiter aux hôtes présents (pas `--limit`) par
   `-e '{"backup_storage_box_hosts": ["docker"]}'` (liste à adapter ; à vérifier
   en `--check`). Les reconstructions
   ([perte-totale-maison.md](perte-totale-maison.md),
-  [reconstruction-flip.md](reconstruction-flip.md)) renvoient ici.
+  [reconstruction-flip.md](reconstruction-flip.md),
+  [reconstruction-demo-planning.md](reconstruction-demo-planning.md)) renvoient ici.
 
 - **Verrou orphelin** (aucun borgmatic en cours, `pgrep -a borg` vide) :
 
