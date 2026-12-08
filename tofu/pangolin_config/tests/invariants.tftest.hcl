@@ -2341,7 +2341,7 @@ run "every_resource_declares_the_pinned_attributes" {
   # Les apps en pause, en toutes lettres (docs/runbooks/app-en-pause.md) : en
   # mettre une en pause ou la reprendre est une décision, pas un effet de bord.
   assert {
-    condition     = [for key, r in pangolin_resource.website : key if !r.enabled] == []
+    condition     = [for key, r in pangolin_resource.website : key if !r.enabled] == ["monica"]
     error_message = "Les apps en pause (enabled = false) ont changé : relire docs/runbooks/app-en-pause.md, puis cette liste."
   }
 
@@ -2350,6 +2350,18 @@ run "every_resource_declares_the_pinned_attributes" {
   assert {
     condition     = lookup(yamldecode(file("${path.module}/../../ansible/host_vars/flip/variables.yaml")), "openpost_enabled", true) == pangolin_resource.website["openpost"].enabled
     error_message = "openpost_enabled (ansible/host_vars/flip/variables.yaml) et enabled de l'entrée openpost (website_openpost.tf) doivent être égaux."
+  }
+
+  # Monica 3.7 : son interrupteur est dans host_vars/docker.
+  assert {
+    condition     = lookup(yamldecode(file("${path.module}/../../ansible/host_vars/docker/variables.yaml")), "monica_v4_enabled", true) == pangolin_resource.website["monica"].enabled
+    error_message = "monica_v4_enabled (ansible/host_vars/docker/variables.yaml) et enabled de l'entrée monica (website_monica.tf) doivent être égaux."
+  }
+
+  # Son moniteur de cron suit la pause : le timer est arrêté avec l'appli.
+  assert {
+    condition     = uptimekuma_monitor_push.cron_monica.active == pangolin_resource.website["monica"].enabled
+    error_message = "Le moniteur « Cron Monica CRM » doit être en pause exactement quand Monica 3.7 l'est."
   }
 }
 

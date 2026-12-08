@@ -1,4 +1,11 @@
 ---
+# false : appli en pause (docs/runbooks/app-en-pause.md), dc@monica_v4 et
+# son timer cron arrêtés et désactivés, configuration borgmatic retirée, plus
+# aucun redémarrage. Données, compose et dépôt borg restent.
+monica_v4_enabled: true
+monica_v4_restart_handlers: "{{ ['Restart monica_v4'] if monica_v4_enabled | bool else [] }}"
+monica_v4_cron_restart_handlers: "{{ ['Restart monica_v4 cron'] if monica_v4_enabled | bool else [] }}"
+
 monica_v4_base_path: "{{ docker_base_path }}/monica_v4"
 # APP_URL du .env (templates/env.j2) ; doit suivre la ressource Pangolin
 # crm.sylvain.dev (tofu/pangolin_config/website_monica.tf).

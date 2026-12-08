@@ -7,6 +7,11 @@ locals {
     role      = "monica"
     backup    = true
 
+    # En pause depuis le 08/12/2026 (docs/runbooks/app-en-pause.md) : contacts
+    # repris dans Monica 6 (website_monica_crm.tf). Égal à monica_v4_enabled
+    # (ansible/host_vars/docker/variables.yaml).
+    enabled = false
+
     # Its link on Homepage (homepage_links output, website_homepage.tf).
     homepage = {
       group       = "Contacts"
@@ -50,8 +55,9 @@ resource "uptimekuma_monitor_push" "cron_monica" {
   interval = 60 * 30
 
   retry_interval = 20
-  active         = true
-  tags           = [local.tofu_tag, { tag_id : uptimekuma_tag.self_hosted.id }]
+  # Le timer est arrêté avec l'appli en pause (rôle monica_v4).
+  active = pangolin_resource.website["monica"].enabled
+  tags   = [local.tofu_tag, { tag_id : uptimekuma_tag.self_hosted.id }]
 
   notification_ids = local.alert_notification_ids
 }

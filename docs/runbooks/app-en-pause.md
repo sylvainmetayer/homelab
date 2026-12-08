@@ -1,6 +1,6 @@
 # Mettre une appli en pause, la reprendre
 
-Procédure, pas un incident. Une appli qu'on n'utilise plus pour l'instant, sans vouloir la supprimer (pour la supprimer : skill `remove-app`). En pause, rien n'est détruit : compose, données, volumes, dépôt borg et ses archives, ressource Pangolin, jetons et moniteurs restent ; plus rien ne tourne ni n'alerte. Aucune app n'est en pause aujourd'hui.
+Procédure, pas un incident. Une appli qu'on n'utilise plus pour l'instant, sans vouloir la supprimer (pour la supprimer : skill `remove-app`). En pause, rien n'est détruit : compose, données, volumes, dépôt borg et ses archives, ressource Pangolin, jetons et moniteurs restent ; plus rien ne tourne ni n'alerte. Seule Monica 3.7 (`monica_v4`, `crm.sylvain.dev`) est en pause, depuis le 08/12/2026 : ses contacts sont dans Monica 6 (`monica_crm`).
 
 Les exemples disent `<app>` et supposent la voie `host_vars`. Une instance de `flip_planning` la suit par une variable propre, que son entrée de playbook passe à `flip_planning_enabled`.
 

@@ -97,3 +97,9 @@ papra_intake_allowed_senders:
 # Newt rejoint aussi : il ne voit plus Grocy ni Homepage sur `newt`. Lu par les
 # rôles newt et betisier ; jamais sur le drill (host_vars/docker ne s'y applique pas).
 newt_public_network_enabled: true
+
+# Monica 3.7 (crm.sylvain.dev) en pause depuis le 08/12/2026 : ses contacts
+# sont tous repris dans Monica 6 (crm.sylvain.cloud, rôle monica_crm).
+# docs/runbooks/app-en-pause.md ; égal à `enabled` de website_monica.tf
+# (tofu test de pangolin_config).
+monica_v4_enabled: false
