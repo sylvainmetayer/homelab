@@ -94,8 +94,8 @@ run "depot_cree_vide" {
   }
 
   assert {
-    condition     = contains(github_repository.planning_equipes.topics, "timefold") && length(github_repository.planning_equipes.topics) == 5
-    error_message = "Les cinq sujets du dépôt (planning, scheduling, timefold, quarkus, angular) ont changé."
+    condition     = contains(github_repository.planning_equipes.topics, "timefold") && length(github_repository.planning_equipes.topics) == 15
+    error_message = "Les quinze sujets du dépôt ont changé."
   }
 }
 
@@ -269,14 +269,17 @@ run "protection_de_main" {
   }
 }
 
-# Vide par défaut : un check requis qui ne rapporte jamais laisse toutes les
-# PR en attente (dco.yml absent, jobs sautés sur les PR de fork).
-run "aucun_check_requis_par_defaut" {
+# Liste vide : aucun bloc, donc aucun check requis.
+run "aucun_check_requis_si_liste_vide" {
   command = plan
+
+  variables {
+    planning_equipes_required_checks = []
+  }
 
   assert {
     condition     = length(github_branch_protection.planning_equipes_main.required_status_checks) == 0
-    error_message = "Sans var.planning_equipes_required_checks, main ne doit exiger aucun check."
+    error_message = "Une liste vide ne doit exiger aucun check sur main."
   }
 }
 
@@ -293,8 +296,8 @@ run "checks_requis_quand_listes" {
   }
 
   assert {
-    condition     = github_branch_protection.planning_equipes_main.required_status_checks[0].strict == true
-    error_message = "Les checks requis doivent être stricts (branche à jour avec main)."
+    condition     = github_branch_protection.planning_equipes_main.required_status_checks[0].strict == false
+    error_message = "Les checks requis ne sont pas stricts (réglage en place) : une PR n'a pas à être rebasée sur main."
   }
 
   assert {

@@ -9,16 +9,27 @@
 # provider resource in integrations/github 6.x and are listed as manual steps
 # in README.md next to this file.
 resource "github_repository" "planning_equipes" {
-  name        = var.planning_equipes_repository
-  description = "Affectation automatique d'animateurs aux stands d'un événement, sous contrainte légale, de compétences, de disponibilités et d'équité de charge"
-  visibility  = var.planning_equipes_visibility
+  name         = var.planning_equipes_repository
+  description  = "Logiciel libre de planning d'animateurs et de bénévoles pour festivals et événements : Code du travail et mineurs vérifiés, planning sur le téléphone de chacun."
+  homepage_url = "https://planning.sylvain.dev/"
+  visibility   = var.planning_equipes_visibility
 
   topics = [
-    "planning",
-    "scheduling",
-    "timefold",
-    "quarkus",
     "angular",
+    "constraint-solver",
+    "event-management",
+    "festival",
+    "open-source",
+    "planning",
+    "quarkus",
+    "rota",
+    "scheduling",
+    "self-hosted",
+    "shift-scheduling",
+    "staff-scheduling",
+    "timefold",
+    "volunteer-management",
+    "workforce-management",
   ]
 
   # No initial commit: the first push is a rewritten history, and an
@@ -115,13 +126,14 @@ resource "github_branch_protection" "planning_equipes_main" {
   allows_deletions                = false
   allows_force_pushes             = false
 
-  # Empty by default, see the variable: a required check that never reports
-  # leaves every pull request pending forever.
+  # A required check that never reports leaves every pull request pending
+  # forever: the list (variable) holds only checks that run on every PR.
+  # strict = false, as set live: a PR need not be rebased on main to merge.
   dynamic "required_status_checks" {
     for_each = length(var.planning_equipes_required_checks) > 0 ? [1] : []
 
     content {
-      strict   = true
+      strict   = false
       contexts = var.planning_equipes_required_checks
     }
   }

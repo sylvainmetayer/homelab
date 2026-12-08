@@ -96,12 +96,10 @@ Deux valeurs sont volontairement en retrait, et c'est là qu'il faut revenir :
   qu'une fois l'historique réécrit** (flip-planning#198) et poussé : un dépôt
   public est cloné et forké en quelques secondes, et le repasser privé ne
   rappelle pas les copies.
-- `planning_equipes_required_checks` est vide. Un check requis qui ne
-  s'exécute jamais laisse la PR éternellement en attente : `dco.yml` n'existe
-  pas encore (flip-planning#228), et les jobs `test`, `frontend`, `scenario`,
-  `e2e` et `securite` portent un `if:` **au niveau du job** qui les saute sur
-  les PR de fork. Remplir la liste une fois ces deux points réglés, en
-  déplaçant les conditions du job vers ses étapes.
+- `planning_equipes_required_checks` vaut `frontend`, `test` et `verify`, non
+  stricts : le réglage posé à la main sur GitHub, repris ici le 08/12/2026. Un
+  check requis qui ne s'exécute jamais laisse la PR éternellement en attente :
+  n'y ajouter qu'un check lancé sur toutes les PR, fork compris.
 
 `enforce_admins` reste à `false` : c'est ce qui permet de pousser l'historique
 réécrit sur `main` malgré la protection, et de corriger en urgence sans

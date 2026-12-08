@@ -10,6 +10,7 @@
 resource "github_repository" "homelab" {
   name         = var.github_repository
   visibility   = "public"
+  homepage_url = "https://docs.sylvain.cloud/"
   has_issues   = true
   has_wiki     = true
   has_projects = true
