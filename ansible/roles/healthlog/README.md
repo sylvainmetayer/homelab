@@ -30,7 +30,7 @@ partagée au-delà du foyer.
 
 Aucune clé SOPS : mot de passe de la base, `ENCRYPTION_KEY`,
 `API_TOKEN_HMAC_KEY` et `WITHINGS_WEBHOOK_SECRET` sont dérivés de
-`app_secrets_seed` (`backup_passphrase` par défaut ; sha256, un sel par secret), comme ceux de Dawarich.
+`app_secrets_seed` (la clé SOPS `app_secrets_master`, `backup_passphrase` sans elle ; sha256, un sel par secret), comme ceux de Dawarich.
 
 ## Premier démarrage
 
