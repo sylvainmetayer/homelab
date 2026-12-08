@@ -1,7 +1,7 @@
 name: pangolin
 services:
   pangolin:
-    image: docker.io/fosrl/pangolin:ee-1.27.2@sha256:63229afbc12b6977082810d63d602fe524b908a24f80d54c3dfd98f7641d6778
+    image: docker.io/fosrl/pangolin:ee-1.28.1@sha256:4cfded85e39daa3bb7b5631ff3893e9c0d382062c1718ad3073db0b44c025238
     container_name: pangolin
     # Tout le trafic public passe par ce compose : un OOM ici coupe tout le
     # homelab, d'où des plafonds larges (pics mesurés le 31/10/2026, 30 h
@@ -56,7 +56,7 @@ services:
       - 80:80
 
   traefik:
-    image: docker.io/traefik:v3.8.0@sha256:00c9734983e74ae35a1fc18eaee9e9da13f3dde95c4e45b3b8c3b60e0dbd2d17
+    image: docker.io/traefik:v3.8.1@sha256:e7db1d52872c35deece0a5094549bd49ff8f63f940b88b92b9fc6a48a80c729a
     container_name: traefik
     mem_limit: 768m
     restart: unless-stopped
