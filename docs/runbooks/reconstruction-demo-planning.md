@@ -36,7 +36,7 @@ Un événement Guestroll en cours change l'urgence : la démo peut attendre, pas
 ## Diagnostic
 
 - **Pangolin doit être debout** : l'hôte lui doit son SSH (rebond, ufw n'ouvre le port 22 qu'à son IP), son Newt et son trafic web. Sinon d'abord [reconstruction-pangolin.md](reconstruction-pangolin.md).
-- Vérifier qu'il y a une archive récente avant de détruire quoi que ce soit, depuis un autre hôte avec le sous-compte en lecture seule `restore-test` ([méthode](sauvegarde-et-restauration.md#lire-un-depot-depuis-un-autre-hote-sous-compte-restore-test)) : le dépôt est `<hôte>/<app>`, ici `demo-planning/guestroll` (à vérifier : forme exacte du chemin avec ce sous-compte), `borg list --bypass-lock`. Les archives s'appellent `guestroll-<date>` (`archive_name_format` du modèle borgmatic).
+- Vérifier qu'il y a une archive récente avant de détruire quoi que ce soit, depuis un autre hôte avec le sous-compte en lecture seule `restore-test` ([méthode](sauvegarde-et-restauration.md#lire-un-depot-depuis-un-autre-hote-sous-compte-restore-test)) : le dépôt est `ssh://<user>@<server>:23/./demo-planning/guestroll` (le sous-compte de l'hôte, lui, a pour racine `backup/demo-planning` : `…/./guestroll`, `backup_storage_box_url` + `guestroll_backup_borgmatic_target`), `borg list --bypass-lock`. Les archives s'appellent `guestroll-AAAA-MM-JJThh:mm:ss` (`archive_name_format` du modèle borgmatic).
 - Intrusion supposée : [intrusion-premiere-heure.md](intrusion-premiere-heure.md) d'abord ; l'archive à restaurer est **antérieure à la première trace**.
 - Console netcup : seul accès hors réseau (mode secours, écran).
 
@@ -68,11 +68,11 @@ Un événement Guestroll en cours change l'urgence : la démo peut attendre, pas
 
    Comme pour flip ([reconstruction-flip.md](reconstruction-flip.md), étape 3) : `-e '{"backup_storage_box_hosts": ["demo-planning"]}'`, détail dans [sauvegarde-et-restauration.md](sauvegarde-et-restauration.md), « Clé non autorisée ».
 
-7. **Restaurer la base de Guestroll depuis Borg, avant son premier démarrage.** Pas de configuration borgmatic de Guestroll sur l'hôte neuf (elle vient de `--tags guestroll`, étape 8) : lire le dépôt avec la clé de root de l'hôte (celle de l'étape 6) ou avec `restore-test`, puis extraire. Dépôt : `{{ backup_storage_box_url }}/guestroll` du sous-compte `demo-planning` (entrée `backup_storage_box_subaccounts` de SOPS), phrase de passe `backup_passphrase`. Dans l'archive, la copie cohérente de la base est sous `var/lib/borgmatic-sqlite/guestroll/`, nommée d'après son chemin d'origine (`opt_apps_guestroll_data_guestroll.db` : à vérifier sur la vraie archive), la base vivante en étant exclue ([sauvegarde-et-restauration.md](sauvegarde-et-restauration.md), « Restaurer une appli », point 5). Gestes :
+7. **Restaurer la base de Guestroll depuis Borg, avant son premier démarrage.** Pas de configuration borgmatic de Guestroll sur l'hôte neuf (elle vient de `--tags guestroll`, étape 8) : lire le dépôt avec la clé de root de l'hôte (celle de l'étape 6) ou avec `restore-test`, puis extraire. Dépôt : `{{ backup_storage_box_url }}/guestroll` du sous-compte `demo-planning` (entrée `backup_storage_box_subaccounts` de SOPS), phrase de passe `backup_passphrase`. Dans l'archive, la copie cohérente de la base est sous `var/lib/borgmatic-sqlite/guestroll/`, nommée d'après son chemin d'origine sans le `/` initial, les `/` remplacés par `_` : `opt_apps_guestroll_data_guestroll.db`, la base vivante en étant exclue ([sauvegarde-et-restauration.md](sauvegarde-et-restauration.md), « Restaurer une appli », point 5). Gestes :
 
    - `borg list` puis `borg extract` de ce dossier seul, dans un dossier temporaire ;
    - `sqlite3 <copie> 'PRAGMA integrity_check'` : `ok` ;
-   - créer `/opt/apps/guestroll/data` (propriétaire `sylvain`) et y mettre la copie sous le nom `guestroll.db`, puis `sqlite3 guestroll.db 'PRAGMA journal_mode=WAL'` : la copie sort en `journal_mode=delete`, et le hook de sauvegarde, qui choisit d'après ce mode, passerait à `.backup`, qui ne finit jamais sur une base écrite sans cesse (README du rôle `borgmatic`).
+   - créer `/opt/apps/guestroll/data` (propriétaire `sylvain`) et y mettre la copie sous le nom `guestroll.db`, **puis `chown sylvain:sylvain` dessus** : extraite en root, elle sort `root:root`, et le conteneur tourne sous l'utilisateur du déploiement, sans capacité, donc ne pourrait pas écrire dans la base ; enfin `sqlite3 guestroll.db 'PRAGMA journal_mode=WAL'` : la copie sort en `journal_mode=delete`, et le hook de sauvegarde, qui choisit d'après ce mode, passerait à `.backup`, qui ne finit jamais sur une base écrite sans cesse (README du rôle `borgmatic`).
 
    `compose.yaml` et `.env` sont reposés par le rôle à l'étape suivante : ne pas les recopier de l'archive. `ADMIN_PASSWORD` et `SESSION_SECRET` se dérivent de `app_secrets_seed` (SOPS) : inchangés, les sessions restent valables.
 
@@ -80,19 +80,21 @@ Un événement Guestroll en cours change l'urgence : la démo peut attendre, pas
 
    ```bash
    ansible-playbook demo-planning.yml --tags guestroll
-   ansible-playbook demo-planning.yml --tags guestroll    # second passage : la base est prise par borgmatic
+   grep guestroll.db /etc/borgmatic.d/guestroll.yaml     # la base est vue : copie cohérente, fichier vivant exclu
    ```
 
-   Le second passage compte : le rôle `borgmatic` ne repère `guestroll.db` qu'au déploiement, et la CI ne rejoue jamais ce playbook ; sans lui, la copie vivante part telle quelle dans Borg et le test de restauration échoue (README du rôle `guestroll`, « Premier démarrage », étape 4). Pas de `--tags backup` seul avant la restauration : une archive d'une base vide s'ajouterait au dépôt et compterait dans la rétention. Le bucket n'est pas touché : les clés `guestroll_bucket_*` de SOPS sont inchangées.
+   Ici un seul passage suffit : le rôle `borgmatic` ne repère `guestroll.db` qu'au déploiement, et elle existe déjà (étape 7). Le second passage du premier déploiement (README du rôle `guestroll`, « Premier démarrage », étape 4) ne sert que si la base a été créée par le premier démarrage ; si le `grep` ne trouve rien, rejouer `--tags guestroll` (la CI ne rejoue jamais ce playbook), sans quoi la copie vivante part telle quelle dans Borg et le test de restauration échoue. Pas de `--tags backup` seul avant la restauration : une archive d'une base vide s'ajouterait au dépôt et compterait dans la rétention. Le bucket n'est pas touché : les clés `guestroll_bucket_*` de SOPS sont inchangées.
 
 9. **La démo de Flip Planning.**
 
    ```bash
-   ansible-playbook demo-planning.yml --tags demo_planning,app   # l'instance, une fois l'image de production publiée
+   ansible-playbook demo-planning.yml --tags demo_planning   # l'instance, une fois l'image de production publiée (pas `app` : il rejouerait aussi Guestroll)
    ansible-playbook demo-planning.yml --tags flip_planning_demo  # filtre et timer de remise à zéro
    ```
 
-   Puis fabriquer le dump de référence sur l'hôte, **hors des remises à zéro de :00 et :30 et d'un événement Guestroll** (une seconde JVM et un calcul de 40 s sur 2 vCPU qui n'en ont pas à perdre) : `/opt/apps/demo_planning_reset/dump.sh <version>`, la version de l'image déployée (`ansible/roles/flip_planning_demo/README.md`, « The reference dump »). Sans dump, `reset.sh` échoue avant d'arrêter quoi que ce soit : la démo ne se remet pas à zéro. Jamais le jour d'un événement : la couper à la main (étape 12).
+   Puis fabriquer le dump de référence sur l'hôte, **hors des remises à zéro de :00 et :30 et d'un événement Guestroll** (une seconde JVM et un calcul de 40 s sur 2 vCPU qui n'en ont pas à perdre) : `/opt/apps/demo_planning_reset/dump.sh <version>`, la version de l'image déployée (`flip_planning_image_release`, par exemple `6.2.0` ; `ansible/roles/flip_planning_demo/README.md`, « The reference dump »), puis `systemctl --user start demo-planning-reset` pour la mettre en place sans attendre la demi-heure. Sans dump, `reset.sh` échoue avant d'arrêter quoi que ce soit : la démo ne se remet pas à zéro. Jamais le jour d'un événement : la couper à la main (étape 12).
+
+   Les agents de supervision (Beszel, journaux) sont aussi à reposer : `ansible-playbook demo-planning.yml --tags monitoring`. L'hôte est déjà connu du hub Beszel et de vmauth (leur entrée n'a pas bougé) ; pour un hôte jamais déclaré, `docker.yml --tags beszel,victoria_logs` d'abord (en-tête de `demo-planning.yml`).
 
 10. **SMTP sortant de netcup** : netcup bloque le SMTP sortant par défaut, et ne l'a levé pour ce VPS que le **06/12/2026** (sur demande, à faire à la console ou au support netcup). Sur un VPS neuf ou réinstallé, la demande est à refaire : sans elle, les alertes et résumés d'événement de Guestroll (SMTP d'Infomaniak, `mail.infomaniak.com`) partent en erreur. Un `--check` du filtre de sortie ne le voit pas : tester un envoi réel (réglages de Guestroll, test d'envoi). (À vérifier : forme exacte de la demande, délai.)
 
@@ -113,7 +115,7 @@ curl -sSI https://deb.debian.org | head -1             # HTTPS de l'hôte passe
 - `https://guestroll.sylvain.cloud/admin` répond derrière le mur Pangolin ; une photo d'un événement existant s'ouvre (la base restaurée et le bucket se retrouvent) ; un lien invité `/e/<slug>` répond sans SSO.
 - `https://demo-planning.sylvain.dev` répond et la page `/demo` s'affiche ; le moniteur de la démo est vert (après le dump de référence).
 - Le site `demo-planning` est en ligne dans Pangolin ; les moniteurs Uptime Kuma de l'hôte sont verts.
-- Le lendemain, le moniteur « Backup » de Guestroll est vert et l'archive contient `var/lib/borgmatic-sqlite` (étape 8). Si `log_alerts_borgmatic_hosts` (rôle `log_alerts`) nomme déjà `demo-planning`, la règle `borgmatic-absent` sonne tant que l'hôte n'a pas écrit une ligne : attendre la première nuit.
+- Le lendemain, le moniteur « Backup » de Guestroll est vert et l'archive contient `var/lib/borgmatic-sqlite` (étape 8). `log_alerts_borgmatic_hosts` (rôle `log_alerts`, `docker, pangolin, pi, flip, nas`) ne nomme pas `demo-planning` : l'y ajouter seulement après cette première nuit, sinon la règle `borgmatic-absent` sonne tant que l'hôte n'a pas écrit une ligne (README du rôle `guestroll`, étape 9).
 - `tofu plan` dans `tofu/pangolin_config` ne montre pas de dérive.
 
 ## Prévention
