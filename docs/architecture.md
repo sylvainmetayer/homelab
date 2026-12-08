@@ -146,7 +146,7 @@ Sur `docker`, `pi`, `flip` et `demo-planning`, chaque appli est un projet Compos
 
 ## Le DNS de la maison (Blocky)
 
-Le DHCP de la Bbox doit annoncer deux résolveurs Blocky (rôle `blocky`, [ADR 0012](adr/0012-filtrage-dns-blocky.md) ; bascule toujours prévue, pas faite au 11/11) : le LXC newt (192.168.1.200, binaire, `lxc.yml`) et le Pi (192.168.1.96, conteneur publié sur son IP LAN seule, `pi.yml`). Une panne de l'un passe inaperçue : les clients basculent sur l'autre. Schéma : [carte.md](carte.md#le-dns-de-la-maison). Procédures : [runbooks/dns-blocky.md](runbooks/dns-blocky.md).
+Le DHCP de la Bbox doit annoncer deux résolveurs Blocky (rôle `blocky`, [ADR 0012](adr/0012-filtrage-dns-blocky.md) ; bascule toujours prévue, pas faite au 11/11) : le LXC newt (192.168.1.200, binaire, `lxc.yml`) et le Pi (192.168.1.96, conteneur publié sur son IP LAN seule, `pi.yml`). Constaté par Sylvain (décembre 2026) : Blocky du Pi arrêté, la maison n'a plus d'Internet du tout ; le contournement est dans [dns-blocky.md](runbooks/dns-blocky.md#contournement-durgence). Schéma : [carte.md](carte.md#le-dns-de-la-maison). Procédures : [runbooks/dns-blocky.md](runbooks/dns-blocky.md).
 
 - **Amont** : DNS-over-TLS vers DNS4EU (sans filtre) et Mullvad (`parallel_best`), amorcé par leurs IP (`bootstrapDns`) : ni le `resolv.conf` de l'hôte ni la Bbox ne sont nécessaires. Cache et préchargement des noms fréquents.
 - **Filtrage** : HaGeZi Pro (publicités, traqueurs) et HaGeZi TIF medium (malveillants), téléchargées chaque jour, copie gardée sur disque ; réponse `0.0.0.0`. Exceptions : `blocky_allowlist`, par PR. Groupes par client possibles (`blocky_client_groups`), un seul aujourd'hui.

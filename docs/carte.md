@@ -49,7 +49,7 @@ tomber. Détail : [la supervision](supervision.md#la-supervision-beszel),
 
 [![Les appareils interrogent deux instances de Blocky, qui résolvent les noms publics en DNS-over-TLS, renvoient les noms locaux à la Bbox et répondent 0.0.0.0 aux noms sur liste.](schemas/dns-maison.svg)](schemas/dns-maison.svg)
 
-Deux Blocky pour qu'une panne de l'un passe inaperçue. Détail :
+Deux Blocky, mais Blocky du Pi arrêté (constaté en décembre 2026), plus d'Internet du tout. Détail :
 [le DNS de la maison](architecture.md#le-dns-de-la-maison-blocky),
 [runbooks/dns-blocky.md](runbooks/dns-blocky.md).
 
