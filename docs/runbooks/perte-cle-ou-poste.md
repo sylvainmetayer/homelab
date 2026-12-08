@@ -31,9 +31,16 @@ Ce qui déchiffre quoi (`.sops.yaml`) :
 | `secours` | oui | oui |
 | `github-actions` (CI) | non | oui |
 
-Tous post-quantiques (`age1pq1…`) depuis le 30/10/2026. Où sont
-rangées la clé `pro` et la clé de `secours` : à vérifier (à noter ici une
-fois tranché, hors du dépôt pour la clé elle-même).
+Tous post-quantiques (`age1pq1…`) depuis le 30/10/2026. Où sont les clés
+privées (réponse de Sylvain, 08/12/2026) :
+
+- `perso` : sur le poste (`~/.config/sops/age/keys.txt`) ;
+- `pro` : sur l'ordinateur du travail ;
+- `secours` : **deux copies**, une copie hors ligne, rangée en lieu sûr, et une
+  copie dans la base KeePass synchronisée par kDrive. La seconde survit à la
+  perte de la maison (la base se récupère depuis un navigateur, voir
+  « [Poste perdu](#poste-perdu) ») ; l'emplacement de la première reste hors du
+  dépôt, qui est public.
 
 Clés SSH autorisées sur les hôtes : tous les `keys/*.pub` (`perso`, `pro`,
 `android`, `github-actions`), posés en **exclusif** par `00-setup.yaml` :
@@ -92,7 +99,8 @@ applis, `TF_VAR_state_encryption_passphrase` et celle du state de
 `tofu_state_passphrase`), identifiants Newt. Commencer
 par ceux qui ouvrent le plus (jetons Hetzner et OVH, clés S3 des states).
 `backup_passphrase` ne se change pas d'un coup : chaque dépôt Borg la
-connaît (`borg key change-passphrase` dépôt par dépôt, à vérifier). Les
+connaît (`borg key change-passphrase` dépôt par dépôt, jamais joué : ordre et
+pièges dans [rotation-des-secrets.md](rotation-des-secrets.md#quoi-tourner-dans-quel-ordre)). Les
 snapshots de la Storage Box ne sont pas effaçables par un hôte, mais le compte
 principal Hetzner, lui, le peut : changer son mot de passe en priorité.
 
@@ -204,7 +212,8 @@ n'a pas changé).
 
 ## Prévention
 
-- La clé `secours` existe pour ce cas : la garder hors ligne, et vérifier
+- La clé `secours` existe pour ce cas : la garder en deux copies (hors ligne,
+  et dans la base KeePass synchronisée par kDrive), et vérifier
   chaque trimestre qu'elle déchiffre encore
   ([test-cle-secours.md](test-cle-secours.md) ; le moniteur « Rotation des
   secrets » le rappelle après 100 jours).

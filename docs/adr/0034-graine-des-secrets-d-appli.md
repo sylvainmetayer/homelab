@@ -5,6 +5,8 @@
 
 ## Contexte
 
+*État à la décision (11/11/2026) ; au 08/12/2026, 32 secrets de 16 rôles (OpenPost, Monica 6 et d'autres rôles s'y sont ajoutés : `rotation-des-secrets.md`).*
+
 26 secrets de 13 rôles ne sont pas des clés SOPS : chacun vaut
 `sha256(backup_passphrase ~ étiquette)` (mots de passe de base, sessions, JWT,
 clés de chiffrement de HealthLog et TREK, poivre de Homebox, secrets de

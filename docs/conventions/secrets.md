@@ -26,6 +26,7 @@ Two SOPS files hold the secrets: `secrets/secrets.sops.yaml` (OpenTofu/mise envi
 | `secrets/secrets.sops.yaml` | `perso`, `pro`, `secours` |
 | `secrets/ansible.sops.yaml` | `perso`, `pro`, `secours`, `github-actions` (the CI's `SOPS_AGE_KEY`) |
 
+- `github-actions` is **not** a recipient of `secrets.sops.yaml` on purpose: its private key is the CI's `SOPS_AGE_KEY`, so whoever reads it (a leaked secret, a compromised workflow) opens the Ansible secrets only, and the cloud tokens of the root file (Hetzner, OVH, Cloudflare, Proxmox, S3) stay closed to it (`.sops.yaml`, header comment).
 - Post-quantum recipients only (`age1pq1…`, `age-keygen -pq`; age ≥ 1.3, sops ≥ 3.12): a single X25519 recipient would expose the data key, so `check_age_recipients.py` refuses one.
 - The state of `tofu/pangolin_config` has a passphrase of its own, stored under two keys of one value: `TF_VAR_pangolin_config_state_passphrase` in `secrets.sops.yaml` (tofu, through mise) and `tofu_state_passphrase` in `ansible.sops.yaml` (Ansible and the CI, whose Age key must never read the common `TF_VAR_state_encryption_passphrase`). Rotate both together (`docs/runbooks/rotation-des-secrets.md`).
 - `.sopsrc` (`ageKeyFile: /home/sylvain/.config/sops/age/keys.txt`, the path sops itself reads by default) is read only by the editor extension, not by sops: sops adds up `SOPS_AGE_KEY_FILE`, `SOPS_AGE_KEY`, `~/.config/sops/age/keys.txt` and `~/.ssh/id_ed25519` (see `docs/runbooks/test-cle-secours.md`).
