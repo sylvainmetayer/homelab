@@ -185,6 +185,14 @@
       tags: log_agent,monitoring
       vars:
         log_agent_url: "https://logs.sylvain.cloud"
+    # Mises à jour apt en attente, chaque lundi sur ntfy (topic scripts), comme
+    # les autres hôtes Debian. Sans moniteur Uptime Kuma pour l'instant
+    # (update_notify_healthcheck_url reste vide : rien n'est poussé). HTTPS de
+    # l'hôte, que le filtre de sortie laisse passer (rôle flip_planning_demo).
+    - role: update_notify
+      tags: update_notify,monitoring
+      vars:
+        update_notify_schedule: "Mon *-*-* 09:45:00"
     # Once the instance exists: the reset timer.
     - role: flip_planning_demo
       tags: flip_planning_demo,reset

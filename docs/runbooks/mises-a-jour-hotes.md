@@ -1,19 +1,19 @@
-# Mises à jour des hôtes : Proxmox, VM docker, Pi, flip, Pangolin, LXC newt, NAS
+# Mises à jour des hôtes : Proxmox, VM docker, Pi, flip, Pangolin, LXC newt, demo-planning, NAS
 
 Procédure, pas un incident. Rien ne met ces hôtes entièrement à jour seul, exprès :
 
 - Proxmox VE n'a pas de mises à jour automatiques : un paquet `pve-*`, `qemu-server` ou un noyau se met à jour VM arrêtées.
-- La VM docker, le Pi, flip, Pangolin et le LXC newt ont `unattended-upgrades` (rôle `security`). Il n'installe que Debian-Security (plus le noyau et le firmware Raspberry Pi sur le Pi) et redémarre l'hôte la nuit si un noyau le demande.
+- La VM docker, le Pi, flip, Pangolin, le LXC newt et demo-planning ont `unattended-upgrades` (rôle `security`). Il n'installe que Debian-Security (plus le noyau et le firmware Raspberry Pi sur le Pi) et redémarre l'hôte la nuit si un noyau le demande.
 - Docker attend, exprès : mettre à jour `docker-ce` ou `containerd.io` redémarre `dockerd`, donc **tous** les conteneurs de l'hôte.
 - Une mise à jour d'UGOS redémarre le NAS, donc la VM docker (NFS), Jellyfin et les sauvegardes vzdump.
 
-Pour les six hôtes Debian, le rôle `update_notify` prévient et Sylvain applique. Pour UGOS, rien ne prévient.
+Pour les sept hôtes Debian, le rôle `update_notify` prévient et Sylvain applique. Pour UGOS, rien ne prévient.
 
 ```mermaid
 flowchart TD
     A[Alerte ntfy du lundi] --> B{Quel hôte ?}
     B -->|pve| P[Proxmox VE : sauvegarde, full-upgrade, arrêt des guests si noyau]
-    B -->|docker, pi, flip, pangolin, newt-lxc| D{Quoi attend ?}
+    B -->|docker, pi, flip, pangolin, newt-lxc, demo-planning| D{Quoi attend ?}
     D -->|Docker seul| E[Docker seul : un hôte à la fois, Pangolin en dernier]
     D -->|Noyau ou paquets| F[apt full-upgrade, reboot si noyau]
     B -->|NAS| N[Interface UGOS, puis nas.yml]
@@ -31,6 +31,7 @@ flowchart TD
 | `flip` | `flip.yml` | 09:00 | « Mises à jour flip » |
 | `pangolin` | `pangolin.yaml` | 09:15 | « Mises à jour Pangolin » |
 | `newt-lxc` (LXC newt) | `lxc.yml` (à la main) | 09:30 | « Mises à jour LXC newt » |
+| `demo-planning` (VPS netcup) | `demo-planning.yml` (à la main) | 09:45 | aucun pour l'instant : un vérificateur mort ne se voit pas |
 
 - Il publie sur le topic `scripts` de ntfy et pousse au moniteur de l'hôte (`tofu/pangolin_config/cron_updates.tf`, intervalle de 15 jours).
 - Message seulement les lundis où quelque chose attend : `<hôte> : N mise(s) à jour, dont S de sécurité`. Ordre de la liste : sécurité, puis Docker (`docker-ce`, `containerd.io`, plugins), Proxmox et noyaux, puis le reste. Priorité haute dès que `S > 0`.
@@ -68,6 +69,7 @@ Toujours de jour et à la main, jamais pendant les sauvegardes (borgmatic à 01:
 - **Pi** (`mise run ssh_pi`) : Immich et le premier résolveur DNS du LAN (Blocky ; le second, sur le LXC newt, prend le relais).
 - **flip** (`mise run ssh_flip`, rebond par Pangolin) : le **planning de production**, sa démo et Promptoramix. À faire hors des périodes où le planning sert (événement en cours, collecte des disponibilités ouverte).
 - **Pangolin** (`ssh sylvain@pangolin.sylvain.cloud`) : **toutes les applis publiques** (Traefik, Pangolin et le Newt de chaque site passent par lui), la sortie Internet de flip (NAT) et l'accès distant à la maison, donc la CI. Ne rien merger qui déploie pendant ce temps. Le faire depuis le LAN ou avec une console Hetzner sous la main.
+- **demo-planning** (`mise run ssh_demo`, rebond par Pangolin) : la démo publique de Flip Planning (`demo-planning.sylvain.dev`) et Guestroll. Jamais un jour d'événement Guestroll : un `dockerd` redémarré coupe les envois de photos en cours.
 - **LXC newt** (`ssh sylvain@192.168.1.200`) : le Newt du site `proxmox-lxc` (la CI et les ressources privées du LAN passent par lui : ne rien merger qui déploie) et le second Blocky (le Pi prend le relais). Son redémarrage automatique est à 04:45 (`unattended-upgrades`, juste avant la VM docker). Ses connexions sonnent toutes sur Telegram (aucune clé connue), la tienne aussi.
 
 ### Avant
