@@ -11,6 +11,8 @@ publiée depuis son dossier `docs/` à chaque merge sur `main`.
 - **Le pourquoi des choix** : les [décisions d'architecture](adr/README.md).
 - **Les règles du dépôt** : les conventions (Ansible, CI, secrets, tests...),
   dans le menu.
+- **Après un merge** : [ce que fait un merge](ce-que-fait-un-merge.md) (ce qui
+  se déploie, la fenêtre de calme, Renovate, `actions.lock`).
 - **La doc elle-même** : l'[audit de la doc d'exploitation](audit-doc-exploitation.md)
   (décembre 2026), ses trous et le plan pour les combler.
 
