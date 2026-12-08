@@ -100,6 +100,11 @@ Deux valeurs sont volontairement en retrait, et c'est là qu'il faut revenir :
   stricts : le réglage posé à la main sur GitHub, repris ici le 08/12/2026. Un
   check requis qui ne s'exécute jamais laisse la PR éternellement en attente :
   n'y ajouter qu'un check lancé sur toutes les PR, fork compris.
+  Limite connue : `test` et `frontend` portent un `if:` au niveau du job
+  (`tests.yml` de planning-equipes) qui les saute sur une PR de fork, et un
+  check requis sauté compte comme réussi. Une PR de fork peut donc être
+  mergée sans ces tests tant que la condition n'est pas descendue dans les
+  étapes.
 
 `enforce_admins` reste à `false` : c'est ce qui permet de pousser l'historique
 réécrit sur `main` malgré la protection, et de corriger en urgence sans
