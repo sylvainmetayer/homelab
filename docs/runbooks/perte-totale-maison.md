@@ -140,7 +140,8 @@ facteur sur le **téléphone**.
    couches 2 et 3 : kDrive ou restic, mot de passe du dépôt restic).
 3. Une **clé age** qui ouvre SOPS : `perso` était sur le poste perdu ; `pro`
    est sur l'ordinateur du travail ; `secours` a une copie
-   dans la base KeePass synchronisée par kDrive, à restaurer à l'étape 2
+   dans la base KeePass synchronisée par kDrive : si `pro` n'est pas à portée,
+   restaurer cette base à l'étape 2 même si les comptes s'ouvrent sans elle
    ([perte-cle-ou-poste.md](perte-cle-ou-poste.md)). Cloner le sous-module
    (`git submodule update --init`, compte GitHub et clé SSH autorisée sur
    `homelab-secrets`), puis `sops decrypt secrets/secrets.sops.yaml > /dev/null`.
@@ -318,9 +319,10 @@ Par ordre de valeur, sans urgence :
 Ce que le scénario montre et que le dépôt ne règle pas (les trous 1, 3, 5, 6, 9
 de la matrice) :
 
-- **Écrire hors du dépôt public** où sont rangés : la clé age `secours` et `pro`,
-  le mot de passe du dépôt restic des KeePass, `backup_passphrase`, les seconds
-  facteurs des comptes. S'ils sont dans la maison, ils partent avec elle.
+- **Écrire hors du dépôt public** où sont rangés : la copie hors ligne de la clé
+  age `secours`, le mot de passe du dépôt restic des KeePass, `backup_passphrase`,
+  les seconds facteurs des comptes. S'ils sont dans la maison, ils partent avec
+  elle (`pro` est au travail, `secours` a une copie dans KeePass).
 - Garder un **autre moyen de second facteur** (codes de secours imprimés ou un
   deuxième appareil enrôlé) pour GitHub, Hetzner, OVH et Infomaniak.
 - Rejouer la feuille ci-dessous une fois, puis chaque année.
@@ -374,8 +376,8 @@ Chaque ligne : ce que je dois faire, ce qu'il me faut, ce que l'exercice révèl
    - Il me faut : compte OVH, **mot de passe du dépôt restic** (hors du poste et hors de la maison ?) : **boucle B** si on ne l'a que derrière une clé age.
    - Ce que l'exercice révèle : ce mot de passe est-il atteignable sans ce qu'on cherche à restaurer ?
 8. Obtenir une clé age (`secours`)
-   - Il me faut : son support hors ligne ([test-cle-secours.md](test-cle-secours.md)).
-   - Ce que l'exercice révèle : où est-il ? Si dans la maison : fin de partie, sauf `perso` ou `pro` ailleurs.
+   - Il me faut : la copie dans la base KeePass ouverte à l'étape 6 ou 7, sinon son support hors ligne ([test-cle-secours.md](test-cle-secours.md)).
+   - Ce que l'exercice révèle : la copie KeePass est-elle la même que la copie hors ligne (jamais comparées) ? Où est la copie hors ligne ? Si dans la maison et sans copie KeePass lisible : fin de partie, sauf `pro` au travail.
 9. `sops decrypt secrets/secrets.sops.yaml > /dev/null`, idem `ansible.sops.yaml`
    - Il me faut : 5 et 8.
    - Ce que l'exercice révèle : la preuve que les secrets sont atteignables.
