@@ -28,7 +28,7 @@ flowchart TD
 Relever l'empreinte attendue **par un canal sûr**, jamais par `ssh-keyscan` ni par une première connexion « pour voir » à travers le réseau : c'est justement ce canal qui est en doute.
 
 - **`pangolin`, `flip`** : console Hetzner (Cloud Console → serveur → Console), puis `ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub`.
-- **`demo-planning`** (VPS netcup) : console de la fiche du VPS dans l'espace client netcup (écran ou mode secours), puis `ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub`.
+- **`demo-planning`** (VPS netcup) : console de la fiche du VPS dans l'espace client netcup (écran ou mode secours : à vérifier, jamais essayé), puis `ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub`.
 - **`docker`** : agent invité, depuis le shell du nœud Proxmox (interface web → nœud `proxmox` → Shell), puis `qm guest exec 100 -- ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub`.
 - **`newt-lxc` (CT 200)** : shell du nœud Proxmox (interface web → nœud `proxmox` → Shell), puis `pct exec 200 -- ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub`.
 - **`pi`** : écran et clavier branchés sur le Pi, puis `ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub`.
