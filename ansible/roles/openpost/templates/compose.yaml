@@ -12,7 +12,7 @@ services:
     mem_reservation: 384m
     # Digest : l'image amont n'est ni signée ni attestée, un tag republié ne
     # doit pas passer.
-    image: ghcr.io/getopenpost/openpost:v9.0.2@sha256:f80704d7664049a97916399a4eb2065bef64e62cc6f8f2fc8d60e9de23bb4b84
+    image: ghcr.io/getopenpost/openpost:v9.4.0@sha256:851e397e824d360626f196eacc14c07b69733bb5cc462952191ed0d3f1cba2bf
     container_name: openpost
     # uid 1000, l'utilisateur `openpost` de l'image : lancée ainsi, elle ne
     # passe pas par root pour reprendre ./data (entrypoint.sh, v8) et le
