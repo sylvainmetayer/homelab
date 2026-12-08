@@ -43,6 +43,18 @@
       args:
         creates: /usr/lib/python3/dist-packages/apt/__init__.py
 
+    # Le rôle security coupe l'IPv6 au démarrage (disable_ipv6) : la section
+    # inet6 laissée par cloud-init (désactivé par netcup, le fichier n'est plus
+    # réécrit) faisait alors échouer ifup, donc networking.service, à chaque
+    # démarrage. L'IPv4 n'en dépend pas ; effet au prochain démarrage.
+    - name: Drop the IPv6 stanza that ifup fails on once IPv6 is disabled
+      tags: network,setup
+      become: true
+      ansible.builtin.replace:
+        path: /etc/network/interfaces.d/50-cloud-init.cfg
+        regexp: '\n*^iface \S+ inet6 .*\n(?:[ \t]+\S.*\n?)*'
+        replace: "\n"
+
     - name: Load secrets and the pangolin_config state outputs
       ansible.builtin.import_tasks: tasks/pangolin_config_outputs.yml
 
