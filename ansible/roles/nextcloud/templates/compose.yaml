@@ -55,7 +55,7 @@ services:
     security_opt:
       - no-new-privileges:true
     restart: unless-stopped
-    image: mariadb:12.3.3@sha256:4aaf88b3106382c8c18e49f0cec60267be618fc22f858c4503afb2a2555afed3
+    image: mariadb:12.3.4@sha256:627879448e584e4483ca080e2278c504e222324a745185b4e313a4e9a5ae3bba
     # Réglages remontés par les vérifications de base de données de Nextcloud
     # (Administration > Vue d'ensemble). Options passées à mariadbd par
     # l'entrypoint de l'image.
@@ -123,7 +123,7 @@ services:
     # recaler sur memory.peak (mem_report).
     mem_reservation: 64m
     restart: unless-stopped
-    image: redis:8.2.11-bookworm@sha256:bb302517211721bf85ae3152b663c848a7cb36e79b02d69239ce20b5ddce95be
+    image: redis:8.2.12-bookworm@sha256:b5f8ef9acac81e0c2fde20f83f69e9c7dc6491f9a8e21c1f7e2cad20605edfa3
     container_name: nextcloud_redis
     security_opt:
       - no-new-privileges:true
