@@ -240,21 +240,42 @@ Ce qu'il faut en retenir :
   par minute sur les 2 vCPU. Rien ne se règle : la qualité et la file sont
   écrites en dur.
 - **Le 429 vient de l'appli, pas de Pangolin** : elle traite 3 images à la
-  fois et en garde 12 en attente (`MAX_CONCURRENT`, `MAX_WAITING` de
-  `src/lib/images/process.ts`) ; la seizième reçoit « occupé ». Jusqu'à 15
-  invités qui envoient au même instant, aucun 429. Le client web ne le montre
-  pas : il attend et renvoie, l'invité voit « envoi en cours » plus
-  longtemps. Chaque renvoi repasse la photo entière sur le réseau du lieu.
+  fois et en gardait 12 en attente ; la seizième recevait « occupé ». Le
+  client web ne le montre pas : il attend et renvoie, l'invité voit « envoi
+  en cours » plus longtemps. Chaque renvoi repasse la photo entière sur le
+  réseau du lieu. Depuis la 0.7.0 la file se règle
+  (`IMAGE_QUEUE_CONCURRENCY`, `IMAGE_QUEUE_WAITING`, demandé en amont après
+  ces tirs) : voir les tirs du 08/12 ci-dessous.
 - **Les erreurs qu'un invité peut voir étaient les 502 et les 500**, que le
   client n'essaie que trois fois : 6 sur ~920 requêtes à 40 invités, 26 à 60
-  invités. `KEEP_ALIVE_TIMEOUT` et `NODE_OPTIONS` (`templates/env.j2`) les
-  suppriment : 0 sur ~920 au même tir.
+  invités. Un keep-alive plus long et un délai de connexion de 5 s les
+  suppriment ; ce sont les défauts de l'image depuis la 0.7.0.
 - **Rien n'a fait tomber le conteneur**, ni 60 invités, ni trois vidéos de
   470 Mo à la fois, ni huit images de 76 mégapixels (mémoire au plafond
   toutefois, d'où le plafond à 55 mégapixels). Newt est monté à
   221 Mio : sa limite sur cet hôte est à 512 Mio (`host_vars/demo-planning`).
 - Les limites par adresse (240 envois par minute, tout un lieu partage
   l'adresse de son Wi-Fi) et par événement (600) sont au-dessus de ce débit.
+
+Tirs du 08/12/2026, Guestroll 0.8.0, mêmes conditions et même script, tous
+les invités au même instant, 3 images traitées à la fois :
+
+| Scénario | Salle d'attente | Envois ayant reçu un 429 | Attente médiane / max |
+|---|---|---|---|
+| 25 invités, 100 photos et 4 vidéos de 60 Mo | 30 | 0/104 | 54 s / 70 s |
+| 25 invités, 100 photos et 4 vidéos de 60 Mo | 50 | 0/104 | 47 s / 61 s |
+| 40 invités, 120 photos | 12 (défaut) | 97/120 | 93 s / 5 min 54 |
+| 40 invités, 120 photos | 30 | 56/120 | 89 s / 2 min 47 |
+| 40 invités, 120 photos | 50 | 0/120 | 79 s / 87 s |
+| 60 invités, 180 photos et 3 vidéos de 465 Mo | 12 (défaut) | 149/183 | 2 min 29 / 10 min 54 |
+| 60 invités, 180 photos et 3 vidéos de 465 Mo | 30 | 121/183 | 2 min 28 / 9 min 03 |
+| 60 invités, 180 photos et 3 vidéos de 465 Mo | 50 | 76/183 | 2 min 22 / 4 min 23 |
+
+Tout accepté, aucune erreur 5xx, aucun redémarrage. La salle d'attente est
+réglée à 50. Elle ne fait que remplacer les renvois par de l'attente : le
+débit reste celui du CPU. Au tir à 60 invités avec 50 places, `memory.peak`
+touche les 2 Gio du conteneur sans arrêt (`oom_kill` à 0), cache de fichiers
+compris ; au-delà de 60 invités au même instant, rien n'est mesuré.
 
 ## Sauvegarde
 
