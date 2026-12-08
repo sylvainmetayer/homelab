@@ -138,9 +138,10 @@ facteur sur le **téléphone**.
    facteurs : à vérifier. Si les bases KeePass sont nécessaires pour les
    atteindre, les restaurer avant ([sauvegarde-keepass.md](sauvegarde-keepass.md),
    couches 2 et 3 : kDrive ou restic, mot de passe du dépôt restic).
-3. Une **clé age** qui ouvre SOPS : `perso` et `pro` étaient peut-être sur le
-   poste perdu ; `secours` est hors ligne, son lieu est « à vérifier » dans
-   [perte-cle-ou-poste.md](perte-cle-ou-poste.md). Cloner le sous-module
+3. Une **clé age** qui ouvre SOPS : `perso` était sur le poste perdu ; `pro`
+   est sur l'ordinateur du travail ; `secours` a une copie
+   dans la base KeePass synchronisée par kDrive, à restaurer à l'étape 2
+   ([perte-cle-ou-poste.md](perte-cle-ou-poste.md)). Cloner le sous-module
    (`git submodule update --init`, compte GitHub et clé SSH autorisée sur
    `homelab-secrets`), puis `sops decrypt secrets/secrets.sops.yaml > /dev/null`.
 4. Une **clé SSH** autorisée sur les hôtes : `keys/*.pub` (`perso`, `pro`,
