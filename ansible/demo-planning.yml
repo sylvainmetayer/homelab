@@ -47,13 +47,21 @@
     # inet6 laissée par cloud-init (désactivé par netcup, le fichier n'est plus
     # réécrit) faisait alors échouer ifup, donc networking.service, à chaque
     # démarrage. L'IPv4 n'en dépend pas ; effet au prochain démarrage.
+    - name: Look for the network file cloud-init left
+      tags: network,setup
+      ansible.builtin.stat:
+        path: /etc/network/interfaces.d/50-cloud-init.cfg
+      register: demo_planning_cloud_init_net
+
     - name: Drop the IPv6 stanza that ifup fails on once IPv6 is disabled
       tags: network,setup
+      when: demo_planning_cloud_init_net.stat.exists
       become: true
       ansible.builtin.replace:
         path: /etc/network/interfaces.d/50-cloud-init.cfg
-        regexp: '\n*^iface \S+ inet6 .*\n(?:[ \t]+\S.*\n?)*'
+        regexp: '\n*^iface \S+ inet6 .*(?:\n|\Z)(?:[ \t]+\S.*(?:\n|\Z))*'
         replace: "\n"
+        backup: true
 
     - name: Load secrets and the pangolin_config state outputs
       ansible.builtin.import_tasks: tasks/pangolin_config_outputs.yml
