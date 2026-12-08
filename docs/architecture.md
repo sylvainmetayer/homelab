@@ -146,7 +146,7 @@ Sur `docker`, `pi`, `flip` et `demo-planning`, chaque appli est un projet Compos
 
 ## Le DNS de la maison (Blocky)
 
-Le DHCP de la Bbox doit annoncer deux résolveurs Blocky (rôle `blocky`, [ADR 0012](adr/0012-filtrage-dns-blocky.md) ; bascule toujours prévue, pas faite au 11/11) : le LXC newt (192.168.1.200, binaire, `lxc.yml`) et le Pi (192.168.1.96, conteneur publié sur son IP LAN seule, `pi.yml`). Constaté par Sylvain (décembre 2026) : Blocky du Pi arrêté, la maison n'a plus d'Internet du tout ; le contournement est dans [dns-blocky.md](runbooks/dns-blocky.md#contournement-durgence). Schéma : [carte.md](carte.md#le-dns-de-la-maison). Procédures : [runbooks/dns-blocky.md](runbooks/dns-blocky.md).
+Blocky est aujourd'hui le DNS du seul poste de Sylvain (réglé sur le poste ; le reste de la maison utilise le DNS de la Bbox ; bascule du DHCP de la Bbox reportée, à réévaluer vers mars 2027). Deux résolveurs (rôle `blocky`, [ADR 0012](adr/0012-filtrage-dns-blocky.md)) : le LXC newt (192.168.1.200, binaire, `lxc.yml`) et le Pi (192.168.1.96, conteneur publié sur son IP LAN seule, `pi.yml`). Constaté par Sylvain (décembre 2026) : Blocky du Pi arrêté, son poste n'a plus d'Internet du tout ; le contournement est dans [dns-blocky.md](runbooks/dns-blocky.md#contournement-durgence). Schéma : [carte.md](carte.md#le-dns-de-la-maison). Procédures : [runbooks/dns-blocky.md](runbooks/dns-blocky.md).
 
 - **Amont** : DNS-over-TLS vers DNS4EU (sans filtre) et Mullvad (`parallel_best`), amorcé par leurs IP (`bootstrapDns`) : ni le `resolv.conf` de l'hôte ni la Bbox ne sont nécessaires. Cache et préchargement des noms fréquents.
 - **Filtrage** : HaGeZi Pro (publicités, traqueurs) et HaGeZi TIF medium (malveillants), téléchargées chaque jour, copie gardée sur disque ; réponse `0.0.0.0`. Exceptions : `blocky_allowlist`, par PR. Groupes par client possibles (`blocky_client_groups`), un seul aujourd'hui.
@@ -223,7 +223,7 @@ Vue par hôte, outil et destination : [carte.md](carte.md#les-sauvegardes). Ce q
 
 ## La supervision (Beszel)
 
-Uptime Kuma dit si une appli répond et si ses sauvegardes passent ; Beszel dit comment vont les hôtes (CPU, mémoire, disques, réseau, conteneurs, S.M.A.R.T.). Un hub (rôle `beszel`, VM docker, `monitoring.sylvain.cloud`) et un agent par hôte (rôle `beszel_agent`), qui ouvre lui-même une WebSocket vers le hub : aucun n'écoute de port. Les alertes (Telegram et ntfy, jamais de mail depuis le 2026-10-29) partent d'Uptime Kuma, de Beszel et de scripts à minuteur. Schéma : [carte.md](carte.md#supervision-et-alertes).
+Uptime Kuma dit si une appli répond et si ses sauvegardes passent ; Beszel dit comment vont les hôtes (CPU, mémoire, disques, réseau, conteneurs, S.M.A.R.T.). Un hub (rôle `beszel`, VM docker, `monitoring.sylvain.cloud`) et un agent par hôte (rôle `beszel_agent`), qui ouvre lui-même une WebSocket vers le hub : aucun n'écoute de port. Les alertes partent d'Uptime Kuma, de Beszel et de scripts à minuteur : Telegram et ntfy, sans mail depuis le 29/10/2026, sauf Beszel qui écrit encore par e-mail en plus (e-mail, ntfy et Telegram). Schéma : [carte.md](carte.md#supervision-et-alertes).
 
 Le détail est dans [supervision.md](supervision.md) :
 

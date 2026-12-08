@@ -19,7 +19,7 @@ flowchart TD
 - **sylvainmetayer.fr** : envoie par Infomaniak (boîte, et tous les hôtes et applis via `pangolin_smtp_user`). DKIM `20230615._domainkey` (Infomaniak). DMARC `p=quarantine` (pct=100), rapports.
 - **sylvain.dev** : envoie par SimpleLogin (alias, réponses). DKIM `dkim`, `dkim02`, `dkim03` (CNAME vers simplelogin.co). DMARC `p=quarantine` strict, rapports.
 - **metayer.dev** : SimpleLogin, DKIM idem, DMARC `p=quarantine` strict, rapports.
-- **sylvain.cloud** : n'envoie rien, pas de DKIM. DMARC `p=reject`, `v=spf1 -all` (MX nul en option, voir plus bas).
+- **sylvain.cloud** : n'envoie rien, pas de DKIM. DMARC `p=reject`, `v=spf1 -all`, MX nul `0 .` actif (voir plus bas).
 
 Tous les rapports (DMARC agrégés `rua`, TLS-RPT) vont à `dmarc_report_address` (`tofu/dns/variables.tf`, par défaut `dmarc@sylvainmetayer.fr`, un alias de la boîte Infomaniak). Une adresse sur un autre domaine que le domaine rapporté doit être autorisée par ce domaine (RFC 7489 §7.1) : `mail.tf` publie `<zone>._report._dmarc` dans la zone de l'adresse pour chaque autre zone.
 
@@ -140,14 +140,8 @@ Symptôme d'un oubli : le service n'obtient pas son certificat, avec une erreur 
    Un seul `v=spf1` par zone, un seul `v=DMARC1`.
 5. S'envoyer un mail depuis la boîte Infomaniak vers une adresse Gmail : « Afficher l'original » doit montrer `SPF: PASS`, `DKIM: PASS`, `DMARC: PASS`.
 
-### MX nul de sylvain.cloud (optionnel)
+### MX nul de sylvain.cloud (fait)
 
-sylvain.cloud garde pour l'instant les trois MX OVH (offre « redirect » sans redirection : OVH rebondit tout). Un MX nul (`0 .`, RFC 7505) fait échouer l'expéditeur tout de suite, mais un fil du forum OVH dit que la zone refuse la cible « . ».
+Actif, constaté en DNS public le 08/12/2026 : `dig MX sylvain.cloud` répond `0 .` (RFC 7505), seul MX de l'apex, posé par `sylvain_cloud_null_mx` (`true` par défaut dans `variables.tf`). Un expéditeur échoue tout de suite au lieu de réessayer vers les MX OVH (l'offre « redirect » sans redirection, qui rebondissait tout). Historique : un fil du forum OVH disait que la zone refuse la cible « . » ; elle l'accepte. L'import du record créé à la main et la suppression des MX `mx2` et `mx3` d'OVH sont faits.
 
-1. Essayer d'ajouter `MX 0 .` à la main dans le Manager. S'il l'accepte, le supprimer, puis :
-   ```bash
-   tofu import 'ovh_domain_zone_record.sylvain_cloud_null_mx[0]' 5305117097.sylvain.cloud
-   tofu plan -var sylvain_cloud_null_mx=true   # le MX mx1 devient « 0 . »
-   ```
-2. `sylvain_cloud_null_mx` vaut `true` par défaut dans `variables.tf` (fait) : appliquer, puis supprimer à la main `5 mx2.mail.ovh.net.` et `100 mx3.mail.ovh.net.` (un MX nul doit être le seul MX).
-3. Il ne couvre que l'apex : `x@foo.sylvain.cloud` retombe sur le A du joker (Pangolin, port 25 fermé), ce qui ne change rien à l'usurpation, que `p=reject` couvre aussi pour les sous-domaines.
+Il ne couvre que l'apex : `x@foo.sylvain.cloud` retombe sur le A du joker (Pangolin, port 25 fermé), ce qui ne change rien à l'usurpation, que `p=reject` couvre aussi pour les sous-domaines.

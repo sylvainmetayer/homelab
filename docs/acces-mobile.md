@@ -175,7 +175,7 @@ partout), sauf là où une règle de chemin les lève.
 
 La passerelle IA `ia.sylvain.cloud` (mode `inference`) est à part : Pangolin n'y
 accepte aucune règle (ni pays ni chemin), l'accès se fait par des clés
-virtuelles à budget mensuel (`local.unruled_resources`).
+virtuelles à budget sur 30 jours glissants (`local.unruled_resources`).
 
 ### Pocket ID : hors Pangolin, et sans effet sur ces clients
 

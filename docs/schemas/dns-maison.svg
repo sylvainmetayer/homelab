@@ -1,4 +1,4 @@
-<svg viewBox="0 0 1200 310" role="img" aria-label="Les appareils interrogent deux instances de Blocky, qui résolvent les noms publics en DNS-over-TLS, renvoient les noms locaux à la Bbox et répondent 0.0.0.0 aux noms sur liste." xmlns="http://www.w3.org/2000/svg">
+<svg viewBox="0 0 1200 310" role="img" aria-label="Le poste de Sylvain interroge deux instances de Blocky, qui résolvent les noms publics en DNS-over-TLS, renvoient les noms locaux à la Bbox et répondent 0.0.0.0 aux noms sur liste." xmlns="http://www.w3.org/2000/svg">
 <style>
 /* Fichier autonome : ses couleurs suivent le thème du système, pas celui du site. */
 :root{--surface:#ffffff;--node:#eef1f6;--zone-a:#e4e9f2;--zone-b:#e6efe9;--ink:#172033;--muted:#5b667a;--line:#c3cad6;--line-strong:#8e99ab;--req:#3b4fd8;--tun:#0b8068;--tun-soft:#d9f0ea;--bak:#a85d00;--display:system-ui,sans-serif;font-family:system-ui,-apple-system,'Segoe UI',sans-serif}
@@ -37,8 +37,8 @@ svg .l-bak { fill: var(--bak); font-size: 11.5px; font-weight: 500; }
   <text class="t" x="140" y="56" text-anchor="middle">Téléphone dehors</text>
   <text class="s" x="140" y="74" text-anchor="middle">client Pangolin</text>
   <rect class="host" x="30" y="135" width="220" height="60" rx="8"/>
-  <text class="t" x="140" y="161" text-anchor="middle">Appareils de la maison</text>
-  <text class="s" x="140" y="179" text-anchor="middle">DHCP de la Bbox : bascule prévue</text>
+  <text class="t" x="140" y="161" text-anchor="middle">Poste de Sylvain</text>
+  <text class="s" x="140" y="179" text-anchor="middle">DNS réglé sur le poste</text>
 
   <rect class="host" x="380" y="8" width="300" height="294" rx="8"/>
   <text class="t" x="392" y="30">Blocky, deux instances</text>

@@ -104,6 +104,8 @@ pièges dans [rotation-des-secrets.md](rotation-des-secrets.md#quoi-tourner-dans
 snapshots de la Storage Box ne sont pas effaçables par un hôte, mais le compte
 principal Hetzner, lui, le peut : changer son mot de passe en priorité.
 
+La base KeePass du poste contient une copie de la clé age `secours` (l'autre copie est hors ligne). Si le mot de passe maître de KeePass, ou le partage kDrive qui porte la base, a pu fuiter, **remplacer `secours`** : [Remplacer la clé `secours`](test-cle-secours.md#remplacer-la-cle-secours).
+
 ### Clé SSH perso perdue ou volée
 
 Volée : générer la nouvelle clé, puis commencer par l'étape 7, cette clé ne

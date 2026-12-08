@@ -15,7 +15,7 @@ Each app is an Ansible role (`ansible/roles/<role>`) deployed by the playbook of
 | [Monica](https://www.monicahq.com/) 6 | `monica_crm` | Personal CRM, current version, on `crm.sylvain.cloud`, which took over every contact of the paused 3.7; Pocket ID login, MCP server for Claude (`/mcp` with a Pangolin token, its OAuth paths open without SSO). Detail: `ansible/roles/monica_crm/README.md`. |
 | [BookStack](https://www.bookstackapp.com/) | `wiki` | Wiki |
 | [Nextcloud](https://nextcloud.com/) | `nextcloud` | File sync, behind the SSO; sync clients (app passwords only, `token_auth_enforced`) and public share links pass by path (`tofu/pangolin_config/website_nextcloud.tf`) |
-| Nextcloud to Infomaniak copy | `dav_copy` | **Temporary**: one-way copy of Nextcloud's calendars, tasks and contacts to Infomaniak (`dav-copy.timer`), no container. Not a backup. [Detail](#nextcloud-to-infomaniak-copy-detail). |
+| Nextcloud to Infomaniak copy | `dav_copy` | **Temporary** (running since 12/11/2026, expected end late December 2026 / early January 2027): one-way copy of Nextcloud's calendars, tasks and contacts to Infomaniak (`dav-copy.timer`), no container. Not a backup. [Detail](#nextcloud-to-infomaniak-copy-detail). |
 | [Papra](https://papra.app/) | `papra` | The document app (replaced Paperless-ngx in November 2026): scanned documents with OCR, tags, full-text search, on `papra.sylvain.cloud`. [Detail](#papra-detail). |
 | [Dawarich](https://dawarich.app/) | `dawarich` | Location history |
 | [TREK](https://github.com/liketrek/TREK) | `trek` | Trip planner |
@@ -49,7 +49,7 @@ Each app is an Ansible role (`ansible/roles/<role>`) deployed by the playbook of
 | [Immich](https://immich.app/) | `immich` | Photo library. Machine learning runs first on the NAS (`immich_ml`), the Pi's own as the fallback. [Detail](#immich-detail). |
 | [Immich Power Tools](https://github.com/immich-power-tools/immich-power-tools) | `immich` | Bulk management of Immich on `power-tools.sylvain.cloud`; each person signs in with their own Immich account. [Detail](#immich-power-tools-detail). |
 | [Immich Selfie Timelapse](https://hub.docker.com/r/arnaudcayrol/immich-selfie-timelapse) | `immich` | Selfie timelapse videos from an Immich person's photos, on `timelapse.sylvain.cloud`. [Detail](#immich-selfie-timelapse-detail). |
-| [Blocky](https://0xerr0r.github.io/blocky/) | `blocky` (also on the newt LXC, `ansible/lxc.yml`) | DNS resolver of the house with ad, tracker and malware blocking, announced by the Bbox DHCP; two instances. No public resource, no UI. [Detail](#blocky-detail). |
+| [Blocky](https://0xerr0r.github.io/blocky/) | `blocky` (also on the newt LXC, `ansible/lxc.yml`) | DNS resolver of the house with ad, tracker and malware blocking, two instances, today the DNS of Sylvain's workstation only (set on the workstation; the Bbox DHCP switch is postponed, to re-evaluate around March 2027). No public resource, no UI. [Detail](#blocky-detail). |
 
 ## flip (`ansible/flip.yml`)
 
@@ -103,7 +103,7 @@ Static demo of an association's site (nginx image from a private repo and privat
 
 ### Nextcloud to Infomaniak copy detail
 
-**Temporary**, no container: `dav-copy.timer` (hourly once on) copies Nextcloud's calendars, tasks and contacts one way to Infomaniak (`dav_copy.py`, standard library only), during the two-week parallel run before the phones switch over; monitor « Copie DAV : Nextcloud vers Infomaniak » (`cron_dav_copy.tf`). Not a backup. Played only when its four SOPS keys exist, timer on only once its state file is in place ([role README](../ansible/roles/dav_copy/README.md))
+**Temporary**, no container: `dav-copy.timer` (hourly once on) copies Nextcloud's calendars, tasks and contacts one way to Infomaniak (`dav_copy.py`, standard library only), during the parallel run before the phones switch over (started 12/11/2026, expected to end late December 2026 or early January 2027); monitor « Copie DAV : Nextcloud vers Infomaniak » (`cron_dav_copy.tf`). Not a backup. Played only when its four SOPS keys exist, timer on only once its state file is in place ([role README](../ansible/roles/dav_copy/README.md))
 
 ### Papra detail
 
@@ -179,7 +179,7 @@ Photo library. Its machine learning runs first on the NAS (role `immich_ml`, Ope
 
 ### Blocky detail
 
-DNS resolver of the house with ad, tracker and malware blocking (HaGeZi lists), announced by the Bbox DHCP; two instances, a container on the Pi and a binary on the LXC. No public resource, no UI: the allowlist is a role variable. See [runbooks/dns-blocky.md](runbooks/dns-blocky.md)
+DNS resolver of the house with ad, tracker and malware blocking (HaGeZi lists), two instances, a container on the Pi and a binary on the LXC; today the DNS of Sylvain's workstation only (set on the workstation; the Bbox DHCP switch is postponed, to re-evaluate around March 2027). No public resource, no UI: the allowlist is a role variable. See [runbooks/dns-blocky.md](runbooks/dns-blocky.md)
 
 ### Immich Power Tools detail
 

@@ -14,7 +14,7 @@
 # - sylvain.cloud : n'envoie ni ne reçoit rien (offre e-mail OVH « redirect »
 #   sans compte ni redirection, aucune appli n'écrit depuis @sylvain.cloud) :
 #   verrouillé à l'envoi (SPF -all, DMARC reject) ; MX nul RFC 7505 derrière
-#   sylvain_cloud_null_mx, que l'API OVH pourrait refuser.
+#   sylvain_cloud_null_mx (activé par défaut, actif le 08/12/2026).
 #
 # Plusieurs de ces noms existaient déjà dans la zone : ils sont importés une
 # fois avec `tofu import` avant le premier apply (docs/runbooks/dmarc.md),
@@ -112,9 +112,10 @@ resource "ovh_domain_zone_record" "tls_rpt" {
 }
 
 # MX nul (RFC 7505) : sylvain.cloud ne reçoit rien, les expéditeurs échouent
-# tout de suite au lieu de réessayer vers les MX OVH. Désactivé par défaut :
-# un fil du forum OVH (community.ovhcloud.com/t/3029) dit que la zone refuse
-# la cible « . ». À tester d'abord dans le Manager (docs/runbooks/dmarc.md).
+# tout de suite au lieu de réessayer vers les MX OVH. Activé par défaut
+# (sylvain_cloud_null_mx) : actif en DNS public, constaté le 08/12/2026. Le
+# fil du forum OVH (community.ovhcloud.com/t/3029) craignait un refus de la
+# cible « . », la zone l'accepte (docs/runbooks/dmarc.md).
 resource "ovh_domain_zone_record" "sylvain_cloud_null_mx" {
   count = var.sylvain_cloud_null_mx ? 1 : 0
 

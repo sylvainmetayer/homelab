@@ -923,8 +923,8 @@ depuis `ansible/` :
 Aucun `apply` de `pangolin_config` n'est nécessaire : aucun `.tf` ne lit
 `pangolin_smtp_pass`. Vérifier par un envoi de test sur
 chaque hôte : `printf 'Subject: test msmtp\n\nok\n' | sudo msmtp root`
-(`--tags beszel_alerts_test` ne teste que le canal Telegram de Beszel, sans
-clés aujourd'hui, et le SMTP de Beszel est réglé dans son interface, pas par
+(`--tags beszel_alerts_test` ne teste que le canal Telegram de Beszel (clés
+`beszel_telegram_*` présentes), et le SMTP de Beszel est réglé dans son interface, pas par
 cette clé). Uptime Kuma n'envoie plus de mail (Telegram et
 ntfy depuis le 2026-10-29) : ses clés `smtp_user`, `smtp_pass` et
 `le_email` ont été retirées du fichier racine.

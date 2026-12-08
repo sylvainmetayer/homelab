@@ -47,9 +47,9 @@ tomber. Détail : [la supervision](supervision.md#la-supervision-beszel),
 
 ## Le DNS de la maison
 
-[![Les appareils interrogent deux instances de Blocky, qui résolvent les noms publics en DNS-over-TLS, renvoient les noms locaux à la Bbox et répondent 0.0.0.0 aux noms sur liste.](schemas/dns-maison.svg)](schemas/dns-maison.svg)
+[![Le poste de Sylvain interroge deux instances de Blocky, qui résolvent les noms publics en DNS-over-TLS, renvoient les noms locaux à la Bbox et répondent 0.0.0.0 aux noms sur liste.](schemas/dns-maison.svg)](schemas/dns-maison.svg)
 
-Deux Blocky, mais Blocky du Pi arrêté (constaté en décembre 2026), plus d'Internet du tout. Détail :
+Deux Blocky, aujourd'hui le DNS du seul poste de Sylvain (le reste de la maison garde le DNS de la Bbox) ; Blocky du Pi arrêté (constaté en décembre 2026), ce poste n'a plus d'Internet. Détail :
 [le DNS de la maison](architecture.md#le-dns-de-la-maison-blocky),
 [runbooks/dns-blocky.md](runbooks/dns-blocky.md).
 
