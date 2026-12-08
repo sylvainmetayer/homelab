@@ -78,9 +78,9 @@ umask 077
 r=/dev/shm/rotation-$appli; mkdir -p "$r"
 sops decrypt --extract "[\"$cle\"]" ../secrets/ansible.sops.yaml > "$r/ancien"   # pour le retour arrière
 # Dawarich n'a pas de clé SOPS (mot de passe dérivé, cf. tableau) : la ligne
-# ci-dessus échoue, l'ancien se recalcule comme le fait le rôle (tant que
-# `app_secrets_master` n'existe pas, la graine est `backup_passphrase`).
-# printf '%s-dawarich-db' "$(sops decrypt --extract '["backup_passphrase"]' ../secrets/ansible.sops.yaml)" | sha256sum | cut -d' ' -f1 > "$r/ancien"
+# ci-dessus échoue, l'ancien se recalcule comme le fait le rôle (graine :
+# la clé SOPS `app_secrets_master` ; `backup_passphrase` seulement sans elle).
+# printf '%s-dawarich-db' "$(sops decrypt --extract '["app_secrets_master"]' ../secrets/ansible.sops.yaml)" | sha256sum | cut -d' ' -f1 > "$r/ancien"
 test -s "$r/ancien" || echo "ancien vide : pas de retour arrière possible, s'arrêter"
 openssl rand -hex 24 > "$r/nouveau"
 ```

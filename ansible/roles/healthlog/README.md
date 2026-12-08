@@ -224,7 +224,9 @@ seule, comme celui de Monica (`tofu/pangolin_config/website_healthlog.tf`) :
 - Ouverts sans SSO (`ACCEPT`, `healthlog_mcp_public_paths`) : la découverte
   OAuth (`/.well-known/oauth-protected-resource`,
   `/.well-known/oauth-authorization-server`, et leurs formes suffixées `/mcp`,
-  ouvertes pour répondre 404), l'enregistrement
+  ouvertes pour que HealthLog y réponde lui-même : 307 vers son
+  `/auth/login`, pas de JSON, le client se rabat sur la racine),
+  l'enregistrement
   (`/api/mcp/oauth/register`, sans état, limité en débit) et le jeton
   (`/api/mcp/oauth/token`, PKCE, usage unique, audience `<APP_URL>/mcp`). La
   page d'accord (`/api/mcp/oauth/authorize`) reste derrière le SSO.
@@ -243,14 +245,16 @@ seule, comme celui de Monica (`tofu/pangolin_config/website_healthlog.tf`) :
 
 `ENCRYPTION_KEY` chiffre les jetons Withings, les identifiants des
 intégrations, la clé API d'Anthropic, les canaux de notification (jeton ntfy)
-et le coffre de documents. Elle est dérivée de la graine `app_secrets_seed` (`backup_passphrase` tant que
-la clé SOPS `app_secrets_master` n'existe pas) : **tourner la graine
+et le coffre de documents. Elle est dérivée de la graine `app_secrets_seed` (la clé SOPS
+`app_secrets_master`, qui existe ; `backup_passphrase` seulement sans elle).
+Pour la recalculer (coffre, écran de sauvegarde de HealthLog) :
+`docs/runbooks/healthlog.md`, « Récupérer les clés ». **Tourner la graine
 change cette clé**, et
 HealthLog refuse alors de démarrer (contrôle de clé au démarrage) ou ne lit
 plus ces colonnes. Avant une telle rotation, figer l'ancienne valeur :
 
 ```bash
-printf '%s-healthlog-encryption' "$(sops decrypt --extract '["backup_passphrase"]' secrets/ansible.sops.yaml)" | sha256sum | cut -d' ' -f1
+printf '%s-healthlog-encryption' "$(sops decrypt --extract '["app_secrets_master"]' secrets/ansible.sops.yaml)" | sha256sum | cut -d' ' -f1
 ```
 
 puis créer la clé SOPS `healthlog_encryption_key` avec ce condensat (elle

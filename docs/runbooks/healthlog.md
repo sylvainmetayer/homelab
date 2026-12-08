@@ -59,13 +59,37 @@ Withings, du plus probable au moins probable :
 
 ### Clé de chiffrement
 
-`ENCRYPTION_KEY` (jetons Withings, identifiants des intégrations, coffre de documents), le mot de passe de la base, la clé HMAC des jetons d'API et le secret du webhook sont **dérivés de la graine `app_secrets_seed`** (sha256 salé, `defaults/main.yml` ; `backup_passphrase` tant que la clé SOPS `app_secrets_master` n'existe pas). Tourner la graine les change tous au déploiement suivant.
+`ENCRYPTION_KEY` (jetons Withings, identifiants des intégrations, coffre de documents), le mot de passe de la base, la clé HMAC des jetons d'API et le secret du webhook sont **dérivés de la graine `app_secrets_seed`** (sha256 salé, `defaults/main.yml`). La graine est la clé SOPS `app_secrets_master` (elle existe ; `backup_passphrase` seulement sans elle, `ansible/group_vars/all/variables.yml`). Tourner la graine les change tous au déploiement suivant.
+
+#### Récupérer les clés
+
+Pour les mettre au coffre (KeePassXC) ou répondre à l'écran de sauvegarde de HealthLog (« Clé d'application v1 », « Clé des jetons » : « Pas encore sauvegardée » veut seulement dire que la case n'est pas cochée dans HealthLog, qui ne voit ni SOPS ni borg). Rien n'est à sortir de HealthLog : chaque clé se recalcule depuis la racine du dépôt.
+
+```bash
+seed=$(sops decrypt --extract '["app_secrets_master"]' secrets/ansible.sops.yaml)
+printf '%s-healthlog-encryption' "$seed" | sha256sum | cut -d' ' -f1      # ENCRYPTION_KEY (clé v1)
+printf '%s-healthlog-api-token-hmac' "$seed" | sha256sum | cut -d' ' -f1  # API_TOKEN_HMAC_KEY
+printf '%s-healthlog-db' "$seed" | sha256sum | cut -d' ' -f1              # mot de passe de la base
+printf '%s-healthlog-withings-webhook' "$seed" | sha256sum | cut -d' ' -f1  # secret du webhook Withings
+unset seed
+```
+
+Une clé SOPS `healthlog_*` du même nom, si elle existe, prime sur le calcul (clé figée avant une rotation) : la valeur en service est toujours celle du `.env` sur l'hôte, à comparer :
+
+```bash
+cd ansible && mise run ssh
+sudo grep -E '^(ENCRYPTION_KEY|API_TOKEN_HMAC_KEY)=' /opt/apps/healthlog/.env
+```
+
+Le `.env` part aussi dans chaque archive borg avec le dump (section « Restauration depuis Borg ») : sans le coffre, la dernière archive rend la clé qui ouvre ce dump.
+
+#### Avant une rotation de la graine
 
 **Avant** la rotation, figer les anciennes valeurs.
 
 1. Calculer l'ancienne clé de chiffrement (depuis la racine du dépôt) :
    ```bash
-   printf '%s-healthlog-encryption' "$(sops decrypt --extract '["backup_passphrase"]' secrets/ansible.sops.yaml)" | sha256sum | cut -d' ' -f1
+   printf '%s-healthlog-encryption' "$(sops decrypt --extract '["app_secrets_master"]' secrets/ansible.sops.yaml)" | sha256sum | cut -d' ' -f1
    ```
 2. Créer la clé SOPS `healthlog_encryption_key` avec ce condensat (elle prime sur le défaut du rôle), avec son entrée dans `secrets/secrets-rotation.yaml`.
 3. Même chose avec les autres sels :

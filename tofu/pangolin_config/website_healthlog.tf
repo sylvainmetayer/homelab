@@ -100,9 +100,10 @@ locals {
 #    called server to server with neither session nor token:
 #    - Discovery: static JSON, 404 while APP_URL is unset. HealthLog serves
 #      only the root documents; the `/mcp`-suffixed forms (RFC 9728/8414 path
-#      insertion, which some clients probe first) are opened too so that
-#      they answer HealthLog's 404, and the client falls back to the root,
-#      instead of a redirect to the SSO login page.
+#      insertion, which some clients probe first) are opened too, so that
+#      HealthLog answers them itself (a 307 to its own /auth/login, no
+#      JSON) and the client falls back to the root, instead of Pangolin
+#      redirecting it to the SSO login page.
 #    - `/api/mcp/oauth/register`: dynamic registration, stateless (the
 #      client_id is a signed artifact carrying its redirect URIs, no row
 #      written), rate limited per client IP (checkAuthSurfaceRateLimit; the
