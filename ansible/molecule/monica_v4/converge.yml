@@ -16,4 +16,8 @@
         monica_v4_cron_healthcheck_url: https://uptime.example.invalid/api/push/tofu-monica-cron
   roles:
     - role: docker_service
+    # host_vars/docker met monica_v4_enabled à false (appli en pause) : le
+    # scénario éprouve le rôle en marche, le paramètre de rôle l'emporte.
     - role: monica_v4
+      vars:
+        monica_v4_enabled: true

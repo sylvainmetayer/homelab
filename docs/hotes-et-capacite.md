@@ -67,7 +67,7 @@ Chaque hôte a un goulot connu ; les outils qui le mesurent sont les mêmes part
 Deux limites à garder en tête :
 
 - Une appli en pause **ne libère rien sur la Storage Box** : son dépôt et ses archives restent tels quels, seule la configuration borgmatic part ([app-en-pause.md](runbooks/app-en-pause.md#pourquoi-la-configuration-borgmatic-part)).
-- Monica 3.7 (rôle `monica_v4`) n'est pas proposée : `apps.md` la dit gelée à côté de Monica 6, jusqu'à la reprise de ses contacts.
+- Monica 3.7 (rôle `monica_v4`) n'est pas proposée : elle est en pause depuis le 08/12/2026 (`apps.md`), ses contacts étant dans Monica 6.
 
 ## Storage Box à 80 %
 
