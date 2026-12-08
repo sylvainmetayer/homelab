@@ -308,6 +308,11 @@ override_resource {
 }
 
 override_resource {
+  target = pangolin_resource_access_token.openwebui_clients
+  values = { id = "tok-openwebui", token = "jeton-openwebui" }
+}
+
+override_resource {
   target = pangolin_resource_access_token.grocy_clients
   values = { id = "tok-grocy", token = "jeton-grocy" }
 }

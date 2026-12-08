@@ -83,6 +83,7 @@ locals {
     [for token in pangolin_resource_access_token.immich_clients : tostring(token.id)],
     [for token in pangolin_resource_access_token.homebox_clients : tostring(token.id)],
     [for token in pangolin_resource_access_token.openpost_clients : tostring(token.id)],
+    [for token in pangolin_resource_access_token.openwebui_clients : tostring(token.id)],
     [for token in pangolin_resource_access_token.grocy_clients : tostring(token.id)],
     [for token in pangolin_resource_access_token.papra_clients : tostring(token.id)],
     [for token in pangolin_resource_access_token.trek_mcp_clients : tostring(token.id)],

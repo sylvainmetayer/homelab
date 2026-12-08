@@ -123,6 +123,13 @@ mais **restent soumis au filtre pays** (FR, DE et les pays de voyage) :
   (`P-Access-Token-Id` et `P-Access-Token`), puis le login d'OpenPost. Seul
   `/media/*` est ouvert (`openpost_media_paths`) : le reste de la ressource
   reste derrière le SSO et le filtre pays.
+- Open WebUI : appli Android Conduit, un jeton par appareil (`android`, lu
+  avec `tofu output -json openwebui_client_access_tokens` dans
+  `tofu/pangolin_config`), saisi dans les en-têtes personnalisés à l'ajout du
+  serveur (`P-Access-Token-Id` et `P-Access-Token`), puis la connexion
+  d'Open WebUI par e-mail et mot de passe (un compte né par Pocket ID se
+  pose d'abord un mot de passe, README du rôle `openwebui`). Aucun chemin
+  ouvert : la ressource reste derrière le SSO et le filtre pays.
 - Grocy, serveur MCP local de Claude Code (`scripts/grocy-mcp`) : un jeton
   (`claude-code`, lu avec `tofu output -json grocy_client_access_tokens`
   dans `tofu/pangolin_config`), envoyé en en-têtes `P-Access-Token-Id` et
