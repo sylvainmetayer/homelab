@@ -86,6 +86,16 @@ Ce que le dépôt dit déjà : le contrôle du lundi compte les données et les 
 
 La kDrive miroir n'est pas dans Borg depuis le 07/11 pour cette raison (« ne tient pas sur la Storage Box », matrice des données).
 
+## Essais et applis gelées
+
+Ce qui n'est pas installé pour de bon : chacun a un hôte, un poids mémoire (les `mem_limit` des modèles de rôle, pas des mesures) et une décision à prendre. Les dates sont reprises dans le [calendrier](calendrier.md#3-echeances-datees).
+
+| Quoi | Hôte | Mémoire (`mem_limit`) | Où on en est | À décider, et quand |
+|---|---|---|---|---|
+| MediaManager (essai) : films et séries demandés, cherchés par Prowlarr, téléchargés par qBittorrent derrière gluetun | NAS (`nas.yml`) | 1 Gio MediaManager + 256 Mio PostgreSQL + 1 Gio qBittorrent + 256 Mio Prowlarr + 256 Mio gluetun, soit environ 2,75 Gio de limites (pic mesuré de MediaManager : 463 Mio, le 22/11/2026) | à l'essai depuis le 01/11/2026 (première PR du rôle) ; aucune échéance écrite | garder ou retirer (« Retirer l'essai », [README du rôle](../ansible/roles/mediamanager/README.md)) : date de décision **à fixer** (proposition : un trimestre d'essai, soit début février 2027, à valider) ; la clé WireGuard et son certificat expirent après un an |
+| Monica 3.7 (`monica_v4`, `crm.sylvain.dev`) | VM docker | 1 Gio + 768 Mio quand elle tourne ; en pause depuis le 08/12/2026, donc 0 aujourd'hui | gelée ; ses contacts sont dans Monica 6 (`monica_crm`, `crm.sylvain.cloud`, qui tourne à côté) | réévaluer à la fin de mars 2027 : la supprimer ([skill `remove-app`](../ansible/roles/decommission_app/README.md)) ou la reprendre ([app-en-pause.md](runbooks/app-en-pause.md)) ; pas de pause ni de migration à proposer avant |
+| `dav_copy` : copie à sens unique des agendas, tâches et contacts de Nextcloud vers Infomaniak, avant la bascule des téléphones | VM docker (une unité systemd chaque heure, pas de conteneur) | `MemoryMax=256M` | temporaire (« parallèle » de deux semaines) ; ce n'est pas une sauvegarde | fin prévue fin décembre 2026 ou début janvier 2027 (date exacte **à fixer**) : retirer le rôle, révoquer les mots de passe d'application créés pour lui |
+
 ## Avant d'ajouter une appli
 
 Ce que le dépôt dit déjà ([resource-limits.md](conventions/resource-limits.md#doctrine)) : un `mem_limit` d'environ 2 fois le pic mesuré (`memory.peak`), jamais en dessous ; `mem_reservation` d'environ le pic pour une base ; pas de `cpus:` sauf `cpus: 2.00` et `cpu_shares: 512` pour un traitement par lots. Le rapport du lundi affiche la somme des pics et celle des `mem_limit` sans seuil ([README de `mem_report`](../ansible/roles/mem_report/README.md) : « décider d'un seuil avant d'ajouter une appli »).

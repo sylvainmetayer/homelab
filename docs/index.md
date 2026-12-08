@@ -16,6 +16,8 @@ publiée depuis son dossier `docs/` à chaque merge sur `main`.
   [sauvegardes et restaurations](backup-restore.md), l'[accès mobile](acces-mobile.md),
   les [médias](media.md), le [login unifié des applis](login-unifie-applis.md) et
   [créer son compte](creer-son-compte.md).
+- **Ce qui expire et ce qui revient** : le [calendrier](calendrier.md) (tâches
+  automatiques, corvées périodiques, échéances datées, comptes fournisseurs).
 - **Le pourquoi des choix** : les [décisions d'architecture](adr/README.md).
 - **Les règles du dépôt** : les conventions (Ansible, CI, secrets, tests...),
   dans le menu.
