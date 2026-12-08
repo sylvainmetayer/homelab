@@ -42,7 +42,7 @@ variable "planning_equipes_visibility" {
 variable "planning_equipes_required_checks" {
   description = "Status checks required on planning-equipes' main branch"
   type        = list(string)
-  default     = []
+  default     = ["frontend", "test", "verify"]
 }
 
 variable "promptoramix_repository" {
