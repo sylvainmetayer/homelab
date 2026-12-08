@@ -3922,7 +3922,7 @@ run "pocket_id_stays_outside_the_sso_wall_and_maps_groups_to_roles" {
   # Chaque client a son logo, jamais servi par une appli derrière le mur.
   assert {
     condition = alltrue([
-      for client in [pocketid_client.homebox, pocketid_client.pangolin, pocketid_client.trek, pocketid_client.healthlog, pocketid_client.beszel, pocketid_client.dawarich, pocketid_client.immich, pocketid_client.wishlist, pocketid_client.karakeep, pocketid_client.papra, pocketid_client.yamtrack, pocketid_client.openwebui, pocketid_client.mediamanager, pocketid_client.nextcloud, pocketid_client.proxmox, pocketid_client.victoria_logs, pocketid_client.rss, pocketid_client.wiki, pocketid_client.actual, pocketid_client.jellyfin, pocketid_client.mediamanager_tools, pocketid_client.openpost, pocketid_client.flip_planning, pocketid_client.guestroll, pocketid_client.monica_crm] :
+      for client in [pocketid_client.homebox, pocketid_client.pangolin, pocketid_client.trek, pocketid_client.healthlog, pocketid_client.beszel, pocketid_client.dawarich, pocketid_client.immich, pocketid_client.wishlist, pocketid_client.karakeep, pocketid_client.papra, pocketid_client.yamtrack, pocketid_client.openwebui, pocketid_client.conduit, pocketid_client.mediamanager, pocketid_client.nextcloud, pocketid_client.proxmox, pocketid_client.victoria_logs, pocketid_client.rss, pocketid_client.wiki, pocketid_client.actual, pocketid_client.jellyfin, pocketid_client.mediamanager_tools, pocketid_client.openpost, pocketid_client.flip_planning, pocketid_client.guestroll, pocketid_client.monica_crm] :
       startswith(coalesce(client.logo_url, "absent"), "https://") && !strcontains(coalesce(client.logo_url, "absent"), "sylvain.cloud")
     ])
     error_message = "Chaque pocketid_client doit avoir un logo_url hors des applis du homelab (pocket_id.tf)."
@@ -3983,6 +3983,14 @@ run "pocket_id_stays_outside_the_sso_wall_and_maps_groups_to_roles" {
       && pocketid_client.yamtrack.callback_urls == tolist(["https://yamtrack.sylvain.cloud/accounts/oidc/pocket-id/login/callback/"])
       && contains(pocketid_client.openwebui.callback_urls, "https://openwebui.sylvain.cloud/oauth/oidc/callback")
       && contains(pocketid_client.openwebui.allowed_user_groups, pocketid_group.pangolin_role["openwebui"].id)
+      # Conduit : public (aucun secret dans l'appli), PKCE, son seul rappel, le
+      # groupe d'Open WebUI ; l'échange de jeton activé côté Open WebUI.
+      && pocketid_client.conduit.is_public == true
+      && pocketid_client.conduit.pkce_enabled == true
+      && pocketid_client.conduit.callback_urls == tolist(["conduit://oauth/callback"])
+      && length(pocketid_client.conduit.allowed_user_groups) == 1
+      && contains(pocketid_client.conduit.allowed_user_groups, pocketid_group.pangolin_role["openwebui"].id)
+      && strcontains(file("${path.module}/../../ansible/roles/openwebui/templates/env.j2"), "ENABLE_OAUTH_TOKEN_EXCHANGE=true")
       && contains(pocketid_client.mediamanager.callback_urls, "https://mediamanager.sylvain.cloud/api/v1/auth/oauth/callback")
       && strcontains(file("${path.module}/../../ansible/roles/papra/defaults/main.yml"), "terraform_outputs.pocket_id_papra_client_secret.value")
       && strcontains(file("${path.module}/../../ansible/roles/yamtrack/defaults/main.yml"), "terraform_outputs.pocket_id_yamtrack_client_secret.value")

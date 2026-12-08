@@ -65,6 +65,8 @@
           - openwebui_env.OPENID_PROVIDER_URL == 'https://idp.example.invalid/.well-known/openid-configuration'
           - openwebui_env.OPENID_REDIRECT_URI == 'https://openwebui.sylvain.cloud/oauth/oidc/callback'
           - openwebui_env.OAUTH_CODE_CHALLENGE_METHOD == 'S256'
+          - openwebui_env.ENABLE_OAUTH_TOKEN_EXCHANGE == 'true'
+          - "'OAUTH_TOKEN_EXCHANGE_TRUSTED_CLIENT_IDS' not in openwebui_env"
           - openwebui_env.DEFAULT_USER_ROLE == 'user'
         fail_msg: "Environnement d'Open WebUI inattendu : {{ openwebui_env.keys() | list }}"
 

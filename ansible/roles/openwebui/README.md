@@ -72,9 +72,22 @@ Conduit passe le mur SSO de Pangolin avec un jeton d'accès de la ressource
 `tofu output -json openwebui_client_access_tokens` dans `tofu/pangolin_config`),
 saisi dans ses en-têtes personnalisés (`P-Access-Token-Id`, `P-Access-Token`).
 Le jeton n'ouvre aucun chemin et ne saute pas le filtre pays. Ensuite la
-connexion d'Open WebUI par le formulaire : un compte né par Pocket ID se pose
-d'abord un mot de passe (étape 1 ci-dessous). Détail :
-[`docs/acces-mobile.md`](../../../docs/acces-mobile.md).
+connexion d'Open WebUI, au choix :
+
+- **Pocket ID par le navigateur** : client public `conduit`
+  (`tofu/pangolin_config/pocket_id.tf`, PKCE, rappel `conduit://oauth/callback`,
+  groupe `openwebui`), à saisir comme identifiant de client dans Conduit.
+  Conduit échange le jeton d'accès contre une session
+  (`ENABLE_OAUTH_TOKEN_EXCHANGE=true`, vérifié par `userinfo`). L'échange ne
+  crée aucun compte : la personne s'est déjà connectée une fois par le web.
+  Pas de `OAUTH_TOKEN_EXCHANGE_TRUSTED_CLIENT_IDS` : Pocket ID ne répond à
+  l'introspection que pour les jetons du client qui interroge (ici
+  `openwebui`), l'échange échouerait toujours. Sans lui, tout jeton d'accès
+  Pocket ID valide de la personne ouvre sa session.
+- **Mot de passe** par le formulaire : un compte né par Pocket ID se pose
+  d'abord un mot de passe (étape 1 ci-dessous).
+
+Détail : [`docs/acces-mobile.md`](../../../docs/acces-mobile.md).
 
 ### Secours
 

@@ -490,6 +490,23 @@ resource "pocketid_client" "openwebui" {
   is_public           = false
 }
 
+# Conduit (appli Android d'Open WebUI), connexion « par le navigateur » : client
+# public (Conduit ne peut garder aucun secret), PKCE S256, rappel
+# conduit://oauth/callback, scopes openid email profile (docs/BROWSER_SIGN_IN.md
+# de Conduit). Conduit échange le jeton d'accès contre une session Open WebUI
+# (ENABLE_OAUTH_TOKEN_EXCHANGE du rôle openwebui), qui le vérifie par userinfo.
+# Même groupe qu'Open WebUI ; l'échange ne crée aucun compte. Pas de
+# launch_url : la tuile « My apps » reste celle d'Open WebUI.
+resource "pocketid_client" "conduit" {
+  name                = "Conduit (Open WebUI)"
+  client_id           = "conduit"
+  callback_urls       = ["conduit://oauth/callback"]
+  allowed_user_groups = [pocketid_group.pangolin_role["openwebui"].id]
+  logo_url            = "${local.pocket_id_logo_base}/open-webui.svg"
+  pkce_enabled        = true
+  is_public           = true
+}
+
 # MediaManager (essai, NAS) : [auth.openid_connect] du rôle mediamanager. Pas
 # de PKCE (httpx-oauth n'en envoie pas). Liaison par e-mail sans contrôle de
 # vérification ; registration_enabled = false (image master) : OIDC ne crée
