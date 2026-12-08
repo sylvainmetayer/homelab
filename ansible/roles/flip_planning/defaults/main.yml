@@ -58,8 +58,9 @@ flip_planning_domain: flip-planning.sylvain.cloud
 # that a deployment has a name. Renovate bumps it (custom manager and
 # packageRules in renovate.json): every release waits for a manual merge
 # (automerge paused since 2026-11-30), which deploys production; the demo
-# follows by hand (demo-planning.yml). The `main` channel went with the former demo on flip
-# (decommissioned 2026-11-30).
+# follows by hand (demo-planning.yml).
+# The `main` channel went with the former demo on flip (decommissioned
+# 2026-11-30).
 # It lives here rather than in flip.yml because the deploy workflow only maps
 # ansible/roles/** changes to tags.
 # renovate: datasource=docker depName=ghcr.io/sylvainmetayer/planning-equipes
