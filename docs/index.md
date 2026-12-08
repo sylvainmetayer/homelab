@@ -10,6 +10,8 @@ publiée depuis son dossier `docs/` à chaque merge sur `main`.
 - **La carte** : les [schémas](carte.md), l'[architecture](architecture.md), la
   [supervision et les journaux](supervision.md), les [applications](apps.md) et
   leur hôte.
+- **Les hôtes** : [hôtes, coûts et capacité](hotes-et-capacite.md) (type, coût,
+  sauvegarde, où ça coince, quoi couper, Storage Box à 80 %).
 - **Le pourquoi des choix** : les [décisions d'architecture](adr/README.md).
 - **Les règles du dépôt** : les conventions (Ansible, CI, secrets, tests...),
   dans le menu.
