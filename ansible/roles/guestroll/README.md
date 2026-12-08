@@ -204,8 +204,9 @@ journaux) jusqu'au prochain passage.
   vidéos pèse plusieurs Gio **dans le bucket** (facturés au Gio par OVH,
   versions supprimées comprises pendant 30 jours), rien de durable sur le
   disque de l'hôte. Un album clos s'exporte (zip) puis se supprime.
-- `mem_limit: 2g` : `memory.peak` à 649 Mio avec des photos de téléphone,
-  au plafond sans arrêt avec des images de 76 mégapixels (« Capacité
+- `mem_limit: 2g` : `memory.peak` à 649 Mio avec des photos de téléphone
+  (tirs du 07/12, salle d'attente à 12 ; avec 50 places et 60 invités au même
+  instant, le pic touche les 2 Gio, tirs du 08/12), au plafond sans arrêt avec des images de 76 mégapixels (« Capacité
   mesurée »). Ce second cas, un navigateur de bureau qui envoie des photos
   non réduites, est borné par `guestroll_max_image_megapixels: 55` : huit
   images de 54 mégapixels à la fois montent à 1 846 Mio (90 % de la limite ;
@@ -237,8 +238,8 @@ Ce qu'il faut en retenir :
 
 - **Le débit est borné par le CPU** : environ 4,4 s de CPU par photo (l'appli
   ré-encode l'original en JPEG mozjpeg puis fait deux WebP), soit ~26 photos
-  par minute sur les 2 vCPU. Rien ne se règle : la qualité et la file sont
-  écrites en dur.
+  par minute sur les 2 vCPU. La qualité est écrite en dur ; la file se règle
+  depuis la 0.7.0 (ci-dessous), mais elle ne change pas ce débit.
 - **Le 429 vient de l'appli, pas de Pangolin** : elle traite 3 images à la
   fois et en gardait 12 en attente ; la seizième recevait « occupé ». Le
   client web ne le montre pas : il attend et renvoie, l'invité voit « envoi

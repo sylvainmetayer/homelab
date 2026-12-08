@@ -7,7 +7,9 @@ services:
     # navigateur de bureau envoie sans réduire), d'où MAX_IMAGE_MEGAPIXELS=55 :
     # à 76 mégapixels la mémoire touchait le plafond des 2 Gio.
     # L'appli traite trois images à la fois et garde jusqu'à 768 Mio
-    # de corps d'envoi (src/lib/images/process.ts, uploadMemory).
+    # de corps d'envoi (src/lib/images/process.ts, uploadMemory). Avec la salle
+    # d'attente à 50 (IMAGE_QUEUE_WAITING) et 60 invités au même instant,
+    # memory.peak touche les 2 Gio sans arrêt (README, tirs du 08/12).
     mem_limit: 2g
     image: ghcr.io/achedon12/guestroll:0.8.0@sha256:fc620d412a72795c29a4d49598f5c36ba02789aab9da0e8e313e90efdbf3c9ed
     container_name: guestroll
