@@ -19,8 +19,8 @@ blocky_binary_version: "v0.38.0"
 # Sommes des archives de la release (blocky_checksums.txt) : get_url refuse
 # tout autre fichier. Une montée de version doit aussi les changer.
 blocky_binary_sha256:
-  x86_64: 784d0617cb39944ca80197a9fe7ac2d796bcf1154dafb36a598c776a6c18da0e
-  arm64: 7ebd9f112d847eb37f8bb60930822865a2909627a33f1f969ded1557da56a904
+  x86_64: 22811303e06de7b6ae8f4144e7016cfcd2a22e2248aa5c03cc288f702d369536
+  arm64: 15fe80c1fd4136efa7a5066787720bd0a4d170465a7d15be0d7cde30ace11fd2
 blocky_binary_dir: /usr/local/lib/blocky
 blocky_config_dir: /etc/blocky
 
