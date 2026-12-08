@@ -61,7 +61,7 @@ Le vérificateur ne passe plus ou échoue (message du push) :
    ```
 3. Unités absentes : rejouer le playbook de l'hôte avec `--tags update_notify`.
 
-## VM docker, Pi, flip, Pangolin et LXC newt
+## VM docker, Pi, flip, Pangolin, LXC newt et demo-planning
 
 Toujours de jour et à la main, jamais pendant les sauvegardes (borgmatic à 01:00) ni pendant la fenêtre de redémarrage d'`unattended-upgrades` (04:00 à 05:30 selon l'hôte). Ce qui tombe pendant la mise à jour :
 
@@ -104,7 +104,7 @@ Le cas courant : `unattended-upgrades` a pris le reste, seul Docker attend (les 
    ```bash
    sudo apt install --only-upgrade 'docker-*' 'containerd*'
    ```
-2. Ordre, du moins gênant au plus gênant : Pi (le second Blocky prend le relais), flip (hors période d'usage du planning), VM docker, Pangolin en dernier et depuis le LAN.
+2. Ordre, du moins gênant au plus gênant : Pi (le second Blocky prend le relais), demo-planning (hors jour d'événement Guestroll), flip (hors période d'usage du planning), VM docker, Pangolin en dernier et depuis le LAN.
 3. Vérifier « Après » sur un hôte avant de passer au suivant.
 
 Sur Pangolin, **regarder Traefik tout de suite** : gerbil et Traefik doivent être « Up ».
@@ -130,7 +130,7 @@ sudo journalctl -u docker --since '-10min' | grep 'failed to start'   # la cause
    systemctl --user list-units 'dc@*' --state=failed     # vide (pas sur Pangolin)
    sudo systemctl start update-notify.service && sudo journalctl -u update-notify.service -n 5 --no-pager
    ```
-2. Les moniteurs Uptime Kuma de l'hôte reviennent au vert, l'agent Beszel remonte, et le dernier `update-notify` pousse « à jour ».
+2. Les moniteurs Uptime Kuma de l'hôte (demo-planning n'en a pas pour son vérificateur) reviennent au vert, l'agent Beszel remonte, et le dernier `update-notify` pousse « à jour ».
 3. Après Pangolin : Traefik tourne (`docker ps` ci-dessus, `curl -sI https://hall.sylvain.cloud` répond), une appli publique au hasard répond, et `flip` (Beszel, planning) est revenu, sa sortie Internet passant par Pangolin.
 
 ## Proxmox VE
