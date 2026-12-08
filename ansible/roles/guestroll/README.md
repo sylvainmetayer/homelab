@@ -7,7 +7,7 @@ navigateur, et leurs photos, vidéos et mots du livre d'or arrivent dans
 l'album privé de l'organisateur. Ni appli ni compte pour eux.
 
 Sur le VPS **demo-planning** (netcup, 2 vCPU, 4 Go), à côté de la démo
-publique de Flip Planning ([ADR 0039](../../docs/adr/0039-guestroll-sur-demo-planning.md)) :
+publique de Flip Planning ([ADR 0039](../../../docs/adr/0039-guestroll-sur-demo-planning.md)) :
 un événement ne dépend ni du courant ni de la fibre de la maison. `dc@guestroll`,
 un seul conteneur `guestroll` (Next.js, Node 22, sharp), réseau `newt` de
 l'hôte (site Pangolin `demo-planning`). La base SQLite est sous `./data`, les
