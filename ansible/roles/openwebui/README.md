@@ -137,6 +137,31 @@ rôle dans `docker.yml`). Le jeton Pangolin `openwebui` est dans l'URL de la
 connexion, donc dans `compose.yaml` (0600) : à faire tourner avec les autres
 jetons de la sortie `monica_crm_mcp_client_access_tokens`.
 
+## Outil « Santé » : MCP de HealthLog, par OAuth
+
+Même schéma que Monica : Open WebUI appelle `https://sante.sylvain.cloud/mcp`
+avec le jeton Pangolin `openwebui` dans l'URL (sortie
+`healthlog_mcp_client_access_tokens` de `tofu/pangolin_config`), puis HealthLog
+demande un jeton OAuth (`health:read`, lecture seule) que Sylvain obtient avec
+son compte HealthLog (page d'accord de HealthLog, « Autoriser »). Connexion sans
+`access_grants` : administrateurs seulement, ce qui la réserve à Sylvain.
+
+Prérequis côté HealthLog : le module **MCP** allumé dans Réglages → Modules
+(sinon `/mcp` répond 404).
+
+Enregistrement du client, une fois, à la main (identifiant `healthlog`, il fait
+partie de l'adresse de retour) : comme pour Monica ci-dessus, avec l'URL
+`connector_url` du jeton `openwebui` de `healthlog_mcp_client_access_tokens` ;
+la valeur exportée `info.oauth_client_info` va dans SOPS
+(`openwebui_healthlog_oauth_client_info`, avec son entrée dans
+`secrets/secrets-rotation.yaml`), puis bump du sous-module et
+`docker.yml --tags openwebui`. Le client de HealthLog est sans état (identifiant
+signé) : rien à retirer côté HealthLog, une connexion se révoque dans Réglages →
+Connecteur MCP → Connexions.
+
+Désactiver : `openwebui_mcp_healthlog_enabled: false` (en `vars:` de l'entrée
+du rôle dans `docker.yml`).
+
 ## Outil « journaux » : MCP de VictoriaLogs, pour Sylvain seul
 
 Open WebUI interroge les journaux du homelab en langage naturel par le serveur

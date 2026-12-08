@@ -152,6 +152,11 @@ override_resource {
 }
 
 override_resource {
+  target = pangolin_resource_rule.healthlog_mcp
+  values = { id = 2098 }
+}
+
+override_resource {
   target = pangolin_resource_rule.beszel_agent_connect
   values = { id = 2012 }
 }
@@ -749,7 +754,7 @@ override_resource {
 
 override_resource {
   target = pangolin_resource.website["healthlog"]
-  values = { id = 92 }
+  values = { id = 92, full_domain = "sante.sylvain.cloud" }
 }
 
 # Jetons d'accès : ceux des clients MCP de TREK, et ceux des healthchecks de
@@ -762,6 +767,11 @@ override_resource {
 override_resource {
   target = pangolin_resource_access_token.monica_crm_mcp_clients
   values = { id = "tok-monica-mcp", token = "jeton-monica-mcp" }
+}
+
+override_resource {
+  target = pangolin_resource_access_token.healthlog_mcp_clients
+  values = { id = "tok-healthlog-mcp", token = "jeton-healthlog-mcp" }
 }
 
 # Un identifiant commun aux deux agents distants de Beszel.
@@ -1625,15 +1635,15 @@ run "bypass_rules_sit_in_their_priority_band" {
   # un segment `*` seul, qui vaut zéro ou plusieurs segments.
   assert {
     condition = alltrue([
-      for rule in [pangolin_resource_rule.trek_mcp, pangolin_resource_rule.monica_crm_mcp, pangolin_resource_rule.beszel_agent_connect, pangolin_resource_rule.victoria_logs_insert, pangolin_resource_rule.rss_opml, pangolin_resource_rule.trek_site_stats, pangolin_resource_rule.dawarich_site_stats, pangolin_resource_rule.trek_site_trips, pangolin_resource_rule.trek_site_trip, pangolin_resource_rule.dawarich_site_countries] :
+      for rule in [pangolin_resource_rule.trek_mcp, pangolin_resource_rule.monica_crm_mcp, pangolin_resource_rule.healthlog_mcp, pangolin_resource_rule.beszel_agent_connect, pangolin_resource_rule.victoria_logs_insert, pangolin_resource_rule.rss_opml, pangolin_resource_rule.trek_site_stats, pangolin_resource_rule.dawarich_site_stats, pangolin_resource_rule.trek_site_trips, pangolin_resource_rule.trek_site_trip, pangolin_resource_rule.dawarich_site_countries] :
       rule.action == "PASS" && rule.match == "PATH" && rule.enabled == true
       && (!strcontains(rule.value, "*") || rule.value == "/api/v1/trips/**")
       && !contains(split("/", rule.value), "*")
       && rule.priority >= 2 && rule.priority < 10
       ]) && [
-      for rule in [pangolin_resource_rule.trek_mcp, pangolin_resource_rule.monica_crm_mcp, pangolin_resource_rule.beszel_agent_connect, pangolin_resource_rule.victoria_logs_insert, pangolin_resource_rule.rss_opml, pangolin_resource_rule.trek_site_stats, pangolin_resource_rule.dawarich_site_stats, pangolin_resource_rule.trek_site_trips, pangolin_resource_rule.trek_site_trip, pangolin_resource_rule.dawarich_site_countries] : rule.value
-    ] == ["/mcp", "/mcp", "/api/beszel/agent-connect", "/insert/jsonline", "/api/query.php", "/api/v1/stats", "/api/v1/stats", "/api/v1/trips", "/api/v1/trips/**", "/api/v1/countries/visited"] && !contains(keys(local.path_bypasses), "Beszel") && !contains(keys(local.path_bypasses), "VictoriaLogs")
-    error_message = "/mcp de TREK et de Monica, /api/beszel/agent-connect et /insert/jsonline doivent être des PASS (pas des ACCEPT), /api/query.php (RSS), /api/v1/stats (TREK, Dawarich), /api/v1/trips et /api/v1/trips/** (TREK, un seul segment), /api/v1/countries/visited (Dawarich) sur ces chemins, avant les règles pays ; rien de Beszel ni de VictoriaLogs dans local.path_bypasses."
+      for rule in [pangolin_resource_rule.trek_mcp, pangolin_resource_rule.monica_crm_mcp, pangolin_resource_rule.healthlog_mcp, pangolin_resource_rule.beszel_agent_connect, pangolin_resource_rule.victoria_logs_insert, pangolin_resource_rule.rss_opml, pangolin_resource_rule.trek_site_stats, pangolin_resource_rule.dawarich_site_stats, pangolin_resource_rule.trek_site_trips, pangolin_resource_rule.trek_site_trip, pangolin_resource_rule.dawarich_site_countries] : rule.value
+    ] == ["/mcp", "/mcp", "/mcp", "/api/beszel/agent-connect", "/insert/jsonline", "/api/query.php", "/api/v1/stats", "/api/v1/stats", "/api/v1/trips", "/api/v1/trips/**", "/api/v1/countries/visited"] && !contains(keys(local.path_bypasses), "Beszel") && !contains(keys(local.path_bypasses), "VictoriaLogs")
+    error_message = "/mcp de TREK, de Monica et de HealthLog, /api/beszel/agent-connect et /insert/jsonline doivent être des PASS (pas des ACCEPT), /api/query.php (RSS), /api/v1/stats (TREK, Dawarich), /api/v1/trips et /api/v1/trips/** (TREK, un seul segment), /api/v1/countries/visited (Dawarich) sur ces chemins, avant les règles pays ; rien de Beszel ni de VictoriaLogs dans local.path_bypasses."
   }
 
   # La liste Karakeep que lit le build de sylvain.dev : un PASS sur ce chemin
@@ -1672,7 +1682,7 @@ run "bypass_rules_sit_in_their_priority_band" {
       for rule in concat(
         values(pangolin_resource_rule.path_bypass),
         values(pangolin_resource_rule.backslash_guard),
-        [pangolin_resource_rule.trek_mcp, pangolin_resource_rule.monica_crm_mcp, pangolin_resource_rule.beszel_agent_connect, pangolin_resource_rule.victoria_logs_insert, pangolin_resource_rule.rss_opml, pangolin_resource_rule.trek_site_stats, pangolin_resource_rule.dawarich_site_stats, pangolin_resource_rule.trek_site_trips, pangolin_resource_rule.trek_site_trip, pangolin_resource_rule.dawarich_site_countries, pangolin_resource_rule.demo_planning_worldwide],
+        [pangolin_resource_rule.trek_mcp, pangolin_resource_rule.monica_crm_mcp, pangolin_resource_rule.healthlog_mcp, pangolin_resource_rule.beszel_agent_connect, pangolin_resource_rule.victoria_logs_insert, pangolin_resource_rule.rss_opml, pangolin_resource_rule.trek_site_stats, pangolin_resource_rule.dawarich_site_stats, pangolin_resource_rule.trek_site_trips, pangolin_resource_rule.trek_site_trip, pangolin_resource_rule.dawarich_site_countries, pangolin_resource_rule.demo_planning_worldwide],
         values(pangolin_resource_rule.karakeep_site_links),
       ) :
       contains([for declared in local.declared_extra_rules : declared.value], rule.value)
@@ -1730,6 +1740,10 @@ run "path_bypasses_open_exactly_the_reviewed_paths" {
       "Guestroll /icon.svg",
       "Guestroll /apple-icon.png",
       "HealthLog /api/withings/webhook/**",
+      "HealthLog /.well-known/oauth-protected-resource",
+      "HealthLog /.well-known/oauth-authorization-server",
+      "HealthLog /api/mcp/oauth/register",
+      "HealthLog /api/mcp/oauth/token",
       "Karakeep /public/lists/*",
       "Karakeep /_next/static/*",
       "Karakeep /api/public/*",
@@ -1910,7 +1924,7 @@ run "backslash_guard_covers_every_path_rule" {
   assert {
     condition = alltrue([
       for rule in concat(
-        [pangolin_resource_rule.trek_mcp, pangolin_resource_rule.monica_crm_mcp, pangolin_resource_rule.beszel_agent_connect, pangolin_resource_rule.victoria_logs_insert, pangolin_resource_rule.rss_opml, pangolin_resource_rule.trek_site_stats, pangolin_resource_rule.dawarich_site_stats, pangolin_resource_rule.trek_site_trips, pangolin_resource_rule.trek_site_trip, pangolin_resource_rule.dawarich_site_countries, pangolin_resource_rule.demo_planning_worldwide],
+        [pangolin_resource_rule.trek_mcp, pangolin_resource_rule.monica_crm_mcp, pangolin_resource_rule.healthlog_mcp, pangolin_resource_rule.beszel_agent_connect, pangolin_resource_rule.victoria_logs_insert, pangolin_resource_rule.rss_opml, pangolin_resource_rule.trek_site_stats, pangolin_resource_rule.dawarich_site_stats, pangolin_resource_rule.trek_site_trips, pangolin_resource_rule.trek_site_trip, pangolin_resource_rule.dawarich_site_countries, pangolin_resource_rule.demo_planning_worldwide],
         values(pangolin_resource_rule.karakeep_site_links),
         [pangolin_resource_rule.promptoramix_drop],
         values(pangolin_resource_rule.path_bypass),
@@ -2024,6 +2038,7 @@ run "access_token_outputs_follow_their_reader" {
         { website = "papra", tokens = values(pangolin_resource_access_token.papra_clients) },
         { website = "trek", tokens = values(pangolin_resource_access_token.trek_mcp_clients) },
         { website = "monica_crm", tokens = values(pangolin_resource_access_token.monica_crm_mcp_clients) },
+        { website = "healthlog", tokens = values(pangolin_resource_access_token.healthlog_mcp_clients) },
         { website = "beszel", tokens = values(pangolin_resource_access_token.beszel_agents) },
         { website = "victoria_logs", tokens = values(pangolin_resource_access_token.log_agents) },
         ] : [
@@ -2043,7 +2058,7 @@ run "access_token_outputs_follow_their_reader" {
       && output.trek_mcp_client_access_tokens[client].headers["P-Access-Token"] == "jeton-trek-mcp"
       && output.monica_crm_mcp_client_access_tokens[client].connector_url == "https://crm.sylvain.cloud/mcp?p_token=tok-monica-mcp.jeton-monica-mcp"
       && output.monica_crm_mcp_client_access_tokens[client].headers["P-Access-Token-Id"] == "tok-monica-mcp"
-    ])
+    ]) && output.healthlog_mcp_client_access_tokens["claude-ai"].connector_url == "https://sante.sylvain.cloud/mcp?p_token=tok-healthlog-mcp.jeton-healthlog-mcp"
     error_message = "L'URL de connecteur doit être https://<domaine>/mcp?p_token=<id>.<jeton>."
   }
 
@@ -2552,6 +2567,7 @@ run "country_rules_attach_to_the_resource_named_by_their_key" {
         pangolin_resource_rule.trek_home_ip.resource_id == pangolin_resource.website["trek"].id,
         pangolin_resource_rule.trek_mcp.resource_id == pangolin_resource.website["trek"].id,
         pangolin_resource_rule.monica_crm_mcp.resource_id == pangolin_resource.website["monica_crm"].id,
+        pangolin_resource_rule.healthlog_mcp.resource_id == pangolin_resource.website["healthlog"].id,
         pangolin_resource_rule.beszel_agent_connect.resource_id == pangolin_resource.website["beszel"].id,
         pangolin_resource_rule.victoria_logs_insert.resource_id == pangolin_resource.website["victoria_logs"].id,
         pangolin_resource_rule.rss_opml.resource_id == pangolin_resource.website["rss"].id,
