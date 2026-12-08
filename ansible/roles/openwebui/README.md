@@ -65,6 +65,17 @@ rien dans SOPS). Rendu seulement quand les trois existent (après l'apply de
   crée les comptes Pocket ID et que `ALLOW_OWN_ACCOUNT_EDIT=false` (rôle
   `pocket_id`), comme Karakeep et MediaManager.
 
+### Appli Android (Conduit)
+
+Conduit passe le mur SSO de Pangolin avec un jeton d'accès de la ressource
+(`pangolin_resource_access_token.openwebui_clients`, un par appareil, lu avec
+`tofu output -json openwebui_client_access_tokens` dans `tofu/pangolin_config`),
+saisi dans ses en-têtes personnalisés (`P-Access-Token-Id`, `P-Access-Token`).
+Le jeton n'ouvre aucun chemin et ne saute pas le filtre pays. Ensuite la
+connexion d'Open WebUI par le formulaire : un compte né par Pocket ID se pose
+d'abord un mot de passe (étape 1 ci-dessous). Détail :
+[`docs/acces-mobile.md`](../../../docs/acces-mobile.md).
+
 ### Secours
 
 Le formulaire e-mail / mot de passe reste actif (`ENABLE_LOGIN_FORM=true`) ;
