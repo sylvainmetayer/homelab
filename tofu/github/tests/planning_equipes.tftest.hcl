@@ -320,3 +320,13 @@ run "immutabilite_des_releases" {
     error_message = "La lecture de l'immutabilité des releases doit viser repos/<github_owner>/<planning_equipes_repository>/immutable-releases."
   }
 }
+
+# Défaut : les checks requis posés sur GitHub (repris le 08/12/2026).
+run "checks_requis_par_defaut" {
+  command = plan
+
+  assert {
+    condition     = toset(github_branch_protection.planning_equipes_main.required_status_checks[0].contexts) == toset(["frontend", "test", "verify"])
+    error_message = "Par défaut, main exige frontend, test et verify."
+  }
+}

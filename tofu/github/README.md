@@ -149,7 +149,7 @@ reste ouverte - mais elle est tenue par `gh` depuis le terraform, pas à la main
 - [ ] **Installer GitGuardian** sur le dépôt. Sans installation, le contrôle
   disparaît **en silence** de la liste des checks.
 - [ ] **Vérifier la liste des checks de la première PR** du dépôt neuf, avant
-  de remplir `planning_equipes_required_checks`.
+  d'ajouter un check à `planning_equipes_required_checks`.
 
 ### Après la bascule
 

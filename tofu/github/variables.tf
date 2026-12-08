@@ -32,13 +32,12 @@ variable "planning_equipes_visibility" {
   }
 }
 
-# Empty on purpose. A required check that never reports leaves a pull request
-# pending forever, and two reasons for that are live today: dco.yml does not
-# exist yet (flip-planning#228), and every test job carries a job-level `if:`
-# that skips it on fork pull requests. Fill this list once the DCO workflow is
-# back and those conditions have moved from the job to its steps. Values are
-# job names, or job ids when the job has no name: "test", "frontend",
-# "scenario", "Certificat d'origine (DCO)".
+# Mirrors the live setting (08/12/2026). A required check that never reports
+# leaves a pull request pending forever, so add only checks that run on every
+# pull request, forks included: dco.yml does not exist yet (flip-planning#228),
+# and the test jobs may carry a job-level `if:` that skips them on fork pull
+# requests (a skipped job counts as passed). Values are job names, or job ids
+# when the job has no name.
 variable "planning_equipes_required_checks" {
   description = "Status checks required on planning-equipes' main branch"
   type        = list(string)
