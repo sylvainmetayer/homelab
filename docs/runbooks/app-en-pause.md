@@ -21,7 +21,7 @@ flowchart TD
    - Le compose reste templaté.
 2. `tofu/pangolin_config/website_<app>.tf` : `enabled = false` dans l'entrée.
    - Ressource Pangolin désactivée, moniteurs « Healthcheck » et « Backup » en pause, sonde Pangolin de ses cibles coupée (`hc_enabled`, `websites.tf`).
-3. `tofu/pangolin_config/tests/invariants.tftest.hcl` : `"<app>"` dans la liste des apps en pause (`[]` aujourd'hui).
+3. `tofu/pangolin_config/tests/invariants.tftest.hcl` : `"<app>"` dans la liste des apps en pause (`["monica"]` aujourd'hui).
    - La liste est écrite en toutes lettres : une pause est une décision.
 4. `.github/restore-test/apps.json` : `"paused": true`.
    - Le test de restauration du 1er et du 15 saute l'app ; un run manuel qui la nomme restaure sa dernière archive sans en exiger l'âge.
@@ -29,7 +29,7 @@ flowchart TD
 Hors de ces quatre endroits, `renovate.json` porte une règle « Paused apps » :
 
 - `enabled: false` sur `ansible/roles/<app>/**`, plus une seconde sur l'image de l'app dans `path_bypass_images.json` si elle y figure (Renovate la monterait sinon seule, PR que le test `path_bypasses_follow_their_image` refuse) ;
-- aucune n'existe aujourd'hui ;
+- aujourd'hui, celles de Monica 3.7 (`ansible/roles/monica_v4/**`, image `monica` de l'entrée « Monica CRM ») ;
 - effet : aucune PR de mise à jour pour une appli qui ne tourne pas ;
 - la reprise retire les règles dans la même PR ; Renovate propose alors les versions parues entre-temps.
 
