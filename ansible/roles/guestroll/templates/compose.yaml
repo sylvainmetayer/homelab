@@ -9,7 +9,7 @@ services:
     # L'appli traite trois images à la fois et garde jusqu'à 768 Mio
     # de corps d'envoi (src/lib/images/process.ts, uploadMemory).
     mem_limit: 2g
-    image: ghcr.io/achedon12/guestroll:0.6.2
+    image: ghcr.io/achedon12/guestroll:0.6.2@sha256:5c7b4e63289ef247e15827888f175d1159238c9a67d7abc39d92f73dc403d935
     container_name: guestroll
     # L'utilisateur du déploiement, à qui data/ appartient : l'entrypoint de
     # l'image, lancé ainsi, ne fait ni chown ni su-exec (docker/entrypoint.sh),
