@@ -3,6 +3,8 @@
 La documentation du dépôt [homelab](https://github.com/sylvainmetayer/homelab),
 publiée depuis son dossier `docs/` à chaque merge sur `main`.
 
+- **Une question de tous les jours** : [Je veux…](exploitation.md), une réponse en
+  deux lignes et le lien vers le détail (déployer, applis, secrets, sauvegardes).
 - **Un incident en cours** : [runbooks](runbooks/README.md), un fichier par
   panne (symptôme, diagnostic, réparation, vérification).
 - **La carte** : les [schémas](carte.md), l'[architecture](architecture.md), la
