@@ -1742,6 +1742,8 @@ run "path_bypasses_open_exactly_the_reviewed_paths" {
       "HealthLog /api/withings/webhook/**",
       "HealthLog /.well-known/oauth-protected-resource",
       "HealthLog /.well-known/oauth-authorization-server",
+      "HealthLog /.well-known/oauth-protected-resource/mcp",
+      "HealthLog /.well-known/oauth-authorization-server/mcp",
       "HealthLog /api/mcp/oauth/register",
       "HealthLog /api/mcp/oauth/token",
       "Karakeep /public/lists/*",
@@ -2045,7 +2047,7 @@ run "access_token_outputs_follow_their_reader" {
         for token in family.tokens : token.resource_id == pangolin_resource.website[family.website].id
       ]
     ]))
-    error_message = "Un jeton d'accès client (Karakeep, Immich, Homebox, OpenPost, Open WebUI, Grocy, Papra, MCP de TREK et de Monica, agents Beszel ou de journaux) vise une autre ressource que la sienne."
+    error_message = "Un jeton d'accès client (Karakeep, Immich, Homebox, OpenPost, Open WebUI, Grocy, Papra, MCP de TREK, de Monica et de HealthLog, agents Beszel ou de journaux) vise une autre ressource que la sienne."
   }
 
   # `?p_token=<id>.<jeton>` : Pangolin le découpe sur le point
@@ -2059,7 +2061,7 @@ run "access_token_outputs_follow_their_reader" {
       && output.monica_crm_mcp_client_access_tokens[client].connector_url == "https://crm.sylvain.cloud/mcp?p_token=tok-monica-mcp.jeton-monica-mcp"
       && output.monica_crm_mcp_client_access_tokens[client].headers["P-Access-Token-Id"] == "tok-monica-mcp"
     ]) && output.healthlog_mcp_client_access_tokens["claude-ai"].connector_url == "https://sante.sylvain.cloud/mcp?p_token=tok-healthlog-mcp.jeton-healthlog-mcp"
-    error_message = "L'URL de connecteur doit être https://<domaine>/mcp?p_token=<id>.<jeton>."
+    error_message = "L'URL de connecteur (MCP de TREK, de Monica, de HealthLog) doit être https://<domaine>/mcp?p_token=<id>.<jeton>."
   }
 
   assert {
