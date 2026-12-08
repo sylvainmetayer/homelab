@@ -17,6 +17,34 @@ ses étapes ci-dessous (`how`). Plus bas, « fichier racine » désigne
 | `encryption` | clés qui chiffrent des données (passphrase borg, des states, clés de session, secrets serveur, clé age de la CI) | sur incident seulement |
 | `identifier` | identifiants, adresses, IP, mentions légales : pas des secrets | jamais |
 
+## Quoi tourner, dans quel ordre
+
+Une ligne par famille ; l'ordre est celui des sections détaillées, relu
+contre le code le 08/12/2026. Règle commune : créer le nouveau, basculer,
+vérifier, **puis** révoquer l'ancien ; la date (`last_rotated`) et le bump du
+sous-module en dernier.
+
+| Famille | Quand | Ordre en une ligne | Ce qui casse si on se trompe | Détail |
+|---|---|---|---|---|
+| Jetons de fournisseurs (Hetzner, OVH, S3 des states, Cloudflare, Proxmox, clé API Pangolin, Anthropic, OpenRouter, Infomaniak) | chaque année (`provider`) | nouveau jeton chez le tiers, `sops set`, `plan` Tofu vide ou test de l'usage réel, révocation de l'ancien | révoquer avant de vérifier coupe Tofu, la CI ou la passerelle IA | [Jetons de fournisseurs](#jetons-de-fournisseurs-chaque-annee) |
+| Secrets d'appli lus par Ansible (clés MCP, secrets OIDC, comptes d'administration, clé API statique de Pocket ID…) | tous les deux ans (`application`) | nouvelle valeur là où elle est émise, `sops set`, playbook de l'hôte `--tags <rôle>`, vérification, révocation de l'ancienne | l'appli lit l'ancienne valeur jusqu'au playbook ; une clé en deux exemplaires (Pocket ID `static_api_key` dans les deux fichiers SOPS) change des deux côtés ensemble | [Secret d'appli lu par Ansible](#secret-dappli-lu-par-ansible) |
+| Mots de passe de base | sur incident (`database`) | `ALTER USER` dans la base **avant** le déploiement | le mot de passe n'est lu qu'à l'initialisation : un déploiement avant l'`ALTER USER` coupe l'appli de sa base | [mot-de-passe-base.md](mot-de-passe-base.md), [section](#mots-de-passe-de-base-sur-incident) |
+| Secrets d'appli dérivés de la graine `app_secrets_seed` (32 secrets de 16 rôles) | jamais seuls : ils ne changent qu'avec la graine | `app_secrets_master` existe déjà (tourner `backup_passphrase` ne les change donc pas) ; tourner la graine elle-même : figer d'abord dans SOPS les clés qui chiffrent des données (HealthLog, TREK, OpenPost, Monica 6), prévoir les `ALTER USER`, puis changer la graine | données illisibles (HealthLog refuse de démarrer), mots de passe de base désaccordés, sessions et jetons d'API invalidés | [Graine des secrets d'appli](#graine-des-secrets-dappli-app_secrets_seed) |
+| Clés de chiffrement d'appli (sessions, secret serveur, `INSTANCE_SECRET_KEY` de Flip Planning, `APP_KEY` de Speedtest Tracker, `monica_v4_app_key`) | sur incident seulement (`encryption`) | sauvegarde Borg verte, procédure de l'appli pour rechiffrer s'il y en a une, `sops set`, playbook du rôle | ce que l'appli a chiffré devient illisible, ou elle refuse de démarrer ; tous les utilisateurs sont déconnectés | [Clés de chiffrement](#cles-de-chiffrement-sur-incident) |
+| `backup_passphrase` (passphrase de tous les dépôts Borg ; une seule valeur, `ansible.sops.yaml`) | sur fuite seulement | (0) comparer sans l'afficher `app_secrets_master` et `backup_passphrase` ; (1) `borg key change-passphrase` sur **chaque** dépôt, avec l'ancienne valeur ; (2) `sops set` de la nouvelle, bump ; (3) `tofu/github apply` (environnement `restore-test`) et chaque playbook d'hôte sauvegardé avec `--tags backup` (les rôles d'appli y rendent leur configuration borgmatic) | valeur SOPS changée avant les dépôts : sauvegardes en échec, test de restauration rouge. **Si `app_secrets_master` vaut encore `backup_passphrase`** (valeur recopiée à sa création, à vérifier), la fuite expose aussi les 32 secrets dérivés : la rotation utile est alors celle de la graine. Procédure jamais jouée | [Clés de chiffrement](#cles-de-chiffrement-sur-incident), [graine](#graine-des-secrets-dappli-app_secrets_seed) |
+| Clé `ENCRYPTION_KEY` de Pocket ID (`pocket_id_encryption_key`, `encryption`) | sur incident seulement | sauvegarde Borg de la nuit verte, `encryption-key-rotate --new-key "$NEW"` dans le conteneur, **puis** la clé dans SOPS, puis `pangolin.yaml --tags pocket_id` | clé SOPS changée d'abord : les clés de signature de Pocket ID deviennent illisibles ; le rechiffrement ne se défait pas, d'où la sauvegarde avant | [pocket-id.md](pocket-id.md#3-rotations) |
+| Clés age (`perso`, `pro`, `secours`, `github-actions`) | sur perte ou vol ; `secours` testée chaque trimestre | perdue seulement : ouvrir SOPS avec une autre clé, nouvelle clé, remplacer sa ligne dans les **deux** règles de `.sops.yaml`, `updatekeys` puis `rotate` des deux fichiers, commit du sous-module, PR ; volée : tout cela **plus** les secrets que l'ancienne clé ouvrait | sans `rotate`, la nouvelle clé ne protège rien de neuf ; l'historique git reste lisible par l'ancienne clé volée ; `github-actions` : l'apply de `SOPS_AGE_KEY` juste après le merge, sinon le déploiement CI ne déchiffre plus | [Clé age perso perdue](perte-cle-ou-poste.md#cle-age-perso-perdue-pas-volee), [volée](perte-cle-ou-poste.md#cle-age-volee-ou-poste-vole), [CI](perte-cle-ou-poste.md#cle-age-de-la-ci-github-actions-a-changer), [secours](test-cle-secours.md#remplacer-la-cle-secours) |
+| Jetons d'accès Pangolin des connecteurs MCP (TREK, Monica 6, HealthLog ; pas dans SOPS) | sur fuite de l'URL ou d'un en-tête, pas d'échéance | `tofu apply -replace` du jeton, relire la sortie, mettre à jour Claude.ai (et Claude Code), `docker.yml --tags openwebui` | l'ancien jeton meurt à l'apply : le connecteur est refusé jusqu'à sa mise à jour | [Jetons MCP](#jetons-dacces-pangolin-des-connecteurs-mcp) |
+| Passphrases de chiffrement des states | sur incident seulement (`encryption`) | `fallback` sur l'ancienne valeur, nouvelle valeur dans SOPS, un apply par module, retrait des replis ; celle de `pangolin_config` se tourne dans **deux** clés à la fois | une clé SOPS oubliée : lecture du state en échec côté Tofu ou côté Ansible et CI ; replis laissés : test `state_encryption_has_no_fallback` rouge | [Clés de chiffrement](#cles-de-chiffrement-sur-incident) |
+
+Où sont les passphrases des states : `TF_VAR_state_encryption_passphrase`
+(tous les modules sauf `pangolin_config`) et
+`TF_VAR_pangolin_config_state_passphrase` sont dans
+`secrets/secrets.sops.yaml` ; la seconde est **recopiée** (même valeur) sous le nom
+`tofu_state_passphrase` dans `secrets/ansible.sops.yaml` (lue par Ansible et
+par la CI, dont la clé age n'ouvre pas le fichier racine). Une seule valeur,
+deux clés.
+
 ## Quelle rotation, dans quel ordre
 
 ```mermaid
@@ -596,6 +624,36 @@ marcher au redémarrage) :
 3. `tofu plan` de `pangolin_config` : vide, ce qui prouve que la nouvelle clé
    lit l'API.
 
+### Jetons d'accès Pangolin des connecteurs MCP
+
+TREK (`claude-ai`, `claude-code`), Monica 6 (`claude-ai`, `claude-code`,
+`openwebui`) et HealthLog (`claude-ai`, `openwebui`) ont chacun un jeton
+d'accès Pangolin par client, des ressources Tofu
+(`pangolin_resource_access_token.<appli>_mcp_clients`, dans
+`tofu/pangolin_config/website_trek.tf`, `website_monica_crm.tf`,
+`website_healthlog.tf`), pas des clés SOPS : ni échéance, ni entrée dans
+`secrets-rotation.yaml`. Rotation sur fuite de l'URL du connecteur ou d'un
+en-tête (l'URL porte le jeton, `?p_token=<id>.<jeton>`) :
+
+1. Dans `tofu/pangolin_config` (initialisé : `mise run provider-fork`, puis
+   `init`), lire le plan avant d'appliquer (un seul jeton remplacé, rien
+   d'autre) puis, par exemple pour Monica :
+   `mise exec -- tofu -chdir=tofu/pangolin_config apply -replace='pangolin_resource_access_token.monica_crm_mcp_clients["claude-ai"]'`.
+   Le jeton est détruit puis recréé : l'ancien cesse de marcher à l'apply, et
+   le connecteur est refusé par Pangolin jusqu'à l'étape 3.
+2. Relire la sortie (`mise exec -- tofu -chdir=tofu/pangolin_config output -json monica_crm_mcp_client_access_tokens`,
+   ou `healthlog_…`, `trek_…`) : `connector_url` du client remplacé.
+3. Client par client : Claude.ai, retirer le connecteur et le recréer avec la
+   nouvelle `connector_url` (la page d'accord de l'appli peut revenir : non
+   éprouvé) ; Claude Code, les deux en-têtes `headers` de la sortie ;
+   Open WebUI (jeton `openwebui` de Monica ou de HealthLog) :
+   `ansible-playbook docker.yml --tags openwebui`, qui relit la sortie Tofu et
+   réécrit l'URL dans `compose.yaml` (README du rôle `openwebui`). Le client
+   OAuth enregistré dans SOPS (`openwebui_*_oauth_client_info`) n'est pas
+   touché.
+4. Vérifier un appel de chaque client. Rien à écrire dans SOPS ni dans
+   `secrets-rotation.yaml`.
+
 ### Widgets de Homepage
 
 Clés `homepage_*` de `secrets/ansible.sops.yaml`, lues par le rôle
@@ -1063,9 +1121,10 @@ n'existe pas, ou qu'elle égale `backup_passphrase`, aucune valeur ne change.
    tourner celle-ci (section suivante) **sans toucher** `app_secrets_master`.
    Les dérivés ne bougent pas, la passphrase Borg change seule. Tourner la
    graine elle-même (`app_secrets_master`) ne se fait qu'après avoir figé
-   HealthLog et TREK dans SOPS (`healthlog_encryption_key`,
-   `trek_encryption_key`, valeur actuelle recalculée comme dans
-   [healthlog.md](healthlog.md)) et prévu les `ALTER USER`.
+   dans SOPS les quatre clés qui chiffrent des données (`healthlog_encryption_key`,
+   `trek_encryption_key`, `openpost_encryption_key`, `monica_crm_app_key`,
+   valeur actuelle recalculée comme dans [healthlog.md](healthlog.md)) et prévu
+   les `ALTER USER`.
 
 **Où la graine est absente.** De l'environnement GitHub `restore-test`
 (`tofu/github/environments.tf` ne lit que `backup_passphrase`) :
@@ -1096,7 +1155,11 @@ demanderait un second fichier SOPS : non fait.
 | mediamanager | `mediamanager_token_secret` | `-mediamanager-token` | sessions perdues |
 | mediamanager | `mediamanager_qbittorrent_password` | `-mediamanager-qbittorrent` | le mot de passe de l'interface qBittorrent n'est posé qu'une fois (README du rôle) |
 | mediamanager | `mediamanager_prowlarr_api_key` | `-mediamanager-prowlarr` | suit au déploiement (Prowlarr et `config.toml`) |
+| monica_crm | `monica_crm_app_key` | `-monica-crm-app-key` | **réglages chiffrés de l'espace d'administration et sessions illisibles** (`APP_KEY` de Laravel) : figer d'abord |
+| monica_crm | `monica_crm_db_password` | `-monica-crm-db` | `ALTER USER` avant |
 | nas_proxy | `nas_proxy_oauth2_cookie_secret` | `-nas-proxy-oauth2-cookie` | sessions de l'oauth2-proxy perdues |
+| openpost | `openpost_jwt_secret` | `-openpost-jwt` | sessions perdues |
+| openpost | `openpost_encryption_key` | `-openpost-enc` | **identifiants des réseaux sociaux enregistrés illisibles** (à ressaisir, [openpost-reseaux-sociaux.md](openpost-reseaux-sociaux.md)) : figer d'abord |
 | openwebui | `openwebui_secret_key` | `-openwebui-secret-key` | sessions perdues |
 | openwebui | `openwebui_searxng_secret_key` | `-searxng` | jetons de formulaire SearXNG : sans effet visible |
 | papra | `papra_auth_secret` | `-papra-auth-secret` | tout le monde déconnecté |
@@ -1118,12 +1181,21 @@ Pas d'échéance non plus : les tourner coûte une re-chiffrement ou une
 déconnexion, et n'apporte rien sans fuite.
 
 - `backup_passphrase` : chiffre les clés des dépôts borg. Sur fuite,
-  `borg key change-passphrase` sur chaque dépôt, puis la nouvelle valeur
-  partout où elle est lue (Ansible, environnement `restore-test` par
-  `tofu/github`). Les 32 secrets d'appli dérivés n'en dépendent plus une fois
-  la clé `app_secrets_master` créée (section précédente) ; tant qu'elle manque,
-  tourner `backup_passphrase` les change tous : créer la clé d'abord, avec
-  l'ancienne valeur.
+  `borg key change-passphrase` sur chaque dépôt (un par sous-compte de la
+  Storage Box et par appli, avec l'ancienne valeur ; liste et essai jamais
+  faits), puis la nouvelle valeur partout où elle est lue : `sops set` dans
+  `ansible.sops.yaml` et bump, `tofu/github apply` (environnement
+  `restore-test`), `--tags backup` du playbook de chaque hôte sauvegardé ;
+  changer la valeur SOPS avant les dépôts fait échouer les sauvegardes.
+  Les 32 secrets d'appli dérivés n'en dépendent plus une fois la clé
+  `app_secrets_master` créée (section précédente) ; tant qu'elle manque ou
+  qu'elle a encore la valeur de `backup_passphrase`, tourner celle-ci les
+  change tous (cas de la clé absente : la créer d'abord, avec l'ancienne
+  valeur). Vérifier sans rien afficher que les deux clés diffèrent :
+  `diff <(sops decrypt --extract '["backup_passphrase"]' secrets/ansible.sops.yaml | sha256sum) <(sops decrypt --extract '["app_secrets_master"]' secrets/ansible.sops.yaml | sha256sum)`
+  (non joué). Si elles sont égales, une fuite de `backup_passphrase` expose
+  aussi les secrets dérivés : tourner alors la graine, avec les précautions de
+  la section précédente.
 - `TF_VAR_state_encryption_passphrase` : chiffre les states de tous
   les modules sauf `tofu/pangolin_config` (qui a la sienne, ci-dessous ;
   `docs/conventions/opentofu.md`). `tofu/dns` et `tofu/github` déchiffrent aussi celui de

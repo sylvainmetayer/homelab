@@ -8,11 +8,17 @@ dernier_test: 2026-10-30
 
 # Tester la clé age `secours` (chaque trimestre)
 
-Procédure, pas un incident. La clé `secours` est la clé age hors ligne qui
-ouvre les deux fichiers SOPS quand `perso` et `pro`
+Procédure, pas un incident. La clé `secours` est la clé age de dernier
+recours qui ouvre les deux fichiers SOPS quand `perso` et `pro`
 sont perdues ([perte-cle-ou-poste.md](perte-cle-ou-poste.md)). Elle ne sert jamais
 autrement : rien ne dirait qu'elle est abîmée, illisible, ou que les
 fichiers ne sont plus chiffrés pour elle, avant le jour où on en a besoin.
+
+**Deux copies** (réponse de Sylvain, 08/12/2026) : une copie hors ligne, rangée
+en lieu sûr (hors du dépôt, qui est public), et une copie dans la base KeePass
+synchronisée par kDrive, qui survit à la perte de la maison. Ce test ouvre les
+fichiers avec la copie qu'on lui donne ; que les deux copies soient identiques
+n'est vérifié par rien (à vérifier : ouvrir de temps en temps l'autre copie).
 
 Deux contrôles :
 
@@ -30,9 +36,10 @@ Deux contrôles :
 
 ## Le test
 
-1. Sortir la clé de sa cachette hors ligne et la monter sur le poste, par
-   exemple une clé USB en `/run/media/sylvain/SECOURS/secours-pq.key`. Ne
-   jamais la copier sur le disque du poste.
+1. Sortir la copie hors ligne de son lieu de rangement et la monter sur le
+   poste, par exemple une clé USB en `/run/media/sylvain/SECOURS/secours-pq.key`
+   (la copie de la base KeePass convient aussi, extraite dans un dossier
+   temporaire à supprimer ensuite). Ne jamais la laisser sur le disque du poste.
 2. Depuis la racine du dépôt (à jour de `main`, sur une branche, sous-module
    `secrets/` à jour : `git submodule update --init`, fichiers SOPS du dépôt
    privé `homelab-secrets`, [ADR 0018](../adr/0018-secrets-depot-prive.md)) :
@@ -121,8 +128,8 @@ Deux contrôles :
 ## En cas d'échec
 
 - **`age-keygen -y` échoue, ou affiche une autre clé** : la clé est
-  abîmée, ou ce n'est pas la bonne. Chercher l'autre copie, s'il y en a
-  une. Sinon, en faire une nouvelle (ci-dessous) : tant qu'elle n'est pas
+  abîmée, ou ce n'est pas la bonne. Essayer l'autre copie (hors ligne ou
+  KeePass). Si aucune ne marche, en faire une nouvelle (ci-dessous) : tant qu'elle n'est pas
   posée, `perso` et `pro` sont les seules clés.
 - **la clé publique est la bonne, mais `ÉCHEC`** : un fichier n'est plus
   chiffré pour elle. Le Lint (`check_age_recipients.py`) aurait dû
@@ -135,8 +142,8 @@ Deux contrôles :
 1. Sur un poste de confiance, sans réseau si possible :
    `age-keygen -pq -o /run/media/sylvain/SECOURS/secours.key` (clé
    post-quantique `age1pq1…` ; sa clé publique, ~2 000 caractères :
-   `age-keygen -y` sur le fichier). Faire la deuxième copie hors ligne
-   (papier, seconde clé USB) tout de suite.
+   `age-keygen -y` sur le fichier). Refaire tout de suite les deux
+   copies : hors ligne, en lieu sûr, et dans la base KeePass.
 2. Remplacer la ligne `# secours` dans les **deux** règles de `.sops.yaml`,
    puis, consigne en tête de `.sops.yaml` :
 
