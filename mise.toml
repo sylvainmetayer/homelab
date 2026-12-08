@@ -1,8 +1,8 @@
 [tools]
-opentofu = '1.13.10'
+opentofu = '1.13.11'
 sops = '3.13.3'
 age = '1.4.0'
-'github:github/copilot-cli' = '1.0.117'
+'github:github/copilot-cli' = '1.0.121'
 uv = "0.13.12"
 python = "3.14.10"
 "github:simulot/immich-go" = "1.21.3"
