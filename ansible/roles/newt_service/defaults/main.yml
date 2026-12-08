@@ -8,8 +8,8 @@ newt_service_version: "1.22.0"
 # Sommes des binaires de la release GitHub : get_url refuse tout autre fichier.
 # Une montée de version (Renovate) doit aussi changer ces sommes.
 newt_service_sha256:
-  amd64: a97491ec6ad1040feb63536725a40511c8902cfbfa4eb09163d056e3cf248e31
-  arm64: 70288c913c100be8ed9dba02514084a5d4b580ea39a55b8683352fb1bf78f6c0
+  amd64: 0ed1f6d33ad49048932627272fcd58832c4b0e8578863554298069e8b4635b0e
+  arm64: d9d5897dcbd0d9b7b4e1b1b8c5993cf3b31b9d7e9bea9e69532395955ed4921f
 
 newt_service_endpoint: "{{ newt_endpoint }}"
 # Identifiants du site Pangolin : lxc.yml les lit dans le state de
