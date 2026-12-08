@@ -98,11 +98,18 @@ locals {
 #
 # 2. OAuth's public surface, ACCEPT, through local.path_bypasses (rules.tf),
 #    called server to server with neither session nor token:
-#    - Discovery: static JSON, 404 while APP_URL is unset.
+#    - Discovery: static JSON, 404 while APP_URL is unset. HealthLog serves
+#      only the root documents; the `/mcp`-suffixed forms (RFC 9728/8414 path
+#      insertion, which some clients probe first) are opened too so that
+#      they answer HealthLog's 404, and the client falls back to the root,
+#      instead of a redirect to the SSO login page.
 #    - `/api/mcp/oauth/register`: dynamic registration, stateless (the
 #      client_id is a signed artifact carrying its redirect URIs, no row
-#      written), rate limited per IP. Claude.ai prefers a client-id metadata
-#      document, which HealthLog fetches itself.
+#      written), rate limited per client IP (checkAuthSurfaceRateLimit; the
+#      real IP through TRUST_PROXY_HOPS=1, healthlog role env). Claude.ai
+#      prefers a client-id metadata document, which HealthLog fetches itself.
+#    These answer whatever the per-account `mcp` module says (only the
+#    global API switch and APP_URL gate them); only /mcp is module-gated.
 #    - `/api/mcp/oauth/token`: code exchange (PKCE S256, single use, audience
 #      bound to <APP_URL>/mcp, client bound) and refresh.
 #
@@ -113,8 +120,10 @@ locals {
   healthlog_mcp_public_paths = {
     # The first is the one HealthLog's 401 points to (WWW-Authenticate
     # resource_metadata); the second names the endpoints below.
-    "/.well-known/oauth-protected-resource"   = 2
-    "/.well-known/oauth-authorization-server" = 2
+    "/.well-known/oauth-protected-resource"       = 2
+    "/.well-known/oauth-authorization-server"     = 2
+    "/.well-known/oauth-protected-resource/mcp"   = 2
+    "/.well-known/oauth-authorization-server/mcp" = 2
 
     "/api/mcp/oauth/register" = 2
     "/api/mcp/oauth/token"    = 2

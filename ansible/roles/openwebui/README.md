@@ -160,7 +160,9 @@ signé) : rien à retirer côté HealthLog, une connexion se révoque dans Régl
 Connecteur MCP → Connexions.
 
 Désactiver : `openwebui_mcp_healthlog_enabled: false` (en `vars:` de l'entrée
-du rôle dans `docker.yml`).
+du rôle dans `docker.yml`). Le jeton Pangolin `openwebui` est dans l'URL de la
+connexion, donc dans `compose.yaml` (0600) : après sa rotation
+(`healthlog_mcp_client_access_tokens`), relancer `docker.yml --tags openwebui`.
 
 ## Outil « journaux » : MCP de VictoriaLogs, pour Sylvain seul
 

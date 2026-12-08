@@ -230,10 +230,10 @@ resource "pangolin_resource_rule" "block_country" {
 # priority in the 2 - 9 band); this block only turns them into rules. Every one
 # of them is an ACCEPT: the app's own secret (share token, signed URL, API
 # password, MCP key, Keycloak login...) is what protects the content behind it,
-# and the app-side check is named next to each path. The only path rules that
-# are not ACCEPTs, TREK's `/mcp` PASS, Beszel's agent endpoint PASS and
-# VictoriaLogs' agent endpoint PASS, stay standalone resources
-# (website_trek.tf, website_beszel.tf, website_victoria_logs.tf).
+# and the app-side check is named next to each path. The path rules that are
+# not ACCEPTs (the PASS of the MCP servers, of the agents, of the sylvain.dev
+# build...) stay standalone resources in their website_<app>.tf, listed in
+# local.declared_extra_rules and local.standalone_path_rule_resources below.
 #
 # The key is the resource's Pangolin name, as in local.managed_resources.
 # ---------------------------------------------------------------------------

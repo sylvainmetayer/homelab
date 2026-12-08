@@ -223,13 +223,17 @@ seule, comme celui de Monica (`tofu/pangolin_config/website_healthlog.tf`) :
   jeton `hlk_` de HealthLog obtenu par OAuth.
 - Ouverts sans SSO (`ACCEPT`, `healthlog_mcp_public_paths`) : la découverte
   OAuth (`/.well-known/oauth-protected-resource`,
-  `/.well-known/oauth-authorization-server`), l'enregistrement
+  `/.well-known/oauth-authorization-server`, et leurs formes suffixées `/mcp`,
+  ouvertes pour répondre 404), l'enregistrement
   (`/api/mcp/oauth/register`, sans état, limité en débit) et le jeton
   (`/api/mcp/oauth/token`, PKCE, usage unique, audience `<APP_URL>/mcp`). La
   page d'accord (`/api/mcp/oauth/authorize`) reste derrière le SSO.
-- Rien sans le module **MCP** allumé pour le compte (Réglages → Modules) :
-  `/mcp` répond 404. Jeton `health:read` seulement, refusé sur toute route REST ;
-  l'administration (cookie seul) est hors d'atteinte par MCP.
+- Module **MCP** coupé pour le compte (Réglages → Modules) : `/mcp` répond
+  404. La découverte, `register` et `token` répondent toujours (seuls
+  l'interrupteur global de l'API et `APP_URL` les tiennent), sans rien
+  donner sans un code d'autorisation accordé. Jeton `health:read` seulement,
+  refusé sur toute route REST ; l'administration (cookie seul) est hors
+  d'atteinte par MCP.
 - Branchement : Claude.ai, Réglages → Connecteurs → connecteur personnalisé,
   URL `connector_url` de `claude-ai`, puis accord dans HealthLog ; Open WebUI :
   README du rôle `openwebui`, « Outil Santé ». Révoquer : Réglages → Connecteur
