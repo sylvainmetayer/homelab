@@ -56,11 +56,11 @@ guestroll_update_check: true
 # concurrency + waiting envois en cours, l'appli répond 429 et le téléphone
 # renvoie la photo entière toutes les 4 à 8 s. Un invité n'envoie qu'une photo
 # à la fois : une salle d'attente au-dessus du nombre d'invités supprime le
-# 429 (README, « Capacité mesurée »). Le budget mémoire des corps d'envoi de
-# l'appli borne toujours ce qui est gardé. 3 en cours : les 2 vCPU sont déjà
-# pleins.
+# 429 (README, « Capacité mesurée ») : 50 n'en donne aucun jusqu'à 40 invités
+# au même instant. Le budget mémoire des corps d'envoi de l'appli borne
+# toujours ce qui est gardé. 3 en cours : les 2 vCPU sont déjà pleins.
 guestroll_image_queue_concurrency: 3
-guestroll_image_queue_waiting: 30
+guestroll_image_queue_waiting: 50
 # Image refusée au-delà (défaut amont : 80). Un téléphone réduit à 3 200 px
 # avant l'envoi ; seul un navigateur qui ne sait pas décoder le fichier envoie
 # l'original. 55 laisse passer un capteur de 50 Mpx et garde huit de ces images
