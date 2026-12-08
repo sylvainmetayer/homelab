@@ -107,9 +107,6 @@
         # — every instance shares its 4 GiB — the kernel reclaims from the others
         # first. See flip_planning_mem_reservation in the role defaults.
         flip_planning_mem_reservation: 1g
-        # The direct engine: on the bench of the versioned scenarios it reaches
-        # feasibility wherever Timefold does, sooner, with a better medium.
-        flip_planning_solver_engine: hand
         # Keycloak under /auth, issuer
         # https://flip-planning.sylvain.cloud/auth/realms/planning. It
         # rehearses a client's path — Keycloak accounts today, their directory
