@@ -49,7 +49,7 @@ depuis `PASSED` (`internal/alerts/alerts_smart.go`), sans rien à déclarer dans
 Le disque est relu toutes les heures par défaut : l'alerte peut arriver une
 heure après le verdict. Le message part aux
 utilisateurs du système (`config.yml` : le compte administrateur) par leurs
-canaux : l'e-mail (SMTP réglé dans l'interface du hub), ntfy et Telegram (clés
+canaux : l'e-mail (SMTP réglé dans l'interface du hub) et Telegram (clés
 SOPS `beszel_telegram_bot_token` et `beszel_telegram_chat_id`, présentes ;
 [README du rôle](../../ansible/roles/beszel/README.md)).
 Un disque `UNKNOWN` (illisible) ne déclenche rien, et un disque qui passe

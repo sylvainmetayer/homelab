@@ -74,7 +74,7 @@ Le foyer ne gère pas le homelab. Il est les yeux et les mains sur place, et ne 
 
 - Regarder les voyants et l'alimentation : Bbox, NAS, hôte Proxmox, Pi. Après une coupure de courant, attendre vingt minutes avant de conclure quoi que ce soit ; la Bbox et le Pi reviennent seuls en général (à vérifier).
 - Redémarrer la **Bbox**, en la débranchant dix secondes ([bbox-remplacee.md](bbox-remplacee.md) dit ce que la box doit servir : la remettre en route, jamais la réinitialiser).
-- Redémarrer le **Pi** (Immich s'arrête quelques minutes, le premier Blocky aussi : le second répond, [dns-blocky.md](dns-blocky.md)), mais pas entre 01:00 et 05:00 (sauvegarde d'Immich, [pi-mort.md](pi-mort.md)).
+- Redémarrer le **Pi** (Immich s'arrête quelques minutes ; le Blocky du Pi aussi, et seul le poste de Sylvain s'en sert, [dns-blocky.md](dns-blocky.md)), mais pas entre 01:00 et 05:00 (sauvegarde d'Immich, [pi-mort.md](pi-mort.md)).
 - Dire à Sylvain **quoi, depuis quand, à quelle heure**, avec une photo des voyants : c'est le renseignement qui lui manque.
 - Utiliser ce qui marche (Wi-Fi, photos) et dire ce qui ne marche pas.
 

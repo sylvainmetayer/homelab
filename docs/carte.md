@@ -38,7 +38,7 @@ Une seule copie hors site pour les applis : la Storage Box. Ce qui n'y est pas (
 
 ## Supervision et alertes
 
-[![Chaque hôte envoie ses mesures au hub Beszel, ses journaux à VictoriaLogs et ses push à Uptime Kuma, qui sonde aussi les applis ; les alertes partent par e-mail, ntfy et Telegram.](schemas/supervision.svg)](schemas/supervision.svg)
+[![Chaque hôte envoie ses mesures au hub Beszel, ses journaux à VictoriaLogs et ses push à Uptime Kuma, qui sonde aussi les applis ; les alertes partent par ntfy et Telegram, et par e-mail pour Beszel.](schemas/supervision.svg)](schemas/supervision.svg)
 
 Traits pleins : les mesures remontent. Tirets : les alertes partent. Uptime
 Kuma est le seul à vivre hors de la maison : c'est lui qui voit la VM docker
