@@ -219,8 +219,8 @@ par Tofu).
    job reviennent avec le NAS (étage 6).
 2. Le LXC newt : Tofu le crée, `lxc.yml` le configure (à la main, jamais en
    CI). Il rend le site `proxmox-lxc` (accès à la maison depuis Internet et
-   chemin de la CI) et le deuxième Blocky ; une fois Blocky répondant, faire annoncer
-   `192.168.1.200` par le DHCP.
+   chemin de la CI) et le deuxième Blocky ; une fois Blocky répondant, le poste de Sylvain
+   le retrouve (le DHCP ne l'annonce pas tant que la bascule, reportée, n'est pas faite).
 3. Clé d'hôte de chaque hôte neuf : règle de « Règles valables à chaque étage »
    ([cle-hote-ssh-changee.md](cle-hote-ssh-changee.md)).
 

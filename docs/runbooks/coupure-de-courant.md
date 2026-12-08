@@ -11,7 +11,7 @@ L'exercice n'a **jamais été joué**, mais une vraie coupure a eu lieu : le NAS
 1. Attendre vingt minutes avant de conclure quoi que ce soit : la Bbox, les hôtes et les applis reviennent à leur rythme.
 2. Allumer ce qui n'a pas démarré, dans cet ordre : Bbox, NAS, hôte Proxmox, Pi. À distance, l'hôte Proxmox se réveille par Wake-on-LAN depuis une machine du réseau local déjà revenue (c'est ce qui l'a relancé à la vraie coupure).
 3. Dérouler les étapes 7 à 9 de l'exercice (ci-dessous).
-4. Plus de DNS sur le réseau : [dns-blocky.md](dns-blocky.md).
+4. Plus de DNS sur le poste de Sylvain (le seul réglé sur Blocky) : [dns-blocky.md](dns-blocky.md).
 5. Les sauvegardes manquées repartent à leur prochain créneau : vérifier les moniteurs le lendemain ([sauvegarde-et-restauration.md](sauvegarde-et-restauration.md)).
 
 ```mermaid
@@ -37,7 +37,7 @@ flowchart TD
 - **NAS DXP2800, redémarre seul au retour du courant** : oui (vraie coupure).
 - **Pi** : oui (vraie coupure), démarre à la mise sous tension.
 - **Bbox** : se rallume seule en général, à observer.
-- **DNS pendant le retour** : le DHCP est censé annoncer Blocky (LXC et Pi ; aucun client constaté, [ADR 0012](../adr/0012-filtrage-dns-blocky.md)) : à observer tant qu'ils ne sont pas revenus.
+- **DNS pendant le retour** : le DHCP annonce le DNS de la Bbox ; seul le poste de Sylvain est réglé sur Blocky (LXC et Pi, [ADR 0012](../adr/0012-filtrage-dns-blocky.md)) : à observer tant qu'ils ne sont pas revenus.
 
 ## Exercice
 

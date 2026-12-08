@@ -12,12 +12,11 @@ vzdump, pas d'image.
 
 - `photos.sylvain.cloud` répond 503, le moniteur Immich est rouge, le Newt du
   site `pi` est hors ligne.
-- Moniteur « DNS Raspberry Pi » rouge : **plus d'Internet du tout dans la
-  maison** (constaté par Sylvain, décembre 2026,
+- Moniteur « DNS Raspberry Pi » rouge : **plus d'Internet sur le poste de
+  Sylvain**, le seul réglé sur Blocky (constaté par Sylvain, décembre 2026,
   [ADR 0012](../adr/0012-filtrage-dns-blocky.md)). Premier geste, avant de
   réparer le Pi : le contournement d'urgence de [dns-blocky.md](dns-blocky.md)
-  (remettre le DNS de la Bbox dans son DHCP, renouveler les baux ; menus de la
-  Bbox « à confirmer »).
+  (donner le DNS de la Bbox au poste à la main).
 - Le Pi ne répond plus au ping ; `mise run ssh_pi` échoue.
 
 ## Diagnostic
@@ -46,8 +45,8 @@ vzdump, pas d'image.
 2. **Réseau** : IP `192.168.1.96`. Le Pi l'obtient par DHCP (« Wired connection 1 ») : le bail est réservé dans la
    Bbox, par adresse MAC, sans quoi un Pi ou une Bbox neufs lui donneraient une
    autre adresse : un **nouveau Pi a une nouvelle MAC**, mettre la réservation à
-   jour ([bbox-remplacee.md](bbox-remplacee.md)). C'est l'IP que le DHCP
-   annonce comme DNS et que Blocky publie ; Immich et l'accès `pi.internal` la
+   jour ([bbox-remplacee.md](bbox-remplacee.md)). C'est l'IP que Blocky publie
+   (et que le DHCP annoncera comme DNS après la bascule, reportée) ; Immich et l'accès `pi.internal` la
    visent aussi.
 3. **Clé d'hôte** : à lire sur le Pi (écran et clavier), jamais par
    `ssh-keyscan` ; remplacer la ligne `pi,pi.internal,…` d'`ansible/known_hosts`
@@ -144,7 +143,7 @@ vzdump, pas d'image.
 
 - Le bail réservé `192.168.1.96` : la MAC qu'il vise, à changer pour un Pi
   neuf ([bbox-remplacee.md](bbox-remplacee.md)).
-- DNS annoncés par le DHCP : `192.168.1.200` puis `192.168.1.96`.
+- DNS annoncés par le DHCP : ceux de la Bbox (`192.168.1.200` puis `192.168.1.96` seulement si la bascule vers Blocky a été faite).
 
 **Beszel et Uptime Kuma** : page S.M.A.R.T. du Pi non vide, moniteur
 « S.M.A.R.T. Raspberry Pi » vert ; sinon le pont USB ne remonte rien et le
