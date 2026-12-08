@@ -89,7 +89,7 @@ Référence : [runbook](runbooks/deploiement-ci-casse.md#relancer-un-deploiement
 
 ## Renovate : ce qui fusionne seul, ce qui attend, une mise à jour qui casse
 
-**Renovate ne fusionne seul que ce qui est sans état et sans risque (`renovate.json`) ; tout le reste m'attend. Chaque fusion automatique déploie comme un merge normal, à la prochaine fenêtre ouverte.**
+**Renovate ne fusionne seul que ce qui est sans état et sans risque (`renovate.json`) ; tout le reste m'attend. Chaque fusion automatique suit les règles d'un merge normal : elle déploie ce que touchent ses fichiers, à la prochaine fenêtre ouverte (l'image `debian` de Molecule ne déploie rien).**
 
 Fusionnent seuls, une fois les quatre checks requis verts (`Ansible lint`, `OpenTofu lint`, `Tests`, `CI lint`) :
 
