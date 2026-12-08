@@ -1,5 +1,7 @@
 # Sauvegarde en échec, restauration d'une appli depuis Borg
 
+Jamais joué de bout en bout : la restauration Borg du NAS est prévue le 19/12/2026, la mise en place d'un dépôt copié depuis un instantané de la Storage Box n'est pas planifiée (voir [runbooks/README](README.md#jamais-joues)).
+
 Rappels : borgmatic tourne en **root** (`/root/.local/bin/borgmatic`), une
 config par appli dans `/etc/borgmatic.d/<app>.yaml`, lancées toutes ensemble
 par `borgmatic.timer` à 01:00. Chaque hôte parle à **son** sous-compte de la

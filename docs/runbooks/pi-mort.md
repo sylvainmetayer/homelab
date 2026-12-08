@@ -1,5 +1,7 @@
 # Le Raspberry Pi (ou son SSD) est mort
 
+Jamais joué de bout en bout : restauration complète non planifiée (voir [runbooks/README](README.md#jamais-joues)).
+
 Le Pi (192.168.1.96) fait tourner Immich (avec Selfie
 Timelapse) et le premier Blocky. Il est volontairement hors de Proxmox
 ([ADR 0020](../adr/0020-garder-le-raspberry-pi-pour-immich.md)) : sa seule
@@ -10,11 +12,12 @@ vzdump, pas d'image.
 
 - `photos.sylvain.cloud` répond 503, le moniteur Immich est rouge, le Newt du
   site `pi` est hors ligne.
-- Moniteur « DNS Raspberry Pi » rouge : rien d'urgent pour le DNS, selon ce
-  que le DHCP de la Bbox annonce (bascule vers Blocky non constatée,
-  [ADR 0012](../adr/0012-filtrage-dns-blocky.md)) : `.200` puis `.96`, les
-  clients basculent sur le LXC ([dns-blocky.md](dns-blocky.md)) ; la Bbox
-  elle-même, le DNS tient sans filtrage ; `.96` seul, il tombe avec le Pi.
+- Moniteur « DNS Raspberry Pi » rouge : **plus d'Internet du tout dans la
+  maison** (constaté par Sylvain, décembre 2026,
+  [ADR 0012](../adr/0012-filtrage-dns-blocky.md)). Premier geste, avant de
+  réparer le Pi : le contournement d'urgence de [dns-blocky.md](dns-blocky.md)
+  (remettre le DNS de la Bbox dans son DHCP, renouveler les baux ; menus de la
+  Bbox « à confirmer »).
 - Le Pi ne répond plus au ping ; `mise run ssh_pi` échoue.
 
 ## Diagnostic
@@ -118,6 +121,7 @@ vzdump, pas d'image.
 
 ## Prévention
 
+- **Le Pi est un point de défaillance unique pour tout l'Internet de la maison** (constaté par Sylvain, décembre 2026 : Blocky du Pi arrêté, plus d'Internet du tout). Le garder à jour et sain, et savoir faire le contournement de [dns-blocky.md](dns-blocky.md) sans lui.
 - Garder `backup/pi/immich` éprouvé : le test de restauration de la CI le
   rejoue le 1er et le 15 du mois (base et échantillon de fichiers, pas la
   photothèque entière).

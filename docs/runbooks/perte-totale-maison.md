@@ -1,5 +1,7 @@
 # Perte totale de la maison
 
+Jamais joué de bout en bout : exercice prévu le 06/02/2027 (voir [runbooks/README](README.md#jamais-joues)).
+
 Le NAS, l'hôte Proxmox, le Pi et le poste de Sylvain disparaissent ensemble
 (incendie, inondation, vol, surtension) : le scénario « maison sinistrée » de
 la [matrice des données](../matrice-des-donnees.md). Cette page est le fil qui

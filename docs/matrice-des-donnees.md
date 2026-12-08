@@ -10,7 +10,9 @@ Ce n'est pas une procédure : pour restaurer, voir
 
 Rien ici n'a été lu sur les hôtes : tout vient du dépôt (état au 05/11/2026,
 revu le 10/11/2026 ; des lignes ont été mises à jour depuis, leur date est dans
-la cellule).
+la cellule). Le 08/12/2026, seule la durée de reconstruction de la VM docker a
+été relue et alignée sur [le runbook](runbooks/reconstruction-vm-docker.md) ;
+le reste n'a pas été revérifié à cette date.
 Ce que le dépôt ne dit pas est écrit « non trouvé dans le dépôt, à vérifier
 sur l'hôte », ce qui ne veut pas dire que c'est absent.
 
@@ -65,7 +67,7 @@ dans la maison. Toutes les applis de ce tableau y sont, sauf mention.
 
 | Donnée | Étage | Copies | Survit à la maison | Reprise (est.) | Test | Non protégé |
 |---|---|---|---|---|---|---|
-| **VM docker entière** (~190 Gio virtuels, ~105 Gio écrits) | 3 | vzdump 21:00 sur le NAS, 2 dernières archives, seule copie ([ADR 0026](adr/0026-vzdump-sur-le-nas-seul.md)) | non (même maison que le NAS) | VM jamais restaurée telle quelle ; reconstruite depuis Borg en **39 min** (note) | archive lue en entier le 2 et le 16, **pas restaurée** (note) | archives non chiffrées (secrets des applis dedans) ; perte max 1 jour |
+| **VM docker entière** (~190 Gio virtuels, ~105 Gio écrits) | 3 | vzdump 21:00 sur le NAS, 2 dernières archives, seule copie ([ADR 0026](adr/0026-vzdump-sur-le-nas-seul.md)) | non (même maison que le NAS) | VM jamais restaurée telle quelle ; reconstruite depuis Borg en **environ 40 min** (note) | archive lue en entier le 2 et le 16, **pas restaurée** (note) | archives non chiffrées (secrets des applis dedans) ; perte max 1 jour |
 | **LXC newt** (id 200 : Newt du site `proxmox-lxc`, Blocky) | 3 | vzdump (NAS) ; recréable par `tofu/proxmox` + `lxc.yml` | non | < 1 h (est.) | restauré sur un id jetable, démarré sans réseau, le 2 et le 16 | `lxc.yml` ne tourne jamais en CI |
 | **Configuration de l'hôte Proxmox** (`/etc/pve`, réseau : note) | 2 | Borg `pve_config` à 01:00 (sous-compte `pve`, rôle `pve_config_backup`, copie `VACUUM INTO`) ; reproductibles par le dépôt : invités (`tofu/proxmox`), pare-feu et SSH (`pve_hardening`), `vzdump.conf` (`pve.yml`) | oui (Borg) | < 1 h après l'installation (est.), [hote-proxmox-mort.md](runbooks/hote-proxmox-mort.md) « A bis » : **jamais jouée** | CI (copie SQLite, table `tree`) | installation de l'hôte « à la main » ; `fstab`, LVM, clés d'hôte SSH exprès hors archive |
 | Nextcloud | 1 (note) | Borg : `compose`, `config`, `data`, `redis` + dump MariaDB | oui | quelques heures (est.), plus long si `data` est gros (taille non relevée) | CI | rien hors du dernier jour ; la copie `dav_copy` n'est pas une sauvegarde (note) |
@@ -92,7 +94,7 @@ dans la maison. Toutes les applis de ce tableau y sont, sauf mention.
 
 Notes :
 
-- **VM docker entière** : exercice du 12/11/2026 sur un serveur jetable, 17 applis restaurées et contrôlées, FreshRSS et Open WebUI comprises ([exercice](runbooks/reconstruction-vm-docker.md)) ; 37 min le 09/11. L'archive vzdump est lue en entier (`vma verify`) mais pas restaurée : l'hôte n'a pas la mémoire. La présence de l'archive de la nuit est contrôlée chaque matin (moniteur « Sauvegarde vzdump »).
+- **VM docker entière** : exercice joué deux fois en novembre 2026 sur un serveur jetable, 17 applis restaurées et contrôlées, FreshRSS et Open WebUI comprises ([exercice](runbooks/reconstruction-vm-docker.md)) ; environ 40 min de la création du serveur aux contrôles (durée de référence du runbook). L'archive vzdump est lue en entier (`vma verify`) mais pas restaurée : l'hôte n'a pas la mémoire. La présence de l'archive de la nuit est contrôlée chaque matin (moniteur « Sauvegarde vzdump »).
 - **Configuration de l'hôte Proxmox** : `/etc/pve` est la base `config.db` de pmxcfs (storages, utilisateurs, realm OpenID, jetons, pare-feu, SDN, jobs, ACME), plus `/etc/network/interfaces`, `hosts`, `hostname`, `resolv.conf`.
 - **Nextcloud** : étage 1 par prudence (calendriers Perso et Top nous nommés dans le dépôt, contenu des fichiers non précisé). La copie horaire des agendas, tâches et contacts vers Infomaniak (rôle temporaire `dav_copy`, ajouté le 12/11/2026, timer allumé une fois son état posé) n'est pas une sauvegarde.
 
@@ -210,7 +212,7 @@ Ce que la matrice montre et qui n'est ni décidé ni couvert. Aucun achat propos
 | 6 | **`backup_passphrase` unique** : sa perte ferme tous les dépôts Borg et les colonnes chiffrées de HealthLog et Dawarich. |
 | 7 | **Données sans sauvegarde** : démo publique de Flip Planning (remise au dump de référence, ADR 0038), journal de Promptoramix, miroir kDrive (hors Borg), fichiers de Guestroll (bucket OVH versionné, une seule copie, ADR 0039). |
 | 8 | **Le test de restauration ne prouve pas l'appli** : pas de démarrage, pas de comparaison au vivant, échantillon de 20 fichiers de 5 Mio au plus, aucun contrôle de tous les blocs ; la clé de chiffrement de HealthLog n'est pas éprouvée. |
-| 9 | **Temps de reprise** : deux mesurés, Pangolin (45 min) et la VM docker reconstruite depuis Borg sur un serveur jetable (12/11/2026, 39 min, [runbook](runbooks/reconstruction-vm-docker.md)). Non mesurés : la restauration complète de la VM elle-même (archive vzdump) et la reprise du Pi. flip a son runbook ([reconstruction-flip.md](runbooks/reconstruction-flip.md)), jamais joué. |
+| 9 | **Temps de reprise** : deux mesurés, Pangolin (45 min) et la VM docker reconstruite depuis Borg sur un serveur jetable (novembre 2026, environ 40 min, [runbook](runbooks/reconstruction-vm-docker.md)). Non mesurés : la restauration complète de la VM elle-même (archive vzdump) et la reprise du Pi. flip a son runbook ([reconstruction-flip.md](runbooks/reconstruction-flip.md)), jamais joué. |
 | 10 | **Autres que Sylvain** : aucun document du dépôt ne s'adresse au foyer ou à la famille pour reprendre quoi que ce soit. Non vérifié ligne à ligne. |
 | 11 | **Jours sans nuit réussie** : un dépôt dont le dump échoue chaque nuit garde une vieille archive qui se restaure (cas de Nextcloud en octobre 2026) ; seuls le contrôle d'âge du test (28 h) et le moniteur le voient. |
 | 12 | **Classement** : les étages 1 à 3 de cette page sont une proposition ; le dépôt ne dit pas qui utilise quoi, sauf Immich, Wishlist et Jellyfin. |

@@ -1,5 +1,7 @@
 # L'hôte Proxmox est mort
 
+Jamais joué de bout en bout : la partie A bis n'est pas planifiée, la restauration complète de la VM docker est prévue le 09/01/2027 (voir [runbooks/README](README.md#jamais-joues)).
+
 L'hôte (`pve`, 192.168.1.26, nœud `proxmox`) porte la VM docker (id 100) et le LXC newt (id 200). Le site de documentation n'en dépend pas (Cloudflare Pages, [docs-site/README.md](../../docs-site/README.md)).
 
 ## Symptôme
@@ -8,10 +10,7 @@ L'hôte (`pve`, 192.168.1.26, nœud `proxmox`) porte la VM docker (id 100) et le
 - Plus d'accès à la maison par le client Pangolin (le Newt du site `proxmox-lxc` est dans le LXC), la CI ne déploie plus ni docker ni pi.
 - **Beszel, VictoriaLogs et Homepage sont sur la VM docker** : plus de mesures ni de journaux. Les alertes continuent sur Telegram et ntfy (Uptime Kuma est chez PikaPods, ntfy sur la VM Pangolin, [ADR 0037](../adr/0037-ntfy-sur-la-vm-pangolin.md)).
 - Ne tombent pas : Immich (Newt du Pi), Flip Planning, Pangolin, les sites Cloudflare Pages.
-- Le DNS dépend de ce que le DHCP de la Bbox annonce (bascule vers Blocky non constatée, [ADR 0012](../adr/0012-filtrage-dns-blocky.md), voir « À vérifier sur place »). Trois cas :
-  - `192.168.1.200` puis `192.168.1.96` : il tient, les clients basculent sur le Blocky du Pi ([dns-blocky.md](dns-blocky.md)) ;
-  - la Bbox elle-même : il tient, sans filtrage ([bbox-remplacee.md](bbox-remplacee.md), étape 3) ;
-  - `192.168.1.200` seul : il tombe avec le LXC.
+- Le Blocky du LXC tombe avec l'hôte ; celui du Pi reste. Constaté par Sylvain (décembre 2026) : quand le **Blocky du Pi** est arrêté, la maison n'a plus d'Internet du tout ([ADR 0012](../adr/0012-filtrage-dns-blocky.md)). Le cas inverse (LXC arrêté, Pi vivant) n'a pas été constaté : tester `ping example.com` depuis un poste ; sans réponse, **premier geste** : le contournement d'urgence de [dns-blocky.md](dns-blocky.md) (DNS de la Bbox remis dans son DHCP ; menus « à confirmer »).
 
 ## Diagnostic
 
@@ -140,6 +139,7 @@ Pas d'archive : tout est hors site, rien n'est perdu, mais rien n'est rapide. M�
 
 ## Prévention
 
+- **Le Pi est un point de défaillance unique pour tout l'Internet de la maison** (constaté par Sylvain, décembre 2026) : l'hôte Proxmox mort emporte le Blocky du LXC, il ne reste que celui du Pi.
 - Ne garder qu'une copie des archives sur le NAS est un risque accepté (ADR 0026).
 - Droits du jeton Proxmox et configuration de l'ACME : dans l'archive Borg `pve_config` (A bis), pas encore écrits dans le dépôt.
 - Jouer A bis une fois sur un Proxmox jetable (VM imbriquée) : jamais fait.
@@ -151,5 +151,5 @@ Sur l'hôte actuel, tant qu'il marche : ce que la réparation suppose et que le 
 
 - **Shell de l'hôte** : `pvesm status` liste `local` avec le contenu `snippets` (ce que l'apply ciblé de B.4 suppose sans A bis) ; c'est le cas sur l'hôte actuel (`local` : `snippets,vztmpl,backup,iso`), à relire sur une machine neuve.
 - **BIOS du mini PC** : « Restore on AC Power Loss », à mettre sur « Power On ». Mal réglé : l'hôte est resté éteint après une vraie coupure ([coupure-de-courant.md](coupure-de-courant.md), « À faire sur place ») ; à reporter sur une machine neuve.
-- **Interface de la Bbox** : les DNS annoncés par le DHCP, attendus `192.168.1.200` puis `192.168.1.96` ; lequel des trois cas du Symptôme s'applique ([bbox-remplacee.md](bbox-remplacee.md)).
+- **Interface de la Bbox** : les DNS annoncés par le DHCP, attendus `192.168.1.200` puis `192.168.1.96` ([bbox-remplacee.md](bbox-remplacee.md)) ; et les menus du contournement d'urgence ([dns-blocky.md](dns-blocky.md)).
 - **Uptime Kuma** : « Backup Proxmox config » vert chaque matin ; depuis le poste, `borg list --bypass-lock --last 3` de A bis (étape 1) liste des archives récentes.

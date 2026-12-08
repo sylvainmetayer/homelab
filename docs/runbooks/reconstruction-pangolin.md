@@ -1,5 +1,7 @@
 # Reconstruction complète de Pangolin depuis Borg
 
+Jamais joué de bout en bout : la partie Pocket ID n'est pas planifiée (voir [runbooks/README](README.md#jamais-joues)).
+
 Le serveur en place vient d'un ancien snapshot Packer (Packer a quitté le
 dépôt). Une reconstruction repart de `debian-13` nu + `user_data.yaml`, puis
 `00-setup.yaml` et `pangolin.yaml`, puis la restauration de `/opt/pangolin`

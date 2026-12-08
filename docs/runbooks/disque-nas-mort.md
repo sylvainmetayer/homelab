@@ -1,5 +1,7 @@
 # Un disque du NAS meurt, ou le NAS entier
 
+Jamais joué de bout en bout : la restauration Borg du NAS (« 5. Jellyfin depuis Borg ») est prévue le 19/12/2026, le reste de la partie B n'est pas planifié (voir [runbooks/README](README.md#jamais-joues)).
+
 Le NAS Ugreen (UGOS Pro, 192.168.1.137) range ses données sur un volume en RAID 1 (`/volume1`, 3,7 To d'après `tofu/proxmox/backup.tf`). Un RAID 1 n'est pas une sauvegarde : un disque mort se remplace, deux disques (ou le boîtier) morts font perdre ce qui n'a pas de copie ailleurs.
 
 Les noms de menus d'UGOS et le matériel ne sont pas décrits dans le dépôt : ce qui se relève sur le NAS ou dans UGOS est regroupé à la fin, « À vérifier sur place ».

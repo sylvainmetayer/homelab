@@ -1,6 +1,6 @@
 # DNS : plus d'Internet, ou un site ne charge plus (Blocky)
 
-Le DNS de la maison passe par **Blocky** (rôle `ansible/roles/blocky`, [ADR 0012](../adr/0012-filtrage-dns-blocky.md)), en deux instances que le DHCP de la Bbox doit annoncer toutes les deux (bascule pas constatée à ce jour, voir l'ADR).
+Le DNS de la maison passe par **Blocky** (rôle `ansible/roles/blocky`, [ADR 0012](../adr/0012-filtrage-dns-blocky.md)), en deux instances que le DHCP de la Bbox doit annoncer toutes les deux (constaté par Sylvain, décembre 2026 : quand le Blocky du Pi est arrêté, la maison n'a plus d'Internet du tout ; voir l'ADR).
 
 - **Raspberry Pi**, 192.168.1.96 : déployé par `pi.yml` (CI au merge), conteneur `dc@blocky`, `/opt/apps/blocky`.
 - **LXC newt**, 192.168.1.200 : déployé par `lxc.yml` (à la main), binaire, `blocky.service`, `/etc/blocky`.
@@ -9,7 +9,7 @@ Chacune résout en DNS-over-TLS chez DNS4EU (sans filtre) et Mullvad, bloque les
 
 ## Contournement d'urgence
 
-Plus rien ne résout et pas le temps de chercher : **remettre le DNS de la Bbox** dans son DHCP (voir « Bascule du DHCP de la Bbox », retour arrière), puis renouveler le bail des appareils (Wi-Fi coupé puis rallumé). Internet revient, sans filtrage. Un seul poste : lui donner `192.168.1.254` comme DNS à la main.
+**Constaté par Sylvain, décembre 2026 : Blocky du Pi arrêté, la maison n'a plus d'Internet du tout. C'est le premier geste.** Plus rien ne résout et pas le temps de chercher : **remettre le DNS de la Bbox** dans son DHCP (voir « Bascule du DHCP de la Bbox », retour arrière), puis renouveler le bail des appareils (Wi-Fi coupé puis rallumé). Internet revient, sans filtrage. Un seul poste : lui donner `192.168.1.254` comme DNS à la main.
 
 ## Symptôme
 
@@ -23,8 +23,8 @@ Plus rien ne résout et pas le temps de chercher : **remettre le DNS de la Bbox*
 flowchart TD
     A[Plus d'Internet ou un site ne charge plus] --> B{ping 1.1.1.1 marche, ping example.com non ?}
     B -->|oui| C{dig sur le Pi et le LXC}
-    C -->|une seule muette| D[Rien d'urgent : les clients basculent]
-    C -->|les deux muettes| E[Contournement d'urgence, puis étape 2 sur chaque hôte]
+    C -->|le Pi muet, ou les deux| E[Contournement d'urgence, puis étape 2 sur chaque hôte]
+    C -->|le LXC seul muet| D[Tester Internet : cas non constaté]
     B -->|un site seul| F[dig : 0.0.0.0 = bloqué à tort, trouver la liste]
     F --> G[Allowlist ou rebinding]
 ```
@@ -35,7 +35,7 @@ flowchart TD
    dig +short @192.168.1.200 example.com    # une IP : le LXC répond
    dig +short @192.168.1.254 example.com    # la Bbox, sans Blocky
    ```
-   Une seule muette : les clients basculent sur l'autre, rien d'urgent (le moniteur le dit). Les deux muettes : contournement ci-dessus, puis l'étape 2 sur chaque hôte.
+   Le Pi muet, ou les deux : contournement ci-dessus (constaté en décembre 2026 : Blocky du Pi arrêté, plus d'Internet du tout), puis l'étape 2 sur chaque hôte. Le LXC seul muet : tester `ping example.com` depuis un poste ; ce cas n'a pas été constaté, pas de bascule à supposer, au moindre doute contournement.
 2. Sur l'hôte en panne (`mise run ssh_pi`, `mise run ssh_newt`) :
    ```bash
    # Pi
@@ -104,5 +104,6 @@ Hors de la maison, le téléphone passe par Blocky si le client Pangolin est con
 
 ## Prévention
 
+- **Le Pi est un point de défaillance unique pour tout l'Internet de la maison** : constaté par Sylvain (décembre 2026), le Blocky du Pi arrêté, plus aucun appareil n'a Internet, et la présence du LXC n'y a rien changé (son état à ce moment-là n'a pas été relevé). Arrêter, redémarrer ou mettre à jour le Pi (`pi.yml`, mises à jour Debian) coupe la maison ; la parade est le contournement d'urgence ci-dessus. Les menus de la Bbox restent « à confirmer ».
 - Une montée de version de Blocky (Renovate, groupe `blocky`) change l'image du Pi **et** le binaire du LXC, avec `blocky_binary_sha256` : le merge déploie le Pi, `lxc.yml --tags blocky` le LXC. Vérifier que le Pi répond (`dig @192.168.1.96`) avant de lancer `lxc.yml` : les deux instances ne tombent jamais ensemble sur une version cassée.
 - Les listes HaGeZi sont tirées de GitHub une fois par jour. Une liste injoignable, disparue ou renommée peut continuer d'être servie depuis sa copie sur disque (`cachePath`) sans que rien n'alerte : la vérification ne teste qu'un nom de la liste `ads`, et ne voit donc qu'une liste `ads` jamais chargée, rien pour `threats`. Après une montée de version ou une longue coupure, lire les `import succeeded count=…` dans les logs.

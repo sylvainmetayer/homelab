@@ -8,6 +8,35 @@ communes sont en bas, dans « Avant de commencer ». La carte
 d'ensemble est dans [../architecture.md](../architecture.md), le pourquoi des
 choix dans [../adr/](../adr/README.md).
 
+## Jamais joués
+
+Ce qui est écrit mais n'a jamais été joué de bout en bout, relevé le 08/12/2026
+dans les runbooks (mentions « jamais joué », « non joué », « pas encore
+essayé », « non testé »). Les quatre premiers exercices sont datés (samedis) ;
+chaque ligne dit où se trouvent les étapes : aucune procédure d'exercice n'est
+ajoutée ici. Un exercice joué se raye de cette liste et se corrige dans son
+runbook.
+
+| Quoi | Pourquoi c'est important | Exercice | Comment, en une ligne |
+|---|---|---|---|
+| Restauration Borg d'un dépôt du NAS (Jellyfin) : [disque-nas-mort.md](disque-nas-mort.md), partie B, étape 5 | le NAS lance borgmatic dans un conteneur, la seule copie de la configuration de Jellyfin est dans Borg, et la lecture à blanc du NAS est « non joué » ([sauvegarde-et-restauration.md](sauvegarde-et-restauration.md)) | **19/12/2026** | l'étape 5.2 (extraction vers `/volume1/docker/borgmatic/restore`) et le contrôle des copies SQLite de 5.5, sans arrêter Jellyfin ni recopier dans `/volume1/docker/jellyfin/` (5.1 et 5.4), puis supprimer le dossier `restore` |
+| Restauration complète de la VM docker depuis vzdump, dans une VM isolée : [test-restauration-vm.md](test-restauration-vm.md) | l'archive n'est que lue (`vma verify`), jamais restaurée ; c'est la seule copie de la VM ([ADR 0026](../adr/0026-vzdump-sur-le-nas-seul.md)), durée inconnue | **09/01/2027** | restaurer par `qmrestore` (écrit pour la vraie reprise dans [hote-proxmox-mort.md](hote-proxmox-mort.md), partie B, étape 4) ; l'isolation suit les règles de [reconstruction-vm-docker.md](reconstruction-vm-docker.md) : `drill_mode` (`docker.yml -e drill_target=drill`), jamais `backup.yaml`, jamais Newt. **Pas encore écrit** : une restauration sous un autre id que 100, réseau de la VM débranché avant le premier démarrage (comme la copie 990 du LXC), la mémoire (l'hôte a 15 Gio dont 12 pour la VM docker) et l'espace de `local-lvm` pour 190 Gio virtuels, puis la destruction de la copie |
+| Reconstruction de flip depuis Borg : [reconstruction-flip.md](reconstruction-flip.md) | flip n'a pas d'image Hetzner, Borg est sa seule copie, le temps de reprise n'est pas mesuré | **23/01/2027** | suivre le runbook étape par étape sur un serveur Hetzner jetable. **Pas encore écrit** : la variante jetable. Telle quelle, l'étape 1 remplace le vrai serveur (`-replace=hcloud_server.flip`) et reprend l'IP privée fixe et les identifiants Newt du site `flip` : à adapter avant, sans toucher à la production |
+| Perte totale de la maison, « sur table » : [perte-totale-maison.md](perte-totale-maison.md) | rien n'y a été rejoué ; huit mentions « à vérifier » (dont le lieu de la clé `secours` et les seconds facteurs) | **06/02/2027** | lire les étages 1 à 6 un par un depuis une autre machine, sans rien casser ni restaurer, avec la « Feuille d'exercice : reprise depuis un PC vierge » du même fichier ; chaque « à vérifier » tranché se corrige à la page |
+| Remise de la configuration de l'hôte Proxmox depuis Borg (A bis) : [hote-proxmox-mort.md](hote-proxmox-mort.md) | la sauvegarde `pve_config` existe, sa restauration non ; elle ramène clés, ACME, jeton, storage `nas-backup` | non planifié | sur un Proxmox jetable (VM imbriquée), les étapes de la partie A bis |
+| Remise d'un dépôt Borg depuis un instantané de la Storage Box : [sauvegarde-et-restauration.md](sauvegarde-et-restauration.md), « Restaurer une appli », point 7 | jouée à blanc, sauf la mise en place à la place du dépôt vivant (les deux `mv`) | non planifié | le point « Mettre en place », sur un dépôt d'essai |
+| Reprise complète du Pi (Immich) depuis Borg : [pi-mort.md](pi-mort.md) | la photothèque n'a qu'une copie hors du Pi ; la durée de la restauration complète n'est pas mesurée | non planifié | « Réparation » de pi-mort.md sur un SSD de rechange |
+| Partie Pocket ID de la reconstruction de Pangolin : [reconstruction-pangolin.md](reconstruction-pangolin.md) | restaurer la base et la clé `pocket_id_encryption_key` n'a pas été jouée à la répétition | non planifié | à la prochaine répétition de ce runbook |
+| Coupure de courant, exercice à froid : [coupure-de-courant.md](coupure-de-courant.md) | une vraie coupure a eu lieu, pas l'exercice ; les étapes 7 à 9 n'ont pas été relevées | non planifié | le runbook, étape par étape |
+| Rotation des clés S3 après les anciennes versions du state : [rotation-des-secrets.md](rotation-des-secrets.md) | marquée « non testé » (le fichier racine est à tourner entier) | non planifié | la section concernée du runbook |
+| TikTok et YouTube dans OpenPost : [openpost-reseaux-sociaux.md](openpost-reseaux-sociaux.md) | écrits d'après la doc amont, pas encore essayés | non planifié | au premier branchement |
+| Support à distance de la famille : [support-a-distance-famille.md](support-a-distance-famille.md) | plusieurs étapes « non testé » (Debian, Windows, SELinux, relais) | non planifié | les mentions « non testé » du fichier, sur place |
+
+Les durées de la VM docker reconstruite depuis Borg et de Pangolin sont mesurées
+([reconstruction-vm-docker.md](reconstruction-vm-docker.md), joué deux fois en
+novembre 2026 ; [reconstruction-pangolin.md](reconstruction-pangolin.md)) :
+elles ne sont pas dans cette liste.
+
 | Incident | Fichier |
 |---|---|
 | Une appli répond 503, ou son moniteur Uptime Kuma est rouge | [appli-en-panne.md](appli-en-panne.md) |
@@ -64,6 +93,10 @@ choix dans [../adr/](../adr/README.md).
 | Perte totale de la maison (NAS, Proxmox, Pi et poste ensemble) : reprise par étages avec critère de passage, où reconstruire, ce qui est perdu sans recours, feuille d'exercice « PC vierge » | [perte-totale-maison.md](perte-totale-maison.md) |
 
 ## Avant de commencer
+
+Les adresses du réseau local (192.168.x.x, plage privée RFC 1918) restent
+écrites en clair dans ces pages, volontairement : on en a besoin quand plus
+rien ne résout.
 
 Toutes les commandes `mise run …` et `ansible-playbook …` se lancent depuis
 `ansible/`, avec mise actif (il charge `secrets/secrets.sops.yaml` dans
