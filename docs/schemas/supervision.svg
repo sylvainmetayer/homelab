@@ -1,4 +1,4 @@
-<svg viewBox="0 0 1200 430" role="img" aria-label="Chaque hôte envoie ses mesures au hub Beszel, ses journaux à VictoriaLogs et ses push à Uptime Kuma, qui sonde aussi les applis ; les alertes partent par e-mail, ntfy et Telegram." xmlns="http://www.w3.org/2000/svg">
+<svg viewBox="0 0 1200 430" role="img" aria-label="Chaque hôte envoie ses mesures au hub Beszel, ses journaux à VictoriaLogs et ses push à Uptime Kuma, qui sonde aussi les applis ; les alertes partent par ntfy et Telegram, et par e-mail pour Beszel." xmlns="http://www.w3.org/2000/svg">
 <style>
 /* Fichier autonome : ses couleurs suivent le thème du système, pas celui du site. */
 :root{--surface:#ffffff;--node:#eef1f6;--zone-a:#e4e9f2;--zone-b:#e6efe9;--ink:#172033;--muted:#5b667a;--line:#c3cad6;--line-strong:#8e99ab;--req:#3b4fd8;--tun:#0b8068;--tun-soft:#d9f0ea;--bak:#a85d00;--display:system-ui,sans-serif;font-family:system-ui,-apple-system,'Segoe UI',sans-serif}

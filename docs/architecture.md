@@ -223,7 +223,7 @@ Vue par hôte, outil et destination : [carte.md](carte.md#les-sauvegardes). Ce q
 
 ## La supervision (Beszel)
 
-Uptime Kuma dit si une appli répond et si ses sauvegardes passent ; Beszel dit comment vont les hôtes (CPU, mémoire, disques, réseau, conteneurs, S.M.A.R.T.). Un hub (rôle `beszel`, VM docker, `monitoring.sylvain.cloud`) et un agent par hôte (rôle `beszel_agent`), qui ouvre lui-même une WebSocket vers le hub : aucun n'écoute de port. Les alertes partent d'Uptime Kuma, de Beszel et de scripts à minuteur : Telegram et ntfy, sans mail depuis le 29/10/2026, sauf Beszel qui écrit encore par e-mail en plus (e-mail, ntfy et Telegram). Schéma : [carte.md](carte.md#supervision-et-alertes).
+Uptime Kuma dit si une appli répond et si ses sauvegardes passent ; Beszel dit comment vont les hôtes (CPU, mémoire, disques, réseau, conteneurs, S.M.A.R.T.). Un hub (rôle `beszel`, VM docker, `monitoring.sylvain.cloud`) et un agent par hôte (rôle `beszel_agent`), qui ouvre lui-même une WebSocket vers le hub : aucun n'écoute de port. Les alertes partent d'Uptime Kuma, de Beszel et de scripts à minuteur : Telegram et ntfy, sans mail depuis le 29/10/2026, sauf Beszel, qui alerte par e-mail et Telegram (pas par ntfy). Schéma : [carte.md](carte.md#supervision-et-alertes).
 
 Le détail est dans [supervision.md](supervision.md) :
 
