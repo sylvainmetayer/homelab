@@ -11,6 +11,8 @@ publiée depuis son dossier `docs/` à chaque merge sur `main`.
 - **Le pourquoi des choix** : les [décisions d'architecture](adr/README.md).
 - **Les règles du dépôt** : les conventions (Ansible, CI, secrets, tests...),
   dans le menu.
+- **La doc elle-même** : l'[audit de la doc d'exploitation](audit-doc-exploitation.md)
+  (décembre 2026), ses trous et le plan pour les combler.
 
 Ce site est servi par Cloudflare Pages, hors du homelab : il reste lisible
 quand Pangolin ou la maison sont tombés. Le même contenu se lit aussi sur
