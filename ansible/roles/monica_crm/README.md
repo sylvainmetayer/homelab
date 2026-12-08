@@ -3,9 +3,9 @@
 Monica (https://www.monicahq.com/), le CRM personnel, sur `crm.sylvain.cloud` :
 la version en cours (6.x, image `ghcr.io/monicahq/monica:main-apache`),
 installée d'après
-<https://my.monicahq.com/docs/en/run-your-own-instance>. Elle tourne à côté de
-la Monica 3.7 gelée (`monica_v4`, `crm.sylvain.dev`) tant que les contacts n'y
-sont pas repris.
+<https://my.monicahq.com/docs/en/run-your-own-instance>. Elle a repris tous les
+contacts de la Monica 3.7 (`monica_v4`, `crm.sylvain.dev`), en pause depuis le
+08/12/2026 (`docs/runbooks/app-en-pause.md`).
 
 ## Ce qui tourne
 

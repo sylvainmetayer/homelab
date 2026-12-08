@@ -50,7 +50,7 @@ Nothing is shared:
 
 ## Pausing an app
 
-An app kept but unused is paused, not removed: `docs/runbooks/app-en-pause.md`. No app is paused today (Flip Planning's Keycloak demo and its public showcase were, until their removal). Four switches move together:
+An app kept but unused is paused, not removed: `docs/runbooks/app-en-pause.md`. Only Monica 3.7 (`monica_v4`, `crm.sylvain.dev`) is paused, since 2026-12-08: its contacts are in Monica 6 (`monica_crm`). Flip Planning's Keycloak demo and its public showcase were paused until their removal. Four switches move together:
 
 | Switch | Where | Effect |
 |---|---|---|

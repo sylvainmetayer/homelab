@@ -20,7 +20,7 @@
     state: absent
 
 - name: Copy monica_v4 cron service
-  notify: Restart monica_v4 cron
+  notify: "{{ monica_v4_cron_restart_handlers }}"
   diff: false
   ansible.builtin.template:
     src: ./templates/monica_v4.cron.service.j2
@@ -30,7 +30,7 @@
     mode: "0600"
 
 - name: Copy monica_v4 cron timer
-  notify: Restart monica_v4 cron
+  notify: "{{ monica_v4_cron_restart_handlers }}"
   ansible.builtin.template:
     src: ./templates/monica_v4.cron.timer.j2
     dest: ~/.config/systemd/user/monica_v4_cron.timer
@@ -38,10 +38,12 @@
     owner: "{{ ansible_facts['user_uid'] }}"
     mode: "0600"
 
-- name: Make sure monica_v4 cron timer is running
+# En pause, le cron (artisan schedule:run dans le conteneur) n'a plus rien à
+# lancer : timer arrêté et désactivé, son moniteur en pause (website_monica.tf).
+- name: Make sure monica_v4 cron timer is running, or stopped when paused
   ansible.builtin.systemd:
-    state: started
+    state: "{{ 'started' if monica_v4_enabled | bool else 'stopped' }}"
     daemon_reload: true
     name: monica_v4_cron.timer
     scope: user
-    enabled: true
+    enabled: "{{ monica_v4_enabled | bool }}"

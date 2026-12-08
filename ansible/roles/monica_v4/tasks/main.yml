@@ -20,7 +20,7 @@
 
 - name: Template compose configuration
   diff: false
-  notify: Restart monica_v4
+  notify: "{{ monica_v4_restart_handlers }}"
   ansible.builtin.template:
     src: "templates/compose.yaml"
     dest: "{{ monica_v4_base_path }}/compose.yaml"
@@ -72,7 +72,7 @@
 
 - name: Template Monica v4 environment
   diff: false
-  notify: Restart monica_v4
+  notify: "{{ monica_v4_restart_handlers }}"
   ansible.builtin.template:
     src: "templates/env.j2"
     dest: "{{ monica_v4_base_path }}/.env"
@@ -82,7 +82,7 @@
 
 # Borgmatic backup configuration (rôle borgmatic, tasks/app.yml)
 - name: Configure borgmatic backup for Monica v4
-  when: monica_v4_backup_enabled
+  when: monica_v4_enabled | bool and monica_v4_backup_enabled | bool
   tags: backup
   ansible.builtin.include_role:
     name: borgmatic
@@ -108,13 +108,26 @@
         username: monica
         password: "{{ monica_v4_db_password }}"
 
-- name: Make sure monica_v4 service is running
+# Sans application, le dump MariaDB (docker exec dans monica_v4_db) échouerait
+# chaque nuit : la configuration part, le dépôt distant et ses archives restent.
+- name: Remove the borgmatic configuration of the paused monica_v4
+  when: not monica_v4_enabled | bool
+  tags: backup
+  become: true
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: absent
+  loop:
+    - "{{ borgmatic_config_dir }}/monica_v4.yaml"
+    - "{{ borgmatic_config_dir }}/uptime-kuma/monica_v4.curl"
+
+- name: Make sure monica_v4 service is running, or stopped when paused
   ansible.builtin.systemd:
-    state: started
+    state: "{{ 'started' if monica_v4_enabled | bool else 'stopped' }}"
     daemon_reload: true
     name: dc@monica_v4
     scope: user
-    enabled: true
+    enabled: "{{ monica_v4_enabled | bool }}"
 
 - name: Configure monica_v4 cron
   ansible.builtin.import_tasks: cron.yaml

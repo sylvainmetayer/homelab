@@ -480,6 +480,23 @@
       ]
     },
     {
+      "description": "Paused apps (docs/runbooks/app-en-pause.md): no update PR for an app that does not run. Monica 3.7 (role monica_v4, crm.sylvain.dev), paused on 2026-12-08: its contacts are in Monica 6 (role monica_crm). Resuming an app removes it from these two rules in the same PR",
+      "matchFileNames": [
+        "ansible/roles/monica_v4/**"
+      ],
+      "enabled": false
+    },
+    {
+      "description": "Paused apps, second rule: the paused app's image in path_bypass_images.json, which Renovate would otherwise bump alone (a PR the path_bypasses_follow_their_image test refuses)",
+      "matchFileNames": [
+        "tofu/pangolin_config/path_bypass_images.json"
+      ],
+      "matchPackageNames": [
+        "monica"
+      ],
+      "enabled": false
+    },
+    {
       "description": "Guard, kept last: an update of path_bypass_images.json never automerges, and its PR says what to re-read before the manual merge. Renovate automerges a branch only if every update in it does, so an image added there later blocks its whole group (compose and json share the depName, hence the group) instead of skipping the re-read",
       "matchFileNames": [
         "tofu/pangolin_config/path_bypass_images.json"

@@ -137,7 +137,7 @@ There is no mise task running a playbook and no `site.yml`: from `ansible/`, run
 | Proxmox host: vzdump restore test; pending apt updates notices (pve, docker, pi, flip, pangolin); hardening (sshd, PVE firewall, repos, SDN) | `ansible/roles/vzdump_restore_test/README.md`, `ansible/roles/update_notify/README.md`, `ansible/roles/pve_hardening/README.md` |
 | Pocket ID (identity provider, setup order, rescue) | `ansible/roles/pocket_id/README.md`, `docs/runbooks/pocket-id.md` |
 | Papra (document app) | `ansible/roles/papra/README.md` |
-| Monica 6 (`crm.sylvain.cloud`, next to the frozen 3.7: first start, Pocket ID, MCP for Claude, API rate limit, backup) | `ansible/roles/monica_crm/README.md` |
+| Monica 6 (`crm.sylvain.cloud`, the 3.7 is paused: first start, Pocket ID, MCP for Claude, API rate limit, backup) | `ansible/roles/monica_crm/README.md` |
 | Guestroll (event photos by QR code, on demo-planning: guest paths without SSO, Pocket ID, break glass, S3 bucket, stopping the demo on an event day) | `ansible/roles/guestroll/README.md` |
 | Open WebUI (chat, AI Gateway key, Pocket ID, break glass) | `ansible/roles/openwebui/README.md` |
 | MediaManager trial (NAS, VPN, sandbox) | `ansible/roles/mediamanager/README.md` |

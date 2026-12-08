@@ -118,8 +118,8 @@
       tags: vitrine_asso,app
     - role: monica_v4
       tags: monica,app
-    # La Monica en cours (crm.sylvain.cloud), à côté de la 3.7 gelée ci-dessus
-    # tant que ses contacts n'y sont pas repris (rôle monica_crm, README.md).
+    # La Monica en cours (crm.sylvain.cloud), qui a repris les contacts de la
+    # 3.7 ci-dessus, en pause (monica_v4_enabled, host_vars/docker).
     - role: monica_crm
       tags: monica_crm,app
     - role: wiki

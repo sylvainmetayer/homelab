@@ -13,7 +13,7 @@
   "karakeep": {"host": "docker", "repo": "karakeep", "role": "karakeep", "databases": ["sqlite"], "expected_tables": {"db.db": ["user", "bookmarks"]}, "allow_empty_databases": ["queue.db"], "expected_path": "opt/apps/karakeep/data"},
   "media": {"host": "nas", "repo": "media", "role": "jellyfin", "databases": [], "expected_path": "volume1/media/livres"},
   "monica_crm": {"host": "docker", "repo": "monica_crm", "role": "monica_crm", "databases": ["mysql"], "expected_tables": {"monica": ["users", "accounts"]}, "expected_path": "opt/apps/monica_crm/storage"},
-  "monica": {"host": "docker", "repo": "monica_v4", "role": "monica_v4", "databases": ["mysql"], "expected_tables": {"monica": ["users", "accounts"]}, "expected_path": "opt/apps/monica_v4/data"},
+  "monica": {"host": "docker", "repo": "monica_v4", "role": "monica_v4", "databases": ["mysql"], "expected_tables": {"monica": ["users", "accounts"]}, "expected_path": "opt/apps/monica_v4/data", "paused": true},
   "nextcloud": {"host": "docker", "repo": "nextcloud", "role": "nextcloud", "databases": ["mysql"], "expected_tables": {"nextcloud": ["oc_appconfig", "oc_storages", "oc_filecache"]}, "expected_path": "opt/apps/nextcloud/data"},
   "ntfy": {"host": "pangolin", "repo": "ntfy", "role": "ntfy", "databases": ["sqlite"], "expected_tables": {"user.db": ["user", "user_token"]}, "expected_path": "opt/ntfy/config"},
   "openpost": {"host": "flip", "repo": "openpost", "role": "openpost", "databases": [], "dump_file": {"path": "opt/apps/openpost/data/backup/openpost.dump", "name": "openpost", "image_role": "mediamanager"}, "expected_tables": {"openpost": ["users", "schema_versions"]}, "expected_path": "opt/apps/openpost/data/backup"},
