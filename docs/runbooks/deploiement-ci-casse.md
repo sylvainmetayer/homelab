@@ -143,7 +143,7 @@ Clé age, clé SSH de déploiement, identifiants OLM : ils viennent de `tofu/git
 
 - Avant de merger une PR qui touche un rôle : savoir **ce que le merge va déployer**, et sur quel hôte (un changement du rôle `borgmatic` ou `security` part sur plusieurs hôtes à la fois).
 - Lire les notes de version d'une PR Renovate d'appli.
-- Fusionnent seules (`renovate.json`) : les versions de `planning-equipes` (mineures et correctifs) et de `promptoramix`, et la PR du lundi « weekly stateless automerged updates » (digests et correctifs des images sans base de la liste blanche, et correctifs des GitHub Actions), dès que le ruleset a ses checks verts.
+- Fusionnent seules (`renovate.json`) : les builds de `promptoramix` et la PR du lundi « weekly stateless automerged updates » (digests et correctifs des images sans base de la liste blanche, et correctifs des GitHub Actions), dès que le ruleset a ses checks verts. `planning-equipes` ne fusionne plus seul (automerge en pause depuis le 30/11, `automerge: false`) : chaque version attend un merge à la main, qui la met en production.
 - Molecule ne tire aucune image : ces checks ne prouvent pas qu'elle démarre.
   - Une image introuvable rend le déploiement rouge.
   - Une image qui démarre puis plante le laisse vert (`dc@` est actif dès que `docker compose up` tourne) : c'est le moniteur Uptime Kuma de l'appli qui passe DOWN.
