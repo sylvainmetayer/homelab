@@ -9,7 +9,7 @@ Moved from `AGENTS.md` (agent-facing notes, kept in English); the index there li
 
 ## SSH host keys and cloud-init
 
-On a host with cloud-init (docker VM, Hetzner VMs), the role writes `/etc/cloud/cloud.cfg.d/99-keep-ssh-host-keys.cfg` (`ssh_deletekeys: false`): a change of the Proxmox cloud-init config (DNS, snippets) makes a « new instance », which used to regenerate the host keys at the next boot and break every connection checked against `ansible/known_hosts` (23/10, 09/12). A missing key is still generated. A rebuilt host gets new keys anyway (`docs/runbooks/cle-hote-ssh-changee.md`).
+On a host with cloud-init (docker VM, Hetzner VMs), the role writes `/etc/cloud/cloud.cfg.d/99-keep-ssh-host-keys.cfg` (`ssh_deletekeys: false`): a change of the Proxmox cloud-init config (DNS, snippets) makes a « new instance », which used to regenerate the host keys at the next boot and break every connection checked against `ansible/known_hosts` (23/10, 09/12). A missing ed25519 key is still generated (`ssh_genkeytypes: [ed25519]`: no rsa or ecdsa key comes back). A host rebuilt from a fresh image gets new keys anyway (`docs/runbooks/cle-hote-ssh-changee.md`); a copy of a disk that already holds the drop-in (vzdump restore, clone) keeps the original's keys: regenerate them by hand if the copy is reachable at another address. The drill and bench VMs set `ssh_deletekeys: true` in their own user-data (`tofu/pangolin/user_data_*.yaml`), which beats this file: they keep the key Tofu injects.
 
 ## auditd rules for Docker
 

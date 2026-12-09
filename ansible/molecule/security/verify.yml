@@ -22,3 +22,4 @@
       ansible.builtin.assert:
         that:
           - (cloud_init_keys.content | b64decode | from_yaml).ssh_deletekeys is false
+          - (cloud_init_keys.content | b64decode | from_yaml).ssh_genkeytypes == ['ed25519']

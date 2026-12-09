@@ -55,6 +55,7 @@
     content: |
       # {{ ansible_managed }}
       ssh_deletekeys: false
+      ssh_genkeytypes: [ed25519]
     owner: root
     group: root
     mode: "0644" # NOSONAR
