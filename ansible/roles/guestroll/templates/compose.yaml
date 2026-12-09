@@ -11,7 +11,7 @@ services:
     # d'attente à 50 (IMAGE_QUEUE_WAITING) et 60 invités au même instant,
     # memory.peak touche les 2 Gio sans arrêt (README, tirs du 08/12).
     mem_limit: 2g
-    image: ghcr.io/achedon12/guestroll:0.8.0@sha256:fc620d412a72795c29a4d49598f5c36ba02789aab9da0e8e313e90efdbf3c9ed
+    image: ghcr.io/achedon12/guestroll:0.9.0@sha256:d4e9c34c2f8108258aec9bcd78b55f023e7b87999dfe8a4414785746abc3c61e
     container_name: guestroll
     # L'utilisateur du déploiement, à qui data/ appartient : l'entrypoint de
     # l'image, lancé ainsi, ne fait ni chown ni su-exec (docker/entrypoint.sh),
