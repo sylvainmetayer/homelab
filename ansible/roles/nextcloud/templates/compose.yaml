@@ -3,7 +3,7 @@ services:
   nextcloud:
     mem_limit: 1536m
     restart: unless-stopped
-    image: ghcr.io/linuxserver/nextcloud:35.0.3@sha256:b2486f8c9c21f1bd885b10d0689e07ec675a21051bdcf7548025f6c4c5d447eb
+    image: ghcr.io/linuxserver/nextcloud:35.0.3@sha256:5e83cf78702cb01d3fc633f68000e480959700b03d7702e0129fa3ab36fb0886
     container_name: nextcloud
     # `occ` passe par `sudo -u abc` : possible depuis root seulement avec cette
     # option (`docker exec`, sans `-u`).
@@ -123,7 +123,7 @@ services:
     # recaler sur memory.peak (mem_report).
     mem_reservation: 64m
     restart: unless-stopped
-    image: redis:8.2.12-bookworm@sha256:b5f8ef9acac81e0c2fde20f83f69e9c7dc6491f9a8e21c1f7e2cad20605edfa3
+    image: redis:8.2.13-bookworm@sha256:6958cfe3442d4b115602fcba225504639ce0044f8839dd7f0923220ce9acfc15
     container_name: nextcloud_redis
     security_opt:
       - no-new-privileges:true

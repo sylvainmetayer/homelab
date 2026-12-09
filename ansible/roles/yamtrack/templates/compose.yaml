@@ -8,7 +8,7 @@ services:
     # Réservation (memory.low) au-dessus de l'occupation au repos mesurée (~24 Mio), très
     # en dessous du plafond ; pic non mesuré, à recaler sur memory.peak (mem_report).
     mem_reservation: 64m
-    image: redis:8.12-alpine@sha256:87c61606a75b9881ae72965b6c1e3a6d676294877cad108035812c34b06b7434
+    image: redis:8.12-alpine@sha256:2bde1a2433be5f310d1be735ac9024348caee9e03de84e20f17bc324d8c04177
     container_name: yamtrack-redis
     security_opt:
       - no-new-privileges:true
