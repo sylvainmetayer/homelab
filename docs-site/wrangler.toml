@@ -8,4 +8,4 @@ pages_build_output_dir = "_site"
 compatibility_date = "2026-12-01"
 
 [vars]
-NODE_VERSION = "26.14.0"
+NODE_VERSION = "26.15.0"
