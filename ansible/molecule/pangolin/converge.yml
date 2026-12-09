@@ -19,5 +19,6 @@
         pangolin_crowdsec_sso_hosts:
           - { host: keep.example.invalid, open_paths: ["/api/public/*", "/public/lists/*"] }
           - { host: rss.example.invalid, open_paths: [] }
+          - { host: bad.example.invalid, open_paths: ["/*/webhook"] }
   roles:
     - role: pangolin

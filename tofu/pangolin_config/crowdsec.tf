@@ -12,6 +12,19 @@ output "crowdsec_sso_hosts" {
       host       = pangolin_resource.website[key].full_domain
       open_paths = sort(keys(lookup(local.path_bypasses, website.name, {})))
     }
-    if pangolin_resource.website[key].sso && lookup(website, "enabled", true)
+    if pangolin_resource.website[key].sso && pangolin_resource.website[key].enabled
   ]
+
+  # Le rôle cherche le début de chaque chemin ouvert (jusqu'au premier `*`) dans
+  # une chaîne entre apostrophes : un début vide ou `/` retirerait l'hôte entier
+  # de l'exemption (le template le fait sans bruit), une apostrophe casserait la
+  # liste blanche.
+  precondition {
+    condition = alltrue([
+      for paths in values(local.path_bypasses) : alltrue([
+        for path in keys(paths) : length(split("*", path)[0]) > 1 && !strcontains(path, "'")
+      ])
+    ])
+    error_message = "A path of local.path_bypasses starts with `*` or `/*`, or holds an apostrophe: the CrowdSec whitelist of the pangolin role cannot exclude it."
+  }
 }

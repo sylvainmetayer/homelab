@@ -5,17 +5,19 @@
 # filtre pas la liste communautaire (CAPI) : c'est clientTrustedIPs, côté
 # bouncer (traefik_dynamic_config.yml), qui les protège de celle-ci.
 #
-# Elle écarte aussi, pour toute IP (deux bannissements à tort le 09/12/2026,
-# http-crawl-non_statics et http-probing pris sur une navigation normale) :
+# Elle écarte aussi, pour toute IP (ADR 0040, deux bannissements à tort le
+# 09/12/2026 sur une navigation normale) :
 # - sur un hôte derrière le SSO (pangolin_crowdsec_sso_hosts), toute requête
 #   qui a atteint l'app (OriginStatus > 0 : la session, le jeton d'accès ou
 #   l'IP de la maison ont passé le mur), quel qu'en soit le statut, sauf sous
 #   un chemin ouvert à tous (ACCEPT), cherché n'importe où dans le chemin et
 #   sans casse pour qu'un `..`, un `//` ou une majuscule ne le cachent pas ;
-# - les réponses réussies (2xx, 3xx) sous les préfixes publics de
-#   pangolin_crowdsec_quiet_paths (galerie Guestroll, partages…).
-# Dans les deux cas, seul un chemin aux caractères simples (sans `%`, `\`,
-# `..`, `//`) est écarté : tout le reste compte toujours.
+#   un chemin ouvert sans préfixe exploitable (`/*`…) retire l'hôte entier ;
+# - les réponses réussies servies par l'app (2xx, 3xx, OriginStatus > 0) sous
+#   les préfixes publics de pangolin_crowdsec_quiet_paths (galerie Guestroll,
+#   partages…).
+# Dans les deux cas, seul un chemin (requête à part) aux caractères simples,
+# sans `..`, `//` ni `/./`, est écarté : tout le reste compte toujours.
 name: homelab/whitelist
 description: "Homelab: home, Pangolin itself, private ranges, requests that passed the SSO, successful requests on quiet public paths"
 whitelist:
@@ -24,12 +26,13 @@ whitelist:
 {% for cidr in pangolin_crowdsec_trusted_cidrs %}
     - "{{ cidr }}"
 {% endfor %}
+{% set clean_path = "Split(evt.Meta.http_path, '?')[0] matches '^[A-Za-z0-9/._~-]*$' && !(Split(evt.Meta.http_path, '?')[0] contains '..') && !(Split(evt.Meta.http_path, '?')[0] contains '//') && !(Split(evt.Meta.http_path, '?')[0] contains '/./')" %}
 {% if pangolin_crowdsec_quiet_paths or pangolin_crowdsec_sso_hosts %}
   expression:
 {% for quiet in pangolin_crowdsec_quiet_paths %}
-    - "evt.Meta.target_fqdn == '{{ quiet.host }}' && evt.Meta.http_path startsWith '{{ quiet.prefix }}' && Split(evt.Meta.http_path, '?')[0] matches '^[A-Za-z0-9/._~-]+$' && !(evt.Meta.http_path contains '..') && !(evt.Meta.http_path contains '//') && evt.Meta.http_status matches '^[23]'"
+    - "evt.Meta.target_fqdn == '{{ quiet.host }}' && evt.Meta.http_path startsWith '{{ quiet.prefix }}' && (evt.Unmarshaled.traefik.OriginStatus ?? 0) > 0 && {{ clean_path }} && evt.Meta.http_status matches '^[23]'"
 {% endfor %}
 {% for sso in pangolin_crowdsec_sso_hosts %}
-    - "evt.Meta.target_fqdn == '{{ sso.host }}' && (evt.Unmarshaled.traefik.OriginStatus ?? 0) > 0 && Split(evt.Meta.http_path, '?')[0] matches '^[A-Za-z0-9/._~-]*$' && !(evt.Meta.http_path contains '..') && !(evt.Meta.http_path contains '//') && !(evt.Meta.http_path contains '/./'){% for open in sso.open_paths %} && !(lower(evt.Meta.http_path) contains '{{ (open.split('*') | first) | lower }}'){% endfor %}"
+    - "evt.Meta.target_fqdn == '{{ sso.host }}' && (evt.Unmarshaled.traefik.OriginStatus ?? 0) > 0 && {{ clean_path }}{% for open in sso.open_paths %}{% set prefix = open.split('*') | first %}{% if prefix | length > 1 and "'" not in prefix %} && !(lower(evt.Meta.http_path) contains '{{ prefix | lower }}'){% else %} && false{% endif %}{% endfor %}"
 {% endfor %}
 {% endif %}
