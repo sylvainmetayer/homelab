@@ -39,7 +39,7 @@ runs:
           -e OLM_ID \
           -e OLM_SECRET \
           -e OVERRIDE_DNS=true \
-          docker.io/fosrl/olm:1.11.0@sha256:44aa5d2b6cfa274acd467ec73c24b1dc72acd6dfb6fc5a667d550d0764a5523b
+          docker.io/fosrl/olm:1.11.1@sha256:c26c9165f602bf9478d8eb69cdcd7e8c5f8ee3b1f88117e2ac2053f19a322dfa
 
     - name: Wait OLM startup
       shell: bash
