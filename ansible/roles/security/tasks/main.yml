@@ -53,7 +53,7 @@
   ansible.builtin.copy:
     dest: /etc/cloud/cloud.cfg.d/99-keep-ssh-host-keys.cfg
     content: |
-      # {{ ansible_managed }}
+      # Géré par Ansible (rôle security).
       ssh_deletekeys: false
       ssh_genkeytypes: [ed25519]
     owner: root
