@@ -654,7 +654,8 @@
           - "'172.16.0.0/12' in whitelist.whitelist.cidr"
           # Chemins publics discrets, puis un par hôte SSO (les trois de converge.yml).
           - whitelist.whitelist.expression | length == (pangolin_crowdsec_quiet_paths | length) + 3
-          - "\"evt.Meta.target_fqdn == 'guestroll.sylvain.cloud' && evt.Meta.http_path startsWith '/api/media/' && (evt.Unmarshaled.traefik.OriginStatus ?? 0) > 0\" in whitelist.whitelist.expression[0]"
+          - "\"evt.Meta.target_fqdn == 'guestroll.sylvain.cloud' && evt.Meta.http_path startsWith '/api/media/'\" in whitelist.whitelist.expression[0]"
+          - "\"&& (evt.Unmarshaled.traefik.OriginStatus ?? 0) > 0 &&\" in whitelist.whitelist.expression[0]"
           - "\"evt.Meta.http_status matches '^[23]'\" in whitelist.whitelist.expression[0]"
           # `..`, `//` sur le chemin seul : une URL dans la requête ne retire rien.
           - "\"!(Split(evt.Meta.http_path, '?')[0] contains '..') && !(Split(evt.Meta.http_path, '?')[0] contains '//')\" in whitelist.whitelist.expression[0]"
@@ -662,7 +663,8 @@
           # cherchés partout et sans casse ; sans chemin ouvert, rien à exclure ;
           # un chemin ouvert sans préfixe (`/*/…`) retire l'hôte entier.
           - "\"evt.Meta.target_fqdn == 'keep.example.invalid' && (evt.Unmarshaled.traefik.OriginStatus ?? 0) > 0\" in whitelist.whitelist.expression[-3]"
-          - "\"!(lower(evt.Meta.http_path) contains '/api/public/') && !(lower(evt.Meta.http_path) contains '/public/lists/')\" in whitelist.whitelist.expression[-3]"
+          - "\"!(lower(evt.Meta.http_path) contains '/api/public/')\" in whitelist.whitelist.expression[-3]"
+          - "\"!(lower(evt.Meta.http_path) contains '/public/lists/')\" in whitelist.whitelist.expression[-3]"
           - "\"evt.Meta.target_fqdn == 'rss.example.invalid'\" in whitelist.whitelist.expression[-2]"
           - whitelist.whitelist.expression[-2] is search("contains '/\\./'\\)$")
           - whitelist.whitelist.expression[-1] is search("&& false$")
