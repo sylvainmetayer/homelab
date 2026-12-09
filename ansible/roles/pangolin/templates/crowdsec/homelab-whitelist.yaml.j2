@@ -5,21 +5,22 @@
 # filtre pas la liste communautaire (CAPI) : c'est clientTrustedIPs, côté
 # bouncer (traefik_dynamic_config.yml), qui les protège de celle-ci.
 #
-# Elle écarte aussi les réponses réussies (2xx, 3xx) des hôtes de
-# pangolin_crowdsec_quiet_hosts : une galerie Guestroll charge une miniature
+# Elle écarte aussi les réponses réussies (2xx, 3xx) sous les préfixes de
+# pangolin_crowdsec_quiet_paths : une galerie Guestroll charge une miniature
 # par photo (/api/media/<id>), et http-crawl-non_statics a banni le 09/12/2026
-# un membre du foyer qui la faisait défiler. Leurs 4xx comptent toujours.
+# un membre du foyer qui la faisait défiler. Seuls ces chemins exacts, sans
+# `..` ni `%` : le reste de l'hôte et toute réponse 4xx comptent toujours.
 name: homelab/whitelist
-description: "Homelab: home, Pangolin itself, private ranges, successful requests to quiet hosts"
+description: "Homelab: home, Pangolin itself, private ranges, successful gallery media requests"
 whitelist:
   reason: "homelab trusted source"
   cidr:
 {% for cidr in pangolin_crowdsec_trusted_cidrs %}
     - "{{ cidr }}"
 {% endfor %}
-{% if pangolin_crowdsec_quiet_hosts %}
+{% if pangolin_crowdsec_quiet_paths %}
   expression:
-{% for host in pangolin_crowdsec_quiet_hosts %}
-    - "evt.Meta.target_fqdn == '{{ host }}' && evt.Meta.http_status matches '^[23]'"
+{% for quiet in pangolin_crowdsec_quiet_paths %}
+    - "evt.Meta.target_fqdn == '{{ quiet.host }}' && evt.Meta.http_path startsWith '{{ quiet.prefix }}' && evt.Meta.http_path matches '^[A-Za-z0-9/._?=&-]+$' && !(evt.Meta.http_path contains '..') && evt.Meta.http_status matches '^[23]'"
 {% endfor %}
 {% endif %}
