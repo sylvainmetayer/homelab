@@ -16,6 +16,11 @@
       ansible.builtin.set_fact:
         pangolin_backup_healthcheck_url: "https://uptime.example.invalid/api/push/pangolin_backup"
         pangolin_geoip_healthcheck_url: "https://uptime.example.invalid/api/push/pangolin_geoip"
+        # Les mêmes que converge.yml : le dernier rendu est celui que verify.yml lit.
+        pangolin_crowdsec_sso_hosts:
+          - { host: keep.example.invalid, open_paths: ["/api/public/*", "/public/lists/*"] }
+          - { host: rss.example.invalid, open_paths: [] }
+          - { host: bad.example.invalid, open_paths: ["/*/webhook"] }
 
     - name: Disable CrowdSec
       ansible.builtin.set_fact:
