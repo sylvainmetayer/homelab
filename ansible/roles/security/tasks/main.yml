@@ -39,6 +39,26 @@
     dest: /etc/systemd/system-generators/systemd-ssh-generator
     state: link
 
+# cloud-init refait les clés d'hôte SSH à chaque « nouvelle instance », et
+# Proxmox en déclare une dès que la config cloud-init de la VM change (DNS le
+# 24/11 : clé de docker changée au redémarrage du 09/12, CI bloquée). Les clés
+# restent ; une clé absente est toujours générée.
+- name: Look for cloud-init
+  ansible.builtin.stat:
+    path: /etc/cloud/cloud.cfg.d
+  register: security_cloud_init
+
+- name: Keep the SSH host keys across cloud-init instances
+  when: security_cloud_init.stat.isdir | default(false)
+  ansible.builtin.copy:
+    dest: /etc/cloud/cloud.cfg.d/99-keep-ssh-host-keys.cfg
+    content: |
+      # {{ ansible_managed }}
+      ssh_deletekeys: false
+    owner: root
+    group: root
+    mode: "0644" # NOSONAR
+
 # Écrit sans être chargé : systemd-sysctl l'applique au prochain boot. Voulu :
 # disable_ipv6 à chaud retirerait l'IPv6 du bridge Docker de Pangolin déjà
 # monté, et le scénario Molecule protège ainsi les sysctls globaux du noyau du

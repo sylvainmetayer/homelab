@@ -12,3 +12,13 @@
 
     - name: Verify the masked services
       ansible.builtin.import_tasks: tasks/verify_masked.yml
+
+    - name: Read the cloud-init SSH key drop-in
+      ansible.builtin.slurp:
+        src: /etc/cloud/cloud.cfg.d/99-keep-ssh-host-keys.cfg
+      register: cloud_init_keys
+
+    - name: Assert cloud-init keeps the SSH host keys
+      ansible.builtin.assert:
+        that:
+          - (cloud_init_keys.content | b64decode | from_yaml).ssh_deletekeys is false
