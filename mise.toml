@@ -2,9 +2,9 @@
 opentofu = '1.13.11'
 sops = '3.13.3'
 age = '1.4.0'
-'github:github/copilot-cli' = '1.0.122'
+'github:github/copilot-cli' = '1.0.123'
 uv = "0.13.13"
-python = "3.14.10"
+python = "3.14.11"
 "github:simulot/immich-go" = "1.21.3"
 'aqua:rhysd/actionlint' = '1.7.12'
 'aqua:hadolint/hadolint' = '2.16.1'
