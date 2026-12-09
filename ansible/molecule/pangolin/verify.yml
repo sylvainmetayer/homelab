@@ -652,8 +652,9 @@
           - (home_ip ~ '/32') in whitelist.whitelist.cidr
           - "'10.0.0.0/8' in whitelist.whitelist.cidr"
           - "'172.16.0.0/12' in whitelist.whitelist.cidr"
-          # Galerie Guestroll : seules ses réponses réussies sont écartées.
-          - whitelist.whitelist.expression == ["evt.Meta.target_fqdn == 'guestroll.sylvain.cloud' && evt.Meta.http_status matches '^[23]'"]
+          # Galerie Guestroll : seuls ses médias servis avec succès sont écartés.
+          - whitelist.whitelist.expression | length == pangolin_crowdsec_quiet_paths | length
+          - "\"evt.Meta.target_fqdn == 'guestroll.sylvain.cloud' && evt.Meta.http_path startsWith '/api/media/'\" in whitelist.whitelist.expression[0]"
           # Détection seule : aucune règle en bande, donc jamais de 403 ni
           # d'événement appsec-block (scénario crowdsecurity/appsec-vpatch).
           - appsec_config.inband_rules | default([]) | length == 0

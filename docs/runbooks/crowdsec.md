@@ -155,6 +155,8 @@ Ce qui n'est **jamais** détecté ni bloqué :
 - les plages privées (flip par le NAT, conteneurs Docker, agent Beszel) ;
 - `pangolin_crowdsec_whitelist_extra` (`host_vars/pangolin`).
 
+Ni détectées non plus, pour toute IP : les réponses réussies (2xx, 3xx) sous `pangolin_crowdsec_quiet_paths` (`defaults/main.yml` du rôle), aujourd'hui les médias des galeries Guestroll (`/api/media/`, `/api/messages/`), qu'`http-crawl-non_statics` prenait pour un robot (un membre du foyer banni le 09/12/2026). Expression de la même liste blanche s02, sans `clientTrustedIPs`. Ajouter un préfixe, puis vérifier : `cscli explain --log '<ligne JSON du journal>' --type traefik` doit dire `ignored by whitelist`.
+
 Deux mécanismes, les mêmes sources : la liste blanche s02 `homelab/whitelist` (détection) et `clientTrustedIPs` du bouncer, sans laquelle une IP de la maison présente dans la liste communautaire serait bloquée quand même.
 
 L'IP vue est celle de la connexion TCP (DNAT de Docker devant gerbil) : ni Traefik ni le bouncer ne croient un `X-Forwarded-For` reçu.
