@@ -33,7 +33,7 @@ locals {
 # and later open the gallery link the organiser sends them (/g/<token>). These
 # ACCEPTs, made by local.path_bypasses (rules.tf), sit in the 2 - 9 band in
 # front of the country rules and skip the SSO wall. Each path is one the guest
-# and gallery pages actually request, read off the Guestroll v0.6.2 sources
+# and gallery pages actually request, read off the Guestroll v0.6.2 sources (unchanged through v0.9.0, reread on 09/12)
 # (src/app, src/proxy.ts, src/components/guest, src/lib/policy.ts).
 #
 # What protects the content behind them is Guestroll itself:
