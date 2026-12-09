@@ -9,7 +9,7 @@
 # ssh-keyscan à travers le réseau. Un hôte reconstruit change de clé : la
 # relever de la même façon et remplacer sa ligne.
 #
-# docker  SHA256:eRpK0YeoZIqCEiEP/VQlMMTD5O8M+VTXBClHIFtsqNQ (régénérée par cloud-init le 23/10, lue par l'agent invité via l'API Proxmox)
+# docker  SHA256:VsCykJgD63AMtD9RvM2bmBb1iUIUQLlxUDQBsbi5yOU (régénérée par cloud-init au redémarrage du 09/12, après le changement de DNS du 24/11 ; lue par l'agent invité via l'API Proxmox)
 # pi      SHA256:SZ1Bpiu4ENOLNRuN3rKCa6n8hdRNcyeKFpPo57fSwKQ
 # pangolin SHA256:A6fa2EOvTMR8oaUp5JrGzh9j7isffJHagLbA9VVxKfc
 # flip    SHA256:zslHOFiasxchUDfc40cFn8ETHuW7cx9V7JGcrvcfT5M
@@ -17,7 +17,7 @@
 # nas     SHA256:hks8f7cdmPturvmFlo1IDuPaa7hAgTBo0PEAp5zINaQ
 # pve     SHA256:tZ8sywJnQT1wyT3Oe+bS2fddoF8FJa8j0mZduTLs8Mw (lue sur l'hôte le 26/10, connexion root vérifiée contre le known_hosts du poste)
 # demo-planning SHA256:PGc7d/df3BpEN+bhn+DQeToeW2aBTUvS2jqxTz0ETuA (lue sur l'hôte le 30/11 ; sous son nom, HostKeyAlias : son IP reste hors du dépôt)
-docker,docker-apps.internal,192.168.1.216 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKmHH2VrzXVn+6hDylnvT22/jXQoP+UD66o6eZvv4N3T
+docker,docker-apps.internal,192.168.1.216 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGxujgwhtztwvlhaJ3tmPPVwXhMNQFh4sK13rCTGwacq
 pi,pi.internal,192.168.1.96 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHwlPJxotOWGx3675IQAkEAfF5OgaRgoj+ZnVufJ3SS1
 pangolin,pangolin.sylvain.cloud,88.99.188.146 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMInRjkr52mDy1CEXb3nJa1DLwSKQnEmvOXjCSO4pGve
 flip,10.0.1.10 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJUQyj0R7UhkshBZEHsM3kApLDTH6o2HQpiyjd4cCTP+
