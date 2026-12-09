@@ -652,9 +652,18 @@
           - (home_ip ~ '/32') in whitelist.whitelist.cidr
           - "'10.0.0.0/8' in whitelist.whitelist.cidr"
           - "'172.16.0.0/12' in whitelist.whitelist.cidr"
-          # Galerie Guestroll : seuls ses médias servis avec succès sont écartés.
-          - whitelist.whitelist.expression | length == pangolin_crowdsec_quiet_paths | length
+          # Chemins publics discrets, puis un par hôte SSO (les deux de converge.yml).
+          - whitelist.whitelist.expression | length == (pangolin_crowdsec_quiet_paths | length) + 2
           - "\"evt.Meta.target_fqdn == 'guestroll.sylvain.cloud' && evt.Meta.http_path startsWith '/api/media/'\" in whitelist.whitelist.expression[0]"
+          - "\"evt.Meta.http_status matches '^[23]'\" in whitelist.whitelist.expression[0]"
+          # Icônes FreshRSS : le préfixe porte la requête (?h=), seul le chemin est filtré.
+          - "\"evt.Meta.target_fqdn == 'rss.sylvain.cloud' && evt.Meta.http_path startsWith '/f.php?' && Split(evt.Meta.http_path, '?')[0] matches\" in whitelist.whitelist.expression | join('\n')"
+          # Hôte SSO : requête arrivée à l'app, chemins ouverts (ACCEPT) exclus,
+          # cherchés partout et sans casse ; sans chemin ouvert, rien à exclure.
+          - "\"evt.Meta.target_fqdn == 'keep.example.invalid' && (evt.Unmarshaled.traefik.OriginStatus ?? 0) > 0\" in whitelist.whitelist.expression[-2]"
+          - "\"!(lower(evt.Meta.http_path) contains '/api/public/') && !(lower(evt.Meta.http_path) contains '/public/lists/')\" in whitelist.whitelist.expression[-2]"
+          - "\"evt.Meta.target_fqdn == 'rss.example.invalid'\" in whitelist.whitelist.expression[-1]"
+          - whitelist.whitelist.expression[-1] is search("contains '/\\./'\\)$")
           # Détection seule : aucune règle en bande, donc jamais de 403 ni
           # d'événement appsec-block (scénario crowdsecurity/appsec-vpatch).
           - appsec_config.inband_rules | default([]) | length == 0
