@@ -151,17 +151,15 @@ pangolin_crowdsec_whitelist_extra: []
 # (sortie crowdsec_sso_hosts) : vide tant que ce module n'est pas appliqué.
 pangolin_crowdsec_sso_hosts: []
 # Chemins publics (hôte + préfixe, sans apostrophe) dont les réponses réussies
-# (2xx, 3xx) ne nourrissent aucun scénario (homelab-whitelist.yaml.j2) : des
-# fonctions ouvertes sans SSO qui chargent des dizaines d'URL distinctes d'un
-# coup, qu'http-crawl-non_statics prend pour un robot. Le reste de l'hôte et les
-# 4xx comptent toujours. Derrière le SSO, pangolin_crowdsec_sso_hosts suffit ;
-# /f.php de FreshRSS reste ici jusqu'à ce que sa sortie soit appliquée.
+# (2xx, 3xx), servies par l'app, ne nourrissent aucun scénario
+# (homelab-whitelist.yaml.j2) : des fonctions ouvertes sans SSO qui chargent des
+# dizaines d'URL distinctes d'un coup, qu'http-crawl-non_statics prend pour un
+# robot. Le reste de l'hôte et les 4xx comptent toujours. Derrière le SSO
+# (icônes FreshRSS, pages Karakeep…), pangolin_crowdsec_sso_hosts suffit.
 pangolin_crowdsec_quiet_paths:
   # Galerie et livre d'or des invités Guestroll.
   - { host: guestroll.sylvain.cloud, prefix: /api/media/ }
   - { host: guestroll.sylvain.cloud, prefix: /api/messages/ }
-  # Icônes des flux FreshRSS, une par flux à chaque ouverture.
-  - { host: rss.sylvain.cloud, prefix: "/f.php?" }
   # Miniatures d'un dossier partagé Nextcloud (lien public).
   - { host: sylvain.cloud, prefix: /index.php/apps/files_sharing/publicpreview/ }
   - { host: sylvain.cloud, prefix: /apps/files_sharing/publicpreview/ }
