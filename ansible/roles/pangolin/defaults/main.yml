@@ -144,15 +144,37 @@ pangolin_crowdsec_parsers:
 # Jamais détectées ni bloquées, en plus de home_ip (secrets/ansible.sops.yaml), de
 # l'IP publique de Pangolin et des plages privées : IP ou CIDR.
 pangolin_crowdsec_whitelist_extra: []
-# Chemins (hôte + préfixe, sans apostrophe) dont les réponses réussies (2xx,
-# 3xx) ne nourrissent aucun scénario (homelab-whitelist.yaml.j2) : les médias
-# d'une galerie, les icônes des flux FreshRSS (/f.php?h=<hash>, une par flux à
-# chaque ouverture) : des dizaines d'URL distinctes que http-crawl-non_statics
-# prend pour un robot. Le reste de l'hôte et les 4xx comptent toujours.
+# Hôtes derrière le SSO ({host, open_paths}) : une requête qui y atteint l'app
+# (OriginStatus > 0) vient de quelqu'un de connecté et ne nourrit aucun
+# scénario, quel que soit son statut, hors chemins ouverts (open_paths, les
+# ACCEPT de Pangolin). pangolin.yaml le lit dans le state de tofu/pangolin_config
+# (sortie crowdsec_sso_hosts) : vide tant que ce module n'est pas appliqué.
+pangolin_crowdsec_sso_hosts: []
+# Chemins publics (hôte + préfixe, sans apostrophe) dont les réponses réussies
+# (2xx, 3xx) ne nourrissent aucun scénario (homelab-whitelist.yaml.j2) : des
+# fonctions ouvertes sans SSO qui chargent des dizaines d'URL distinctes d'un
+# coup, qu'http-crawl-non_statics prend pour un robot. Le reste de l'hôte et les
+# 4xx comptent toujours. Derrière le SSO, pangolin_crowdsec_sso_hosts suffit ;
+# /f.php de FreshRSS reste ici jusqu'à ce que sa sortie soit appliquée.
 pangolin_crowdsec_quiet_paths:
+  # Galerie et livre d'or des invités Guestroll.
   - { host: guestroll.sylvain.cloud, prefix: /api/media/ }
   - { host: guestroll.sylvain.cloud, prefix: /api/messages/ }
+  # Icônes des flux FreshRSS, une par flux à chaque ouverture.
   - { host: rss.sylvain.cloud, prefix: "/f.php?" }
+  # Miniatures d'un dossier partagé Nextcloud (lien public).
+  - { host: sylvain.cloud, prefix: /index.php/apps/files_sharing/publicpreview/ }
+  - { host: sylvain.cloud, prefix: /apps/files_sharing/publicpreview/ }
+  # Liste publique Karakeep, partage TREK, carte partagée Dawarich (une requête
+  # par déplacement de la carte), médias d'OpenPost lus par les réseaux sociaux.
+  - { host: keep.sylvain.cloud, prefix: /api/public/ }
+  - { host: travels.sylvain.cloud, prefix: /api/shared/ }
+  - { host: tracks.sylvain.cloud, prefix: /api/v1/maps/hexagons }
+  - { host: tracks.sylvain.cloud, prefix: /api/v1/shared/ }
+  # Modules de la carte Dawarich (chemins ouverts, donc hors exemption SSO).
+  - { host: tracks.sylvain.cloud, prefix: /assets/ }
+  - { host: tracks.sylvain.cloud, prefix: /maps_maplibre/ }
+  - { host: posts.sylvain.cloud, prefix: /media/ }
 # Plafond à ~2x le pic attendu (150-250 MiB avec la liste communautaire et
 # AppSec). Pas de cpus: (doctrine des limites, AGENTS.md).
 pangolin_crowdsec_mem_limit: 512m

@@ -22,6 +22,8 @@
         # Jeton d'accès Pangolin de l'agent de journaux (en-têtes P-Access-Token-*).
         log_agent_pangolin_token_id: "{{ terraform_outputs.log_agent_access_tokens.value[inventory_hostname].id | default('') }}"
         log_agent_pangolin_token: "{{ terraform_outputs.log_agent_access_tokens.value[inventory_hostname].token | default('') }}"
+        # Hôtes derrière le SSO : ce qui y atteint l'app ne nourrit pas CrowdSec.
+        pangolin_crowdsec_sso_hosts: "{{ terraform_outputs.crowdsec_sso_hosts.value | default([]) }}"
 
     # Jeton du producteur uptime-kuma de ntfy : clé ntfy_uptime_kuma_token de
     # secrets/secrets.sops.yaml, que tofu/pangolin_config donne à sa

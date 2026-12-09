@@ -110,3 +110,4 @@ d'écran en visant. Mêmes six rubriques partout. Les alternatives écartées ti
 | [0037](0037-ntfy-sur-la-vm-pangolin.md) | ntfy sur la VM Pangolin, hors de la maison : cible sur le site local, sans sonde Pangolin | acceptée |
 | [0038](0038-demo-planning-publique.md) | Démo publique de Flip Planning sur son propre serveur, ouverte au monde, remise à zéro toutes les 30 min | acceptée |
 | [0039](0039-guestroll-sur-demo-planning.md) | Guestroll sur le VPS de la démo, ses fichiers dans un bucket S3 d'OVH versionné, sa base dans Borg | acceptée |
+| [0040](0040-crowdsec-ignore-le-trafic-authentifie.md) | CrowdSec ignore ce qui a passé le SSO de Pangolin (hôtes et chemins ouverts lus dans Tofu), chemins publics bruyants à part | acceptée |

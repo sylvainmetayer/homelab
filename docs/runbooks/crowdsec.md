@@ -155,7 +155,12 @@ Ce qui n'est **jamais** détecté ni bloqué :
 - les plages privées (flip par le NAT, conteneurs Docker, agent Beszel) ;
 - `pangolin_crowdsec_whitelist_extra` (`host_vars/pangolin`).
 
-Ni détectées non plus, pour toute IP : les réponses réussies (2xx, 3xx) sous `pangolin_crowdsec_quiet_paths` (`defaults/main.yml` du rôle), aujourd'hui les médias des galeries Guestroll (`/api/media/`, `/api/messages/`) et les icônes des flux FreshRSS (`/f.php?`), qu'`http-crawl-non_statics` prenait pour un robot (un membre du foyer puis Sylvain au bureau, bannis le 09/12/2026). Expression de la même liste blanche s02, sans `clientTrustedIPs`. Ajouter un préfixe, puis vérifier : `cscli explain --log '<ligne JSON du journal>' --type traefik` doit dire `ignored by whitelist`.
+Ni détectées non plus, pour toute IP (ADR 0040, après deux bannissements à tort le 09/12/2026), deux expressions de la même liste blanche s02, sans `clientTrustedIPs` :
+
+- **sur un hôte derrière le SSO**, toute requête qui a atteint l'app (`OriginStatus` > 0 dans le journal de Traefik : session, jeton d'accès Pangolin ou IP de la maison), quel qu'en soit le statut, sauf sous un chemin ouvert à tous (ACCEPT de `local.path_bypasses`), cherché n'importe où dans le chemin et sans casse. La liste vient de la sortie `crowdsec_sso_hosts` de `tofu/pangolin_config`, lue par `pangolin.yaml` : un hôte ou un chemin ouvert ajouté n'y est qu'après l'apply de ce module **puis** un run du rôle `pangolin` ;
+- **sur un chemin public** de `pangolin_crowdsec_quiet_paths` (`defaults/main.yml` du rôle), les réponses réussies (2xx, 3xx) : galerie et livre d'or des invités Guestroll, icônes FreshRSS, miniatures d'un partage Nextcloud, listes publiques Karakeep, partages TREK et Dawarich, médias d'OpenPost.
+
+Dans les deux cas, seul un chemin aux caractères simples (sans `%`, `\`, `..`, `//`) est écarté : le reste compte. Une requête refusée par Pangolin (pas de session : 302 vers le mur, 403 du filtre pays ou du bouncer) n'atteint pas l'app et compte toujours, donc un robot reste vu. Ajouter un préfixe, puis vérifier : `cscli explain --log '<ligne JSON du journal>' --type traefik` doit dire `ignored by whitelist`.
 
 Deux mécanismes, les mêmes sources : la liste blanche s02 `homelab/whitelist` (détection) et `clientTrustedIPs` du bouncer, sans laquelle une IP de la maison présente dans la liste communautaire serait bloquée quand même.
 
