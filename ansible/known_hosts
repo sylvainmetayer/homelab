@@ -9,7 +9,7 @@
 # ssh-keyscan à travers le réseau. Un hôte reconstruit change de clé : la
 # relever de la même façon et remplacer sa ligne.
 #
-# docker  SHA256:VsCykJgD63AMtD9RvM2bmBb1iUIUQLlxUDQBsbi5yOU (régénérée par cloud-init au redémarrage du 09/12, après le changement de DNS du 24/11 ; lue par l'agent invité via l'API Proxmox)
+# docker  SHA256:VsCykJgD63AMtD9RvM2bmBb1iUIUQLlxUDQBsbi5yOU (régénérée par cloud-init au redémarrage du 09/12 : nouvel instance-id après la modification du bloc initialization de tofu/proxmox, DNS ; lue par l'agent invité via l'API Proxmox)
 # pi      SHA256:SZ1Bpiu4ENOLNRuN3rKCa6n8hdRNcyeKFpPo57fSwKQ
 # pangolin SHA256:A6fa2EOvTMR8oaUp5JrGzh9j7isffJHagLbA9VVxKfc
 # flip    SHA256:zslHOFiasxchUDfc40cFn8ETHuW7cx9V7JGcrvcfT5M
