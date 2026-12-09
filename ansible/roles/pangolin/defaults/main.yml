@@ -146,11 +146,13 @@ pangolin_crowdsec_parsers:
 pangolin_crowdsec_whitelist_extra: []
 # Chemins (hôte + préfixe, sans apostrophe) dont les réponses réussies (2xx,
 # 3xx) ne nourrissent aucun scénario (homelab-whitelist.yaml.j2) : les médias
-# d'une galerie, des dizaines d'URL distinctes que http-crawl-non_statics prend
-# pour un robot. Le reste de l'hôte et les 4xx comptent toujours.
+# d'une galerie, les icônes des flux FreshRSS (/f.php?h=<hash>, une par flux à
+# chaque ouverture) : des dizaines d'URL distinctes que http-crawl-non_statics
+# prend pour un robot. Le reste de l'hôte et les 4xx comptent toujours.
 pangolin_crowdsec_quiet_paths:
   - { host: guestroll.sylvain.cloud, prefix: /api/media/ }
   - { host: guestroll.sylvain.cloud, prefix: /api/messages/ }
+  - { host: rss.sylvain.cloud, prefix: "/f.php?" }
 # Plafond à ~2x le pic attendu (150-250 MiB avec la liste communautaire et
 # AppSec). Pas de cpus: (doctrine des limites, AGENTS.md).
 pangolin_crowdsec_mem_limit: 512m
