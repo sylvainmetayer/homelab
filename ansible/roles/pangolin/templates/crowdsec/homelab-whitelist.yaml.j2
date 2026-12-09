@@ -4,11 +4,22 @@
 # pangolin_crowdsec_whitelist_extra (vars/main.yml du rôle pangolin). Elle ne
 # filtre pas la liste communautaire (CAPI) : c'est clientTrustedIPs, côté
 # bouncer (traefik_dynamic_config.yml), qui les protège de celle-ci.
+#
+# Elle écarte aussi les réponses réussies (2xx, 3xx) des hôtes de
+# pangolin_crowdsec_quiet_hosts : une galerie Guestroll charge une miniature
+# par photo (/api/media/<id>), et http-crawl-non_statics a banni le 09/12/2026
+# un membre du foyer qui la faisait défiler. Leurs 4xx comptent toujours.
 name: homelab/whitelist
-description: "Homelab: home, Pangolin itself and private ranges"
+description: "Homelab: home, Pangolin itself, private ranges, successful requests to quiet hosts"
 whitelist:
   reason: "homelab trusted source"
   cidr:
 {% for cidr in pangolin_crowdsec_trusted_cidrs %}
     - "{{ cidr }}"
 {% endfor %}
+{% if pangolin_crowdsec_quiet_hosts %}
+  expression:
+{% for host in pangolin_crowdsec_quiet_hosts %}
+    - "evt.Meta.target_fqdn == '{{ host }}' && evt.Meta.http_status matches '^[23]'"
+{% endfor %}
+{% endif %}
