@@ -10,9 +10,10 @@ Un conteneur, une base SQLite (`data/ardoise.db`), sur la VM docker.
 
 | Qui | Chemin | Ce qui protège |
 |---|---|---|
-| Le foyer, navigateur | tout le site | SSO de Pangolin (groupe Pocket ID `ardoise`), puis l'en-tête `Remote-User` : pas de formulaire de connexion |
+| Le foyer, navigateur (et la connexion web de MoneyBuster, `/index.php/login/flow`, qui crée un mot de passe d'appli) | tout le site | SSO de Pangolin (groupe Pocket ID `ardoise`), puis l'en-tête `Remote-User` : pas de formulaire de connexion |
 | MoneyBuster | `/status.php`, `/ocs/v2.php/cloud/capabilities`, `/ocs/v2.php/apps/cospend/*`, `/index.php/apps/cospend/api/ping`, sans SSO | identifiant et mot de passe d'appli (créé sur `/compte`, stocké haché) ; 10 essais faux bloquent l'adresse dix minutes |
 | Un invité | `/i/<jeton>` et `/static/*`, sans SSO | le jeton du lien (128 bits), créé dans les réglages d'un projet, un par personne, en lecture ou en saisie, retirable |
+| Un invité dans MoneyBuster (QR code ou lien `cospend://` des réglages du projet) | `/index.php/apps/cospend/api/projects/*`, `/index.php/apps/cospend/apiv2/projects/*`, sans SSO | le même jeton, dans le chemin : le journal d'accès de Traefik le garde ; saisie de dépenses au plus |
 
 Les chemins sans SSO sont dans `tofu/pangolin_config/website_ardoise.tf` ; une
 nouvelle route sans compte dans le code d'Ardoise s'y ajoute à la main.

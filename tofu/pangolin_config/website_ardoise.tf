@@ -46,7 +46,9 @@ locals {
 # holding `..` or `//` with a redirect to the cleaned path, never the page.
 #
 # Deliberately not opened: /projets, /p/*, /compte, /langue and the rest of
-# the web pages, which only know the person through the SSO.
+# the web pages, which only know the person through the SSO; and
+# /index.php/login/flow, the page MoneyBuster opens to sign in, which creates
+# an app password for the person the SSO names.
 locals {
   # MoneyBuster (Android), which speaks Cospend's API: server detection, then
   # every call with HTTP Basic, the account name and an app password created
@@ -58,6 +60,13 @@ locals {
     "/ocs/v2.php/cloud/capabilities"   = 2
     "/ocs/v2.php/apps/cospend/*"       = 2
     "/index.php/apps/cospend/api/ping" = 2
+    # Cospend's old public API, outside OCS: what MoneyBuster calls for a
+    # project joined by link or QR code when it does not know the server's
+    # Cospend version (no account, or an account on another server). Same
+    # handlers and rights as /ocs/.../public/projects/<token>/<password>; the
+    # list of expenses goes through apiv2.
+    "/index.php/apps/cospend/api/projects/*"   = 2
+    "/index.php/apps/cospend/apiv2/projects/*" = 2
   }
 
   # Guest links, one per person, sent by message: /i/<token> and the pages
