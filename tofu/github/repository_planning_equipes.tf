@@ -95,6 +95,9 @@ resource "github_repository_vulnerability_alerts" "planning_equipes" {
 resource "github_repository_dependabot_security_updates" "planning_equipes" {
   repository = github_repository.planning_equipes.name
   enabled    = false
+
+  # GitHub refuses (422) automated security fixes while the alerts do not exist yet.
+  depends_on = [github_repository_vulnerability_alerts.planning_equipes]
 }
 
 # Every workflow in the repository declares its own `permissions:` block, so a

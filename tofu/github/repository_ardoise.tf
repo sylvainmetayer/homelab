@@ -68,6 +68,9 @@ resource "github_repository_vulnerability_alerts" "ardoise" {
 resource "github_repository_dependabot_security_updates" "ardoise" {
   repository = github_repository.ardoise.name
   enabled    = false
+
+  # GitHub refuses (422) automated security fixes while the alerts do not exist yet.
+  depends_on = [github_repository_vulnerability_alerts.ardoise]
 }
 
 # The CI workflow declares its own `permissions:` (packages: write on the

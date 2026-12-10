@@ -66,6 +66,9 @@ resource "github_repository_vulnerability_alerts" "promptoramix" {
 resource "github_repository_dependabot_security_updates" "promptoramix" {
   repository = github_repository.promptoramix.name
   enabled    = false
+
+  # GitHub refuses (422) automated security fixes while the alerts do not exist yet.
+  depends_on = [github_repository_vulnerability_alerts.promptoramix]
 }
 
 # The CI workflow declares its own `permissions:` (packages: write on the
