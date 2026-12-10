@@ -265,6 +265,7 @@ jobs:
             tofu/1y
             tofu/keycloak_planning
             tofu/planning
+            tofu/ardoise
             tofu/docs
           )
 

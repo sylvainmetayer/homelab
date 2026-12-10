@@ -502,7 +502,7 @@ que l'ancien. `sops set` (format `utilisateur@realm!id=secret`),
 ### Cloudflare
 
 `CLOUDFLARE_API_TOKEN` (fichier racine, `tofu/ref`, `tofu/site`, `tofu/1y`,
-`tofu/planning`, `tofu/docs`) : tableau de bord Cloudflare, My Profile → API Tokens,
+`tofu/planning`, `tofu/ardoise`, `tofu/docs`) : tableau de bord Cloudflare, My Profile → API Tokens,
 **Roll** du jeton existant (mêmes permissions, nouvelle valeur), `sops set`,
 puis un `plan` vide dans les cinq modules (avec `GITHUB_TOKEN` exporté, voir leurs
 README).

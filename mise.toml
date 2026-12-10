@@ -149,6 +149,25 @@ raw = true
 dir = "tofu/planning"
 depends = ["init-planning"]
 
+# GITHUB_TOKEN à exporter avant (voir tofu/ardoise/README.md)
+[tasks.init-ardoise]
+description = "Tofu Init (ardoise.sylvain.dev)"
+run = "tofu init"
+dir = "tofu/ardoise"
+
+[tasks.plan-ardoise]
+description = "Tofu Plan (ardoise.sylvain.dev)"
+run = "tofu plan"
+dir = "tofu/ardoise"
+depends = ["init-ardoise"]
+
+[tasks.apply-ardoise]
+description = "Tofu Apply (ardoise.sylvain.dev)"
+run = "tofu apply"
+raw = true
+dir = "tofu/ardoise"
+depends = ["init-ardoise"]
+
 [tasks.provider-fork]
 description = "Fetch the fork of the Pangolin provider into tofu/pangolin_config's local mirror (ADR 0021)"
 run = ".github/scripts/fetch_pangolin_provider.sh"
@@ -165,7 +184,7 @@ set -e
 tofu fmt -check -recursive
 data_dir=$(mktemp -d)
 trap 'rm -rf "$data_dir"' EXIT
-for module in pangolin proxmox pangolin_config dns github ref s3_state keepass_backup guestroll_storage site 1y keycloak_planning planning docs; do
+for module in pangolin proxmox pangolin_config dns github ref s3_state keepass_backup guestroll_storage site 1y keycloak_planning planning ardoise docs; do
   echo "== $module"
   TF_DATA_DIR="$data_dir/$module" tofu -chdir="$module" init -backend=false -input=false -lockfile=readonly > /dev/null
   TF_DATA_DIR="$data_dir/$module" tofu -chdir="$module" validate

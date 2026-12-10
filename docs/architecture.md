@@ -134,7 +134,7 @@ Mode d'emploi de Jellyfin (applis, cast, dépôt et nommage des fichiers, transc
 | `pve` | hôte Proxmox VE, réseau local | à la main | `ansible/pve.yml`, à la main seulement | la VM docker et le LXC newt ; agent Beszel, agent de journaux, alerte de connexion SSH, test de restauration vzdump, avis de mises à jour, durcissement `pve_hardening` (SSH par clé seule, pare-feu PVE en DROP sauf le LAN sur 22 et 8006, dépôt sans abonnement, zone SDN inutile retirée ; secours : [runbook](runbooks/proxmox-injoignable-apres-durcissement.md)) |
 | PC de Sylvain | poste Fedora, réseau local | à la main | `ansible/pc-support.yml`, à la main seulement (localhost, `-K`) | POC support à distance : Newt du site `pc-sylvain` (`newt.service`, au boot), GNOME Remote Desktop (VNC de la session, RDP de GDM), relais `grd-vnc-relay` (service utilisateur), règles firewalld qui gardent 5900 et 3389 hors du LAN |
 | Storage Box | Hetzner | `tofu/pangolin` | `ansible/backup.yaml` | dépôts Borg |
-| Cloudflare Pages | Cloudflare | `tofu/planning`, `tofu/ref`, `tofu/site`, `tofu/1y`, `tofu/docs` | le dépôt de chaque site | sites statiques (`planning.sylvain.dev`, `docs.sylvain.cloud`…), hors Pangolin |
+| Cloudflare Pages | Cloudflare | `tofu/planning`, `tofu/ardoise`, `tofu/ref`, `tofu/site`, `tofu/1y`, `tofu/docs` | le dépôt de chaque site | sites statiques (`planning.sylvain.dev`, `docs.sylvain.cloud`…), hors Pangolin |
 
 Sur `docker`, `pi`, `flip` et `demo-planning`, chaque appli est un projet Compose dans `/opt/apps/<service>`, lancé par l'unité systemd **utilisateur** `dc@<service>` de `sylvain` (modèle `ansible/roles/docker_service`) ; Newt lui-même est `dc@newt`. Sur le NAS, le même modèle tourne en unité **système**, root, sous `/volume1/docker/<service>`.
 
