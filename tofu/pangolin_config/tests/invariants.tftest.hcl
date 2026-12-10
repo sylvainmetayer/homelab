@@ -1844,6 +1844,7 @@ run "path_bypasses_open_exactly_the_reviewed_paths" {
       "ntfy /healthlog",
       "ntfy /mediamanager",
       "ntfy /guestroll",
+      "ntfy /ardoise",
       "Open WebUI /s/*-*",
       "Open WebUI /_app/*",
       "Open WebUI /static/*",

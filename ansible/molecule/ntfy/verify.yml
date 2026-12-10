@@ -123,13 +123,14 @@
               'healthlog:' ~ ntfy_publisher_password_hash ~ ':user',
               'mediamanager:' ~ ntfy_publisher_password_hash ~ ':user',
               'guestroll:' ~ ntfy_publisher_password_hash ~ ':user',
+              'ardoise:' ~ ntfy_publisher_password_hash ~ ':user',
             ] | sort)
           - ntfy_server['auth-access'] | sort == ([
               'sylvain:*:ro',
               'sylvain:uptime-kuma:rw', 'sylvain:scripts:rw', 'sylvain:github:rw',
-              'sylvain:canary:rw', 'sylvain:healthlog:rw', 'sylvain:mediamanager:rw', 'sylvain:guestroll:rw',
+              'sylvain:canary:rw', 'sylvain:healthlog:rw', 'sylvain:mediamanager:rw', 'sylvain:guestroll:rw', 'sylvain:ardoise:rw',
               'uptime-kuma:uptime-kuma:wo', 'scripts:scripts:wo', 'github:github:wo',
-              'canary:canary:wo', 'healthlog:healthlog:wo', 'mediamanager:mediamanager:wo', 'guestroll:guestroll:wo',
+              'canary:canary:wo', 'healthlog:healthlog:wo', 'mediamanager:mediamanager:wo', 'guestroll:guestroll:wo', 'ardoise:ardoise:wo',
             ] | sort)
         fail_msg: Configuration ntfy inattendue (contenu masqué, il porte les jetons).
 
@@ -235,6 +236,7 @@
             - { topic: healthlog, token: "{{ ntfy_healthlog_token }}" }
             - { topic: mediamanager, token: "{{ ntfy_mediamanager_token }}" }
             - { topic: guestroll, token: "{{ ntfy_guestroll_token }}" }
+            - { topic: ardoise, token: "{{ ntfy_ardoise_token }}" }
           ansible.builtin.uri:
             url: "{{ ntfy_verify_url }}/{{ item.topic }}"
             method: POST
@@ -309,19 +311,19 @@
         - name: Assert the provisioned accounts and grants
           vars:
             ntfy_verify_lines: "{{ ntfy_verify_access.stdout_lines | map('trim') | list }}"
-            ntfy_verify_topics: (uptime-kuma|scripts|github|canary|healthlog|mediamanager|guestroll)
+            ntfy_verify_topics: (uptime-kuma|scripts|github|canary|healthlog|mediamanager|guestroll|ardoise)
           ansible.builtin.assert:
             that:
               - ntfy_verify_lines | select('match', '^user sylvain [(]role:[ ]user,') | list | length == 1
-              - ntfy_verify_lines | select('match', '^user ' ~ ntfy_verify_topics ~ ' [(]role:[ ]user,') | list | length == 7
-              - ntfy_verify_lines | select('match', '^user [^*]') | list | length == 8
+              - ntfy_verify_lines | select('match', '^user ' ~ ntfy_verify_topics ~ ' [(]role:[ ]user,') | list | length == 8
+              - ntfy_verify_lines | select('match', '^user [^*]') | list | length == 9
               # sylvain : lecture sur le joker (« topic * », cmd/access.go),
-              # lecture-écriture sur les sept topics, rien d'autre en
+              # lecture-écriture sur les huit topics, rien d'autre en
               # écriture (ni rôle admin « all topics », ni joker en rw).
               - ntfy_verify_lines | select('match', '^- read-only access to topic [*]( |$)') | list | length == 1
-              - ntfy_verify_lines | select('match', '^- read-write access to ') | list | length == 7
-              - ntfy_verify_lines | select('match', '^- read-write access to topic ' ~ ntfy_verify_topics ~ '\\b') | list | length == 7
-              - ntfy_verify_lines | select('match', '^- write-only access to topic ' ~ ntfy_verify_topics ~ '\\b') | list | length == 7
+              - ntfy_verify_lines | select('match', '^- read-write access to ') | list | length == 8
+              - ntfy_verify_lines | select('match', '^- read-write access to topic ' ~ ntfy_verify_topics ~ '\\b') | list | length == 8
+              - ntfy_verify_lines | select('match', '^- write-only access to topic ' ~ ntfy_verify_topics ~ '\\b') | list | length == 8
               - ntfy_verify_lines | select('match', '^- no access to any [(]other[)] topics') | list | length == 1
             fail_msg: "{{ ntfy_verify_access.stdout }}"
       always:

@@ -37,7 +37,9 @@
           - ardoise_command[ardoise_command.index('-web-user-header') + 1] == 'Remote-User'
           - ardoise_command[ardoise_command.index('-public-url') + 1] == 'https://ardoise.sylvain.cloud'
           - "'-dev-user' not in ardoise_command"
-          - "'-ntfy-url' not in ardoise_command"
+          # Faux jeton ntfy_ardoise_token (fake_secrets.yml) : ntfy s'active sur
+          # le sujet commun (le jeton passe par .env, pas par la commande).
+          - ardoise_command[ardoise_command.index('-ntfy-url') + 1] == 'https://ntfy.sylvain.cloud/ardoise'
         fail_msg: "Service ardoise inattendu : {{ ardoise_compose.services.app }}"
 
     - name: Read the ardoise borgmatic configuration
