@@ -19,11 +19,14 @@ ardoise_web_user_header: Remote-User
 # Pangolin ; newt ne fait que tunneler.
 ardoise_client_ip_header: X-Forwarded-For
 
-# Notifications ntfy par projet (sans montant ni libellé), coupées tant que
-# l'adresse du sujet est vide. Le jeton est une clé SOPS à part
-# (`ardoise_ntfy_publish_token`), passée par l'environnement.
-ardoise_ntfy_url: ""
-ardoise_ntfy_token: "{{ ardoise_ntfy_publish_token | default('') }}"
+# Notifications ntfy (sans montant ni libellé) : un seul sujet `ardoise` pour
+# tous les projets (producteur du rôle ntfy, `ntfy_publishers`), que chaque
+# projet active ou non dans ses réglages. Coupées tant que la clé SOPS
+# `ntfy_ardoise_token` manque : sans jeton le serveur répondrait 403, et une URL
+# vide ne met aucune option `-ntfy-url`. Le même jeton est lu par le rôle ntfy
+# (VM Pangolin) ; il passe à Ardoise par l'environnement (`.env`).
+ardoise_ntfy_url: "{{ 'https://ntfy.sylvain.cloud/ardoise' if ardoise_ntfy_token else '' }}"
+ardoise_ntfy_token: "{{ ntfy_ardoise_token | default('') }}"
 
 # Borgmatic backup configuration
 ardoise_backup_enabled: true

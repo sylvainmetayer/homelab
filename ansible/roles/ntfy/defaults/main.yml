@@ -94,6 +94,13 @@ ntfy_publishers:
   - name: guestroll
     topic: guestroll
     token: "{{ ntfy_guestroll_token | default('') }}"
+  # Notifications d'Ardoise (docker : une dépense ajoutée, modifiée ou
+  # supprimée, sans montant ni libellé) : un seul topic pour tous les projets,
+  # écriture seule. Ardoise envoie le jeton en Bearer. Clé SOPS
+  # ntfy_ardoise_token, lue aussi par le rôle ardoise (docker.yml).
+  - name: ardoise
+    topic: ardoise
+    token: "{{ ntfy_ardoise_token | default('') }}"
 
 # --- Alerte « aucun abonné » (ntfy-subscribers-check.timer) ------------------
 # Détail dans README.md (« Alerte : aucun abonné »). Toutes les

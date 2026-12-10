@@ -38,11 +38,19 @@ docker compose exec app /ardoise app-password -db /data/ardoise.db <compte> <app
 
 ## Notifications ntfy
 
-Coupées par défaut. Pour les activer : créer le sujet et un jeton de
-publication dans ntfy (rôle `ntfy`), poser `ardoise_ntfy_url` (adresse complète
-du sujet) dans `host_vars/docker` et la clé SOPS `ardoise_ntfy_publish_token`
-(avec son entrée dans `secrets/secrets-rotation.yaml`). Chaque projet choisit
-ensuite dans ses réglages. Le message ne porte ni montant ni libellé. La copie
+Un seul sujet pour tous les projets : `https://ntfy.sylvain.cloud/ardoise`
+(`-ntfy-url` est l'adresse complète d'un sujet, `notify.go`/`web2.go` y font un
+POST sans rien y ajouter). Le producteur `ardoise` du rôle `ntfy`
+(`ntfy_publishers`) lui donne un jeton en écriture seule ; Ardoise l'envoie en
+`Authorization: Bearer` (`ARDOISE_NTFY_TOKEN`, `.env`).
+
+Coupées tant que la clé SOPS `ntfy_ardoise_token` n'existe pas : `ardoise_ntfy_url`
+ne prend sa valeur que si le jeton est là, sinon aucun `-ntfy-url` n'est posé.
+La même clé est lue par le rôle `ntfy` (VM Pangolin) : la poser, puis déployer
+`pangolin.yaml --tags ntfy` avant `docker.yml --tags ardoise`. Chaque projet
+choisit ensuite dans ses réglages (case « Prévenir par ntfy », réservée à
+l'administrateur du projet). Le message (« X a ajouté une dépense dans
+<projet> », lien vers le projet) ne porte ni montant ni libellé. La copie
 d'exercice (`drill_mode`) n'envoie jamais rien.
 
 ## Sauvegarde
