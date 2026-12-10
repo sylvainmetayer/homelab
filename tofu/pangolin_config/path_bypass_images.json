@@ -71,6 +71,14 @@
     "reread": "server/server.go (handleInternal and the path regexes above it: every route answering /, /<topic>, /<topic>/json|ws|auth, and which of them skip authorizeTopic*), server/server_middleware.go (authorizeTopicRead/Write), server/server_account.go and server/server_admin.go (nothing under /v1 opened), user/manager.go (auth-default-access deny-all, provisioned users and tokens); the clients: ntfy-android ApiService.kt, WsConnection.kt and util/Util.kt, ntfy-ios ntfy/Utils/ApiService.swift and Helpers.swift, Uptime Kuma server/notification-providers/ntfy.js, HealthLog src/lib/notifications/senders/ntfy.ts, shoutrrr pkg/services/push/ntfy",
     "releases": "https://github.com/binwiederhier/ntfy/releases"
   },
+  "Open WebUI": {
+    "image": "ghcr.io/open-webui/open-webui",
+    "version": "v0.14.0-slim",
+    "compose": "ansible/roles/openwebui/templates/compose.yaml",
+    "paths": "tofu/pangolin_config/website_openwebui.tf (openwebui_share_paths)",
+    "reread": "backend/open_webui/routers/chats.py (get_shared_chat_by_id: without a token, still only a share granted to anyone, is_open_shared_chat; shared_chat_response still strips params, tools and variables; no new route under /share/ matching one segment with a dash), backend/open_webui/main.py (GET /api/config without a token: still no user count; /manifest.json; the /static mount and the SPA mount), src/routes/s/[id]/+page.svelte and src/routes/+layout.svelte (what the page calls without a token), src/app.html and src/app.css (static files outside /_app, /static and /assets), backend/open_webui/routers/files.py and users.py (files and avatars still demand an account: not opened)",
+    "releases": "https://github.com/open-webui/open-webui/releases"
+  },
   "OpenPost": {
     "image": "ghcr.io/getopenpost/openpost",
     "version": "v9.5.2",

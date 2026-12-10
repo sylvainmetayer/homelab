@@ -1624,6 +1624,17 @@ run "bypass_rules_sit_in_their_priority_band" {
     error_message = "Aucun joker sous /api/trpc/ : tRPC regroupe plusieurs procédures dans un seul segment."
   }
 
+  # Open WebUI : l'identifiant d'un partage est un UUID, donc un seul segment
+  # portant un tiret. Un `*` seul à cet endroit ouvrirait aussi /s et
+  # DELETE /api/v1/chats/share/all.
+  assert {
+    condition = alltrue([
+      for path in keys(local.openwebui_share_paths) :
+      !(startswith(path, "/s/") || startswith(path, "/api/v1/chats/share/")) || endswith(path, "/*-*")
+    ])
+    error_message = "Les chemins de partage d'Open WebUI (/s/, /api/v1/chats/share/) se terminent par `*-*` : jamais un `*` seul."
+  }
+
   # Les dix règles par chemin autonomes (/mcp de TREK et de Monica, les points d'entrée
   # des agents Beszel et de journaux, l'export OPML de FreshRSS, les routes
   # que lit le build de sylvain.dev chez TREK et Dawarich) sont des PASS : elles sautent
@@ -1817,6 +1828,13 @@ run "path_bypasses_open_exactly_the_reviewed_paths" {
       "ntfy /healthlog",
       "ntfy /mediamanager",
       "ntfy /guestroll",
+      "Open WebUI /s/*-*",
+      "Open WebUI /_app/*",
+      "Open WebUI /static/*",
+      "Open WebUI /assets/*",
+      "Open WebUI /manifest.json",
+      "Open WebUI /api/config",
+      "Open WebUI /api/v1/chats/share/*-*",
       "OpenPost /media/*",
       "Promptoramix /coup",
       "Promptoramix /health",

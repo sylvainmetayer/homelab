@@ -1,7 +1,7 @@
 # openwebui
 
-[Open WebUI](https://github.com/open-webui/open-webui) (0.13.3, variante
-`-slim`, publiée le 2026-11-08) sur **https://openwebui.sylvain.cloud** :
+[Open WebUI](https://github.com/open-webui/open-webui) (0.14.0, variante
+`-slim`) sur **https://openwebui.sylvain.cloud** :
 interface de chat pour le foyer. VM docker, `dc@openwebui`, un seul conteneur
 `openwebui` (réseau `newt`). Derrière le SSO de Pangolin (rôle `openwebui`,
 groupe Pocket ID du même nom : le foyer), puis la connexion à l'appli par
@@ -64,6 +64,24 @@ rien dans SOPS). Rendu seulement quand les trois existent (après l'apply de
   **sans contrôle de `email_verified`** : sûr tant que seul l'administrateur
   crée les comptes Pocket ID et que `ALLOW_OWN_ACCOUNT_EDIT=false` (rôle
   `pocket_id`), comme Karakeep et MediaManager.
+
+### Conversation partagée hors du foyer
+
+Un lien `/s/<id>` (partage d'une conversation) se lit sans SSO ni compte, de
+tout pays, **seulement** si le partage est ouvert à tous, compte ou non
+(audience `anyone` de la fenêtre de partage, à ne pas confondre avec
+« public », qui veut dire tous les comptes de l'instance) : Pangolin laisse
+passer les chemins de cette page (`local.openwebui_share_paths`,
+`tofu/pangolin_config/website_openwebui.tf`), et Open WebUI répond 401 à tout
+autre partage sans compte (la page part alors vers `/auth`, derrière le SSO).
+
+- Ouvrir un partage à tous : l'administrateur le peut d'office ; un autre
+  compte a besoin de la permission `sharing.open_chats`, non accordée ici.
+- Les fichiers joints et les avatars de la conversation demandent un compte
+  côté Open WebUI : ils manquent sur la page publique, quoi que fasse
+  Pangolin.
+- Une montée de l'image ne fusionne jamais seule : ses routes sont relues
+  avant (`tofu/pangolin_config/path_bypass_images.json`).
 
 ### Appli Android (Conduit)
 
