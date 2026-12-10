@@ -157,9 +157,12 @@
       vars:
         flip_planning_service: demo_planning
         # Ahead of production since 2026-12-10: the `main` build 89bef4a4c
-        # (6.3.0 + tagged PDFs for screen readers), no migration, so the 6.3.0
-        # reset dump still fits. Drop this line to follow
-        # flip_planning_image_release again once a release contains it.
+        # (6.3.0 + tagged PDFs for screen readers), no migration according to
+        # the planning-equipes session, so the 6.3.0 reset dump still fits.
+        # Renovate does not follow this line. Drop it once production runs a
+        # release containing 89bef4a4c (a version above 6.3.0), and BEFORE any
+        # `dump.sh` run (it refuses an image without the version tag) or any
+        # rebuild of the host (an old `main` digest may be pruned from GHCR).
         flip_planning_image: "ghcr.io/sylvainmetayer/planning-equipes:main@sha256:cf2f1cd23717030c8126988336d7a23d118ade3a692def5257fdf14e8b5ae424"
         flip_planning_container_prefix: demo-planning
         flip_planning_domain: demo-planning.sylvain.dev
