@@ -44,7 +44,11 @@ rm -rf import
 La commande affiche une ligne `OK` par projet et finit par « soldes
 identiques à Cospend ». Un écart annule l'import : ne pas aller plus loin.
 Pour rejouer sur une base déjà remplie : ajouter `-replace` après
-`import-cospend` (il remplace les projets, pas les mots de passe d'appli).
+`import-cospend`. Il garde les mots de passe d'appli et **remplace tous les
+projets** : tout ce qui a été fait dans Ardoise depuis l'import précédent est
+perdu, soit les dépenses saisies dans Ardoise, les pièces jointes (lignes et
+fichiers de `data/pieces`), les plafonds par catégorie, les liens d'invité, les
+rappels de remboursement et le journal.
 
 ## 3. Vérifier
 
@@ -62,6 +66,18 @@ Si quelque chose cloche, s'arrêter là : rien n'a changé dans Cospend.
 Prévenir le foyer, puis rejouer les étapes 1 et 2 avec `-replace` pour
 reprendre les dernières dépenses.
 
+Avant de rejouer, sauver ce qui n'existe que dans Ardoise (voir l'étape 2) :
+
+- Une dépense d'essai saisie dans Ardoise et pas dans Cospend : la ressaisir
+  dans Cospend avant l'export, ou après le jour J.
+- Les plafonds : les noter (réglages du projet, section « Suivi ») et les
+  remettre après. L'export JSON d'un projet les contient, mais son import crée
+  un projet **en plus**, pas une fusion : il ne sert pas ici.
+- Les pièces jointes : les télécharger, elles ne sont dans aucun export.
+- Les liens d'invité : les recréer après, leurs adresses changent.
+
+Le plus simple reste de ne rien régler dans Ardoise avant le jour J.
+
 ## 5. Geler Cospend
 
 ```sh
@@ -78,6 +94,10 @@ change de compte dans MoneyBuster (étape 3).
 - Sur le poste : `rm -rf export`.
 - Le test de restauration du prochain passage doit trouver `projects` et
   `bills` remplies.
+- Les pièces jointes vivent dans `/opt/apps/ardoise/data/pieces`, dans la même
+  sauvegarde Borg que la base. Un dossier `pieces/orphelins` qui apparaît
+  contient des fichiers sans dépense, rangés au démarrage : à vider à la main
+  après un coup d'œil.
 - Dans une PR : retirer les deux chemins de Cospend de
   `local.nextcloud_client_paths` (`website_nextcloud.tf`) et leurs lignes de
   `docs/acces-mobile.md`.
@@ -87,4 +107,5 @@ change de compte dans MoneyBuster (étape 3).
 Avant l'étape 5 : rien à faire. Après :
 `docker exec -u abc nextcloud php /app/www/public/occ app:enable cospend`, remettre le
 compte Nextcloud dans MoneyBuster ; les dépenses saisies dans Ardoise entre
-temps sont à ressaisir à la main (export CSV de chaque projet).
+temps sont à ressaisir à la main (export CSV de chaque projet ; les pièces
+jointes sont à télécharger une à une).
