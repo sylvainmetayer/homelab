@@ -21,3 +21,4 @@
         ci_key_audit_first_run_delay: 1d
         ci_key_audit_schedule: "2099-01-01"
         ci_key_audit_retry_delays: [0]
+        ci_key_audit_boot_delay_seconds: 0

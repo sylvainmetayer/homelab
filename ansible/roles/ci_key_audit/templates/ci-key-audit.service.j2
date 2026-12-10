@@ -13,10 +13,14 @@ EnvironmentFile={{ ci_key_audit_config_dir }}/secrets.env
 # Compte éphémère ; n'écrit que son état (StateDirectory).
 DynamicUser=yes
 StateDirectory=ci-key-audit
+# Rattrapage de Persistent au démarrage : attendre que l'hôte tourne depuis
+# {{ ci_key_audit_boot_delay_seconds }} s, que les conteneurs dont dépend le passage soient prêts
+# (échecs à 05h01 le 10/12, après le redémarrage automatique de la VM).
+ExecStartPre=/bin/sh -c 'u=$$(cut -d. -f1 /proc/uptime); [ "$$u" -ge {{ ci_key_audit_boot_delay_seconds }} ] || sleep $$(({{ ci_key_audit_boot_delay_seconds }} - u))'
 ExecStart=/usr/bin/python3 -I {{ ci_key_audit_script }}
 # Réseau en panne : quelques requêtes de 30 s, réessayées. Borné, pour que
-# l'unité ne reste pas « activating ».
-TimeoutStartSec=5min
+# l'unité ne reste pas « activating ». L'attente au démarrage compte dedans.
+TimeoutStartSec=10min
 NoNewPrivileges=yes
 ProtectSystem=strict
 ProtectHome=yes

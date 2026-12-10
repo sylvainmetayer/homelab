@@ -36,3 +36,7 @@ dav_copy_collections:
     - { source: services, dest: "Services" }
     - { source: contacts-ml, dest: "Contacts ML" }
     - { source: professionnel, dest: "Professionnel" }
+
+# Pas de passage avant ces secondes de fonctionnement de l'hôte : au boot,
+# Nextcloud n'est pas prêt (« collection absente de la source »).
+dav_copy_boot_delay_seconds: 300
