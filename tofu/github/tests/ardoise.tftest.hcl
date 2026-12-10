@@ -94,8 +94,13 @@ run "depot_public_cree_vide" {
   }
 
   assert {
-    condition     = toset(github_repository.ardoise.topics) == toset(["go", "expenses", "self-hosted", "cospend", "moneybuster"])
-    error_message = "Les sujets du dépôt (go, expenses, self-hosted, cospend, moneybuster) ont changé."
+    condition     = toset(github_repository.ardoise.topics) == toset(["go", "expenses", "expense-sharing", "bill-splitting", "self-hosted", "sqlite", "nextcloud", "cospend", "moneybuster"])
+    error_message = "Les sujets du dépôt ont changé."
+  }
+
+  assert {
+    condition     = github_repository.ardoise.homepage_url == "https://ardoise.sylvain.dev/"
+    error_message = "Le dépôt doit renvoyer vers le site de présentation ardoise.sylvain.dev."
   }
 
   assert {

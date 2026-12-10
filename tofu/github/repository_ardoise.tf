@@ -12,10 +12,17 @@ resource "github_repository" "ardoise" {
   description = "Partage de dépenses auto-hébergé, compatible avec l'appli Android MoneyBuster (remplace Cospend)"
   visibility  = "public"
 
+  # The presentation site (tofu/ardoise), shown next to the description.
+  homepage_url = "https://ardoise.sylvain.dev/"
+
   topics = [
     "go",
     "expenses",
+    "expense-sharing",
+    "bill-splitting",
     "self-hosted",
+    "sqlite",
+    "nextcloud",
     "cospend",
     "moneybuster",
   ]
