@@ -1,0 +1,6 @@
+---
+- name: Restart ardoise
+  ansible.builtin.systemd:
+    name: dc@ardoise
+    scope: user
+    state: restarted

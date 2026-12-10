@@ -1,0 +1,66 @@
+---
+- name: Verify
+  hosts: all
+  vars_files:
+    - ../../group_vars/all/variables.yml
+  tasks:
+    - name: Verify the ardoise deployment
+      ansible.builtin.include_tasks: ../_shared/tasks/verify_app.yml
+      vars:
+        verify_app_service: ardoise
+        verify_app_borgmatic_config: /etc/borgmatic.d/ardoise.yaml
+
+    - name: Render the ardoise compose model
+      ansible.builtin.command: docker compose config --format json
+      args:
+        chdir: /opt/apps/ardoise
+      register: ardoise_compose_raw
+      changed_when: false
+
+    # Un seul conteneur : rien à isoler sur un réseau privé, newt suffit. Son
+    # nom est la cible de Pangolin (website_ardoise.tf). Le web ne connaît
+    # personne sans l'en-tête du SSO : sans -web-user-header il refuserait tout
+    # le monde, avec -dev-user il laisserait entrer tout le monde.
+    - name: Assert ardoise only joins newt, runs unprivileged and trusts the SSO header only
+      vars:
+        ardoise_compose: "{{ ardoise_compose_raw.stdout | from_json }}"
+        ardoise_command: "{{ ardoise_compose.services.app.command }}"
+      ansible.builtin.assert:
+        that:
+          - ardoise_compose.services.app.container_name == 'ardoise'
+          - ardoise_compose.services.app.networks.keys() | list == ['newt']
+          - ardoise_compose.networks.keys() | list == ['newt']
+          - ardoise_compose.services.app.ports is not defined
+          - ardoise_compose.services.app.read_only
+          - ardoise_compose.services.app.cap_drop == ['ALL']
+          - ardoise_compose.services.app.user is not search('^0(:|$)')
+          - ardoise_command[ardoise_command.index('-web-user-header') + 1] == 'Remote-User'
+          - ardoise_command[ardoise_command.index('-public-url') + 1] == 'https://ardoise.sylvain.cloud'
+          - "'-dev-user' not in ardoise_command"
+          - "'-ntfy-url' not in ardoise_command"
+        fail_msg: "Service ardoise inattendu : {{ ardoise_compose.services.app }}"
+
+    - name: Read the ardoise borgmatic configuration
+      become: true
+      ansible.builtin.slurp:
+        src: /etc/borgmatic.d/ardoise.yaml
+      register: ardoise_borgmatic_raw
+
+    # prepare.yml a posé ardoise.db : copiée par « .backup » dans le dossier de
+    # staging archivé, sa copie vivante (et son journal WAL) hors de l'archive.
+    - name: Assert the ardoise SQLite database is copied by .backup, not dumped or copied live
+      vars:
+        ardoise_borgmatic: "{{ ardoise_borgmatic_raw.content | b64decode | from_yaml }}"
+      ansible.builtin.assert:
+        that:
+          - ardoise_borgmatic.sqlite_databases is not defined
+          - "'/var/lib/borgmatic-sqlite/ardoise' in ardoise_borgmatic.source_directories"
+          - >-
+            ardoise_borgmatic.commands[0].run
+            | select('search', 'sqlite3 -bail .*/opt/apps/ardoise/data/ardoise\\.db ')
+            | select('search', '\\.backup /var/lib/borgmatic-sqlite/ardoise/opt_apps_ardoise_data_ardoise\\.db')
+            | list | length == 1
+          - "'/opt/apps/ardoise/data/ardoise.db' in ardoise_borgmatic.exclude_patterns"
+          - "'/opt/apps/ardoise/data/ardoise.db-wal' in ardoise_borgmatic.exclude_patterns"
+          - "'/opt/apps/ardoise/data' in ardoise_borgmatic.source_directories"
+        fail_msg: "Configuration borgmatic de ardoise inattendue : {{ ardoise_borgmatic }}"

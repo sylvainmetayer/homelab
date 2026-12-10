@@ -60,6 +60,7 @@
 
 locals {
   websites = {
+    ardoise                 = local.ardoise_website
     bentopdf                = local.bentopdf_website
     beszel                  = local.beszel_website
     betisier                = local.betisier_website

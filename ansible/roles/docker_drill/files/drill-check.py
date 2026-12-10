@@ -40,6 +40,7 @@ EXCLUDED = {
 # test_drill_check.py (.github/scripts) garde la table alignée sur apps.json.
 HEALTH = "/api/health"
 HTTP = {
+    "ardoise": ("ardoise", 8080, "/status.php", None),
     "betisier": ("betisier", 80, "/", None),
     "dawarich": ("dawarich-app", 3000, "/api/v1/health", None),
     # Une page PHP (302), pas un fichier statique : Grocy ne crée grocy.db qu'au

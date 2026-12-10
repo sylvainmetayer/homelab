@@ -1,0 +1,52 @@
+---
+services:
+  app:
+    # Un binaire Go et sa base SQLite : pas encore mesuré en production, une
+    # trentaine de Mio attendue (à relire au premier rapport mémoire).
+    mem_limit: 128m
+    # Image de notre propre dépôt (sylvainmetayer/ardoise), publiée par sa CI à
+    # chaque push sur main. Renovate épingle et met à jour le digest
+    # (renovate.json) : dc@ ne retélécharge jamais un tag déjà présent.
+    image: ghcr.io/sylvainmetayer/ardoise:main
+    container_name: ardoise
+    # L'image (distroless, sans shell) n'écrit que sa base : aucune capacité,
+    # racine en lecture seule, et l'utilisateur de déploiement plutôt que le
+    # 65532 de l'image, pour que data/ lui appartienne.
+    user: "{{ ansible_facts['user_uid'] }}:{{ ansible_facts['user_gid'] }}"
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    env_file:
+      - .env
+    command:
+      - serve
+      - -db
+      - /data/ardoise.db
+      - -web-user-header
+      - "{{ ardoise_web_user_header }}"
+      - -client-ip-header
+      - "{{ ardoise_client_ip_header }}"
+      - -public-url
+      - "https://{{ ardoise_domain }}"
+      - -tz
+      - "{{ ardoise_timezone }}"
+{# Jamais depuis la copie d'exercice : elle répéterait les dépenses de la production et préviendrait le foyer. #}
+{% if ardoise_ntfy_url and not (drill_mode | default(false) | bool) %}
+      - -ntfy-url
+      - "{{ ardoise_ntfy_url }}"
+{% endif %}
+    volumes:
+      - ./data:/data
+    restart: unless-stopped
+    # Pas de healthcheck : l'image n'a ni shell ni curl. La sonde de Pangolin
+    # (/status.php) et le moniteur Uptime Kuma disent si elle répond.
+    # Seul conteneur du projet : pas de réseau privé, newt suffit (ntfy sort
+    # vers Internet par lui).
+    networks:
+      - newt
+
+networks:
+  newt:
+    external: true

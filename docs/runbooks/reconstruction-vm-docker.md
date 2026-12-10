@@ -212,6 +212,7 @@ le test de restauration de la CI). Les applis sans dépôt Borg (`bentopdf`,
 
 | Appli (dépôt) | Bases | Sonde (conteneur:port chemin) | Preuve des données |
 |---|---|---|---|
+| ardoise | sqlite | `ardoise:8080/status.php` | `ardoise.db` : `projects`, `bills` |
 | beszel | sqlite | exclu (rôle non joué) | non vérifié sur la copie : le test de la CI le fait |
 | betisier | mysql | `betisier:80/` | `betisier` : `personne`, `citation` |
 | dawarich | postgresql | `dawarich-app:3000/api/v1/health` | `dawarich` : `users`, `points` |

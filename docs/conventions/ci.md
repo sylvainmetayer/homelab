@@ -280,13 +280,14 @@ A merged image that crashes: Molecule pulls no image, so the deploy stays green 
 
 Everything else: DB images, apps migrating their data or with a DB of their own, Traefik, the socket proxy, vmauth, the role groups, mise tools, minors and majors.
 
+- Our own image `ardoise` (the household's accounts in SQLite, schema migrated on start): each new `main` digest opens its PR at once, merged by hand.
 - A paused app gets no PR at all: a « Paused apps » rule (`enabled: false` on the role's files and, if it has one, on its image in `path_bypass_images.json`, or the json alone would be bumped and fail `path_bypasses_follow_their_image`; none is needed today).
 - Every third-party update waits `minimumReleaseAge: 3 days` (top level; images, GitHub Actions, mise tools, binaries). Our own images and the Karakeep Button git ref (no release timestamp) reset it to `null`. With the Monday window a release waits 3 to 10 days.
 - Digest/patch updates go to the Monday PR « weekly digest and patch updates » (manual) unless the stateless allowlist takes them.
 - Minor updates open on Monday only, one PR per package (manual, never automerged, not grouped: each app's data migration is read and deployed on its own).
 - The `groupName` rules (beszel, vector, blocky, pangolin-role-dependencies, socket-proxy, borgmatic, immich-role-dependencies, enclosed) keep their own PR on that same schedule.
 - Every major update gets no branch nor PR until its box is ticked in the Dependency Dashboard (issue #5, `dependencyDashboardApproval`).
-- Our own images (`planning-equipes`, `promptoramix`) are exempt from the delay, the window and the major approval (a planning-equipes major still opens its PR at once, merged by hand).
+- Our own images (`planning-equipes`, `promptoramix`, `ardoise`) are exempt from the delay, the window and the major approval (a planning-equipes major still opens its PR at once, merged by hand).
 - `rebaseWhen: conflicted` is global: the `main` ruleset does not require an up-to-date branch (`strict_required_status_checks_policy = false`), so a PR is rebased only on a conflict (the default `auto` already did so for the manual PRs; the top-level setting extends it to every automerged one, our own images' included).
 
 ### Image security fixes
