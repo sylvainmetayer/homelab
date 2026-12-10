@@ -46,6 +46,9 @@ POST sans rien y ajouter). Le producteur `ardoise` du rôle `ntfy`
 
 Coupées tant que la clé SOPS `ntfy_ardoise_token` n'existe pas : `ardoise_ntfy_url`
 ne prend sa valeur que si le jeton est là, sinon aucun `-ntfy-url` n'est posé.
+Seul le compte ntfy `sylvain` lit le sujet : les autres personnes du foyer ne
+reçoivent rien tant qu'elles n'ont pas de compte lecteur. La copie d'exercice
+n'a ni l'option ni le jeton.
 La même clé est lue par le rôle `ntfy` (VM Pangolin) : la poser, puis déployer
 `pangolin.yaml --tags ntfy` avant `docker.yml --tags ardoise`. Chaque projet
 choisit ensuite dans ses réglages (case « Prévenir par ntfy », réservée à
