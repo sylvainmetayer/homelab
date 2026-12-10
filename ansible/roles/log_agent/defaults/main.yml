@@ -65,6 +65,18 @@ log_agent_redactions:
   # et le motif tk_ ci-dessus ne reconnaît pas la forme encodée.
   - pattern: '[?&]auth=[A-Za-z0-9_-]+'
     replacement: ?auth=***
+  # Jeton d'un lien d'invité d'Ardoise, dans des chemins ouverts sans SSO
+  # (website_ardoise.tf) : le lien web /i/<jeton>, puis l'API publique de
+  # Cospend que lit MoneyBuster, où le mot de passe suit le jeton (ancienne
+  # API, apiv2 et OCS). Ardoise ne les écrit pas dans son journal, Traefik si.
+  - pattern: '/i/[A-Za-z0-9_-]{16,}'
+    replacement: /i/***
+  - pattern: '/cospend/api/projects/[^/?&#\s"]+/[^/?&#\s"]+'
+    replacement: /cospend/api/projects/***/***
+  - pattern: '/cospend/apiv2/projects/[^/?&#\s"]+/[^/?&#\s"]+'
+    replacement: /cospend/apiv2/projects/***/***
+  - pattern: '/public/projects/[^/?&#\s"]+/[^/?&#\s"]+'
+    replacement: /public/projects/***/***
 
 # Lignes du journal d'accès de Traefik écartées : les envois des agents
 # eux-mêmes (sinon chaque lot en ferait une ligne de plus à envoyer).
