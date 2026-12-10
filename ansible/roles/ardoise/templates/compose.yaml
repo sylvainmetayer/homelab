@@ -18,6 +18,9 @@ services:
       - no-new-privileges:true
     cap_drop:
       - ALL
+    # SQLite pose ses fichiers temporaires (tris, VACUUM) dans /tmp.
+    tmpfs:
+      - /tmp
     env_file:
       - .env
     command:

@@ -52,7 +52,8 @@
       - "{{ ardoise_base_path }}/data"
       - "{{ ardoise_base_path }}/compose.yaml"
       - "{{ ardoise_base_path }}/.env"
-    # La base est en WAL : seule une copie par « .backup » est cohérente.
+    # La base est en WAL : le modèle la copie par « VACUUM INTO », la copie
+    # vivante et son journal restent hors de l'archive.
     borgmatic_app_sqlite_databases:
       - "{{ ardoise_base_path }}/data/ardoise.db"
 

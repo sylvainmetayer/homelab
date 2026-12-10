@@ -50,7 +50,7 @@ locals {
 locals {
   # MoneyBuster (Android), which speaks Cospend's API: server detection, then
   # every call with HTTP Basic, the account name and an app password created
-  # on /compte (stored hashed; 5 wrong passwords lock the address out for ten
+  # on /compte (stored hashed; 10 wrong passwords lock the address out for ten
   # minutes). A guest project of the app goes through the same prefix
   # (/public/projects/<token>/<password>) with a guest link's token.
   ardoise_client_paths = {

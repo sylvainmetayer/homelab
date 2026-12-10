@@ -3,7 +3,7 @@
   ansible.builtin.import_playbook: ../_shared/prepare.yml
 
 # La base SQLite déjà là, comme sur l'hôte après le premier démarrage : le rôle
-# borgmatic (tasks/app.yml) doit la trouver, la copier par « .backup » et
+# borgmatic (tasks/app.yml) doit la trouver, la copier (« VACUUM INTO », elle est en WAL) et
 # exclure sa copie vivante.
 - name: Prepare ardoise
   hosts: all
@@ -30,5 +30,7 @@
       ansible.builtin.command:
         cmd: >-
           python3 -c "import os, sqlite3; os.umask(0o077);
-          sqlite3.connect('/opt/apps/ardoise/data/ardoise.db').execute('CREATE TABLE projects (id TEXT PRIMARY KEY)')"
+          c = sqlite3.connect('/opt/apps/ardoise/data/ardoise.db');
+          c.execute('PRAGMA journal_mode=WAL');
+          c.execute('CREATE TABLE projects (id TEXT PRIMARY KEY)')"
         creates: /opt/apps/ardoise/data/ardoise.db

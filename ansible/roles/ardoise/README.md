@@ -11,7 +11,7 @@ Un conteneur, une base SQLite (`data/ardoise.db`), sur la VM docker.
 | Qui | Chemin | Ce qui protège |
 |---|---|---|
 | Le foyer, navigateur | tout le site | SSO de Pangolin (groupe Pocket ID `ardoise`), puis l'en-tête `Remote-User` : pas de formulaire de connexion |
-| MoneyBuster | `/status.php`, `/ocs/v2.php/cloud/capabilities`, `/ocs/v2.php/apps/cospend/*`, `/index.php/apps/cospend/api/ping`, sans SSO | identifiant et mot de passe d'appli (créé sur `/compte`, stocké haché) ; 5 essais faux bloquent l'adresse dix minutes |
+| MoneyBuster | `/status.php`, `/ocs/v2.php/cloud/capabilities`, `/ocs/v2.php/apps/cospend/*`, `/index.php/apps/cospend/api/ping`, sans SSO | identifiant et mot de passe d'appli (créé sur `/compte`, stocké haché) ; 10 essais faux bloquent l'adresse dix minutes |
 | Un invité | `/i/<jeton>` et `/static/*`, sans SSO | le jeton du lien (128 bits), créé dans les réglages d'un projet, un par personne, en lecture ou en saisie, retirable |
 
 Les chemins sans SSO sont dans `tofu/pangolin_config/website_ardoise.tf` ; une
@@ -48,7 +48,7 @@ d'exercice (`drill_mode`) n'envoie jamais rien.
 ## Sauvegarde
 
 Modèle borgmatic partagé : `data/` et une copie de `ardoise.db` par
-`sqlite3 .backup` (la base est en WAL, sa copie vivante est exclue). Le test
+`VACUUM INTO` (la base est en WAL, sa copie vivante est exclue). Le test
 de restauration attend des lignes dans `projects` et `bills` : il échoue tant
 que les données de Cospend ne sont pas importées.
 
