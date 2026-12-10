@@ -55,6 +55,10 @@ services:
     cap_drop:
       - ALL
     command: ["queue.sh"]
+    # L'image hérite du StopSignal SIGWINCH d'Apache, que php artisan ignore
+    # (pas de pcntl) : sans ceci, chaque arrêt attend 10 s puis tue (code
+    # 137, compté comme OOM par log_alerts).
+    stop_signal: SIGTERM
     mem_limit: 512m
     networks:
       - newt
@@ -76,6 +80,8 @@ services:
     cap_drop:
       - ALL
     command: ["cron.sh"]
+    # SIGWINCH hérité d'Apache, ignoré : voir monica_crm_queue.
+    stop_signal: SIGTERM
     mem_limit: 384m
     networks:
       - newt
