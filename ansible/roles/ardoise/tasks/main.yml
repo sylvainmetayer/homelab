@@ -1,0 +1,65 @@
+---
+# data/ : la base SQLite (dépenses du foyer, empreintes des mots de passe
+# d'appli, jetons des liens d'invité). Le conteneur y écrit sous l'utilisateur
+# de déploiement (`user:` du compose), donc sans capacité.
+- name: Ensure Ardoise app folders exist
+  loop:
+    - "{{ ardoise_base_path }}"
+    - "{{ ardoise_base_path }}/data"
+  ansible.builtin.file:
+    mode: "0700"
+    path: "{{ item }}"
+    state: directory
+    owner: "{{ ansible_facts['user_id'] }}"
+    group: "{{ ansible_facts['user_gid'] }}"
+
+- name: Template compose configuration
+  diff: false
+  notify: Restart ardoise
+  ansible.builtin.template:
+    src: "templates/compose.yaml"
+    dest: "{{ ardoise_base_path }}/compose.yaml"
+    owner: "{{ ansible_facts['user_id'] }}"
+    group: "{{ ansible_facts['user_gid'] }}"
+    mode: "0600"
+
+- name: Template environment configuration
+  diff: false
+  notify: Restart ardoise
+  ansible.builtin.template:
+    src: "templates/env.j2"
+    dest: "{{ ardoise_base_path }}/.env"
+    owner: "{{ ansible_facts['user_id'] }}"
+    group: "{{ ansible_facts['user_gid'] }}"
+    mode: "0600"
+
+# Borgmatic backup configuration (rôle borgmatic, tasks/app.yml)
+- name: Configure borgmatic backup for Ardoise
+  when: ardoise_backup_enabled
+  tags: backup
+  ansible.builtin.include_role:
+    name: borgmatic
+    tasks_from: app.yml
+    apply:
+      tags: backup
+  vars:
+    borgmatic_app_name: ardoise
+    borgmatic_app_title: Ardoise
+    borgmatic_app_target: "{{ ardoise_backup_borgmatic_target }}"
+    borgmatic_app_passphrase: "{{ ardoise_backup_encryption_passphrase }}"
+    borgmatic_app_healthcheck_url: "{{ ardoise_backup_healthcheck_url }}"
+    borgmatic_app_source_directories:
+      - "{{ ardoise_base_path }}/data"
+      - "{{ ardoise_base_path }}/compose.yaml"
+      - "{{ ardoise_base_path }}/.env"
+    # La base est en WAL : seule une copie par « .backup » est cohérente.
+    borgmatic_app_sqlite_databases:
+      - "{{ ardoise_base_path }}/data/ardoise.db"
+
+- name: Make sure ardoise service is running
+  ansible.builtin.systemd:
+    state: started
+    daemon_reload: true
+    name: dc@ardoise
+    scope: user
+    enabled: true

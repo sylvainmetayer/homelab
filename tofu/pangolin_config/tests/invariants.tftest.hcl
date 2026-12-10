@@ -633,6 +633,11 @@ override_resource {
 }
 
 override_resource {
+  target = pangolin_resource.website["ardoise"]
+  values = { id = 195 }
+}
+
+override_resource {
   target = pangolin_resource.website["ntfy"]
   values = { id = 71 }
 }
@@ -1044,6 +1049,11 @@ override_resource {
 override_resource {
   target = uptimekuma_monitor_push.backup["grocy"]
   values = { push_token = "push-grocy" }
+}
+
+override_resource {
+  target = uptimekuma_monitor_push.backup["ardoise"]
+  values = { push_token = "push-ardoise" }
 }
 
 override_resource {
@@ -1723,6 +1733,12 @@ run "path_bypasses_open_exactly_the_reviewed_paths" {
 
   assert {
     condition = toset(keys(pangolin_resource_rule.path_bypass)) == toset([
+      "Ardoise /status.php",
+      "Ardoise /ocs/v2.php/cloud/capabilities",
+      "Ardoise /ocs/v2.php/apps/cospend/*",
+      "Ardoise /index.php/apps/cospend/api/ping",
+      "Ardoise /i/*",
+      "Ardoise /static/*",
       "Dawarich /s/*",
       "Dawarich /api/v1/shared/*",
       "Dawarich /cable",
@@ -1896,10 +1912,13 @@ run "path_bypasses_open_exactly_the_reviewed_paths" {
   # n'ouvre que `/coup` (fonctions Supabase du tournoi Linkx, requêtes signées
   # en HMAC) et `/health` ; le reste est coupé par promptoramix_drop
   # (website_promptoramix.tf, run promptoramix_opens_only_coup_and_health).
+  # Ardoise est la seule à ouvrir `/i/*`, qui n'y est pas l'interface (FreshRSS)
+  # mais les pages d'un lien d'invité : chaque requête y porte le jeton du
+  # lien, et ses pages de comptes (`/p/*`) restent derrière le SSO.
   assert {
     condition = alltrue([
       for key, rule in pangolin_resource_rule.path_bypass :
-      !contains(["/*", "/api/*", "/api/v1/*", "/i/*", "/p/*"], rule.value)
+      !contains(["/*", "/api/*", "/api/v1/*", "/i/*", "/p/*"], rule.value) || key == "Ardoise /i/*"
     ])
     error_message = "Une ouverture par chemin couvre toute l'application ou toute son API."
   }
@@ -2147,7 +2166,7 @@ run "path_bypasses_follow_their_image" {
   }
 
   # Toute ressource ouverte par chemin est gardée, ou écartée ici avec sa
-  # raison : nos propres images (planning-equipes, promptoramix), dont les
+  # raison : nos propres images (planning-equipes, promptoramix, ardoise), dont les
   # chemins suivent le code que nous écrivons. Flip Planning y compte aussi
   # pour son Keycloak (website_flip_planning.tf) : l'image officielle, mais
   # deux préfixes fixes de son realm `planning` et de ses ressources
@@ -2155,7 +2174,7 @@ run "path_bypasses_follow_their_image" {
   assert {
     condition = setunion(
       keys(jsondecode(file("${path.module}/path_bypass_images.json"))),
-      ["Demo Planning", "Flip Planning", "Promptoramix"],
+      ["Ardoise", "Demo Planning", "Flip Planning", "Promptoramix"],
     ) == toset(keys(local.path_bypasses))
     error_message = "Une ressource de local.path_bypasses n'a pas d'entrée dans path_bypass_images.json (ou une entrée n'y correspond à aucune) : sa version relue ne serait pas gardée."
   }
@@ -2649,6 +2668,7 @@ run "outputs_read_by_ansible_point_at_their_own_push_monitor" {
         uptime_backup_beszel_url            = output.uptime_backup_beszel_url
         uptime_backup_papra_url             = output.uptime_backup_papra_url
         uptime_backup_grocy_url             = output.uptime_backup_grocy_url
+        uptime_backup_ardoise_url           = output.uptime_backup_ardoise_url
         uptime_backup_guestroll_url         = output.uptime_backup_guestroll_url
         uptime_backup_jellystat_url         = output.uptime_backup_jellystat_url
         uptime_backup_yamtrack_url          = output.uptime_backup_yamtrack_url

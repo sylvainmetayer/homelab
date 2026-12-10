@@ -1,4 +1,5 @@
 {
+  "ardoise": {"host": "docker", "repo": "ardoise", "role": "ardoise", "databases": ["sqlite"], "expected_tables": {"ardoise.db": ["projects", "bills"]}},
   "beszel": {"host": "docker", "repo": "beszel", "role": "beszel", "databases": ["sqlite"], "expected_tables": {"data.db": ["users", "systems"]}, "allow_empty_databases": ["auxiliary.db"]},
   "betisier": {"host": "docker", "repo": "betisier", "role": "betisier", "databases": ["mysql"], "expected_tables": {"betisier": ["personne", "citation"]}, "expected_path": "opt/apps/betisier/config"},
   "dawarich": {"host": "docker", "repo": "dawarich", "role": "dawarich", "databases": ["postgresql"], "expected_tables": {"dawarich": ["users", "points"]}, "expected_path": "opt/apps/dawarich/storage"},

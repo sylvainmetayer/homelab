@@ -23,6 +23,7 @@ Each app is an Ansible role (`ansible/roles/<role>`) deployed by the playbook of
 | [Karakeep](https://karakeep.app/) | `karakeep` | Bookmarks and read-later |
 | [Wishlist](https://github.com/cmintey/wishlist) | `wishlist` | Gift wishlists shared with family; a public list's link opens without SSO |
 | [Homebox](https://homebox.software/) | `homebox` | Home inventory (items, locations, receipts, warranties) on `homebox.sylvain.cloud`. [Detail](#homebox-detail). |
+| [Ardoise](https://github.com/sylvainmetayer/ardoise) | `ardoise` | Shared expenses of the household on `ardoise.sylvain.cloud`: our own Go server answering the Cospend API, so the Android app MoneyBuster keeps working (ADR 0041); web behind the SSO (trusts Pangolin's `Remote-User`), MoneyBuster and guest links through opened paths. [Role README](../ansible/roles/ardoise/README.md). |
 | [Grocy](https://grocy.info/) | `grocy` | Groceries and household ERP on `grocy.sylvain.cloud`; no login form of its own (trusts Pangolin's `Remote-User`). [Detail](#grocy-detail). |
 | [Speedtest Tracker](https://github.com/alexjustesen/speedtest-tracker) | `speedtest_tracker` | Internet line speed history (Ookla tests four times a day) on `speedtest.sylvain.cloud`. [Detail](#speedtest-tracker-detail). |
 | [Jellystat](https://github.com/CyferShepard/Jellystat) | `jellystat` | Statistics of Jellyfin (watch history, most played) on `jellystat.sylvain.cloud`. [Detail](#jellystat-detail). |

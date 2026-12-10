@@ -30,7 +30,8 @@
       ],
       "matchPackageNames": [
         "!ghcr.io/sylvainmetayer/planning-equipes",
-        "!ghcr.io/sylvainmetayer/promptoramix"
+        "!ghcr.io/sylvainmetayer/promptoramix",
+        "!ghcr.io/sylvainmetayer/ardoise"
       ],
       "groupName": "weekly digest and patch updates",
       "schedule": [
@@ -44,7 +45,8 @@
       ],
       "matchPackageNames": [
         "!ghcr.io/sylvainmetayer/planning-equipes",
-        "!ghcr.io/sylvainmetayer/promptoramix"
+        "!ghcr.io/sylvainmetayer/promptoramix",
+        "!ghcr.io/sylvainmetayer/ardoise"
       ],
       "schedule": [
         "before 9am on monday"
@@ -98,7 +100,8 @@
       ],
       "matchPackageNames": [
         "!ghcr.io/sylvainmetayer/planning-equipes",
-        "!ghcr.io/sylvainmetayer/promptoramix"
+        "!ghcr.io/sylvainmetayer/promptoramix",
+        "!ghcr.io/sylvainmetayer/ardoise"
       ],
       "dependencyDashboardApproval": true
     },
@@ -374,6 +377,18 @@
         "digest"
       ],
       "automerge": true
+    },
+    {
+      "description": "ardoise is our own image (shared expenses, deployed on the docker VM by ansible/roles/ardoise), published by its CI on every push to main and followed through the main tag: no 3 days cooldown (minimumReleaseAge, top level), every new digest opens its PR as soon as it is published. Never automerged: the image keeps the household's accounts in SQLite and migrates its own schema on start, and its opened paths (website_ardoise.tf) follow the code we write, so the PR is merged by hand once the change behind it is known",
+      "matchDatasources": [
+        "docker"
+      ],
+      "matchPackageNames": [
+        "ghcr.io/sylvainmetayer/ardoise"
+      ],
+      "minimumReleaseAge": null,
+      "commitMessageTopic": "ardoise main (docker)",
+      "automerge": false
     },
     {
       "description": "neonova-site is our own image (static demo of the Neonova site, ansible/roles/neonova): it follows the main tag on purpose, no digest, its build triggers the deploy workflow directly",

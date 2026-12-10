@@ -239,6 +239,7 @@ resource "pangolin_resource_rule" "block_country" {
 # ---------------------------------------------------------------------------
 locals {
   path_bypasses = {
+    "Ardoise"       = merge(local.ardoise_client_paths, local.ardoise_guest_paths)
     "Dawarich"      = local.dawarich_share_paths
     "Demo Planning" = local.demo_planning_mcp_paths
     "Enclosed"      = local.enclosed_read_paths

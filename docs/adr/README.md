@@ -111,3 +111,4 @@ d'écran en visant. Mêmes six rubriques partout. Les alternatives écartées ti
 | [0038](0038-demo-planning-publique.md) | Démo publique de Flip Planning sur son propre serveur, ouverte au monde, remise à zéro toutes les 30 min | acceptée |
 | [0039](0039-guestroll-sur-demo-planning.md) | Guestroll sur le VPS de la démo, ses fichiers dans un bucket S3 d'OVH versionné, sa base dans Borg | acceptée |
 | [0040](0040-crowdsec-ignore-le-trafic-authentifie.md) | CrowdSec ignore ce qui a passé le SSO de Pangolin (hôtes et chemins ouverts lus dans Tofu), chemins publics bruyants à part | acceptée |
+| [0041](0041-ardoise-remplace-cospend.md) | Ardoise, un serveur maison qui répond à l'API de Cospend pour garder MoneyBuster, remplace Cospend de Nextcloud | acceptée |

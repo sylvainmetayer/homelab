@@ -50,6 +50,7 @@
         homebox_backup_healthcheck_url: "{{ terraform_outputs.uptime_backup_homebox_url.value | default('') }}"
         papra_backup_healthcheck_url: "{{ terraform_outputs.uptime_backup_papra_url.value | default('') }}"
         grocy_backup_healthcheck_url: "{{ terraform_outputs.uptime_backup_grocy_url.value | default('') }}"
+        ardoise_backup_healthcheck_url: "{{ terraform_outputs.uptime_backup_ardoise_url.value | default('') }}"
         jellystat_backup_healthcheck_url: "{{ terraform_outputs.uptime_backup_jellystat_url.value | default('') }}"
         yamtrack_backup_healthcheck_url: "{{ terraform_outputs.uptime_backup_yamtrack_url.value | default('') }}"
         openwebui_backup_healthcheck_url: "{{ terraform_outputs.uptime_backup_openwebui_url.value | default('') }}"
@@ -143,6 +144,8 @@
       tags: papra,app
     - role: grocy
       tags: grocy,app
+    - role: ardoise
+      tags: ardoise,app
     - role: speedtest_tracker
       tags: speedtest_tracker,app
     # Notes chiffrées à usage unique (pwpush.sylvain.cloud). Pas de
