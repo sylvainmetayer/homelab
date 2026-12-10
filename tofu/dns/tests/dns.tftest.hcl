@@ -489,12 +489,12 @@ run "caa_sur_chaque_zone" {
   # l'apex de leur zone, qui doit autoriser les trois autorités de Cloudflare.
   assert {
     condition = alltrue(flatten([
-      for m in ["ref", "site", "1y", "planning", "docs"] : [
+      for m in ["ref", "site", "1y", "planning", "ardoise", "docs"] : [
         for ca in ["letsencrypt.org", "pki.goog", "ssl.com"] :
         contains(keys(ovh_domain_zone_record.caa), "${regex("variable \"domain_zone\"[^}]*default\\s*=\\s*\"([^\"]+)\"", file("${path.module}/../${m}/variables.tf"))[0]} issue ${ca}")
       ]
     ]))
-    error_message = "La zone des domaines Cloudflare Pages (tofu/ref, site, 1y, planning, docs) doit autoriser letsencrypt.org, pki.goog et ssl.com, sinon leurs certificats ne se renouvellent plus."
+    error_message = "La zone des domaines Cloudflare Pages (tofu/ref, site, 1y, planning, ardoise, docs) doit autoriser letsencrypt.org, pki.goog et ssl.com, sinon leurs certificats ne se renouvellent plus."
   }
 
   # Jokers de Pangolin et du NAS (ADR 0031) : Let's Encrypt en DNS-01 seulement,
