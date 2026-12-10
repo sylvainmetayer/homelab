@@ -6,7 +6,7 @@
 # left, not because this repo deploys any of them.
 #
 # Everything below mirrors the live monitors, `tofu import` included - Ref and
-# Planning (vitrine), added afterwards, being the exceptions. Each alerts on
+# Planning (vitrine) and Ardoise (vitrine), added afterwards, being the exceptions. Each alerts on
 # Telegram and ntfy like the rest of the module (local.alert_notification_ids,
 # notifications.tf; until 2026-10-29 none paged anybody but FolderSync). Their
 # cadence and retries are the module's (local.http_probe, uptime_globals.tf) since
@@ -142,6 +142,27 @@ resource "uptimekuma_monitor_http" "planning_site" {
   name   = "Planning (vitrine)"
   parent = uptimekuma_monitor_group.cloudflare.id
   url    = "https://planning.sylvain.dev"
+
+  interval        = local.http_probe.interval
+  timeout         = 48
+  max_retries     = local.http_probe.max_retries
+  retry_interval  = local.http_probe.retry_interval
+  resend_interval = local.http_probe.resend_interval
+  active          = true
+  method          = "GET"
+
+  domain_expiry_notification = true
+  expiry_notification        = true
+  notification_ids           = local.alert_notification_ids
+  tags                       = [local.tofu_tag]
+}
+
+# ardoise.sylvain.dev, the Ardoise showcase (tofu/ardoise, Cloudflare Pages),
+# online since 2026-12-10. Same shape as planning_site.
+resource "uptimekuma_monitor_http" "ardoise_site" {
+  name   = "Ardoise (vitrine)"
+  parent = uptimekuma_monitor_group.cloudflare.id
+  url    = "https://ardoise.sylvain.dev"
 
   interval        = local.http_probe.interval
   timeout         = 48

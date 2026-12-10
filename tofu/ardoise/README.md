@@ -52,6 +52,7 @@ Les tests : `tofu -chdir=tofu/ardoise init -backend=false && tofu -chdir=tofu/ar
 5. **Recopier le jeton du beacon** : `mise exec -- tofu -chdir=tofu/ardoise output -raw web_analytics_token` devient la valeur de `beaconToken` dans `site/src/_data/site.json` du dépôt `ardoise` (une poussée sur `main` ; elle redéploie).
 6. `mise run plan-ardoise` doit être vide, **sans** avertissement `beacon_token`.
 7. Vérifier `curl -sI https://ardoise.sylvain.dev` (200, en-têtes de `_headers`) et `https://ardoise.sylvain.dev/en/`.
+8. Appliquer `tofu/pangolin_config` pour le moniteur Uptime Kuma « Ardoise (vitrine) » (`external_monitors.tf`) : `mise exec -- tofu -chdir=tofu/pangolin_config plan`, qui ne doit montrer que ce moniteur, puis `apply`. Après le site, sinon il passe DOWN.
 
 Si le site Web Analytics est un jour recréé (changement d'hôte…), le nouveau jeton fait réapparaître l'avertissement `beacon_token` : refaire l'étape 5.
 
