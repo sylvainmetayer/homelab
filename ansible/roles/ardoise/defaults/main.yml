@@ -26,7 +26,9 @@ ardoise_client_ip_header: X-Forwarded-For
 # vide ne met aucune option `-ntfy-url`. Le même jeton est lu par le rôle ntfy
 # (VM Pangolin) ; il passe à Ardoise par l'environnement (`.env`).
 ardoise_ntfy_url: "{{ 'https://ntfy.sylvain.cloud/ardoise' if ardoise_ntfy_token else '' }}"
-ardoise_ntfy_token: "{{ ntfy_ardoise_token | default('') }}"
+# Vide sur la copie d'exercice : ni option -ntfy-url, ni jeton de production
+# dans son .env.
+ardoise_ntfy_token: "{{ '' if (drill_mode | default(false) | bool) else (ntfy_ardoise_token | default('')) }}"
 
 # Borgmatic backup configuration
 ardoise_backup_enabled: true

@@ -268,6 +268,8 @@
             - { url: /uptime-kuma, method: POST, token: "{{ ntfy_scripts_token }}" }
             - { url: "/uptime-kuma/json?poll=1", method: GET, token: "{{ ntfy_verify_uptime_kuma_token }}" }
             - { url: /uptime-kuma/auth, method: GET, token: "{{ ntfy_verify_uptime_kuma_token }}" }
+            - { url: /scripts, method: POST, token: "{{ ntfy_ardoise_token }}" }
+            - { url: "/ardoise/json?poll=1", method: GET, token: "{{ ntfy_ardoise_token }}" }
           ansible.builtin.uri:
             url: "{{ ntfy_verify_url }}{{ item.url }}"
             method: "{{ item.method }}"
