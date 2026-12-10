@@ -166,7 +166,7 @@ application key / application secret / consumer key :
 
 | Clés (fichier) | Sert à | Après la bascule |
 |---|---|---|
-| `OVH_APPLICATION_KEY`, `OVH_APPLICATION_SECRET`, `OVH_CONSUMER_KEY` (racine) | provider ovh de `tofu/dns`, `tofu/s3_state`, `tofu/keepass_backup`, `tofu/guestroll_storage`, `tofu/pangolin` (déclaré, sans ressource), `tofu/ref`, `tofu/site`, `tofu/1y`, `tofu/planning` | un `plan` vide dans chacun de ces modules |
+| `OVH_APPLICATION_KEY`, `OVH_APPLICATION_SECRET`, `OVH_CONSUMER_KEY` (racine) | provider ovh de `tofu/dns`, `tofu/s3_state`, `tofu/keepass_backup`, `tofu/guestroll_storage`, `tofu/pangolin` (déclaré, sans ressource), `tofu/ref`, `tofu/site`, `tofu/1y`, `tofu/planning`, `tofu/ardoise` | un `plan` vide dans chacun de ces modules |
 | `nas_ovh_application_key`, `nas_ovh_application_secret`, `nas_ovh_consumer_key` (Ansible) | défi DNS-01 de Let's Encrypt du Traefik du NAS (`nas_proxy`) | `ansible-playbook nas.yml --tags nas_proxy`, puis un renouvellement de certificat réussi dans les logs de `nas-proxy` |
 | `pangolin_ovh_application_key`, `pangolin_ovh_application_secret`, `pangolin_ovh_consumer_key` (Ansible) | défi DNS-01 des jokers `*.sylvain.cloud` et `*.sylvain.dev` du Traefik de Pangolin (ADR 0031) | `ansible-playbook pangolin.yaml --tags pangolin` (redémarre la pile), puis un renouvellement réussi : `docker logs traefik 2>&1 \| grep -i acme` |
 
@@ -270,7 +270,7 @@ sans modification (`git -C secrets status`) :
 4. Vérifier qu'un plan est vide dans chaque module (échec : « Retour arrière »
    plus bas) :
    - `mise run plan-pangolin` (`tofu/pangolin` déclare le provider) ;
-   - `mise run plan-ref` et `mise run plan-planning`, `GITHUB_TOKEN` exporté
+   - `mise run plan-ref`, `mise run plan-planning` et `mise run plan-ardoise`, `GITHUB_TOKEN` exporté
      avant (`export GITHUB_TOKEN="$(gh auth token)"`) ;
    - `mise exec -- tofu -chdir=tofu/<module> plan` pour `dns`, `s3_state`,
      `keepass_backup`, `guestroll_storage`, `site` et `1y`.
@@ -504,7 +504,7 @@ que l'ancien. `sops set` (format `utilisateur@realm!id=secret`),
 `CLOUDFLARE_API_TOKEN` (fichier racine, `tofu/ref`, `tofu/site`, `tofu/1y`,
 `tofu/planning`, `tofu/ardoise`, `tofu/docs`) : tableau de bord Cloudflare, My Profile → API Tokens,
 **Roll** du jeton existant (mêmes permissions, nouvelle valeur), `sops set`,
-puis un `plan` vide dans les cinq modules (avec `GITHUB_TOKEN` exporté, voir leurs
+puis un `plan` vide dans les six modules (avec `GITHUB_TOKEN` exporté, voir leurs
 README).
 
 `SITE_CF_ANALYTICS_TOKEN` (fichier racine, `tofu/site` : secret Pages

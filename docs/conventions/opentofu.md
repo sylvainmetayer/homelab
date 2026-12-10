@@ -18,7 +18,7 @@ All backends are S3-compatible object storage (`homelab-tf-state-sylvain` bucket
 
 ## State encryption
 
-Every state is encrypted by OpenTofu (`encryption.tf`: AES-GCM, PBKDF2 key from `var.state_encryption_passphrase`, i.e. `TF_VAR_state_encryption_passphrase` from the root `secrets/secrets.sops.yaml` that mise loads). The modules: `pangolin`, `github`, `s3_state`, `keepass_backup`, `guestroll_storage`, `docs`, `proxmox`, `site`, `ref`, `1y`, `planning`, `dns`, `keycloak_planning` (renamed from `keycloak_demo_planning_kc` on 2026-11-25, new state key) and `pangolin_config`.
+Every state is encrypted by OpenTofu (`encryption.tf`: AES-GCM, PBKDF2 key from `var.state_encryption_passphrase`, i.e. `TF_VAR_state_encryption_passphrase` from the root `secrets/secrets.sops.yaml` that mise loads). The modules: `pangolin`, `github`, `s3_state`, `keepass_backup`, `guestroll_storage`, `docs`, `proxmox`, `site`, `ref`, `1y`, `planning`, `ardoise`, `dns`, `keycloak_planning` (renamed from `keycloak_demo_planning_kc` on 2026-11-25, new state key) and `pangolin_config`.
 
 ```mermaid
 flowchart LR
