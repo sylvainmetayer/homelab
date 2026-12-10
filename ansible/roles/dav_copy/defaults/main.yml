@@ -38,5 +38,6 @@ dav_copy_collections:
     - { source: professionnel, dest: "Professionnel" }
 
 # Pas de passage avant ces secondes de fonctionnement de l'hôte : au boot,
-# Nextcloud n'est pas prêt (« collection absente de la source »).
-dav_copy_boot_delay_seconds: 300
+# Nextcloud n'est pas prêt (« collection absente de la source » ; premier
+# passage réussi à 7 min de boot le 10/12).
+dav_copy_boot_delay_seconds: 600

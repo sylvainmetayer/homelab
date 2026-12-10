@@ -19,9 +19,8 @@ LoadCredential=push:{{ dav_copy_config_dir }}/push
 # /var/lib/dav-copy, au compte de l'unité : l'état de la copie, à ne pas perdre.
 StateDirectory={{ dav_copy_state_dir | basename }}
 StateDirectoryMode=0700
-# Rattrapage de Persistent au démarrage : attendre que l'hôte tourne depuis
-# {{ dav_copy_boot_delay_seconds }} s, que les conteneurs dont dépend le passage soient prêts
-# (échecs à 05h01 le 10/12, après le redémarrage automatique de la VM).
+# Rattrapage de Persistent au démarrage : pas de passage avant que l'hôte
+# tourne depuis dav_copy_boot_delay_seconds, le temps que les conteneurs soient prêts.
 ExecStartPre=/bin/sh -c 'u=$$(cut -d. -f1 /proc/uptime); [ "$$u" -ge {{ dav_copy_boot_delay_seconds }} ] || sleep $$(({{ dav_copy_boot_delay_seconds }} - u))'
 ExecStart=/bin/sh {{ dav_copy_run_script }}
 TimeoutStartSec=20min
