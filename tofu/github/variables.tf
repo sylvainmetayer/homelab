@@ -50,6 +50,12 @@ variable "promptoramix_repository" {
   default     = "promptoramix"
 }
 
+variable "ardoise_repository" {
+  description = "Name of the repository of Ardoise, the shared-expenses server"
+  type        = string
+  default     = "ardoise"
+}
+
 # Dépôt privé des secrets SOPS et de l'inventaire de rotation (ADR 0018),
 # monté en sous-module à secrets/ dans ce dépôt (.gitmodules).
 variable "homelab_secrets_repository" {

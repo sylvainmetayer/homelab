@@ -1,0 +1,165 @@
+# Dépôt ardoise (partage de dépenses, remplace Cospend) et protection de son main.
+#
+# Uniquement des `command = plan` : github_repository.ardoise (comme
+# planning_equipes) a prevent_destroy, que le destroy de fin de fichier de
+# `tofu test` heurterait, et terraform_data.planning_equipes_immutable_releases
+# porte un provisioner local-exec.
+
+# Passphrase factice du chiffrement du state (encryption.tf).
+variables {
+  state_encryption_passphrase      = "tofu-test-passphrase-not-a-secret"
+  pangolin_config_state_passphrase = "tofu-test-passphrase-pangolin-config"
+}
+
+mock_provider "github" {}
+mock_provider "tls" {}
+mock_provider "local" {}
+mock_provider "external" {}
+mock_provider "sops" {}
+
+override_data {
+  target = data.sops_file.secrets
+  values = {
+    data = {
+      github_actions_sops_age_key = "AGE-SECRET-KEY-1FAKE"
+      backup_passphrase           = "fake-backup-passphrase"
+      hcloud_readonly_token       = "fake-hcloud-readonly-token"
+      ntfy_github_token           = "tk_fakentfygithubtoken0000000"
+    }
+  }
+}
+
+override_data {
+  target = data.terraform_remote_state.pangolin_config
+  values = {
+    outputs = {
+      ci_olm_id     = "fake-olm-id"
+      ci_olm_secret = "fake-olm-secret"
+      # restore_test_monitor.tf
+      uptime_restore_test_url      = "https://uptime.example.test/api/push/restore-test"
+      uptime_storage_box_quota_url = "https://uptime.example.test/api/push/storage-box-quota"
+      uptime_secrets_rotation_url  = "https://uptime.example.test/api/push/secrets-rotation"
+    }
+  }
+}
+
+# Sorties de tofu/pangolin (storage_box.tf, sous-compte en lecture seule du
+# test de restauration), lues dans l'état S3.
+override_data {
+  target = data.terraform_remote_state.pangolin
+  values = {
+    outputs = {
+      storage_box_restore_test_username        = "u000000-sub1"
+      storage_box_restore_test_server          = "u000000-sub1.your-storagebox.de"
+      storage_box_restore_test_ssh_private_key = "fake-restore-test-key"
+    }
+  }
+}
+
+override_data {
+  target = data.external.planning_equipes_immutable_releases
+  values = {
+    result = {
+      enabled           = "true"
+      enforced_by_owner = "false"
+    }
+  }
+}
+
+run "depot_public_cree_vide" {
+  command = plan
+
+  # Le paquet GHCR porte le nom du dépôt qui le publie : c'est l'image
+  # ghcr.io/sylvainmetayer/ardoise que déploiera ansible/roles/ardoise.
+  assert {
+    condition     = github_repository.ardoise.name == "ardoise"
+    error_message = "Le dépôt doit s'appeler comme l'image qu'il publie (ghcr.io/sylvainmetayer/ardoise:main)."
+  }
+
+  assert {
+    condition     = github_repository.ardoise.visibility == "public"
+    error_message = "ardoise est public : la VM docker tire son image sans identifiants."
+  }
+
+  # L'historique existant arrive par une poussée : un README auto-généré en
+  # ferait un force-push sur une racine étrangère.
+  assert {
+    condition     = github_repository.ardoise.auto_init == false
+    error_message = "auto_init doit rester à false : le dépôt est créé vide pour recevoir l'historique existant."
+  }
+
+  assert {
+    condition     = github_repository.ardoise.archive_on_destroy == true
+    error_message = "archive_on_destroy doit rester à true : un destroy archive le dépôt au lieu de le supprimer."
+  }
+
+  assert {
+    condition     = toset(github_repository.ardoise.topics) == toset(["go", "expenses", "self-hosted", "cospend", "moneybuster"])
+    error_message = "Les sujets du dépôt (go, expenses, self-hosted, cospend, moneybuster) ont changé."
+  }
+
+  assert {
+    condition = (
+      github_repository.ardoise.security_and_analysis[0].secret_scanning[0].status == "enabled"
+      && github_repository.ardoise.security_and_analysis[0].secret_scanning_push_protection[0].status == "enabled"
+    )
+    error_message = "Scan de secrets et protection à la poussée doivent être activés sur le dépôt public."
+  }
+}
+
+run "securite_et_dependances_ardoise" {
+  command = plan
+
+  assert {
+    condition     = github_repository_vulnerability_alerts.ardoise.enabled == true
+    error_message = "Les alertes Dependabot doivent rester activées sur ardoise."
+  }
+
+  assert {
+    condition     = github_repository_dependabot_security_updates.ardoise.enabled == false
+    error_message = "Les PR automatiques Dependabot doivent rester désactivées : Renovate porte les montées de version."
+  }
+
+  assert {
+    condition = (
+      github_workflow_repository_permissions.ardoise.default_workflow_permissions == "read"
+      && github_workflow_repository_permissions.ardoise.can_approve_pull_request_reviews == false
+    )
+    error_message = "Le GITHUB_TOKEN par défaut de ardoise doit rester en lecture seule, sans droit d'approbation."
+  }
+}
+
+run "protection_de_main_ardoise" {
+  command = plan
+
+  assert {
+    condition = (
+      github_branch_protection.ardoise_main.pattern == "main"
+      && github_branch_protection.ardoise_main.repository_id == github_repository.ardoise.node_id
+    )
+    error_message = "La protection doit porter sur le main de github_repository.ardoise."
+  }
+
+  # false : la première poussée de l'historique passe sans revue.
+  assert {
+    condition     = github_branch_protection.ardoise_main.enforce_admins == false
+    error_message = "enforce_admins doit rester à false."
+  }
+
+  assert {
+    condition = (
+      length(github_branch_protection.ardoise_main.required_pull_request_reviews) == 1
+      && github_branch_protection.ardoise_main.required_pull_request_reviews[0].required_approving_review_count == 0
+    )
+    error_message = "PR obligatoires sur main, sans approbation requise (mainteneur seul)."
+  }
+
+  assert {
+    condition = (
+      github_branch_protection.ardoise_main.allows_force_pushes == false
+      && github_branch_protection.ardoise_main.allows_deletions == false
+      && github_branch_protection.ardoise_main.require_conversation_resolution == true
+    )
+    error_message = "Ni force-push ni suppression de main, et conversations résolues avant fusion."
+  }
+}

@@ -1,6 +1,6 @@
 # tofu/github
 
-Ce module porte quatre choses sans rapport entre elles :
+Ce module porte cinq choses sans rapport entre elles :
 
 - les **environnements Actions du dépôt `homelab`** et leurs secrets (clé
   Age SOPS, clé SSH de déploiement, identifiants OLM lus dans l'état de
@@ -12,6 +12,10 @@ Ce module porte quatre choses sans rapport entre elles :
 - le **dépôt `promptoramix`**, l'IA (Rust) du tournoi Linkx de Marmelab, dont
   l'image `ghcr.io/sylvainmetayer/promptoramix:main` est déployée sur flip par
   `ansible/roles/promptoramix` — voir [plus bas](#dépôt-promptoramix) ;
+- le **dépôt `ardoise`**, le partage de dépenses maison (Go) qui remplace
+  Cospend, dont l'image `ghcr.io/sylvainmetayer/ardoise:main` sera déployée
+  sur la VM docker par `ansible/roles/ardoise` — voir
+  [plus bas](#dépôt-ardoise) ;
 - le **dépôt privé `homelab-secrets`** (fichiers SOPS et inventaire de
   rotation, [ADR 0018](../../docs/adr/0018-secrets-depot-prive.md)), sa clé
   de déploiement en lecture seule et le secret `HOMELAB_SECRETS_SSH_KEY` de
@@ -191,6 +195,33 @@ dépôt n'en publie pas) ni check requis.
   → visibilité publique. Un paquet poussé par Actions naît **privé** : sans
   ce réglage, flip ne peut pas tirer l'image (le rôle ne fait aucun
   `docker login`) et Renovate ne voit aucun digest à épingler.
+- [ ] **Installer Renovate** sur le dépôt (<https://github.com/apps/renovate>),
+  qui porte son `renovate.json`.
+- [ ] **Installer GitGuardian** sur le dépôt, comme sur les autres.
+
+## Dépôt `ardoise`
+
+`repository_ardoise.tf` reprend les réglages de `promptoramix` (public
+d'emblée, scan de secrets et protection à la poussée, alertes Dependabot sans
+PR automatiques, `GITHUB_TOKEN` en lecture seule, `main` protégée : PR sans
+approbation requise, checks `test` et `image` requis, ni suppression ni
+force-push, `enforce_admins = false`).
+
+### Ordre des opérations
+
+1. `tofu apply` — le dépôt est créé **vide** (`auto_init = false`).
+2. Pousser l'historique local (`~/Documents/ardoise`) sur `main` : la CI
+   publie alors `ghcr.io/sylvainmetayer/ardoise:main` (et `sha-<commit>`).
+3. Faire les réglages manuels ci-dessous, **avant** de fusionner le rôle
+   `ardoise` dans le homelab : sans image publique, son déploiement échoue.
+
+### Ce qui reste à la main
+
+- [ ] **Visibilité du paquet GHCR** —
+  `https://github.com/users/sylvainmetayer/packages/container/ardoise/settings`
+  → visibilité publique. Un paquet poussé par Actions naît **privé** : sans
+  ce réglage, la VM docker ne peut pas tirer l'image et Renovate ne voit
+  aucun digest à épingler.
 - [ ] **Installer Renovate** sur le dépôt (<https://github.com/apps/renovate>),
   qui porte son `renovate.json`.
 - [ ] **Installer GitGuardian** sur le dépôt, comme sur les autres.
