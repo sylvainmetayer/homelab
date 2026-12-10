@@ -64,9 +64,10 @@ locals {
     # project joined by link or QR code when it does not know the server's
     # Cospend version (no account, or an account on another server). Same
     # handlers and rights as /ocs/.../public/projects/<token>/<password>; the
-    # list of expenses goes through apiv2.
-    "/index.php/apps/cospend/api/projects/*"   = 2
-    "/index.php/apps/cospend/apiv2/projects/*" = 2
+    # list of expenses goes through apiv2, the one route of it Ardoise serves
+    # (GET .../<token>/<password>/bills), hence the narrower pattern.
+    "/index.php/apps/cospend/api/projects/*"         = 2
+    "/index.php/apps/cospend/apiv2/projects/*/bills" = 2
   }
 
   # Guest links, one per person, sent by message: /i/<token> and the pages
