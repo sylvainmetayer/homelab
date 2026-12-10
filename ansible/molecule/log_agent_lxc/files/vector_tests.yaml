@@ -317,6 +317,112 @@ tests:
               assert_eq!(.path, "/api/one-time-access-token/***")
               assert!(!contains(encode_json(.), "moleculelogincode"))
 
+  # Les jetons d'invité d'Ardoise : le lien web, puis l'API publique de Cospend
+  # que lit MoneyBuster (jeton et mot de passe dans le chemin).
+
+  - name: traefik masks ardoise guest link tokens
+    inputs:
+      - insert_at: traefik_fields
+        type: log
+        log_fields:
+          message: >-
+            {"StartUTC":"2026-10-28T10:00:00Z",
+            "ClientHost":"198.51.100.7",
+            "RequestMethod":"GET",
+            "RequestHost":"ardoise.sylvain.cloud",
+            "RequestPath":"/i/moleculeguesttoken0123456789/depenses",
+            "DownstreamStatus":200}
+    outputs:
+      - extract_from: traefik_fields
+        conditions:
+          - type: vrl
+            source: |
+              assert_eq!(.path, "/i/***/depenses")
+              assert!(!contains(encode_json(.), "moleculeguesttoken"))
+
+  - name: traefik masks ardoise cospend api guest tokens
+    inputs:
+      - insert_at: traefik_fields
+        type: log
+        log_fields:
+          message: >-
+            {"StartUTC":"2026-10-28T10:00:00Z",
+            "ClientHost":"198.51.100.7",
+            "RequestMethod":"GET",
+            "RequestHost":"ardoise.sylvain.cloud",
+            "RequestPath":"/index.php/apps/cospend/api/projects/moleculetoken/moleculepass/bills",
+            "DownstreamStatus":200}
+    outputs:
+      - extract_from: traefik_fields
+        conditions:
+          - type: vrl
+            source: |
+              assert_eq!(.path, "/index.php/apps/cospend/api/projects/***/***/bills")
+              assert!(!contains(encode_json(.), "moleculetoken"))
+              assert!(!contains(encode_json(.), "moleculepass"))
+
+  - name: traefik masks ardoise cospend apiv2 guest tokens
+    inputs:
+      - insert_at: traefik_fields
+        type: log
+        log_fields:
+          message: >-
+            {"StartUTC":"2026-10-28T10:00:00Z",
+            "ClientHost":"198.51.100.7",
+            "RequestMethod":"GET",
+            "RequestHost":"ardoise.sylvain.cloud",
+            "RequestPath":"/index.php/apps/cospend/apiv2/projects/moleculetoken/moleculepass/bills",
+            "DownstreamStatus":200}
+    outputs:
+      - extract_from: traefik_fields
+        conditions:
+          - type: vrl
+            source: |
+              assert_eq!(.path, "/index.php/apps/cospend/apiv2/projects/***/***/bills")
+              assert!(!contains(encode_json(.), "moleculetoken"))
+              assert!(!contains(encode_json(.), "moleculepass"))
+
+  - name: traefik masks ardoise cospend ocs guest tokens
+    inputs:
+      - insert_at: traefik_fields
+        type: log
+        log_fields:
+          message: >-
+            {"StartUTC":"2026-10-28T10:00:00Z",
+            "ClientHost":"198.51.100.7",
+            "RequestMethod":"GET",
+            "RequestHost":"ardoise.sylvain.cloud",
+            "RequestPath":"/ocs/v2.php/apps/cospend/api/v1/public/projects/moleculetoken/moleculepass/members",
+            "DownstreamStatus":200}
+    outputs:
+      - extract_from: traefik_fields
+        conditions:
+          - type: vrl
+            source: |
+              assert_eq!(.path, "/ocs/v2.php/apps/cospend/api/v1/public/projects/***/***/members")
+              assert!(!contains(encode_json(.), "moleculetoken"))
+              assert!(!contains(encode_json(.), "moleculepass"))
+
+  - name: traefik keeps FreshRSS /i/ paths readable
+    inputs:
+      - insert_at: traefik_fields
+        type: log
+        log_fields:
+          message: >-
+            {"StartUTC":"2026-10-28T10:00:00Z",
+            "ClientHost":"198.51.100.7",
+            "RequestMethod":"GET",
+            "RequestHost":"rss.sylvain.cloud",
+            "RequestPath":"/i/themes/Origine/frss.css",
+            "DownstreamStatus":200}
+    outputs:
+      - extract_from: traefik_fields
+        conditions:
+          - type: vrl
+            source: |
+              assert_eq!(.path, "/i/themes/Origine/frss.css")
+
+
   # Les envois des agents eux-mêmes : une ligne par lot, qui en ferait un de
   # plus.
   - name: traefik drops the agents' own uploads
