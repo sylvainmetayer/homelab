@@ -46,9 +46,10 @@
         src: /etc/borgmatic.d/ardoise.yaml
       register: ardoise_borgmatic_raw
 
-    # prepare.yml a posé ardoise.db : copiée par « .backup » dans le dossier de
+    # prepare.yml a posé ardoise.db : copiée par sqlite3 (« VACUUM INTO » en WAL,
+    # « .backup » sinon : la commande porte les deux) dans le dossier de
     # staging archivé, sa copie vivante (et son journal WAL) hors de l'archive.
-    - name: Assert the ardoise SQLite database is copied by .backup, not dumped or copied live
+    - name: Assert the ardoise SQLite database is copied by sqlite3, not dumped or copied live
       vars:
         ardoise_borgmatic: "{{ ardoise_borgmatic_raw.content | b64decode | from_yaml }}"
       ansible.builtin.assert:

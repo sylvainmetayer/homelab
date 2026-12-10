@@ -66,7 +66,7 @@ reprendre les dernières dépenses.
 
 ```sh
 ssh docker
-docker exec -u www-data nextcloud php occ app:disable cospend
+docker exec -u abc nextcloud php /app/www/public/occ app:disable cospend
 ```
 
 Les données de Cospend restent dans la base de Nextcloud ; MoneyBuster ne peut
@@ -84,6 +84,7 @@ change de compte dans MoneyBuster (étape 3).
 
 ## Retour arrière
 
-Avant l'étape 5 : rien à faire. Après : `occ app:enable cospend`, remettre le
+Avant l'étape 5 : rien à faire. Après :
+`docker exec -u abc nextcloud php /app/www/public/occ app:enable cospend`, remettre le
 compte Nextcloud dans MoneyBuster ; les dépenses saisies dans Ardoise entre
 temps sont à ressaisir à la main (export CSV de chaque projet).
