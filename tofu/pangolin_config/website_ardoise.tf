@@ -60,6 +60,11 @@ locals {
     "/ocs/v2.php/cloud/capabilities"   = 2
     "/ocs/v2.php/apps/cospend/*"       = 2
     "/index.php/apps/cospend/api/ping" = 2
+    # MoneyBuster asks Nextcloud for the avatar of every person tied to an
+    # account, right after a sync. Ardoise has none and answers 404, which the
+    # app takes silently; behind the wall it got Pangolin's login page instead,
+    # decoded it as a picture and crashed in a loop (2026-12-10).
+    "/index.php/avatar/*" = 2
     # Cospend's old public API, outside OCS: what MoneyBuster calls for a
     # project joined by link or QR code when it does not know the server's
     # Cospend version (no account, or an account on another server). Same

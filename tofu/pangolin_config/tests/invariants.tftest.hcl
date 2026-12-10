@@ -1737,6 +1737,7 @@ run "path_bypasses_open_exactly_the_reviewed_paths" {
       "Ardoise /ocs/v2.php/cloud/capabilities",
       "Ardoise /ocs/v2.php/apps/cospend/*",
       "Ardoise /index.php/apps/cospend/api/ping",
+      "Ardoise /index.php/avatar/*",
       "Ardoise /index.php/apps/cospend/api/projects/*",
       "Ardoise /index.php/apps/cospend/apiv2/projects/*/bills",
       "Ardoise /i/*",
