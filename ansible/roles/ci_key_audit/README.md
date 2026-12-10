@@ -29,6 +29,7 @@ Pourquoi ntfy **et** le moniteur : un moniteur déjà DOWN ne renotifie pas (la 
 ## Fenêtre et idempotence
 
 - **Curseur persisté, recouvrement** : chaque passage lit depuis `cursor - 4 h` (24 h au premier, ou état perdu ; 29 jours au plus, la rétention). Le curseur n'avance qu'après un passage complet : un timer manqué (`Persistent=true`), une VM éteinte ou une panne de plusieurs jours ne laissent pas de trou. Un agent Vector arrêté non plus : le curseur avance jusqu'à ce que son hôte soit déclaré silencieux (3 h), et ses lignes rattrapées portent la date du début de la panne, d'où un recouvrement plus long que ce silence (le rôle le vérifie).
+- **Pas avant 10 min de boot** : le rattrapage de `Persistent` attend que l'hôte tourne depuis `ci_key_audit_boot_delay_seconds` (600 s ; un `ExecStartPre`), sinon il échoue avant VictoriaLogs et `log_alerts` signale l'unité. Un lancement à la main juste après un redémarrage reste donc « activating » jusque-là.
 - **Une alerte par événement** : `seen` garde l'empreinte de chaque ligne jugée (hôte, date, message) tant qu'elle peut revenir dans la fenêtre. Elle n'y entre qu'une fois l'alerte **publiée** : une publication ratée est retentée, jamais perdue. État illisible : on repart de 24 h ; une alerte peut revenir, aucune n'est perdue.
 
 ## Les lignes arrivent-elles ?

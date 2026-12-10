@@ -16,6 +16,11 @@ durcie ; identifiants en `0600 root` dans `/etc/dav-copy/` donnés à l'unité p
 Lint, sans réseau) ; scénario Molecule `dav_copy` (fichiers, droits, timer
 éteint sans état).
 
+Au démarrage de l'hôte, aucun passage avant `dav_copy_boot_delay_seconds` (600 s,
+un `ExecStartPre`) : avant, Nextcloud n'est pas prêt et la copie échoue sur
+« collection absente de la source ». Un lancement à la main juste après un
+redémarrage reste « activating » jusque-là.
+
 Bibliothèque standard seule (urllib, xml.etree, argparse).
 
 ## Mise en route (dans cet ordre)

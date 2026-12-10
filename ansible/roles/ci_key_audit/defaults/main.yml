@@ -79,4 +79,4 @@ ci_key_audit_ntfy_token: "{{ ntfy_scripts_token | default('') }}"
 ci_key_audit_script: /usr/local/libexec/ci_key_audit.py
 ci_key_audit_config_dir: /etc/ci-key-audit
 # Pas de passage avant ces secondes de fonctionnement de l'hôte (rattrapage au boot).
-ci_key_audit_boot_delay_seconds: 300
+ci_key_audit_boot_delay_seconds: 600
