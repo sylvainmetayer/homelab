@@ -33,7 +33,7 @@
           - "'git clone --mirror' in git_mirror_verify_script"
           # --prune seulement en repli d'une mise à jour refusée.
           - "'remote update || git -C \"$dir\" remote update --prune\n' in (git_mirror_verify_script | replace('$$', '$'))"
-          - git_mirror_verify_script | regex_findall('prune') | length == 1
+          - git_mirror_verify_script | regex_findall('update --prune') | length == 1
           - "'fsck --connectivity-only' in git_mirror_verify_script"
           - "'unset GIT_MIRROR_TOKEN' in git_mirror_verify_script"
           - git_mirror_verify_git.user == '65534:65534'
