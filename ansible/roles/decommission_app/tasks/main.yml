@@ -13,14 +13,16 @@
 # kdrive_sync n'a pas d'unité dc@ (un timer lance son compose à la demande) et
 # sa configuration borgmatic s'appelle kdrive.yaml (borgmatic_app_name) : ce rôle
 # ne la retrouverait pas, et repo-delete échouerait. Refus net plutôt qu'un
-# retrait à moitié.
-- name: Refuse kdrive_sync, which this role does not cover
+# retrait à moitié. git_mirror a la même forme (git-mirror.timer, pas de dc@) :
+# son dossier partirait, le timer resterait.
+- name: Refuse kdrive_sync and git_mirror, which this role does not cover
   ansible.builtin.assert:
     that:
-      - decommission_app_service not in ['kdrive_sync', 'kdrive']
+      - decommission_app_service not in ['kdrive_sync', 'kdrive', 'git_mirror']
     fail_msg: >-
-      decommission_app ne retire pas kdrive_sync (config borgmatic kdrive.yaml,
-      pas d'unité dc@) : voir le README du rôle.
+      decommission_app ne retire ni kdrive_sync (config borgmatic kdrive.yaml,
+      pas d'unité dc@) ni git_mirror (timer, pas d'unité dc@) : voir le README
+      du rôle.
     quiet: true
 
 # Effacé en root et compose y est lancé : l'unité dc@<service> a pour dossier

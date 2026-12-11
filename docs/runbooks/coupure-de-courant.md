@@ -41,7 +41,7 @@ flowchart TD
 
 ## Exercice
 
-À jouer un soir où personne ne dépend du réseau ni de Jellyfin. Éviter 21:00 (vzdump), 01:00 et 02:30 (borgmatic), 04:00 (kDrive), et 10:00 les 2 et 16 du mois (test de restauration vzdump). Le timer `kdrive-sync` est `Persistent` : après un long arrêt, il lance sa copie dès le démarrage.
+À jouer un soir où personne ne dépend du réseau ni de Jellyfin. Éviter 21:00 (vzdump), 01:00 et 02:30 (borgmatic), 01:30 (miroir GitHub, `git-mirror`), 04:00 (kDrive), et 10:00 les 2 et 16 du mois (test de restauration vzdump). Les timers `kdrive-sync` et `git-mirror` sont `Persistent` : après un long arrêt, ils lancent leur copie dès le démarrage.
 
 **On n'arrache pas le courant à des machines allumées.** L'exercice arrête tout proprement, coupe hors tension, puis observe le démarrage à froid : c'est lui qu'on veut prouver, sans risquer le RAID 1 du NAS ni la VM de l'hôte.
 

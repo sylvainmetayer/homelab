@@ -25,7 +25,7 @@ import urllib.error
 import urllib.request
 
 API = "https://api.github.com/user/repos?affiliation=owner&per_page=100&page={}"
-NAME = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
+NAME = re.compile(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+")
 # Uptime Kuma garde le message du battement.
 MAX_MESSAGE = 300
 
@@ -36,7 +36,7 @@ class MirrorError(Exception):
 
 def valid(name):
     """« compte/dépôt » sûr comme chemin sous le dossier des miroirs."""
-    return bool(NAME.match(name)) and not any(part in (".", "..") for part in name.split("/"))
+    return bool(NAME.fullmatch(name)) and not any(part in (".", "..") for part in name.split("/"))
 
 
 def list_repos(token, urlopen=None):
@@ -64,7 +64,7 @@ def list_repos(token, urlopen=None):
             raise MirrorError("API GitHub : réponse inattendue")
         if not batch:
             return names
-        names += [str(repo.get("full_name", "")) for repo in batch if isinstance(repo, dict)]
+        names += [str(repo["full_name"]) for repo in batch if isinstance(repo, dict) and repo.get("full_name")]
         page += 1
 
 
