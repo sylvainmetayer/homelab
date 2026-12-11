@@ -51,27 +51,6 @@
         group: "{{ pocket_id_gid }}"
         mode: "0700"
 
-    # TEMPORAIRE (montée v2 → v3) : la migration de la base est sans retour,
-    # hors restauration. Copie à froid de data/ avant que le compose ne change
-    # d'image, une seule fois (creates), jamais sur une installation neuve
-    # (removes). Retour arrière : docs/runbooks/pocket-id.md. À retirer, avec
-    # /opt/pocket-id/data-v2-backup, une fois la v3 validée.
-    - name: Stop Pocket ID v2 before the one-way v3 upgrade
-      when: pocket_id_compose_up | bool
-      ansible.builtin.command:
-        cmd: docker compose stop
-        chdir: "{{ pocket_id_base_path }}"
-        creates: "{{ pocket_id_base_path }}/data-v2-backup"
-        removes: "{{ pocket_id_base_path }}/data/pocket-id.db"
-
-    - name: Keep a cold copy of the v2 data
-      when: pocket_id_compose_up | bool
-      ansible.builtin.command:
-        cmd: cp -a data data-v2-backup
-        chdir: "{{ pocket_id_base_path }}"
-        creates: "{{ pocket_id_base_path }}/data-v2-backup"
-        removes: "{{ pocket_id_base_path }}/data/pocket-id.db"
-
     - name: Template the Pocket ID compose configuration
       diff: false
       ansible.builtin.template:
