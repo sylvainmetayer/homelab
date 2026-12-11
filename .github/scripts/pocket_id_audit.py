@@ -37,8 +37,10 @@ PREFIX = "pid-audit-"
 CALLBACK = "https://audit.invalid/callback"
 REPO = Path(__file__).resolve().parents[2]
 EVIL = "https://evil.example"
-USERS = "/api/users"
-CLIENTS = "/api/oidc/clients"
+# v3 : l'API d'administration est sous /api/admin/, les clients ont perdu « oidc ».
+USERS = "/api/admin/users"
+CLIENTS = "/api/admin/clients"
+GROUPS = "/api/admin/user-groups"
 USERINFO = "/api/oidc/userinfo"
 FORM = {"Content-Type": "application/x-www-form-urlencoded"}
 SCOPE_OFFLINE = "openid profile email groups offline_access"
@@ -230,7 +232,7 @@ def check_version():
 # --- Sans compte ----------------------------------------------------------
 
 def check_unauthenticated(api_key_len):
-    for path in (USERS, CLIENTS, "/api/application-configuration/all", "/api/audit-logs/all"):
+    for path in (USERS, CLIENTS, "/api/admin/application-configuration", "/api/admin/audit-logs"):
         status, _, _ = request("GET", path)
         record(f"sans clé : {path}", "PASS" if status in (401, 403) else "FAIL", f"HTTP {status}")
         status, _, _ = request("GET", path, {"X-API-KEY": "x" * max(api_key_len, 32)})
@@ -277,7 +279,7 @@ class Admin:
 
     def cleanup(self, only=None):
         """Supprime les objets pid-audit- ; `only` restreint aux identifiants donnés."""
-        for kind, path, field in (("clients", CLIENTS, "name"), ("users", USERS, "username"), ("groups", "/api/user-groups", "name")):
+        for kind, path, field in (("clients", CLIENTS, "name"), ("users", USERS, "username"), ("groups", GROUPS, "name")):
             page = self.call("GET", f"{path}?search={PREFIX}&pagination%5Blimit%5D=100") or {}
             for item in page.get("data", []):
                 if str(item.get(field, "")).startswith(PREFIX) and (only is None or item["id"] in only):
@@ -384,7 +386,7 @@ def userinfo(access_token):
 
 def create_test_objects(admin, run, created):
     """Groupe, deux clients (a, b) et utilisateur de test ; les identifiants vont dans `created`."""
-    group = admin.call("POST", "/api/user-groups", {"name": run, "friendlyName": run})
+    group = admin.call("POST", GROUPS, {"name": run, "friendlyName": run})
     created.add(group["id"])
     clients = {}
     for suffix in ("a", "b"):
@@ -393,8 +395,8 @@ def create_test_objects(admin, run, created):
             "isPublic": False, "pkceEnabled": True, "isGroupRestricted": True,
         })
         created.add(client["id"])
-        admin.call("PUT", f"/api/oidc/clients/{client['id']}/allowed-user-groups", {"userGroupIds": [group["id"]]})
-        secret = admin.call("POST", f"/api/oidc/clients/{client['id']}/secrets", {})
+        admin.call("PUT", f"{CLIENTS}/{client['id']}/allowed-user-groups", {"userGroupIds": [group["id"]]})
+        secret = admin.call("POST", f"{CLIENTS}/{client['id']}/secrets", {})
         clients[suffix] = (client["id"], secret.get("secret") or secret.get("value"))
     user = admin.call("POST", USERS, {
         "username": run, "email": f"{run}@example.invalid", "emailVerified": True,
@@ -405,9 +407,9 @@ def create_test_objects(admin, run, created):
 
 
 def login_session(admin, user):
-    login = admin.call("POST", f"/api/users/{user['id']}/one-time-access-token", {})
+    login = admin.call("POST", f"{USERS}/{user['id']}/one-time-access-token", {})
     sess = Session()
-    status, hdrs, _ = sess.call("POST", f"/api/one-time-access-token/{login['token']}")
+    status, hdrs, _ = sess.call("POST", "/api/one-time-access-token", {"token": login["token"]})
     record("connexion par code à usage unique", "PASS" if status == 200 and sess.cookies else "FAIL", f"HTTP {status}")
     for raw in hdrs.get("set-cookie", []):
         name = raw.split("=", 1)[0]
@@ -484,10 +486,10 @@ def check_refresh_after_group_removal(admin, sess, user, group, cid_a, sec_a):
     if not r3:
         record("refresh : refusé après retrait du groupe", "WARN", "aucun refresh_token obtenu, non vérifié")
         return
-    admin.call("PUT", f"/api/users/{user['id']}/user-groups", {"userGroupIds": []})
+    admin.call("PUT", f"{USERS}/{user['id']}/user-groups", {"userGroupIds": []})
     status, after = token(cid_a, sec_a, grant_type="refresh_token", refresh_token=r3)
     record("refresh : refusé après retrait du groupe", "PASS" if status >= 400 else "FAIL", f"HTTP {status} {after.get('error', '')}")
-    admin.call("PUT", f"/api/users/{user['id']}/user-groups", {"userGroupIds": [group["id"]]})
+    admin.call("PUT", f"{USERS}/{user['id']}/user-groups", {"userGroupIds": [group["id"]]})
 
 
 def check_pkce_and_client(sess, cid_a):
@@ -529,7 +531,7 @@ def check_flow(admin):
         code, where, *_ = authorize(sess, cid_a, CALLBACK)
         record("groupe : hors du groupe autorisé, pas de code", "PASS" if not code else "FAIL", where[:120])
 
-        admin.call("PUT", f"/api/users/{user['id']}/user-groups", {"userGroupIds": [group["id"]]})
+        admin.call("PUT", f"{USERS}/{user['id']}/user-groups", {"userGroupIds": [group["id"]]})
         code, where, verifier, nonce, state = authorize(sess, cid_a, CALLBACK, scope=SCOPE_OFFLINE)
         record("flux : code délivré au membre du groupe", "PASS" if code else "FAIL", where[:120])
         if not code:

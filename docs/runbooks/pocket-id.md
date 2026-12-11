@@ -73,8 +73,8 @@ Le temps qu'il revienne :
 
 Pour un membre du foyer, l'admin peut aussi lui envoyer le code par e-mail
 (menu ⋯ de l'utilisateur, « Send Email »). Jamais de code demandé par
-l'utilisateur lui-même : `EMAIL_ONE_TIME_ACCESS_AS_UNAUTHENTICATED_ENABLED`
-reste à false (ce serait « la boîte mail ouvre tout »).
+l'utilisateur lui-même : `EMAIL_LOGIN_CODES` reste à `disabled` (ce serait
+« la boîte mail ouvre tout »).
 
 ### 3. Rotations
 
@@ -102,9 +102,22 @@ Depuis le dossier `/opt/pocket-id`, `sudo docker compose exec pocket-id
   [guide de mise à jour](https://pocket-id.org/docs/setup/upgrading). La base
   migre au démarrage et Pocket ID refuse de repartir en arrière
   (`ALLOW_DOWNGRADE=true` l'impose, à vos risques) : le retour arrière, c'est
-  l'archive borg d'avant. Le tag est épinglé en v2 : une v3 (interface
-  refaite) est une montée majeure, jamais automatique. Chaque montée passe par
-  l'audit de sécurité plus bas.
+  l'archive borg d'avant. Le tag est épinglé sur une version exacte : une
+  montée majeure n'est jamais automatique. Chaque montée passe par l'audit de
+  sécurité plus bas.
+- **Montée v2 → v3** (11/12/2026, [guide](https://pocket-id.org/docs/setup/upgrade-to-v3)) :
+  sans retour, hors restauration. Le rôle arrête la v2 et garde une copie à
+  froid, `/opt/pocket-id/data-v2-backup`, avant de changer d'image. Au premier
+  démarrage, Pocket ID télécharge son outil de migration depuis GitHub (dans
+  `cache/`) et répond 503 « Pocket ID is starting » le temps de le passer :
+  suivre `sudo docker compose -f /opt/pocket-id/compose.yaml logs -f` jusqu'à
+  « Upgraded to Pocket ID v3 », et y chercher « Some accounts share an email
+  address apart from its letter case » (le compte en double perd son e-mail).
+  Ensuite : `tofu plan` de `pangolin_config` vide (provider 3.x, qui ne parle
+  qu'à la v3), `pangolin.yaml --tags pocket_id` une seconde fois (`francis.db`
+  entre dans la sauvegarde), audit de sécurité. **Retour en v2** :
+  `docker compose down`, `mv data data-v3 && mv data-v2-backup data`, remettre
+  l'image, le `.env` et le provider d'avant (revert de la PR), redéployer.
 - **Restauration** : [sauvegarde-et-restauration.md](sauvegarde-et-restauration.md),
   dépôt `pocket_id` du sous-compte de Pangolin ; même clé de chiffrement que
   celle du `.env` archivé.
@@ -378,10 +391,10 @@ saute en le disant).
    démarrage : `sudo docker compose -f /opt/pocket-id/compose.yaml ps` (`healthy`) et
    `logs` (le conteneur tourne sans privilège, `read_only` : sa première
    écriture dans `data/` est le test). **Repli** si une permission est refusée :
-   dans `templates/compose.yaml`, revenir à l'image sans `-distroless` (même
-   version) et retirer `user:`, `read_only:` et `cap_drop:` (l'image part en
-   root et rend `data/` à l'utilisateur 1000), redéployer, et corriger dans une
-   PR.
+   dans `templates/compose.yaml`, retirer `read_only:` et `cap_drop:`,
+   redéployer, et corriger dans une PR (depuis la v3 l'image tourne en 65532
+   et ne change plus aucun propriétaire : `data/` et `cache/` doivent être à
+   lui, le rôle s'en charge).
 2. **Premier compte administrateur**, depuis la maison seulement (tant que
    `pocket_id_setup_phase: true`, `host_vars/pangolin`, tout l'hôte refuse une
    autre IP : la page `/setup` est ouverte à qui arrive le premier) : ouvrir
@@ -426,7 +439,7 @@ saute en le disant).
 
 **Test de restauration rouge, attendu.** Dès le merge, le test planifié échoue
 pour Pocket ID : aucune archive avant l'étape 2 et la seconde passe de
-`--tags pocket_id`, et `oidc_clients` doit contenir au moins une ligne, donc rien
+`--tags pocket_id`, et `clients` doit contenir au moins une ligne, donc rien
 de vert avant le premier client de l'étape 4 suivi d'une sauvegarde.
 
 ## Ce que Pangolin lit des claims de Pocket ID
@@ -467,6 +480,7 @@ un contrôle échoue.
   `redirect_uri` piégées, codes entre clients, rejeu de code, refresh après
   rotation et après retrait du groupe.
 
+Le script suit l'API de la v3 (`/api/admin/…`), pas encore rejoué contre elle.
 Résultats connus de la v2.19.1 (non rejoués sur les versions suivantes), à ne pas reprendre pour une
 régression : PKCE `plain` accepté (activé en dur), ancien refresh token
 valable une minute après rotation (période de grâce voulue). Les en-têtes
