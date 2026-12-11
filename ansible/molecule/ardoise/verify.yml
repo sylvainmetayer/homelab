@@ -40,6 +40,8 @@
           # Faux jeton ntfy_ardoise_token (fake_secrets.yml) : ntfy s'active sur
           # le sujet commun (le jeton passe par .env, pas par la commande).
           - ardoise_command[ardoise_command.index('-ntfy-url') + 1] == 'https://ntfy.sylvain.cloud/ardoise'
+          - ardoise_command[ardoise_command.index('-oidc-issuer') + 1] == 'https://id.example.test'
+          - ardoise_command[ardoise_command.index('-oidc-client-id') + 1] == 'ardoise-android'
         fail_msg: "Service ardoise inattendu : {{ ardoise_compose.services.app }}"
 
     - name: Read the ardoise borgmatic configuration

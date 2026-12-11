@@ -613,6 +613,28 @@ output "pocket_id_monica_crm_client_secret" {
   sensitive   = true
 }
 
+# Ardoise, l'appli Android (le web reste derrière le mur, client « vitrine ») :
+# client public, sans secret, PKCE obligatoire. L'appli ouvre Pocket ID dans le
+# navigateur et revient par son propre schéma (son identifiant d'application) ;
+# le serveur Ardoise échange lui-même le code (`-oidc-client-id`, rôle ardoise)
+# et rend un mot de passe d'appli au nom d'utilisateur Pocket ID, celui que
+# Pangolin écrit dans Remote-User pour le web. Sans launch_url : absent de
+# « Mes applis ». Réservé au groupe ardoise.
+resource "pocketid_client" "ardoise_android" {
+  name                = "Ardoise (appli Android)"
+  client_id           = "ardoise-android"
+  callback_urls       = ["dev.sylvain.ardoise:/oidc"]
+  allowed_user_groups = [pocketid_group.pangolin_role["ardoise"].id]
+  logo_url            = "${local.pocket_id_mdi_base}/cash-multiple.svg"
+  pkce_enabled        = true
+  is_public           = true
+}
+
+output "pocket_id_ardoise_android_client_id" {
+  description = "POCKET ID - identifiant du client public de l'appli Android d'Ardoise"
+  value       = pocketid_client.ardoise_android.client_id
+}
+
 output "pocket_id_guestroll_client_id" {
   description = "POCKET ID - identifiant du client OIDC de Guestroll"
   value       = pocketid_client.guestroll.client_id
