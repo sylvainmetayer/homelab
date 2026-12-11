@@ -200,8 +200,9 @@ def check_public_config():
     signups = cfg.get("allowUserSignups")
     # withToken : inscription par lien qu'un admin crée seulement (rôle pocket_id).
     record("config : inscription libre fermée", "PASS" if signups in ("disabled", "withToken") else "FAIL", f"allowUserSignups={signups}")
-    unauth = cfg.get("emailOneTimeAccessAsUnauthenticatedEnabled")
-    record("config : code par e-mail sans compte connecté", "PASS" if unauth in ("false", None) else "WARN", f"={unauth}")
+    # v3 : emailOneTimeAccessAsUnauthenticatedEnabled est devenu emailLoginCodes (EMAIL_LOGIN_CODES).
+    unauth = cfg.get("emailLoginCodes", cfg.get("emailOneTimeAccessAsUnauthenticatedEnabled"))
+    record("config : code par e-mail sans compte connecté", "PASS" if unauth in ("disabled", "false", None) else "WARN", f"={unauth}")
     secret_like = [k for k in cfg if re.search(r"password|secret|token|key", k, re.I)]
     record("config : aucun secret public", "FAIL" if secret_like else "PASS", ", ".join(secret_like))
     return cfg
