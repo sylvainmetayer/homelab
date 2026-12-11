@@ -38,6 +38,7 @@
         fail_msg: "Service ardoise de démonstration inattendu : {{ ardoise_command }}"
 
     - name: Stat what the role leaves on the host
+      become: true # /etc/borgmatic.d n'est lisible que de root
       ansible.builtin.stat:
         path: "{{ item }}"
       loop:
