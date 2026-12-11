@@ -152,11 +152,13 @@ la seule VM Pangolin, un poste normal les a déjà.
    mkdir -p /opt/pocket-id/data
    cp -a /root/restore/pocket_id/opt/pocket-id/data/. /opt/pocket-id/data/
    cp /root/restore/pocket_id/var/lib/borgmatic-sqlite/pocket_id/opt_pocket-id_data_pocket-id.db /opt/pocket-id/data/pocket-id.db
+   cp /root/restore/pocket_id/var/lib/borgmatic-sqlite/pocket_id/opt_pocket-id_data_francis.db /opt/pocket-id/data/francis.db
    chown -R 65532:65532 /opt/pocket-id/data
    ```
 
-   La base vivante est exclue de l'archive : seule la copie de
-   `borgmatic-sqlite` est cohérente, d'où le second `cp`. Le conteneur tourne
+   Les bases vivantes sont exclues de l'archive : seules les copies de
+   `borgmatic-sqlite` sont cohérentes, d'où les deux autres `cp` (`francis.db`,
+   depuis la v3 : réglages et sessions). Le conteneur tourne
    en `65532:65532` (`pocket_id_uid`, `pocket_id_gid`) : il ne peut pas
    écrire dans une base restée `root:root`. `compose.yaml` et
    `.env` sont rendus par le rôle à l'étape 6, inutile de les recopier ; la

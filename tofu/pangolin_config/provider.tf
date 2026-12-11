@@ -22,8 +22,9 @@ terraform {
     }
     # Clients OIDC et groupes de Pocket ID (pocket_id.tf, ADR 0030).
     pocketid = {
-      source  = "pocket-id/pocketid"
-      version = "= 2.5.0"
+      source = "pocket-id/pocketid"
+      # La 3.x ne parle qu'à Pocket ID v3 (/api/admin/), la 2.x qu'à la v2.
+      version = "= 3.0.0"
     }
   }
 }

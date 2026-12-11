@@ -6,10 +6,11 @@ services:
     # Pangolin (4 Gio) porte aussi Pangolin (2,5 Gio de plafond), Traefik et
     # CrowdSec : un plafond serré ici protège tout le homelab.
     mem_limit: 256m
-    # Variante distroless (guide de durcissement) : ni shell ni entrypoint,
-    # sans privilège par construction ; le binaire suffit au healthcheck et à
-    # la CLI (`exec pocket-id /app/pocket-id …`).
-    image: ghcr.io/pocket-id/pocket-id:v2.19.3-distroless@sha256:6a0045a89b80fa6624c091786e7be132a4dde880ca64727a6b019c056b091982
+    # Depuis la v3 l'image par défaut est distroless (plus de tag
+    # « -distroless ») : ni shell ni entrypoint, sans privilège par
+    # construction ; le binaire suffit au healthcheck et à la CLI
+    # (`exec pocket-id /app/pocket-id …`).
+    image: ghcr.io/pocket-id/pocket-id:v3.0.0@sha256:1245337d448f53626d7dad60babd8971360ffc1feef7950a49664b6ba69d7002
     container_name: pocket-id
     # Sans privilège dès la première instruction, comme le documente le guide
     # de durcissement de Pocket ID (user + read_only) : data/ appartient à cet
@@ -26,8 +27,13 @@ services:
     env_file:
       - .env
     volumes:
-      # pocket-id.db (SQLite), images téléversées.
+      # pocket-id.db et francis.db (SQLite : réglages, sessions), images
+      # téléversées.
       - ./data:/app/data
+      # Cache de la v3 (photos de profil par défaut, et l'outil de montée de
+      # version v2 → v3, téléchargé puis EXÉCUTÉ depuis ce dossier : jamais
+      # un tmpfs noexec). Non sauvegardé, se reconstruit.
+      - ./cache:/app/cache
       # GeoLite2-City du rôle pangolin. Le dossier, pas le fichier : geoipupdate
       # le remplace par renommage, et Pocket ID surveille le dossier.
       - {{ pocket_id_geoip_dir }}:/app/geoip:ro

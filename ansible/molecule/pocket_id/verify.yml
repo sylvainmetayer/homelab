@@ -14,6 +14,7 @@
         - /opt/pocket-id/compose.yaml
         - /opt/pocket-id/.env
         - /opt/pocket-id/data
+        - /opt/pocket-id/cache
       register: pocket_id_stats
 
     # Le compose et le .env portent la clé de chiffrement : 0600 root. data/ est
@@ -28,6 +29,8 @@
           - pocket_id_stats.results[2].stat.mode == '0700'
           - pocket_id_stats.results[2].stat.uid == 65532
           - pocket_id_stats.results[2].stat.gid == 65532
+          - pocket_id_stats.results[3].stat.mode == '0700'
+          - pocket_id_stats.results[3].stat.uid == 65532
 
     - name: Validate the Pocket ID compose file
       become: true
@@ -57,8 +60,12 @@
           # Bases GeoLite2 du rôle pangolin, en lecture seule.
           - pocket_id_service.volumes | selectattr('target', 'equalto', '/app/geoip') | map(attribute='source') | list == ['/opt/geoip']
           - pocket_id_service.volumes | selectattr('target', 'equalto', '/app/geoip') | map(attribute='read_only') | list == [true]
-          # Image par digest : jamais un tag flottant.
-          - pocket_id_service.image is match('^ghcr\.io/pocket-id/pocket-id:v[0-9.]+-distroless@sha256:[0-9a-f]{64}$')
+          # Cache de la v3 : un dossier de l'hôte (l'outil de montée de version
+          # s'y exécute), jamais un tmpfs.
+          - pocket_id_service.volumes | selectattr('target', 'equalto', '/app/cache') | map(attribute='type') | list == ['bind']
+          # Image par digest : jamais un tag flottant. Plus de « -distroless »
+          # en v3 (l'image par défaut l'est).
+          - pocket_id_service.image is match('^ghcr\.io/pocket-id/pocket-id:v3\.[0-9.]+@sha256:[0-9a-f]{64}$')
         fail_msg: "Service pocket-id inattendu : {{ pocket_id_service }}"
 
     - name: Read the Pocket ID environment
@@ -92,11 +99,16 @@
           - "('SMTP_PASSWORD=' ~ pangolin_smtp_pass) in pocket_id_env"
           - "'EMAIL_LOGIN_NOTIFICATION_MODE=browserRecognition' in pocket_id_env"
           - "'EMAIL_VERIFICATION=optional' in pocket_id_env"
-          - "'ACCENT_COLOR=oklch(0.6 0.2 240)' in pocket_id_env"
-          - "'EMAIL_ONE_TIME_ACCESS_AS_ADMIN_ENABLED=true' in pocket_id_env"
           - "'EMAIL_API_KEY_EXPIRATION_ENABLED=true' in pocket_id_env"
+          # v3 : la base est un dossier, l'apparence un objet JSON, le SMTP un
+          # interrupteur explicite.
+          - "'DB_CONNECTION_STRING=data' in pocket_id_env"
+          - "'APPEARANCE={\"primary\":\"#0089e9\"}' in pocket_id_env"
+          - "'SMTP_ENABLED=true' in pocket_id_env"
           # Jamais de code demandé par l'utilisateur seul, écrit en clair.
-          - "'EMAIL_ONE_TIME_ACCESS_AS_UNAUTHENTICATED_ENABLED=false' in pocket_id_env"
+          - "'EMAIL_LOGIN_CODES=disabled' in pocket_id_env"
+          # Variables supprimées en v3.
+          - pocket_id_env | select('search', '^(ACCENT_COLOR|PUID|PGID|EMAIL_ONE_TIME_ACCESS_)') | list | length == 0"
 
     - name: Validate the Pocket ID borgmatic configuration
       become: true
@@ -120,6 +132,12 @@
           - "'/var/lib/borgmatic-sqlite/pocket_id' in pocket_id_borgmatic.source_directories"
           - "'/opt/pocket-id/data' in pocket_id_borgmatic.source_directories"
           - "'/opt/pocket-id/data/pocket-id.db' in pocket_id_borgmatic.exclude_patterns"
+          # francis.db (v3 : réglages, sessions) passe par le même crochet.
+          - "'/opt/pocket-id/data/francis.db' in pocket_id_borgmatic.exclude_patterns"
+          - >-
+            pocket_id_borgmatic.commands[0].run
+            | select('search', 'sqlite3 -bail .*/opt/pocket-id/data/francis\.db ')
+            | list | length == 1
           - >-
             pocket_id_borgmatic.commands[0].run
             | select('search', 'sqlite3 -bail .*/opt/pocket-id/data/pocket-id\.db ')
