@@ -132,12 +132,12 @@ locals {
       budget_usd    = 1
     }
     # Tags et résumés des favoris, format OpenAI, Haiku (rôle karakeep,
-    # docker.yml). 40 M seulement parce que le rattrapage du 9-10/11 (29,7 M
-    # tokens) reste dans la fenêtre jusque vers le 10/12 : la ramener à
-    # 5 000 000 après le 2026-12-11 (usage courant : ~40 k tokens en 12 jours).
+    # docker.yml). Usage courant : ~40 k tokens en 12 jours. Un rattrapage
+    # complet en demande ~30 M (9-10/11/2026) : relever le plafond le temps
+    # de la fenêtre de 30 jours.
     karakeep = {
       description   = "Karakeep : tags et résumés"
-      budget_tokens = 40000000
+      budget_tokens = 5000000
       budget_usd    = 5
     }
     # Assistant de Nextcloud (appli integration_openai), format OpenAI, Haiku
@@ -420,19 +420,6 @@ resource "pangolin_ai_budget" "key" {
   # une fuite) laissait le provider tenter une mise à jour d'un budget disparu.
   lifecycle {
     replace_triggered_by = [pangolin_virtual_api_key.ai[each.key].id]
-  }
-}
-
-# Rappel daté du plafond provisoire de Karakeep (local.ai_keys) : après le
-# 2026-12-11, son rattrapage du 9-10/11 est sorti de la fenêtre de 30 jours ;
-# ce check avertit au plan tant que le plafond n'est pas redescendu à 5 M.
-check "karakeep_ai_budget_stale" {
-  assert {
-    condition = (
-      timecmp(plantimestamp(), "2026-12-11T00:00:00Z") < 0
-      || local.ai_keys.karakeep.budget_tokens <= 5000000
-    )
-    error_message = "Le plafond de tokens de la clé karakeep (local.ai_keys, ai_gateway.tf) est encore à ${local.ai_keys.karakeep.budget_tokens} : son rattrapage est sorti de la fenêtre, le ramener à 5000000."
   }
 }
 

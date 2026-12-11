@@ -45,7 +45,6 @@ Les moteurs de ces horaires : les crons de `.github/workflows/`, et les `*_sched
 
 | Date | Quoi | Ce qu'il y a à faire |
 |---|---|---|
-| **11/12/2026** | Budget de tokens de Karakeep (passerelle IA) | Ramener `budget_tokens` de la clé `karakeep` de 40 M à 5 M dans `tofu/pangolin_config/ai_gateway.tf` : son rattrapage de novembre est alors sorti de la fenêtre de 30 jours. Le `check "karakeep_ai_budget_stale"` avertit à chaque plan tant que ce n'est pas fait. |
 | **Fin décembre 2026 / début janvier 2027** | `dav_copy`, copie Nextcloud vers Infomaniak | Rôle temporaire (« parallèle » avant la bascule des téléphones) : fin prévue, date exacte **à fixer**. Puis `remove-app`, et révoquer les mots de passe d'application. Détail : [hôtes et capacité](hotes-et-capacite.md#essais-et-applis-gelees). |
 | Samedis 19/12/2026, 09/01, 23/01, 06/02/2027 | Exercices « jamais joués » | Datés dans [la liste des runbooks](runbooks/README.md#jamais-joues) : restauration Borg du NAS, restauration complète de la VM docker depuis vzdump, reconstruction de flip, perte totale « sur table ». Les autres exercices y sont « non planifié ». |
 | **Début février 2027** | MediaManager (à l'essai depuis le 01/11/2026) | Garder ou retirer l'essai (« Retirer l'essai » dans le [README du rôle](../ansible/roles/mediamanager/README.md)). Voir [hôtes et capacité](hotes-et-capacite.md#essais-et-applis-gelees). |

@@ -167,9 +167,8 @@ et non le mois civil :
 
 Les montants sont dans `local.ai_keys` (`budget_tokens`, `budget_usd`) et
 `local.ai_budget_total_*`. La clé `essai` est bloquée dès l'apply, exprès :
-elle sert à vérifier le refus. `karakeep` est à 40 M tokens parce que son
-rattrapage du 9-10/11 reste dans la fenêtre jusque vers le 10/12 ; la ramener à
-5 000 000 après le 11/12/2026 (le `check "karakeep_ai_budget_stale"` de `ai_gateway.tf` avertit au plan dès cette date tant que ce n'est pas fait). Un budget qui bloque à tort :
+elle sert à vérifier le refus. `karakeep` est à 5 M tokens (40 M jusqu'au
+11/12/2026, le temps que son rattrapage du 9-10/11, ~30 M, sorte de la fenêtre). Un budget qui bloque à tort :
 relever le montant par PR. Le plafond de dépense du workspace Anthropic reste le
 dernier filet.
 
