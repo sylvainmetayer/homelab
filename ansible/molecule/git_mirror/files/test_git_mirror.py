@@ -8,7 +8,7 @@ python3 -I -m unittest discover -s . -p 'test_*.py'.
 import io
 import json
 import os
-import stat
+import subprocess
 import tempfile
 import unittest
 import urllib.error
@@ -18,6 +18,7 @@ from unittest import mock
 import git_mirror as gm
 
 TOKEN = "molecule-github-mirror-token"
+subprocess_run = subprocess.run
 
 
 def fake_api(pages):
@@ -79,7 +80,6 @@ class MainTest(unittest.TestCase):
         path = os.path.join(self.dir, name)
         with open(path, "w", encoding="utf-8") as file:
             file.write("#!/bin/sh\n" + body)
-        os.chmod(path, stat.S_IRWXU)
         return path
 
     def read(self, name):
@@ -94,6 +94,8 @@ class MainTest(unittest.TestCase):
             mock.patch.dict(os.environ, environment),
             mock.patch.object(gm.urllib.request, "urlopen", urlopen),
             mock.patch.object(gm.signal, "signal"),
+            # /tmp de l'hôte de test est noexec : les faux scripts passent par sh.
+            mock.patch.object(gm.subprocess, "run", lambda argv, **kwargs: subprocess_run(["sh", *argv], **kwargs)),
             redirect_stdout(out),
             redirect_stderr(err),
         ):
