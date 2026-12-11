@@ -108,9 +108,12 @@ Depuis le dossier `/opt/pocket-id`, `sudo docker compose exec pocket-id
 - **Montée v2 → v3** (faite le 11/12/2026, [guide](https://pocket-id.org/docs/setup/upgrade-to-v3)) :
   sans retour, hors restauration. Revenir en v2, c'est restaurer l'archive
   borg `pocket-id-2026-12-11T13:22:25` (la dernière de la v2) avec l'image, le
-  `.env` et le provider d'avant. Les notifications de connexion et d'expiration
+  `.env` et le provider d'avant (revert des PR #1907 et de son ménage). Les notifications de connexion et d'expiration
   de clé d'API sont depuis un réglage de chacun (My account > Preferences),
-  plus une variable du rôle.
+  plus une variable du rôle. La copie à froid que l'ancienne montée a laissée
+  sur la VM (`/opt/pocket-id/data-v2-backup`, hors sauvegarde, plus gérée par
+  le rôle) se supprime à la main (`sudo rm -rf`) une fois la v3 validée ; l'archive
+  borg citée ci-dessus disparaît à son tour avec la rétention.
 - **Restauration** : [sauvegarde-et-restauration.md](sauvegarde-et-restauration.md),
   dépôt `pocket_id` du sous-compte de Pangolin ; même clé de chiffrement que
   celle du `.env` archivé.
