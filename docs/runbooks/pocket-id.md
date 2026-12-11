@@ -266,7 +266,9 @@ accès au mur Pangolin (étape 5).
   depuis les sorties Tofu. L'appli donne son code à `/api/v1/auth/oidc`
   (ouvert sans SSO), Ardoise l'échange et rend un mot de passe d'appli au
   nom d'utilisateur Pocket ID, retirable sur `/compte`. Le web d'Ardoise
-  reste derrière le mur (`Remote-User`).
+  reste derrière le mur (`Remote-User`). Première mise en place : apply de
+  `pangolin_config`, puis `docker.yml --tags ardoise` (les options
+  n'apparaissent qu'à ce second passage).
 - **Guestroll** (le foyer, groupe `guestroll`) : rien à saisir, le rôle
   `guestroll` pose `OIDC_*` depuis les sorties Tofu (PKCE, rappel
   `/api/admin/oidc/callback`, derrière le mur). Aucun groupe lu : les

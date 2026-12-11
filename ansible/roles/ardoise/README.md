@@ -14,7 +14,7 @@ Un conteneur, une base SQLite (`data/ardoise.db`), sur la VM docker.
 | MoneyBuster | `/status.php`, `/ocs/v2.php/cloud/capabilities`, `/ocs/v2.php/apps/cospend/*`, `/index.php/apps/cospend/api/ping`, `/index.php/avatar/*` (Ardoise répond 404 : sans ce chemin, MoneyBuster reçoit la page de connexion et plante), sans SSO | identifiant et mot de passe d'appli (créé sur `/compte`, stocké haché) ; 10 essais faux bloquent l'adresse dix minutes |
 | Un invité | `/i/<jeton>` et `/static/*`, sans SSO | le jeton du lien (128 bits), créé dans les réglages d'un projet, un par personne, en lecture ou en saisie, retirable |
 | Un invité dans MoneyBuster (QR code ou lien `cospend://` des réglages du projet) | `/index.php/apps/cospend/api/projects/*`, `/index.php/apps/cospend/apiv2/projects/*/bills`, sans SSO | le même jeton, dans le chemin : masqué avant l'envoi à VictoriaLogs (`log_agent_redactions`), le journal d'accès de Traefik sur la VM Pangolin le garde 7 jours ; saisie de dépenses au plus |
-| L'appli Android d'Ardoise (à venir, [issue 5](https://github.com/sylvainmetayer/ardoise/issues/5)) | `/api/v1/*`, sans SSO | un jeton `Bearer` : mot de passe d'appli, ou jeton d'un lien d'invité sans mot de passe (saisie au plus) ; mêmes essais limités. Pour l'obtenir par Pocket ID : client public `ardoise-android` (PKCE, groupe `ardoise`), code échangé par Ardoise sur `/api/v1/auth/oidc`, qui rend un mot de passe d'appli visible et retirable sur `/compte` |
+| L'appli Android d'Ardoise (le serveur est prêt, l'appli reste à écrire : [issue 5](https://github.com/sylvainmetayer/ardoise/issues/5)) | `/api/v1/*`, sans SSO | un jeton `Bearer` : mot de passe d'appli, ou jeton d'un lien d'invité sans mot de passe (saisie au plus) ; mêmes essais limités. Pour l'obtenir par Pocket ID : client public `ardoise-android` (PKCE, groupe `ardoise`), code échangé par Ardoise sur `/api/v1/auth/oidc`, qui rend un mot de passe d'appli visible et retirable sur `/compte` |
 
 Les chemins sans SSO sont dans `tofu/pangolin_config/website_ardoise.tf` ; une
 nouvelle route sans compte dans le code d'Ardoise s'y ajoute à la main.
@@ -25,6 +25,17 @@ chacun. Un compte apparaît dans les partages dès sa première visite.
 
 Réserve, comme pour Grocy : tout conteneur du réseau `newt` atteint Ardoise
 sans passer par Pangolin et peut écrire `Remote-User` lui-même.
+
+## Connexion de l'appli par Pocket ID
+
+`-oidc-issuer` et `-oidc-client-id` viennent des sorties de
+`tofu/pangolin_config` (`pocket_id_issuer`, `pocket_id_ardoise_android_client_id`)
+et ne sont posées que si les deux existent : rien avant l'apply du module, rien
+sur la copie d'exercice (`terraform_outputs` vide). Ordre à la première mise en
+place : apply de `pangolin_config` (le client et la règle `/api/v1/*`), puis
+`ansible-playbook docker.yml --tags ardoise` pour que le rôle lise la sortie.
+`GET /api/v1/auth` dit alors `oidc` avec l'émetteur et le client ; `"oidc":null`
+veut dire que le rôle n'a pas été rejoué depuis l'apply.
 
 ## Secours
 
