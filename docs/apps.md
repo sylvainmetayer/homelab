@@ -75,6 +75,7 @@ Each app is an Ansible role (`ansible/roles/<role>`) deployed by the playbook of
 | [Jellyfin](https://jellyfin.org/) | `jellyfin` | Media server (films, series, music, books, audiobooks), **private**: `https://media.sylvain.cloud`, at home and through the Pangolin client. [Detail](#jellyfin-detail). |
 | [MediaManager](https://github.com/maxdorninger/MediaManager) | `mediamanager` | **On trial**: films and series requested, searched, downloaded behind a VPN and imported into their own folder of `media`; private, like Jellyfin. [Detail](#mediamanager-detail). |
 | [rclone](https://rclone.org/) | `kdrive_sync` | Not an app: nightly one-way copy of kDrive (WebDAV) into the `kdrive` shared folder. [Detail](#rclone-detail). |
+| [git](https://git-scm.com/) | `git_mirror` | Not an app: nightly mirror (`git clone --mirror`, every branch) of Sylvain's GitHub repositories, then in Borg. Nothing is ever deleted on the NAS. [Role README](../ansible/roles/git_mirror/README.md). |
 
 ## Cloudflare Pages (`tofu/docs`)
 

@@ -50,6 +50,8 @@
         jellyfin_media_backup_healthcheck_url: "{{ terraform_outputs.uptime_backup_media_url.value | default('') }}"
         nas_proxy_cert_healthcheck_url: "{{ terraform_outputs.uptime_cron_nas_cert_url.value | default('') }}"
         kdrive_sync_healthcheck_url: "{{ terraform_outputs.uptime_cron_kdrive_sync_url.value | default('') }}"
+        git_mirror_healthcheck_url: "{{ terraform_outputs.uptime_cron_git_mirror_url.value | default('') }}"
+        git_mirror_backup_healthcheck_url: "{{ terraform_outputs.uptime_backup_git_mirror_url.value | default('') }}"
         smart_check_healthcheck_url: "{{ terraform_outputs.uptime_cron_nas_smart_url.value | default('') }}"
         # Santé de Jellyfin et de MediaManager, un seul moniteur (rôle nas_proxy).
         nas_proxy_healthcheck_url: "{{ terraform_outputs.uptime_health_nas_url.value | default('') }}"
@@ -114,6 +116,14 @@
     # (docs/runbooks/kdrive-nas.md).
     - role: kdrive_sync
       tags: kdrive_sync
+    # Miroir des dépôts GitHub (git clone --mirror, toutes les branches),
+    # chaque nuit avant la sauvegarde (git-mirror.timer), puis dépôt Borg
+    # git_mirror. Rien n'est supprimé côté NAS. Posé seulement une fois la clé
+    # SOPS github_mirror_token créée ; ne lance pas le premier passage
+    # (ansible/roles/git_mirror/README.md).
+    - role: git_mirror
+      tags: git_mirror
+      when: github_mirror_token | default('') | length > 0
     # MediaManager à l'essai sous dc@mediamanager (unité système) : son
     # dossier dans media (/volume1/media/mediamanager), PostgreSQL,
     # et, une fois la clé SOPS mediamanager_wireguard_private_key posée,

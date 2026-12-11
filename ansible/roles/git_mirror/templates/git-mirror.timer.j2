@@ -1,0 +1,11 @@
+# Un passage par nuit ; Persistent rattrape une nuit manquée (NAS éteint) au
+# boot. Le moniteur « Miroir GitHub » tolère une nuit manquée, pas deux.
+[Unit]
+Description=Nightly mirror of the GitHub repositories on the NAS
+
+[Timer]
+OnCalendar={{ git_mirror_schedule }}
+Persistent=true
+
+[Install]
+WantedBy=timers.target

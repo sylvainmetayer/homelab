@@ -1,0 +1,60 @@
+---
+# git (rôle git_mirror) : jamais démarré par dc@, mais par `docker compose run
+# --rm git <compte>/<dépôt>` (git-mirror.service, à travers git_mirror.py), le
+# temps d'un dépôt. Aucun secret ici : le jeton GitHub vient de
+# l'environnement de la commande (EnvironmentFile de l'unité).
+services:
+  git:
+    image: docker.io/alpine/git:v2.56.1@sha256:e4b3f90659bd0bb4f68a3ebbefe976ec5d7b65e9299ec7f11448ecb876b719ec
+    # $$ : échappement de l'interpolation de Compose. Le jeton passe à git par
+    # son environnement (en-tête HTTP), jamais dans l'URL ni dans la
+    # configuration du miroir, que Borg emporte. Clone dans un dossier
+    # provisoire : un clone coupé ne laisse pas un miroir à moitié fait.
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        set -eu
+        auth="$$(printf 'x-access-token:%s' "$$GIT_MIRROR_TOKEN" | base64 | tr -d '\n')"
+        unset GIT_MIRROR_TOKEN
+        export GIT_CONFIG_COUNT=1
+        export GIT_CONFIG_KEY_0=http.https://github.com/.extraheader
+        export GIT_CONFIG_VALUE_0="Authorization: Basic $$auth"
+        dir="/data/$$1.git"
+        if [ -d "$$dir" ]; then
+          git -C "$$dir" remote update
+        else
+          rm -rf "$$dir.tmp"
+          mkdir -p "$$(dirname "$$dir")"
+          git clone --mirror "https://github.com/$$1.git" "$$dir.tmp"
+          mv "$$dir.tmp" "$$dir"
+        fi
+        git -C "$$dir" fsck --no-dangling --no-progress
+      - git-mirror
+    user: "{{ git_mirror_uid }}:{{ git_mirror_gid }}"
+    # Pont Docker par défaut : sortie vers GitHub seulement, aucun port.
+    network_mode: bridge
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      TZ: Europe/Paris
+      HOME: /tmp
+      # Un jeton refusé échoue au lieu d'attendre une saisie.
+      GIT_TERMINAL_PROMPT: "0"
+      # Sans valeur : repris de l'environnement de `docker compose run`.
+      GIT_MIRROR_TOKEN:
+    # Job par lots (docs/conventions/resource-limits.md).
+    mem_limit: {{ git_mirror_mem_limit }}
+    cpus: 2.00
+    cpu_shares: 512
+    volumes:
+      - "{{ git_mirror_repos_path }}:/data"
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m

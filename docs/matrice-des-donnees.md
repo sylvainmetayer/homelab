@@ -164,7 +164,7 @@ Note : le versioning du bucket de Guestroll rattrape pendant 30 jours une suppre
 | **Secrets** (`secrets.sops.yaml`, `ansible.sops.yaml`, inventaire de rotation) | 1 | dépôt privé `homelab-secrets` sur GitHub, sous-module ([ADR 0018](adr/0018-secrets-depot-prive.md)) | clones sur les postes ; chiffré pour 3 clés age (`perso`, `pro`, `secours`) + CI | oui, côté GitHub | à chaque PR : destinataires vérifiés au Lint ; clé `secours` ouverte chaque trimestre ([test-cle-secours.md](runbooks/test-cle-secours.md)) | `pro` sur l'ordinateur du travail ; `secours` en deux copies, hors ligne et dans la base KeePass synchronisée par kDrive ; la seconde survit à la maison ([perte-cle-ou-poste.md](runbooks/perte-cle-ou-poste.md)) |
 | `backup_passphrase` (une seule pour tous les dépôts Borg) | 1 | SOPS ; le runbook demande de la garder aussi dans un gestionnaire de mots de passe | — | à vérifier | — | sans elle, aucun dépôt ne s'ouvre ; les 32 secrets d'appli dérivés suivent la graine `app_secrets_seed` (note) |
 | Mot de passe du dépôt restic des KeePass | 1 | papier + SOPS des dotfiles | — | lieu du papier non trouvé dans le dépôt | trimestriel (test à froid) | — |
-| Code, runbooks, Tofu, Ansible | 1 | dépôt GitHub public ; docs aussi sur `docs.sylvain.cloud` | clones locaux | oui | CI | le site de docs est servi par Cloudflare Pages (sans Pangolin ni SSO) : il survit à une panne de la maison ou de Pangolin, GitHub reste la source |
+| Code, runbooks, Tofu, Ansible, et les autres dépôts GitHub | 1 | GitHub ; docs aussi sur `docs.sylvain.cloud` | clones locaux ; miroir nocturne de tous les dépôts sur le NAS (rôle `git_mirror`, toutes les branches, sans les issues ni les PR), dans Borg | oui | CI | le site de docs est servi par Cloudflare Pages (sans Pangolin ni SSO) : il survit à une panne de la maison ou de Pangolin, GitHub reste la source |
 | DNS (`tofu/dns`), sites Pages (Cloudflare) | 3 | enregistrements dans le dépôt ; sites dans leurs dépôts | — | oui | non | — |
 | Uptime Kuma (PikaPods) | 3 | moniteurs déclarés dans `tofu/pangolin_config` ; dix moniteurs créés à la main et les réglages de notification sont hors Tofu | partiellement recréables : le déclaré revient par `tofu apply`, le reste est à refaire à la main | oui | non | les moniteurs manuels et les notifications ; historique des mesures : non trouvé dans le dépôt |
 | Actual Budget (`budget.sylvain.cloud`, PikaPods, comptes du foyer) | 2 | chez PikaPods | option Backups du pod, active (confirmé par Sylvain le 11/11/2026 ; destination et rétention réglées dans PikaPods, hors dépôt) | oui si la destination n'est pas à la maison (non relevé) | non : restauration jamais essayée | ce qui a été saisi depuis la dernière sauvegarde du pod |
@@ -196,7 +196,7 @@ Notes :
 ## Limites décidées (faits, pas des manques)
 
 - vzdump sur le NAS seul, sans copie hors site ([ADR 0026](adr/0026-vzdump-sur-le-nas-seul.md)) : le NAS perdu, plus d'image de la VM ni du LXC.
-- Écartés le 05/11/2026 par Sylvain : copie froide hors Hetzner, Borg en ajout seul (append-only), miroir GitHub, archive du courrier.
+- Écartés le 05/11/2026 par Sylvain : copie froide hors Hetzner, Borg en ajout seul (append-only), archive du courrier. Le miroir GitHub, écarté le même jour, a été repris le 10/12/2026 (rôle `git_mirror`, NAS puis Borg) : trop de dépôts pour compter sur les clones des postes.
 - La perte d'un compte fournisseur (Hetzner, OVH, Infomaniak, GitHub) n'est pas un scénario visé.
 
 ## Les trous
