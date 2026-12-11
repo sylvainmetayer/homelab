@@ -10,6 +10,15 @@
   become: true
   gather_facts: false
   tasks:
+    # UGOS fournit ssh-keygen : le mode conteneur de borgmatic (converge) s'en
+    # sert pour la clé de root, sans rien installer.
+    - name: Provide ssh-keygen as UGOS does
+      ansible.builtin.apt:
+        name: openssh-client
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+
     - name: Create the Docker shared folder
       ansible.builtin.file:
         path: /volume1/docker
