@@ -108,7 +108,7 @@
           # Jamais de code demandé par l'utilisateur seul, écrit en clair.
           - "'EMAIL_LOGIN_CODES=disabled' in pocket_id_env"
           # Variables supprimées en v3.
-          - pocket_id_env | select('search', '^(ACCENT_COLOR|PUID|PGID|EMAIL_ONE_TIME_ACCESS_)') | list | length == 0"
+          - pocket_id_env | select('search', '^(ACCENT_COLOR|PUID|PGID|EMAIL_ONE_TIME_ACCESS_)') | list | length == 0
 
     - name: Validate the Pocket ID borgmatic configuration
       become: true
