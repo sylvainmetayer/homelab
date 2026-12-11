@@ -67,6 +67,7 @@ Each app is an Ansible role (`ansible/roles/<role>`) deployed by the playbook of
 |---|---|---|
 | [Guestroll](https://achedon12.github.io/guestroll/) | `guestroll` | Event photo sharing on `guestroll.sylvain.cloud`: guests scan a QR code and upload from the browser, no account; guest and gallery paths open without SSO. [Detail](#guestroll-detail). |
 | Flip Planning demo | `flip_planning`, `flip_planning_demo` | Public demo on `demo-planning.sylvain.dev`, open to every country without SSO, database reset every 30 min, no backup. [Detail](#flip-planning-demo-detail). |
+| Ardoise demo | `ardoise` | Public demo of Ardoise on `demo-ardoise.sylvain.dev`: no account (every visitor is `demo`), open to every country without SSO, invented data reset every hour, no attachment, no backup; [ADR 0042](adr/0042-demo-publique-d-ardoise.md). |
 
 ## NAS (`ansible/nas.yml`, by hand)
 

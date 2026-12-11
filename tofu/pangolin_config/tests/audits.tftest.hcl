@@ -218,6 +218,11 @@ override_resource {
 }
 
 override_resource {
+  target = pangolin_resource_rule.demo_ardoise_worldwide
+  values = { id = 2040 }
+}
+
+override_resource {
   target = pangolin_resource_access_token.rss_site_build
   values = { id = "tok-rss-build", token = "jeton-rss-build" }
 }

@@ -41,12 +41,12 @@ locals {
   #            - trek_mcp, monica_crm_mcp, healthlog_mcp, beszel_agent_connect, victoria_logs_insert,
   #              rss_opml, trek_site_stats, trek_site_trips,
   #              trek_site_trip, dawarich_site_stats,
-  #              dawarich_site_countries and demo_planning_worldwide, the
-  #              twelve PASS, plus karakeep_site_links once its list exists,
+  #              dawarich_site_countries, demo_planning_worldwide and
+  #              demo_ardoise_worldwide, the thirteen PASS, plus karakeep_site_links once its list exists,
   #              the only standalone path rules: they skip the
   #              country rules but keep
-  #              the authentication (the demo's is `/*`: open worldwide, and it
-  #              has no authentication);
+  #              the authentication (the demos' is `/*`: open worldwide, and they
+  #              have no authentication);
   #            - promptoramix_drop, the catch-all DROP behind its two ACCEPTs;
   #            - the home-IP ACCEPTs at 9 (immich_home_ip, dawarich_home_ip,
   #              trek_home_ip). Behind the country PASS they were never reached
@@ -282,9 +282,10 @@ locals {
   # (pangolin_resource_rule.beszel_agent_connect, website_beszel.tf),
   # VictoriaLogs' (pangolin_resource_rule.victoria_logs_insert,
   # website_victoria_logs.tf) and FreshRSS's OPML export
-  # (pangolin_resource_rule.rss_opml, website_rss.tf) and the public demo's
+  # (pangolin_resource_rule.rss_opml, website_rss.tf) and the public demos'
   # `/*` (pangolin_resource_rule.demo_planning_worldwide,
-  # website_demo_planning.tf), the only path rules that
+  # website_demo_planning.tf, and demo_ardoise_worldwide,
+  # website_demo_ardoise.tf), the only path rules that
   # are not ACCEPTs. Karakeep's (pangolin_resource_rule.karakeep_site_links,
   # website_karakeep.tf, only once its list exists) is named too, though its
   # public lists' ACCEPTs already bring the guard.
@@ -293,6 +294,7 @@ locals {
   standalone_path_rule_resources = [
     "Beszel",
     "Dawarich",
+    "Demo Ardoise",
     "Demo Planning",
     "HealthLog",
     "Karakeep",
@@ -552,6 +554,7 @@ locals {
       pangolin_resource_rule.dawarich_home_ip,
       pangolin_resource_rule.dawarich_site_countries,
       pangolin_resource_rule.dawarich_site_stats,
+      pangolin_resource_rule.demo_ardoise_worldwide,
       pangolin_resource_rule.demo_planning_worldwide,
       pangolin_resource_rule.healthlog_mcp,
       pangolin_resource_rule.immich_home_ip,

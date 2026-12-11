@@ -76,6 +76,33 @@ Modèle borgmatic partagé : `data/` et une copie de `ardoise.db` par
 de restauration attend des lignes dans `projects` et `bills` : il échoue tant
 que les données de Cospend ne sont pas importées.
 
+## Démonstration publique
+
+`demo-ardoise.sylvain.dev`, sur le serveur de démo (`ansible/demo-planning.yml`,
+à la main, `--tags demo_ardoise`), [ADR 0042](../../../docs/adr/0042-demo-publique-d-ardoise.md).
+Le même rôle avec `ardoise_demo: true`, passé dans l'entrée de rôle du playbook :
+
+- **Personne ne s'authentifie** : le serveur démarre avec `-dev-user demo`, tout
+  visiteur est le compte `demo`. Pangolin l'ouvre à tous les pays sans SSO
+  (`website_demo_ardoise.tf`). **Jamais sur l'instance du foyer** : le rôle
+  refuse `ardoise_demo` avec le domaine du foyer ou avec la sauvegarde.
+- **Option `-demo` du serveur** : pièces jointes et import de fichier refusés,
+  dépenses répétées non créées, base bornée à 64 Mo (au-delà, lecture seule
+  jusqu'à la remise à zéro). Ni ntfy (le jeton n'est pas écrit dans `.env`),
+  ni Pocket ID, ni sauvegarde.
+- **Remise à zéro** : `ardoise-demo-reset.timer` (unité user, `ardoise_demo_reset_schedule`,
+  chaque heure) arrête le serveur, supprime la base et recharge
+  `files/demo-seed.json` (un projet inventé, en anglais) par `ardoise import-project`.
+  Coupure de quelques secondes. Elle retire aussi les mots de passe d'appli :
+  une appli Android connectée à la démo revient à l'écran de connexion.
+  À la main : `systemctl --user start ardoise-demo-reset`.
+- **Appli Android** : adresse du serveur `https://demo-ardoise.sylvain.dev`,
+  mot de passe d'appli créé depuis « Mon compte » de la démo.
+
+Changer le jeu de données : exporter un projet (JSON) depuis une instance
+d'essai, remplacer `files/demo-seed.json`, garder `"user_id": "demo"` sur un
+membre pour que le visiteur ait un solde à lui.
+
 ## Image
 
 `ghcr.io/sylvainmetayer/ardoise:main`, publiée par la CI du dépôt à chaque

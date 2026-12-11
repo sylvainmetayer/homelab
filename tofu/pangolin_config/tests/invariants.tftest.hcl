@@ -177,6 +177,11 @@ override_resource {
 }
 
 override_resource {
+  target = pangolin_resource_rule.demo_ardoise_worldwide
+  values = { id = 2040 }
+}
+
+override_resource {
   target = pangolin_resource_access_token.rss_site_build
   values = { id = "tok-rss-build", token = "jeton-rss-build" }
 }
@@ -590,6 +595,11 @@ override_resource {
 override_resource {
   target = pangolin_resource.website["demo_planning"]
   values = { id = 81, full_domain = "demo-planning.sylvain.dev" }
+}
+
+override_resource {
+  target = pangolin_resource.website["demo_ardoise"]
+  values = { id = 196, full_domain = "demo-ardoise.sylvain.dev" }
 }
 
 override_resource {
@@ -1705,6 +1715,23 @@ run "bypass_rules_sit_in_their_priority_band" {
     error_message = "La démo publique doit porter un PASS PATH /* en priorité 3 (ouverte à tous les pays), sur une ressource sans SSO."
   }
 
+  # La démo d'Ardoise, de même : ouverte au monde, sans SSO, et servie par le
+  # serveur de démo, jamais par la VM docker où tourne l'instance du foyer
+  # (même nom de conteneur des deux côtés).
+  assert {
+    condition = (
+      pangolin_resource_rule.demo_ardoise_worldwide.action == "PASS"
+      && pangolin_resource_rule.demo_ardoise_worldwide.match == "PATH"
+      && pangolin_resource_rule.demo_ardoise_worldwide.value == "/*"
+      && pangolin_resource_rule.demo_ardoise_worldwide.priority == 3
+      && pangolin_resource_rule.demo_ardoise_worldwide.enabled == true
+      && pangolin_resource.website["demo_ardoise"].sso == false
+      && pangolin_target.website["demo_ardoise"].site_id == pangolin_site.demo_planning.id
+      && pangolin_target.website["ardoise"].site_id == pangolin_site.proxmox_docker.id
+    )
+    error_message = "La démo d'Ardoise doit porter un PASS PATH /* en priorité 3 sur une ressource sans SSO, sa cible sur le site demo-planning ; l'instance du foyer reste sur la VM docker."
+  }
+
   # L'override donne le même identifiant à toutes les instances d'une règle
   # for_each : l'audit d'inventaire ne verrait pas qu'une d'elles manque à
   # declared_extra_rules. D'où une comparaison sur les chemins, connus au plan.
@@ -1713,7 +1740,7 @@ run "bypass_rules_sit_in_their_priority_band" {
       for rule in concat(
         values(pangolin_resource_rule.path_bypass),
         values(pangolin_resource_rule.backslash_guard),
-        [pangolin_resource_rule.trek_mcp, pangolin_resource_rule.monica_crm_mcp, pangolin_resource_rule.healthlog_mcp, pangolin_resource_rule.beszel_agent_connect, pangolin_resource_rule.victoria_logs_insert, pangolin_resource_rule.rss_opml, pangolin_resource_rule.trek_site_stats, pangolin_resource_rule.dawarich_site_stats, pangolin_resource_rule.trek_site_trips, pangolin_resource_rule.trek_site_trip, pangolin_resource_rule.dawarich_site_countries, pangolin_resource_rule.demo_planning_worldwide],
+        [pangolin_resource_rule.trek_mcp, pangolin_resource_rule.monica_crm_mcp, pangolin_resource_rule.healthlog_mcp, pangolin_resource_rule.beszel_agent_connect, pangolin_resource_rule.victoria_logs_insert, pangolin_resource_rule.rss_opml, pangolin_resource_rule.trek_site_stats, pangolin_resource_rule.dawarich_site_stats, pangolin_resource_rule.trek_site_trips, pangolin_resource_rule.trek_site_trip, pangolin_resource_rule.dawarich_site_countries, pangolin_resource_rule.demo_planning_worldwide, pangolin_resource_rule.demo_ardoise_worldwide],
         values(pangolin_resource_rule.karakeep_site_links),
       ) :
       contains([for declared in local.declared_extra_rules : declared.value], rule.value)
@@ -1981,7 +2008,7 @@ run "backslash_guard_covers_every_path_rule" {
   assert {
     condition = alltrue([
       for rule in concat(
-        [pangolin_resource_rule.trek_mcp, pangolin_resource_rule.monica_crm_mcp, pangolin_resource_rule.healthlog_mcp, pangolin_resource_rule.beszel_agent_connect, pangolin_resource_rule.victoria_logs_insert, pangolin_resource_rule.rss_opml, pangolin_resource_rule.trek_site_stats, pangolin_resource_rule.dawarich_site_stats, pangolin_resource_rule.trek_site_trips, pangolin_resource_rule.trek_site_trip, pangolin_resource_rule.dawarich_site_countries, pangolin_resource_rule.demo_planning_worldwide],
+        [pangolin_resource_rule.trek_mcp, pangolin_resource_rule.monica_crm_mcp, pangolin_resource_rule.healthlog_mcp, pangolin_resource_rule.beszel_agent_connect, pangolin_resource_rule.victoria_logs_insert, pangolin_resource_rule.rss_opml, pangolin_resource_rule.trek_site_stats, pangolin_resource_rule.dawarich_site_stats, pangolin_resource_rule.trek_site_trips, pangolin_resource_rule.trek_site_trip, pangolin_resource_rule.dawarich_site_countries, pangolin_resource_rule.demo_planning_worldwide, pangolin_resource_rule.demo_ardoise_worldwide],
         values(pangolin_resource_rule.karakeep_site_links),
         [pangolin_resource_rule.promptoramix_drop],
         values(pangolin_resource_rule.path_bypass),
@@ -2274,10 +2301,10 @@ run "every_public_resource_applies_its_rules" {
   # chaque requête (website_promptoramix.tf).
   assert {
     condition = toset([for r in pangolin_resource.website : r.name if r.sso == false]) == setsubtract(
-      toset(["Betisier", "Demo Planning", "Promptoramix"]),
+      toset(["Betisier", "Demo Ardoise", "Demo Planning", "Promptoramix"]),
       [for key in local.php_lockdown_sso : local.websites[key].name],
     )
-    error_message = "Les ressources sans SSO doivent être exactement Betisier, Demo Planning (démo publique) et Promptoramix, moins celles que php_lockdown.tf remet derrière le SSO."
+    error_message = "Les ressources sans SSO doivent être exactement Betisier, Demo Ardoise et Demo Planning (démos publiques) et Promptoramix, moins celles que php_lockdown.tf remet derrière le SSO."
   }
 
   # Toutes les ressources publiques sont des instances de
@@ -2554,8 +2581,8 @@ run "one_role_per_app_slug" {
   # Une liaison par entrée qui nomme un rôle : toutes les applications sauf
   # Betisier et Promptoramix (sans SSO).
   assert {
-    condition     = setsubtract(toset(keys(local.websites)), keys(pangolin_resource_role.website)) == toset(["betisier", "demo_planning", "promptoramix"])
-    error_message = "Chaque application derrière le SSO est liée à son rôle ; Betisier, la démo publique et Promptoramix, sans SSO, à aucun."
+    condition     = setsubtract(toset(keys(local.websites)), keys(pangolin_resource_role.website)) == toset(["betisier", "demo_ardoise", "demo_planning", "promptoramix"])
+    error_message = "Chaque application derrière le SSO est liée à son rôle ; Betisier, les deux démos publiques et Promptoramix, sans SSO, à aucun."
   }
 
   # Chaque entrée prend le rôle de son propre slug (sa clé en kebab-case) : un

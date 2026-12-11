@@ -1,0 +1,5 @@
+---
+# Configuration commune : .config/molecule/config.yml (racine du dépôt).
+# Le rôle ardoise en démonstration publique (demo-planning.yml, ADR 0042).
+scenario:
+  name: ardoise_demo

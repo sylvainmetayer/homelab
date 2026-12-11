@@ -1,0 +1,16 @@
+#!/bin/sh
+# {{ ansible_managed }} — rôle ardoise, ADR 0042.
+# Remet la démonstration publique à son jeu de données de référence : arrêt du
+# serveur, base et pièces supprimées, import du projet inventé dans une base
+# neuve (la commande import-project double un projet déjà présent : la base
+# doit être vide), puis serveur relancé, échec ou non.
+set -eu
+cd "{{ ardoise_base_path }}"
+# Quelle que soit la sortie : la démonstration n'est jamais laissée arrêtée
+# jusqu'à la remise suivante.
+trap 'systemctl --user start dc@ardoise' EXIT
+trap 'exit 1' HUP INT TERM
+systemctl --user stop dc@ardoise
+rm -rf data/ardoise.db data/ardoise.db-wal data/ardoise.db-shm data/pieces
+docker compose run --rm --no-deps app import-project -db /data/ardoise.db "{{ ardoise_demo_user }}" /demo-seed.json
+touch .seeded

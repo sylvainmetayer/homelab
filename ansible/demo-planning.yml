@@ -193,6 +193,18 @@
     - role: guestroll
       tags: guestroll,app
       when: demo_planning_guestroll_ready | bool
+    # Démonstration publique d'Ardoise (demo-ardoise.sylvain.dev, ADR 0042) :
+    # le même rôle que l'instance du foyer sur la VM docker, en mode
+    # démonstration. Ouverte à tous les pays sans SSO
+    # (tofu/pangolin_config/website_demo_ardoise.tf), tout visiteur y est le
+    # compte « demo », données inventées remises à zéro chaque heure, sans
+    # sauvegarde. Aucune sortie réseau : le filtre de l'hôte n'a rien à ouvrir.
+    - role: ardoise
+      tags: demo_ardoise,app
+      vars:
+        ardoise_domain: demo-ardoise.sylvain.dev
+        ardoise_demo: true
+        ardoise_backup_enabled: false
     # Supervision et journaux, comme flip : vers le hub Beszel et VictoriaLogs
     # par leurs ressources publiques (PASS sur le chemin de l'agent, jeton
     # d'accès Pangolin en en-têtes). Réseau de l'hôte, dont le filtre de sortie
