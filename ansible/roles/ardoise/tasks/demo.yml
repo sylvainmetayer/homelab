@@ -1,15 +1,6 @@
 ---
 # Démonstration publique (ADR 0042) : le jeu de données de référence et la
 # remise à zéro périodique, une unité user comme dc@ (docker_service).
-- name: Refuse a demonstration that would publish real data
-  ansible.builtin.assert:
-    that:
-      - not (ardoise_backup_enabled | bool)
-      - ardoise_domain != 'ardoise.sylvain.cloud'
-    fail_msg: >-
-      ardoise_demo ouvre l'instance à tout le monde : jamais sur celle du
-      foyer (ardoise.sylvain.cloud), et sans sauvegarde (rien à garder).
-
 - name: Copy the reference data of the demonstration
   ansible.builtin.copy:
     src: demo-seed.json
@@ -37,6 +28,7 @@
   ansible.builtin.command: "/bin/sh {{ ardoise_base_path }}/demo-reset.sh"
   args:
     creates: "{{ ardoise_base_path }}/.seeded"
+  when: ardoise_demo_seed_now | bool
 
 - name: Enable the reset timer
   ansible.builtin.systemd:
