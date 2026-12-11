@@ -1,0 +1,47 @@
+---
+# Miroir des dépôts GitHub de Sylvain sur le NAS (nas.yml), chaque nuit : un
+# `git clone --mirror` par dépôt (toutes les branches, les tags, les têtes de
+# PR), puis `git remote update` les nuits suivantes et un `git fsck`. Jamais
+# de `--prune` ni de suppression : une branche ou un dépôt supprimé sur GitHub
+# reste sur le NAS. L'historique (push forcé compris) est celui des archives
+# Borg du dépôt git_mirror, pas celui du miroir.
+#
+# Pas de dc@ : un job ponctuel, comme kdrive_sync. git-mirror.service
+# (oneshot, lancé par git-mirror.timer) lance files/git_mirror.py, qui liste
+# les dépôts par l'API GitHub, fait un `docker compose run --rm` de l'image
+# git par dépôt, puis pousse le résultat au moniteur « Miroir GitHub ».
+git_mirror_service: git_mirror
+git_mirror_base_path: "{{ docker_base_path }}/{{ git_mirror_service }}"
+# Les miroirs, <compte>/<dépôt>.git. Sous docker_base_path : le conteneur
+# borgmatic le voit déjà (borgmatic_container_source_paths).
+git_mirror_repos_path: "{{ git_mirror_base_path }}/repos"
+# Compte du conteneur git et propriétaire des miroirs : nobody, jamais root.
+git_mirror_uid: 65534
+git_mirror_gid: 65534
+
+# Jeton GitHub à granularité fine, en lecture seule (« All repositories »,
+# Contents et Metadata en lecture). Clé SOPS github_mirror_token, jamais le
+# nom d'une variable du rôle.
+git_mirror_github_token: "{{ github_mirror_token }}"
+# Dépôts laissés de côté (« compte/dépôt »), par exemple le fork d'un dépôt
+# énorme.
+git_mirror_exclude: []
+
+# Avant la sauvegarde du NAS (02:30), qui emporte le miroir de la nuit ;
+# borné pour finir avant elle. Un passage interrompu reprend au suivant (les
+# dépôts déjà clonés sont seulement mis à jour).
+git_mirror_schedule: "*-*-* 01:30:00"
+git_mirror_timeout: 45min
+# Provisoire : à recaler à ~2x memory.peak après quelques nuits. Job par lots
+# (docs/conventions/resource-limits.md) : cpus 2.00 et cpu_shares 512.
+git_mirror_mem_limit: 512m
+
+# URL push du moniteur « Miroir GitHub » (nas.yml, sortie
+# uptime_cron_git_mirror_url de tofu/pangolin_config) ; vide, le miroir
+# tourne sans rien pousser.
+git_mirror_healthcheck_url: ""
+
+# --- Sauvegarde borg (rôle borgmatic, tasks/app.yml) ---
+git_mirror_backup_borgmatic_target: "{{ backup_storage_box_url }}/git_mirror"
+git_mirror_backup_encryption_passphrase: "{{ backup_passphrase }}"
+git_mirror_backup_healthcheck_url: ""

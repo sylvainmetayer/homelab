@@ -1,0 +1,23 @@
+# Miroir des dépôts GitHub sur le NAS (rôle git_mirror) : un `git clone
+# --mirror` ou `git remote update` par dépôt dans le conteneur git, résultat
+# poussé au moniteur « Miroir GitHub ». Le jeton GitHub et l'URL push (jeton
+# du moniteur) sont dans l'EnvironmentFile, 0600 root, jamais sur la ligne de
+# commande : systemctl show et ps les montreraient.
+[Unit]
+Description=Mirror of the GitHub repositories on the NAS (never deletes)
+Wants=network-online.target
+After={{ (['network-online.target'] + docker_service_system_after | default([])) | join(' ') }}
+
+[Service]
+Type=oneshot
+User=root
+Group=root
+EnvironmentFile={{ git_mirror_base_path }}/git_mirror.env
+# Comme kdrive-sync.service : attendre que le démon Docker réponde (rattrapage
+# d'une nuit manquée dès le boot).
+ExecStartPre=/usr/bin/timeout 300 /bin/sh -c 'until /usr/bin/docker info >/dev/null 2>&1; do sleep 2; done'
+ExecStart=/usr/bin/python3 -I {{ git_mirror_base_path }}/git_mirror.py --uptime-push {{ uptime_push_bin }}{% for name in git_mirror_exclude %} --exclude {{ name | quote }}{% endfor %} -- /usr/bin/docker compose --file {{ git_mirror_base_path }}/compose.yaml run --rm --no-TTY --quiet-pull git
+# Le conteneur appartient à dockerd, pas à cette unité : retiré à chaque fin
+# d'unité (rien à retirer après un passage normal, --rm l'a fait).
+ExecStopPost=/bin/sh -c '/usr/bin/docker ps --all --quiet --filter label=com.docker.compose.project={{ git_mirror_service }} | xargs -r /usr/bin/docker rm --force'
+TimeoutStartSec={{ git_mirror_timeout }}

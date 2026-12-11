@@ -1,0 +1,107 @@
+---
+# Le NAS seul : unités système, exécutées en root (host_vars/nas).
+- name: Refuse to run outside a system-scope dc@ host
+  ansible.builtin.assert:
+    that:
+      - docker_service_scope | default('user') == 'system'
+    fail_msg: "git_mirror ne tourne que sur le NAS (docker_service_scope: system, host_vars/nas)."
+    quiet: true
+
+# Un jeton vide donnerait un 401 de l'API chaque nuit.
+- name: Assert the GitHub token is set
+  no_log: true
+  ansible.builtin.assert:
+    that:
+      - git_mirror_github_token | default('') | length > 0
+    fail_msg: "github_mirror_token absent de secrets/ansible.sops.yaml (ansible/roles/git_mirror/README.md)."
+    quiet: true
+
+- name: Ensure the git_mirror folder exists
+  become: true
+  ansible.builtin.file:
+    path: "{{ git_mirror_base_path }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0700"
+
+# Au compte du conteneur git, mode explicite (UGOS crée tout en 0777 sinon).
+- name: Ensure the mirrors folder exists
+  become: true
+  ansible.builtin.file:
+    path: "{{ git_mirror_repos_path }}"
+    state: directory
+    owner: "{{ git_mirror_uid }}"
+    group: "{{ git_mirror_gid }}"
+    mode: "0700"
+
+- name: Template the git compose configuration
+  become: true
+  diff: false
+  ansible.builtin.template:
+    src: compose.yaml
+    dest: "{{ git_mirror_base_path }}/compose.yaml"
+    owner: root
+    group: root
+    mode: "0600"
+
+- name: Install the mirror script
+  become: true
+  ansible.builtin.copy:
+    src: git_mirror.py
+    dest: "{{ git_mirror_base_path }}/git_mirror.py"
+    owner: root
+    group: root
+    mode: "0700"
+
+# Jeton GitHub et URL push (jeton du moniteur) : 0600, diff: false, no_log.
+- name: Write the GitHub token and the push URL of the mirror monitor
+  become: true
+  diff: false
+  no_log: true
+  ansible.builtin.copy:
+    content: |
+      GIT_MIRROR_TOKEN={{ git_mirror_github_token }}
+      GIT_MIRROR_PUSH_URL={{ git_mirror_healthcheck_url }}
+    dest: "{{ git_mirror_base_path }}/git_mirror.env"
+    owner: root
+    group: root
+    mode: "0600"
+
+- name: Install the mirror service and timer
+  become: true
+  loop:
+    - git-mirror.service
+    - git-mirror.timer
+  ansible.builtin.template:
+    src: "{{ item }}.j2"
+    dest: "/etc/systemd/system/{{ item }}"
+    owner: root
+    group: root
+    mode: "0644" # NOSONAR
+
+# Le timer seul : le service, oneshot, n'est jamais démarré par Ansible (le
+# premier passage clone tout ; README).
+- name: Enable the nightly mirror
+  become: true
+  ansible.builtin.systemd:
+    name: git-mirror.timer
+    state: started
+    enabled: true
+    daemon_reload: true
+
+- name: Configure borgmatic backup for the mirrors
+  tags: backup
+  ansible.builtin.include_role:
+    name: borgmatic
+    tasks_from: app.yml
+    apply:
+      tags: backup
+  vars:
+    borgmatic_app_name: git_mirror
+    borgmatic_app_title: Miroir GitHub
+    borgmatic_app_target: "{{ git_mirror_backup_borgmatic_target }}"
+    borgmatic_app_passphrase: "{{ git_mirror_backup_encryption_passphrase }}"
+    borgmatic_app_healthcheck_url: "{{ git_mirror_backup_healthcheck_url }}"
+    borgmatic_app_source_directories:
+      - "{{ git_mirror_repos_path }}"

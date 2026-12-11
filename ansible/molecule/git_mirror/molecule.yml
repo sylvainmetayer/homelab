@@ -1,0 +1,9 @@
+---
+# Configuration commune : .config/molecule/config.yml (racine du dépôt).
+scenario:
+  name: git_mirror
+
+# Prepare commun, plus le dossier partagé docker (prepare.yml).
+ansible:
+  playbooks:
+    prepare: prepare.yml

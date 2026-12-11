@@ -1,0 +1,19 @@
+---
+# Docker : prepare commun. Pas celui du scénario nas, comme kdrive_sync :
+# git_mirror n'a besoin ni de dc@ ni des fichiers d'UGOS.
+- name: Shared prepare
+  ansible.builtin.import_playbook: ../_shared/prepare.yml
+
+# docker_base_path : le dossier partagé de l'appli Docker d'UGOS.
+- name: Create the shared folder of the NAS
+  hosts: all
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Create the Docker shared folder
+      ansible.builtin.file:
+        path: /volume1/docker
+        state: directory
+        owner: root
+        group: root
+        mode: "0700"

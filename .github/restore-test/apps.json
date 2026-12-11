@@ -4,6 +4,7 @@
   "betisier": {"host": "docker", "repo": "betisier", "role": "betisier", "databases": ["mysql"], "expected_tables": {"betisier": ["personne", "citation"]}, "expected_path": "opt/apps/betisier/config"},
   "dawarich": {"host": "docker", "repo": "dawarich", "role": "dawarich", "databases": ["postgresql"], "expected_tables": {"dawarich": ["users", "points"]}, "expected_path": "opt/apps/dawarich/storage"},
   "flip_planning": {"host": "flip", "repo": "flip_planning", "role": "flip_planning", "databases": ["postgresql"], "expected_tables": {"festival": ["edition", "animateur", "stand"]}},
+  "git_mirror": {"host": "nas", "repo": "git_mirror", "role": "git_mirror", "databases": [], "expected_path": "volume1/docker/git_mirror/repos"},
   "grocy": {"host": "docker", "repo": "grocy", "role": "grocy", "databases": ["sqlite"], "expected_tables": {"grocy.db": ["users"]}, "expected_path": "opt/apps/grocy/config"},
   "guestroll": {"host": "demo-planning", "repo": "guestroll", "role": "guestroll", "databases": ["sqlite"], "expected_tables": {"guestroll.db": ["accounts"]}},
   "healthlog": {"host": "docker", "repo": "healthlog", "role": "healthlog", "databases": ["postgresql"], "expected_tables": {"healthlog": ["users"]}},

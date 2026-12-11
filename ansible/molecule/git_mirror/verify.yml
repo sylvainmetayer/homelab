@@ -1,0 +1,180 @@
+---
+- name: Verify
+  hosts: all
+  become: true
+  gather_facts: false
+  vars_files:
+    - ../../group_vars/all/variables.yml
+    - ../../host_vars/nas/variables.yaml
+  vars:
+    git_mirror_verify_path: "{{ docker_base_path }}/git_mirror"
+  pre_tasks:
+    - name: Load the fake secrets as the playbooks load secrets/ansible.sops.yaml
+      ansible.builtin.import_tasks: ../_shared/tasks/load_fake_secrets.yml
+  tasks:
+    - name: Render the git compose model
+      ansible.builtin.command: docker compose config --format json
+      args:
+        chdir: "{{ git_mirror_verify_path }}"
+      register: git_mirror_verify_compose
+      changed_when: false
+
+    # Miroir sans suppression (ni --prune ni rm d'un miroir existant), image
+    # épinglée, jamais root, conteneur durci, le seul dossier des miroirs
+    # monté, aucun jeton dans le compose.
+    - name: Assert git only mirrors, hardened, never as root
+      vars:
+        git_mirror_verify_git: "{{ (git_mirror_verify_compose.stdout | from_json).services.git }}"
+        git_mirror_verify_script: "{{ git_mirror_verify_git.entrypoint[2] }}"
+      ansible.builtin.assert:
+        that:
+          - git_mirror_verify_git.image is match('docker.io/alpine/git:v[0-9.]+@sha256:[0-9a-f]{64}$')
+          - git_mirror_verify_git.entrypoint[:2] == ['/bin/sh', '-c']
+          - "'git clone --mirror' in git_mirror_verify_script"
+          - "'remote update\n' in git_mirror_verify_script"
+          - "'fsck' in git_mirror_verify_script"
+          - "'prune' not in git_mirror_verify_script"
+          - "'unset GIT_MIRROR_TOKEN' in git_mirror_verify_script"
+          - git_mirror_verify_git.user == '65534:65534'
+          - git_mirror_verify_git.network_mode == 'bridge'
+          - git_mirror_verify_git.ports is not defined
+          - git_mirror_verify_git.read_only
+          - git_mirror_verify_git.cap_drop == ['ALL']
+          - git_mirror_verify_git.security_opt == ['no-new-privileges:true']
+          - git_mirror_verify_git.mem_limit is defined
+          - git_mirror_verify_git.cpus | float == 2.0
+          - git_mirror_verify_git.volumes | map(attribute='source') | list == [git_mirror_verify_path ~ '/repos']
+          - git_mirror_verify_git.volumes | map(attribute='target') | list == ['/data']
+          - github_mirror_token not in git_mirror_verify_compose.stdout
+        fail_msg: "Service git inattendu"
+
+    - name: Stat the git_mirror files
+      ansible.builtin.stat:
+        path: "{{ item }}"
+      loop:
+        - "{{ git_mirror_verify_path }}"
+        - "{{ git_mirror_verify_path }}/compose.yaml"
+        - "{{ git_mirror_verify_path }}/git_mirror.py"
+        - "{{ git_mirror_verify_path }}/git_mirror.env"
+      register: git_mirror_verify_files
+
+    # Le fichier d'environnement porte le jeton GitHub et l'URL push.
+    - name: Assert the git_mirror files are root-owned and closed
+      ansible.builtin.assert:
+        that:
+          - item.stat.exists
+          - item.stat.pw_name == 'root'
+          - item.stat.mode == ('0700' if item.stat.isdir or item.item.endswith('.py') else '0600')
+        fail_msg: "{{ item.item }} : {{ item.stat.pw_name | default('absent') }} {{ item.stat.mode | default('') }}"
+        quiet: true
+      loop: "{{ git_mirror_verify_files.results }}"
+      loop_control:
+        label: "{{ item.item }}"
+
+    - name: Stat the mirrors folder
+      ansible.builtin.stat:
+        path: "{{ git_mirror_verify_path }}/repos"
+      register: git_mirror_verify_repos
+
+    - name: Assert the mirrors folder belongs to the git container account
+      ansible.builtin.assert:
+        that:
+          - git_mirror_verify_repos.stat.isdir
+          - git_mirror_verify_repos.stat.uid == 65534
+          - git_mirror_verify_repos.stat.mode == '0700'
+
+    - name: Read the environment file
+      ansible.builtin.slurp:
+        path: "{{ git_mirror_verify_path }}/git_mirror.env"
+      register: git_mirror_verify_env
+
+    - name: Assert the environment file holds the token and the monitor URL only
+      ansible.builtin.assert:
+        that:
+          - >-
+            git_mirror_verify_env.content | b64decode
+            == "GIT_MIRROR_TOKEN=" ~ github_mirror_token
+            ~ "\nGIT_MIRROR_PUSH_URL=http://127.0.0.1:18080/api/push/molecule-git-mirror\n"
+
+    - name: Verify the mirror units
+      ansible.builtin.command: systemd-analyze verify git-mirror.service git-mirror.timer
+      register: git_mirror_verify_analyze
+      changed_when: false
+      failed_when: >-
+        git_mirror_verify_analyze.rc != 0
+        or (git_mirror_verify_analyze.stderr_lines | select('search', 'git-mirror') | list | length > 0)
+
+    - name: Read the mirror timer
+      ansible.builtin.systemd:
+        name: git-mirror.timer
+      register: git_mirror_verify_timer
+
+    - name: Read the mirror service
+      ansible.builtin.systemd:
+        name: git-mirror.service
+      register: git_mirror_verify_unit
+
+    # Timer actif, service jamais lancé par Ansible, ni jeton ni URL push sur
+    # la ligne de commande.
+    - name: Assert the mirror runs nightly through docker compose run
+      vars:
+        git_mirror_verify_exec: "{{ git_mirror_verify_unit.status.ExecStart }}"
+      ansible.builtin.assert:
+        that:
+          - git_mirror_verify_timer.status.UnitFileState == 'enabled'
+          - git_mirror_verify_timer.status.ActiveState == 'active'
+          - git_mirror_verify_unit.status.ActiveState == 'inactive'
+          - "'--uptime-push ' ~ uptime_push_bin ~ ' --exclude molecule/huge-fork -- ' in git_mirror_verify_exec"
+          - "'docker compose --file ' ~ git_mirror_verify_path ~ '/compose.yaml run --rm --no-TTY --quiet-pull git' in git_mirror_verify_exec"
+          - "'molecule-git-mirror' not in git_mirror_verify_exec"
+          - github_mirror_token not in git_mirror_verify_exec
+          - git_mirror_verify_unit.status.EnvironmentFiles is search(git_mirror_verify_path ~ '/git_mirror.env')
+          - git_mirror_verify_unit.status.ExecStopPost is search('com.docker.compose.project=git_mirror')
+        fail_msg: "{{ git_mirror_verify_exec }}"
+
+    - name: Read the borgmatic configuration of the mirrors
+      ansible.builtin.slurp:
+        src: "{{ borgmatic_config_dir }}/git_mirror.yaml"
+      register: git_mirror_verify_borgmatic
+
+    - name: Assert borgmatic backs up the mirrors folder
+      ansible.builtin.assert:
+        that:
+          - (git_mirror_verify_borgmatic.content | b64decode | from_yaml).source_directories == [git_mirror_verify_path ~ '/repos']
+
+    - name: Check the borgmatic push hooks
+      ansible.builtin.include_tasks: ../_shared/tasks/verify_borgmatic_push.yml
+      vars:
+        verify_borgmatic_push_config: "{{ borgmatic_config_dir }}/git_mirror.yaml"
+        verify_borgmatic_push_url: https://uptime.example.invalid/api/push/molecule-git-mirror-backup
+
+    # --- tests unitaires du script ---
+    - name: Create a scratch directory for the script tests
+      ansible.builtin.tempfile:
+        state: directory
+        suffix: git_mirror
+      register: git_mirror_unit_tests_dir
+
+    - name: Copy the script and its tests
+      loop:
+        - src: "{{ playbook_dir }}/../../roles/git_mirror/files/git_mirror.py"
+          dest: git_mirror.py
+        - src: "{{ playbook_dir }}/files/test_git_mirror.py"
+          dest: test_git_mirror.py
+      ansible.builtin.copy:
+        src: "{{ item.src }}"
+        dest: "{{ git_mirror_unit_tests_dir.path }}/{{ item.dest }}"
+        mode: "0600"
+
+    # Pagination de l'API, noms refusés, dépôt en échec, exclusion, statut
+    # poussé, jeton jamais transmis à uptime-push.
+    - name: Run the script tests
+      ansible.builtin.command: python3 -I -m unittest discover -s . -p 'test_*.py'
+      args:
+        chdir: "{{ git_mirror_unit_tests_dir.path }}"
+      changed_when: false
+
+    - name: Remove the script tests
+      ansible.builtin.file:
+        path: "{{ git_mirror_unit_tests_dir.path }}"
+        state: absent
