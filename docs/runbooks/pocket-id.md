@@ -105,19 +105,12 @@ Depuis le dossier `/opt/pocket-id`, `sudo docker compose exec pocket-id
   l'archive borg d'avant. Le tag est épinglé sur une version exacte : une
   montée majeure n'est jamais automatique. Chaque montée passe par l'audit de
   sécurité plus bas.
-- **Montée v2 → v3** (11/12/2026, [guide](https://pocket-id.org/docs/setup/upgrade-to-v3)) :
-  sans retour, hors restauration. Le rôle arrête la v2 et garde une copie à
-  froid, `/opt/pocket-id/data-v2-backup`, avant de changer d'image. Au premier
-  démarrage, Pocket ID télécharge son outil de migration depuis GitHub (dans
-  `cache/`) et répond 503 « Pocket ID is starting » le temps de le passer :
-  suivre `sudo docker compose -f /opt/pocket-id/compose.yaml logs -f` jusqu'à
-  « Upgraded to Pocket ID v3 », et y chercher « Some accounts share an email
-  address apart from its letter case » (le compte en double perd son e-mail).
-  Ensuite : `tofu plan` de `pangolin_config` vide (provider 3.x, qui ne parle
-  qu'à la v3), `pangolin.yaml --tags pocket_id` une seconde fois (`francis.db`
-  entre dans la sauvegarde), audit de sécurité. **Retour en v2** :
-  `docker compose down`, `mv data data-v3 && mv data-v2-backup data`, remettre
-  l'image, le `.env` et le provider d'avant (revert de la PR), redéployer.
+- **Montée v2 → v3** (faite le 11/12/2026, [guide](https://pocket-id.org/docs/setup/upgrade-to-v3)) :
+  sans retour, hors restauration. Revenir en v2, c'est restaurer l'archive
+  borg `pocket-id-2026-12-11T13:22:25` (la dernière de la v2) avec l'image, le
+  `.env` et le provider d'avant. Les notifications de connexion et d'expiration
+  de clé d'API sont depuis un réglage de chacun (My account > Preferences),
+  plus une variable du rôle.
 - **Restauration** : [sauvegarde-et-restauration.md](sauvegarde-et-restauration.md),
   dépôt `pocket_id` du sous-compte de Pangolin ; même clé de chiffrement que
   celle du `.env` archivé.

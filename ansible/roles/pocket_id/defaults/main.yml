@@ -82,8 +82,5 @@ pocket_id_smtp_port: 587
 pocket_id_smtp_tls: starttls
 pocket_id_smtp_user: "{{ pangolin_smtp_user | default('') }}"
 pocket_id_smtp_password: "{{ pangolin_smtp_pass | default('') }}"
-# disabled, always, ipAndUserAgent ou browserRecognition (nouveau navigateur).
-# Temporaire : réglage par personne en v3, lu une dernière fois par la montée.
-pocket_id_login_notification_mode: browserRecognition
 # disabled, optional ou required ; required bloque un compte non vérifié.
 pocket_id_email_verification: optional

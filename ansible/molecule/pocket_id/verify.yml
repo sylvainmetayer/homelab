@@ -97,9 +97,7 @@
           - "('SMTP_FROM=' ~ pangolin_smtp_user) in pocket_id_env"
           - "('SMTP_USER=' ~ pangolin_smtp_user) in pocket_id_env"
           - "('SMTP_PASSWORD=' ~ pangolin_smtp_pass) in pocket_id_env"
-          - "'EMAIL_LOGIN_NOTIFICATION_MODE=browserRecognition' in pocket_id_env"
           - "'EMAIL_VERIFICATION=optional' in pocket_id_env"
-          - "'EMAIL_API_KEY_EXPIRATION_ENABLED=true' in pocket_id_env"
           # v3 : la base est un dossier, l'apparence un objet JSON, le SMTP un
           # interrupteur explicite.
           - "'DB_CONNECTION_STRING=data' in pocket_id_env"
@@ -108,7 +106,7 @@
           # Jamais de code demandé par l'utilisateur seul, écrit en clair.
           - "'EMAIL_LOGIN_CODES=disabled' in pocket_id_env"
           # Variables supprimées en v3.
-          - pocket_id_env | select('search', '^(ACCENT_COLOR|PUID|PGID|EMAIL_ONE_TIME_ACCESS_)') | list | length == 0
+          - pocket_id_env | select('search', '^(ACCENT_COLOR|PUID|PGID|EMAIL_ONE_TIME_ACCESS_|EMAIL_LOGIN_NOTIFICATION_MODE|EMAIL_API_KEY_EXPIRATION_ENABLED)') | list | length == 0
 
     - name: Validate the Pocket ID borgmatic configuration
       become: true
