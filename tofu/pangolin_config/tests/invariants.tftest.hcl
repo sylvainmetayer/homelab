@@ -1752,6 +1752,7 @@ run "path_bypasses_open_exactly_the_reviewed_paths" {
       "Ardoise /index.php/apps/cospend/apiv2/projects/*/bills",
       "Ardoise /i/*",
       "Ardoise /static/*",
+      "Ardoise /api/v1/*",
       "Dawarich /s/*",
       "Dawarich /api/v1/shared/*",
       "Dawarich /cable",
@@ -1928,11 +1929,14 @@ run "path_bypasses_open_exactly_the_reviewed_paths" {
   # (website_promptoramix.tf, run promptoramix_opens_only_coup_and_health).
   # Ardoise est la seule à ouvrir `/i/*`, qui n'y est pas l'interface (FreshRSS)
   # mais les pages d'un lien d'invité : chaque requête y porte le jeton du
-  # lien, et ses pages de comptes (`/p/*`) restent derrière le SSO.
+  # lien, et ses pages de comptes (`/p/*`) restent derrière le SSO. Elle ouvre
+  # aussi `/api/v1/*`, l'API de sa propre appli Android, qui n'a pas de session
+  # Pangolin : chaque route y demande un jeton, sauf la connexion par Pocket ID
+  # (website_ardoise.tf), et aucune ne lit Remote-User.
   assert {
     condition = alltrue([
       for key, rule in pangolin_resource_rule.path_bypass :
-      !contains(["/*", "/api/*", "/api/v1/*", "/i/*", "/p/*"], rule.value) || key == "Ardoise /i/*"
+      !contains(["/*", "/api/*", "/api/v1/*", "/i/*", "/p/*"], rule.value) || contains(["Ardoise /i/*", "Ardoise /api/v1/*"], key)
     ])
     error_message = "Une ouverture par chemin couvre toute l'application ou toute son API."
   }
@@ -4026,6 +4030,14 @@ run "pocket_id_stays_outside_the_sso_wall_and_maps_groups_to_roles" {
       && contains(pocketid_client.pangolin.callback_urls, "https://hall.sylvain.cloud/auth/idp/${pangolin_idp.pocket_id.id}/oidc/callback")
       && contains(pocketid_client.pangolin.callback_urls, "https://pangolin.sylvain.cloud/auth/idp/${pangolin_idp.pocket_id.id}/oidc/callback")
       && strcontains(file("${path.module}/../../ansible/roles/homebox/defaults/main.yml"), "terraform_outputs.pocket_id_homebox_client_secret.value")
+      # Ardoise, appli Android : client public (pas de secret dans un APK),
+      # PKCE, retour par le schéma de l'appli, groupe ardoise seul ; le rôle
+      # lit l'identifiant et l'émetteur dans les sorties.
+      && pocketid_client.ardoise_android.is_public == true
+      && pocketid_client.ardoise_android.pkce_enabled == true
+      && pocketid_client.ardoise_android.callback_urls == tolist(["dev.sylvain.ardoise:/oidc"])
+      && pocketid_client.ardoise_android.allowed_user_groups == toset([pocketid_group.pangolin_role["ardoise"].id])
+      && strcontains(file("${path.module}/../../ansible/roles/ardoise/defaults/main.yml"), "terraform_outputs.pocket_id_ardoise_android_client_id.value")
       && pocketid_client.trek.is_public == false
       && pocketid_client.trek.pkce_enabled == true
       && contains(pocketid_client.trek.callback_urls, "https://travels.sylvain.cloud/api/auth/oidc/callback")

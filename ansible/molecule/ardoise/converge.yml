@@ -8,6 +8,13 @@
     - name: Load the fake secrets as the playbooks load secrets/ansible.sops.yaml
       ansible.builtin.import_tasks: ../_shared/tasks/load_fake_secrets.yml
 
+  vars:
+    terraform_outputs:
+      pocket_id_issuer:
+        value: https://id.example.test
+      pocket_id_ardoise_android_client_id:
+        value: ardoise-android
+
   roles:
     - role: docker_service
     - role: ardoise

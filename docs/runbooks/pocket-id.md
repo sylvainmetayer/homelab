@@ -260,6 +260,13 @@ accès au mur Pangolin (étape 5).
   créé à la main relie Pocket ID depuis ses réglages de sécurité, puis
   l'inscription se ferme dans l'espace d'administration. Mot de passe
   local gardé (README du rôle).
+- **Ardoise, appli Android** (le foyer, groupe `ardoise`) : client public
+  `ardoise-android` (PKCE, pas de secret, rappel `dev.sylvain.ardoise:/oidc`),
+  rien à saisir : le rôle `ardoise` pose `-oidc-issuer` et `-oidc-client-id`
+  depuis les sorties Tofu. L'appli donne son code à `/api/v1/auth/oidc`
+  (ouvert sans SSO), Ardoise l'échange et rend un mot de passe d'appli au
+  nom d'utilisateur Pocket ID, retirable sur `/compte`. Le web d'Ardoise
+  reste derrière le mur (`Remote-User`).
 - **Guestroll** (le foyer, groupe `guestroll`) : rien à saisir, le rôle
   `guestroll` pose `OIDC_*` depuis les sorties Tofu (PKCE, rappel
   `/api/admin/oidc/callback`, derrière le mur). Aucun groupe lu : les

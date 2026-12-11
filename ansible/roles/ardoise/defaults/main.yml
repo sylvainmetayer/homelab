@@ -30,6 +30,15 @@ ardoise_ntfy_url: "{{ 'https://ntfy.sylvain.cloud/ardoise' if ardoise_ntfy_token
 # dans son .env.
 ardoise_ntfy_token: "{{ '' if (drill_mode | default(false) | bool) else (ntfy_ardoise_token | default('')) }}"
 
+# Connexion de l'appli Android par Pocket ID : l'appli fait le parcours PKCE
+# du client public `ardoise-android` (tofu/pangolin_config/pocket_id.tf) et
+# donne son code à /api/v1/auth/oidc ; Ardoise l'échange chez Pocket ID et
+# rend un mot de passe d'appli. Aucun secret. Vide tant que le module n'est pas
+# appliqué, et sur la copie d'exercice (terraform_outputs vide) : ni option
+# -oidc-*, ni connexion par Pocket ID.
+ardoise_oidc_issuer: "{{ terraform_outputs.pocket_id_issuer.value | default('') }}"
+ardoise_oidc_client_id: "{{ terraform_outputs.pocket_id_ardoise_android_client_id.value | default('') }}"
+
 # Borgmatic backup configuration
 ardoise_backup_enabled: true
 ardoise_backup_borgmatic_target: "{{ backup_storage_box_url }}/ardoise"

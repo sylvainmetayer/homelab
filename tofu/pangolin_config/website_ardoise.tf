@@ -85,6 +85,20 @@ locals {
     "/i/*"      = 3
     "/static/*" = 3
   }
+
+  # Ardoise's own API, for its Android app (api_v1*.go, api/openapi.yaml of the
+  # repository): the app has no Pangolin session. Every route asks for a
+  # Bearer token (an app password, stored hashed, or the token of a guest link
+  # without password, capped at entering expenses), unknown tokens being rate
+  # limited per address, except two: GET /api/v1/auth, which only names the
+  # OIDC issuer and client below, and POST /api/v1/auth/oidc, which redeems a
+  # PKCE authorization code at Pocket ID (pocketid_client.ardoise_android,
+  # group `ardoise` only) and returns an app password for that person; a
+  # refused code counts as a failed try. The token travels in a header, never
+  # in the path.
+  ardoise_api_paths = {
+    "/api/v1/*" = 4
+  }
 }
 
 # Any path holding a backslash is dropped before the ACCEPTs above: see
