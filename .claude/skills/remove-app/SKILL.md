@@ -39,6 +39,8 @@ alongside this skill, registered in `docker.yml`, `pi.yml`, `flip.yml` and `nas.
    `kdrive_sync` / `kdrive` (no `dc@` unit, config named `kdrive.yaml`):
    remove it by hand, `kdrive.yaml` and `uptime-kuma/kdrive.curl` in
    `borgmatic_config_dir`.
+   Same refusal for `git_mirror` (`git-mirror.timer`, no `dc@` unit): remove
+   it by hand, `ansible/roles/git_mirror/README.md` lists the steps.
 2. Announces the plan (containers and volumes, paths, borgmatic config,
    remote repository), with a warning when the config goes without the
    repository (`decommission_app_destroy_remote_backup: false`: `repo-delete`
