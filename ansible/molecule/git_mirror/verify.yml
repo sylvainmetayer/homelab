@@ -19,7 +19,7 @@
       register: git_mirror_verify_compose
       changed_when: false
 
-    # Miroir sans suppression (ni --prune ni rm d'un miroir existant), image
+    # Miroir sans suppression (--prune en seul repli, aucun rm d'un miroir existant), image
     # épinglée, jamais root, conteneur durci, le seul dossier des miroirs
     # monté, aucun jeton dans le compose.
     - name: Assert git only mirrors, hardened, never as root
@@ -31,9 +31,10 @@
           - git_mirror_verify_git.image is match('docker.io/alpine/git:v[0-9.]+@sha256:[0-9a-f]{64}$')
           - git_mirror_verify_git.entrypoint[:2] == ['/bin/sh', '-c']
           - "'git clone --mirror' in git_mirror_verify_script"
-          - "'remote update\n' in git_mirror_verify_script"
-          - "'fsck' in git_mirror_verify_script"
-          - "'prune' not in git_mirror_verify_script"
+          # --prune seulement en repli d'une mise à jour refusée.
+          - "'remote update || git -C \"$dir\" remote update --prune\n' in (git_mirror_verify_script | replace('$$', '$'))"
+          - git_mirror_verify_script | regex_findall('prune') | length == 1
+          - "'fsck --connectivity-only' in git_mirror_verify_script"
           - "'unset GIT_MIRROR_TOKEN' in git_mirror_verify_script"
           - git_mirror_verify_git.user == '65534:65534'
           - git_mirror_verify_git.network_mode == 'bridge'

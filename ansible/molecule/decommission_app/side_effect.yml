@@ -51,6 +51,7 @@
         # kdrive_sync n'est pas couvert : refus net, même avec destroy.
         - {service: kdrive_sync, base_path: /opt/apps/kdrive_sync, destroy: true, fails_on: Refuse}
         - {service: kdrive, base_path: /opt/apps/kdrive, fails_on: Refuse}
+        - {service: git_mirror, base_path: /opt/apps/git_mirror, destroy: true, fails_on: Refuse}
       loop_control:
         loop_var: decommission_case
 

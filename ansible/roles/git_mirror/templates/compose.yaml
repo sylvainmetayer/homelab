@@ -22,14 +22,20 @@ services:
         export GIT_CONFIG_VALUE_0="Authorization: Basic $$auth"
         dir="/data/$$1.git"
         if [ -d "$$dir" ]; then
-          git -C "$$dir" remote update
+          # Sans --prune : une branche supprimée sur GitHub reste. Seul cas où
+          # il faut élaguer : `a` supprimée puis `a/b` créée, que git refuse
+          # tant que l'ancienne référence est là.
+          git -C "$$dir" remote update || git -C "$$dir" remote update --prune
         else
           rm -rf "$$dir.tmp"
           mkdir -p "$$(dirname "$$dir")"
           git clone --mirror "https://github.com/$$1.git" "$$dir.tmp"
           mv "$$dir.tmp" "$$dir"
         fi
-        git -C "$$dir" fsck --no-dangling --no-progress
+        # Objets manquants ou liens cassés seulement : un fsck complet refuse
+        # aussi les vieux commits mal formés (fuseau, e-mail), miroir pourtant
+        # entier. La corruption sur disque est l'affaire de btrfs.
+        git -C "$$dir" fsck --connectivity-only --no-dangling --no-progress
       - git-mirror
     user: "{{ git_mirror_uid }}:{{ git_mirror_gid }}"
     # Pont Docker par défaut : sortie vers GitHub seulement, aucun port.
@@ -58,3 +64,4 @@ services:
       driver: json-file
       options:
         max-size: 10m
+        max-file: "3"
