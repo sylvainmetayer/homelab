@@ -2,6 +2,20 @@
 # data/ : la base SQLite (dépenses du foyer, empreintes des mots de passe
 # d'appli, jetons des liens d'invité). Le conteneur y écrit sous l'utilisateur
 # de déploiement (`user:` du compose), donc sans capacité.
+# Avant tout fichier écrit : ardoise_demo rend un compose sans authentification
+# (-dev-user). Sur la VM docker il servirait les dépenses du foyer à tout le monde.
+- name: Refuse a demonstration that would publish real data
+  when: ardoise_demo | bool
+  ansible.builtin.assert:
+    that:
+      - inventory_hostname != 'docker'
+      - "'drill' not in group_names"
+      - not (ardoise_backup_enabled | bool)
+      - ardoise_domain != 'ardoise.sylvain.cloud'
+    fail_msg: >-
+      ardoise_demo ouvre l'instance à tout le monde : jamais sur la VM docker
+      ni sur le domaine du foyer, et sans sauvegarde (rien à garder).
+
 - name: Ensure Ardoise app folders exist
   loop:
     - "{{ ardoise_base_path }}"

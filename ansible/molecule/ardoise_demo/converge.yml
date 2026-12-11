@@ -24,3 +24,5 @@
         ardoise_domain: demo-ardoise.sylvain.dev
         ardoise_demo: true
         ardoise_backup_enabled: false
+        # dc@ est remplacé par un sleep et l'image n'est pas tirée ici.
+        ardoise_demo_seed_now: false

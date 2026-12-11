@@ -52,6 +52,9 @@ ardoise_demo_user: demo
 # OnCalendar de la remise à zéro. Elle retire aussi les mots de passe d'appli :
 # une appli Android connectée à la démo revient alors à l'écran de connexion.
 ardoise_demo_reset_schedule: hourly
+# Charger le jeu de données dès le déploiement. false sous Molecule seulement :
+# l'image n'y est pas tirée, rien ne peut y lancer import-project.
+ardoise_demo_seed_now: true
 
 # Borgmatic backup configuration
 ardoise_backup_enabled: true

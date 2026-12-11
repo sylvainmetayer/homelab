@@ -55,10 +55,6 @@ services:
 {% endif %}
     volumes:
       - ./data:/data
-{% if ardoise_demo | bool %}
-      # Le jeu de données de référence, lu par la remise à zéro (demo-reset.sh).
-      - ./demo-seed.json:/demo-seed.json:ro
-{% endif %}
     restart: unless-stopped
     # Pas de healthcheck : l'image n'a ni shell ni curl. La sonde de Pangolin
     # (/status.php) et le moniteur Uptime Kuma disent si elle répond.

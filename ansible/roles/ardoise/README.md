@@ -92,7 +92,10 @@ Le même rôle avec `ardoise_demo: true`, passé dans l'entrée de rôle du play
   ni Pocket ID, ni sauvegarde.
 - **Remise à zéro** : `ardoise-demo-reset.timer` (unité user, `ardoise_demo_reset_schedule`,
   chaque heure) arrête le serveur, supprime la base et recharge
-  `files/demo-seed.json` (un projet inventé, en anglais) par `ardoise import-project`.
+  `files/demo-seed.json` (un projet inventé, en anglais, ses dates ramenées au
+  jour de la remise) par `ardoise import-project`, dans une base neuve échangée
+  avec l'ancienne : un import qui échoue laisse la démo telle quelle, et
+  l'unité en échec (`systemctl --user status ardoise-demo-reset`), sans alerte.
   Coupure de quelques secondes. Elle retire aussi les mots de passe d'appli :
   une appli Android connectée à la démo revient à l'écran de connexion.
   À la main : `systemctl --user start ardoise-demo-reset`.

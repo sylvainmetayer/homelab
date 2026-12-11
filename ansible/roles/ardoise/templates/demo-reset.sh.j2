@@ -1,16 +1,34 @@
 #!/bin/sh
 # {{ ansible_managed }} — rôle ardoise, ADR 0042.
-# Remet la démonstration publique à son jeu de données de référence : arrêt du
-# serveur, base et pièces supprimées, import du projet inventé dans une base
-# neuve (la commande import-project double un projet déjà présent : la base
-# doit être vide), puis serveur relancé, échec ou non.
+# Remet la démonstration publique à son jeu de données de référence. Le projet
+# inventé est importé dans une base neuve à côté de la base servie (la
+# commande import-project double un projet déjà présent : il lui faut une base
+# vide), puis le serveur est arrêté le temps d'échanger les fichiers : un
+# import qui échoue laisse la démonstration telle qu'elle était.
 set -eu
 cd "{{ ardoise_base_path }}"
-# Quelle que soit la sortie : la démonstration n'est jamais laissée arrêtée
-# jusqu'à la remise suivante.
+# Une seule remise à la fois (timer, lancement à la main, déploiement).
+exec 9> .reset.lock
+flock -n 9 || { echo "ardoise-demo-reset : une remise est déjà en cours" >&2; exit 0; }
+rm -f data/new.db data/new.db-wal data/new.db-shm
+# Les dates du jeu de données suivent le jour de la remise : sans cela le
+# projet vieillirait et les budgets du mois seraient vides.
+python3 - <<'PY'
+import json, time
+seed = json.load(open("demo-seed.json"))
+shift = int(time.time()) - seed["exported_at"]
+for bill in seed["bills"]:
+    bill["timestamp"] += shift
+seed["exported_at"] += shift
+json.dump(seed, open("data/seed.json", "w"))
+PY
+docker compose run --rm --no-deps app import-project -db /data/new.db "{{ ardoise_demo_user }}" /data/seed.json
+# Quelle que soit la suite : la démonstration n'est jamais laissée arrêtée.
 trap 'systemctl --user start dc@ardoise' EXIT
 trap 'exit 1' HUP INT TERM
 systemctl --user stop dc@ardoise
 rm -rf data/ardoise.db data/ardoise.db-wal data/ardoise.db-shm data/pieces
-docker compose run --rm --no-deps app import-project -db /data/ardoise.db "{{ ardoise_demo_user }}" /demo-seed.json
+for suffix in "" -wal -shm; do
+  [ ! -e "data/new.db$suffix" ] || mv "data/new.db$suffix" "data/ardoise.db$suffix"
+done
 touch .seeded

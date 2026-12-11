@@ -41,8 +41,8 @@
       ansible.builtin.stat:
         path: "{{ item }}"
       loop:
-        - /opt/apps/ardoise/.seeded
-        - /opt/apps/ardoise/data/ardoise.db
+        - /opt/apps/ardoise/demo-seed.json
+        - /opt/apps/ardoise/demo-reset.sh
         - /etc/borgmatic.d/ardoise.yaml
       register: ardoise_demo_files
 
@@ -52,9 +52,13 @@
         scope: user
       register: ardoise_demo_timer
 
-    # Le premier converge a chargé le jeu de données (import-project dans une
-    # base neuve), le timer le rechargera ; rien n'est sauvegardé.
-    - name: Assert the reference data is loaded, the timer runs and nothing is backed up
+    - name: Check the syntax of the reset script
+      ansible.builtin.command: sh -n /opt/apps/ardoise/demo-reset.sh
+      changed_when: false
+
+    # L'import lui-même ne se teste pas ici (image non tirée) : il l'est dans
+    # le dépôt d'Ardoise et au premier déploiement.
+    - name: Assert the seed, the script and the timer are there and nothing is backed up
       ansible.builtin.assert:
         that:
           - ardoise_demo_files.results[0].stat.exists
@@ -62,23 +66,3 @@
           - not ardoise_demo_files.results[2].stat.exists
           - ardoise_demo_timer.status.UnitFileState == 'enabled'
           - ardoise_demo_timer.status.ActiveState == 'active'
-
-    - name: Read the address of the ardoise container
-      ansible.builtin.command: >-
-        docker inspect --format {% raw %}'{{ range .NetworkSettings.Networks }}{{ .IPAddress }}{{ end }}'{% endraw %} ardoise
-      register: ardoise_demo_ip
-      changed_when: false
-
-    - name: List the projects of the demonstration, as any visitor
-      ansible.builtin.uri:
-        url: "http://{{ ardoise_demo_ip.stdout }}:8080/projets"
-        return_content: true
-      register: ardoise_demo_page
-      retries: 5
-      delay: 3
-      until: ardoise_demo_page.status == 200
-
-    - name: Assert the invented project is there without any login
-      ansible.builtin.assert:
-        that:
-          - "'Weekend in Annecy' in ardoise_demo_page.content"
