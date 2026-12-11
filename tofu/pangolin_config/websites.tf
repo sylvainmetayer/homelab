@@ -24,7 +24,7 @@
 #
 # Entry fields - only name, subdomain, domain_id and homepage are required:
 #
-#   sso          default true. false only for Betisier, Promptoramix and Demo Planning, pinned by the
+#   sso          default true. false only for Betisier, Promptoramix, Demo Planning and Demo Ardoise, pinned by the
 #                `every_public_resource_applies_its_rules` test. Overridden to
 #                true by local.php_lockdown_sso (php_lockdown.tf).
 #   enabled      default local.resource_pins.enabled. false pauses the app
@@ -34,7 +34,7 @@
 #                off its targets' Pangolin probes (hc_enabled). Nothing is
 #                destroyed: tokens, push URL and monitor history stay.
 #   role         slug of pangolin_role.apps (roles.tf) bound to the resource.
-#                Absent: no binding (Betisier, Promptoramix and Demo Planning have no SSO).
+#                Absent: no binding (Betisier, Promptoramix, Demo Planning and Demo Ardoise have no SSO).
 #   healthcheck  default true: an access token and an inverted-keyword monitor.
 #                false (homepage): neither; the
 #                target probe (hc_*) and check.target_health still show a failure.
@@ -65,6 +65,7 @@ locals {
     beszel                  = local.beszel_website
     betisier                = local.betisier_website
     dawarich                = local.dawarich_website
+    demo_ardoise            = local.demo_ardoise_website
     demo_planning           = local.demo_planning_website
     enclosed                = local.enclosed_website
     flip_planning           = local.flip_planning_website

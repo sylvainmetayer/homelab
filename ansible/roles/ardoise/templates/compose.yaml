@@ -27,8 +27,15 @@ services:
       - serve
       - -db
       - /data/ardoise.db
+{% if ardoise_demo | bool %}
+{# Démonstration publique : tout visiteur est ce compte, sans authentification (ADR 0042). #}
+      - -demo
+      - -dev-user
+      - "{{ ardoise_demo_user }}"
+{% else %}
       - -web-user-header
       - "{{ ardoise_web_user_header }}"
+{% endif %}
       - -client-ip-header
       - "{{ ardoise_client_ip_header }}"
       - -public-url
@@ -36,11 +43,11 @@ services:
       - -tz
       - "{{ ardoise_timezone }}"
 {# Jamais depuis la copie d'exercice : elle répéterait les dépenses de la production et préviendrait le foyer. #}
-{% if ardoise_ntfy_url and not (drill_mode | default(false) | bool) %}
+{% if ardoise_ntfy_url and not (drill_mode | default(false) | bool) and not (ardoise_demo | bool) %}
       - -ntfy-url
       - "{{ ardoise_ntfy_url }}"
 {% endif %}
-{% if ardoise_oidc_issuer and ardoise_oidc_client_id %}
+{% if ardoise_oidc_issuer and ardoise_oidc_client_id and not (ardoise_demo | bool) %}
       - -oidc-issuer
       - "{{ ardoise_oidc_issuer }}"
       - -oidc-client-id
@@ -48,6 +55,10 @@ services:
 {% endif %}
     volumes:
       - ./data:/data
+{% if ardoise_demo | bool %}
+      # Le jeu de données de référence, lu par la remise à zéro (demo-reset.sh).
+      - ./demo-seed.json:/demo-seed.json:ro
+{% endif %}
     restart: unless-stopped
     # Pas de healthcheck : l'image n'a ni shell ni curl. La sonde de Pangolin
     # (/status.php) et le moniteur Uptime Kuma disent si elle répond.

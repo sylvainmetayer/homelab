@@ -26,9 +26,10 @@ ardoise_client_ip_header: X-Forwarded-For
 # vide ne met aucune option `-ntfy-url`. Le même jeton est lu par le rôle ntfy
 # (VM Pangolin) ; il passe à Ardoise par l'environnement (`.env`).
 ardoise_ntfy_url: "{{ 'https://ntfy.sylvain.cloud/ardoise' if ardoise_ntfy_token else '' }}"
-# Vide sur la copie d'exercice : ni option -ntfy-url, ni jeton de production
+# Vide en démonstration publique (ardoise_demo : le jeton du foyer n'a rien à
+# faire dans un conteneur ouvert à tous) et sur la copie d'exercice : ni option -ntfy-url, ni jeton de production
 # dans son .env.
-ardoise_ntfy_token: "{{ '' if (drill_mode | default(false) | bool) else (ntfy_ardoise_token | default('')) }}"
+ardoise_ntfy_token: "{{ '' if (drill_mode | default(false) | bool) or (ardoise_demo | bool) else (ntfy_ardoise_token | default('')) }}"
 
 # Connexion de l'appli Android par Pocket ID : l'appli fait le parcours PKCE
 # du client public `ardoise-android` (tofu/pangolin_config/pocket_id.tf) et
@@ -38,6 +39,19 @@ ardoise_ntfy_token: "{{ '' if (drill_mode | default(false) | bool) else (ntfy_ar
 # -oidc-*, ni connexion par Pocket ID.
 ardoise_oidc_issuer: "{{ terraform_outputs.pocket_id_issuer.value | default('') }}"
 ardoise_oidc_client_id: "{{ terraform_outputs.pocket_id_ardoise_android_client_id.value | default('') }}"
+
+# Démonstration publique (demo-planning.yml, ADR 0042) : une instance ouverte à
+# tous, sans SSO devant elle. Tout visiteur y est le compte `ardoise_demo_user`
+# (option -dev-user : aucune authentification), l'option -demo du serveur
+# refuse pièces jointes et import de fichier, borne la base à 64 Mo et ne crée
+# pas les dépenses répétées ; ni ntfy ni Pocket ID. Un timer remet la base au
+# jeu de données inventé de files/demo-seed.json (tasks/demo.yml).
+# JAMAIS sur l'instance du foyer : elle ouvrirait ses dépenses à tout le monde.
+ardoise_demo: false
+ardoise_demo_user: demo
+# OnCalendar de la remise à zéro. Elle retire aussi les mots de passe d'appli :
+# une appli Android connectée à la démo revient alors à l'écran de connexion.
+ardoise_demo_reset_schedule: hourly
 
 # Borgmatic backup configuration
 ardoise_backup_enabled: true

@@ -1,0 +1,9 @@
+# {{ ansible_managed }} — rôle ardoise, ADR 0042.
+[Unit]
+Description=Reset the public Ardoise demonstration to its reference data
+
+[Service]
+Type=oneshot
+ExecStart=/bin/sh {{ ardoise_base_path }}/demo-reset.sh
+# Une remise bloquée ne doit pas enchaîner avec la suivante.
+TimeoutStartSec=5min

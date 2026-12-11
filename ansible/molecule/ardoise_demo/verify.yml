@@ -1,0 +1,84 @@
+---
+- name: Verify
+  hosts: all
+  vars_files:
+    - ../../group_vars/all/variables.yml
+  tasks:
+    - name: Verify the ardoise deployment
+      ansible.builtin.include_tasks: ../_shared/tasks/verify_app.yml
+      vars:
+        verify_app_service: ardoise
+        verify_app_borgmatic_config: ""
+
+    - name: Render the ardoise compose model
+      ansible.builtin.command: docker compose config --format json
+      args:
+        chdir: /opt/apps/ardoise
+      register: ardoise_compose_raw
+      changed_when: false
+
+    # Ouverte à tous : le compte unique, l'option -demo, et rien du foyer
+    # (ni en-tête du SSO, ni ntfy, ni Pocket ID, ni jeton dans .env).
+    - name: Assert the demonstration runs with -demo, one account and nothing of the household
+      vars:
+        ardoise_compose: "{{ ardoise_compose_raw.stdout | from_json }}"
+        ardoise_command: "{{ ardoise_compose.services.app.command }}"
+      ansible.builtin.assert:
+        that:
+          - "'-demo' in ardoise_command"
+          - ardoise_command[ardoise_command.index('-dev-user') + 1] == 'demo'
+          - ardoise_command[ardoise_command.index('-public-url') + 1] == 'https://demo-ardoise.sylvain.dev'
+          - "'-web-user-header' not in ardoise_command"
+          - "'-ntfy-url' not in ardoise_command"
+          - "'-oidc-issuer' not in ardoise_command"
+          - ardoise_compose.services.app.environment.ARDOISE_NTFY_TOKEN | default('') == ''
+          - ardoise_compose.services.app.networks.keys() | list == ['newt']
+          - ardoise_compose.services.app.read_only
+          - ardoise_compose.services.app.cap_drop == ['ALL']
+        fail_msg: "Service ardoise de démonstration inattendu : {{ ardoise_command }}"
+
+    - name: Stat what the role leaves on the host
+      ansible.builtin.stat:
+        path: "{{ item }}"
+      loop:
+        - /opt/apps/ardoise/.seeded
+        - /opt/apps/ardoise/data/ardoise.db
+        - /etc/borgmatic.d/ardoise.yaml
+      register: ardoise_demo_files
+
+    - name: Read the state of the reset timer
+      ansible.builtin.systemd:
+        name: ardoise-demo-reset.timer
+        scope: user
+      register: ardoise_demo_timer
+
+    # Le premier converge a chargé le jeu de données (import-project dans une
+    # base neuve), le timer le rechargera ; rien n'est sauvegardé.
+    - name: Assert the reference data is loaded, the timer runs and nothing is backed up
+      ansible.builtin.assert:
+        that:
+          - ardoise_demo_files.results[0].stat.exists
+          - ardoise_demo_files.results[1].stat.exists
+          - not ardoise_demo_files.results[2].stat.exists
+          - ardoise_demo_timer.status.UnitFileState == 'enabled'
+          - ardoise_demo_timer.status.ActiveState == 'active'
+
+    - name: Read the address of the ardoise container
+      ansible.builtin.command: >-
+        docker inspect --format {% raw %}'{{ range .NetworkSettings.Networks }}{{ .IPAddress }}{{ end }}'{% endraw %} ardoise
+      register: ardoise_demo_ip
+      changed_when: false
+
+    - name: List the projects of the demonstration, as any visitor
+      ansible.builtin.uri:
+        url: "http://{{ ardoise_demo_ip.stdout }}:8080/projets"
+        return_content: true
+      register: ardoise_demo_page
+      retries: 5
+      delay: 3
+      until: ardoise_demo_page.status == 200
+
+    - name: Assert the invented project is there without any login
+      ansible.builtin.assert:
+        that:
+          - "'Weekend in Annecy' in ardoise_demo_page.content"

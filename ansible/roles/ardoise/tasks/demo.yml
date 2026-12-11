@@ -1,0 +1,47 @@
+---
+# Démonstration publique (ADR 0042) : le jeu de données de référence et la
+# remise à zéro périodique, une unité user comme dc@ (docker_service).
+- name: Refuse a demonstration that would publish real data
+  ansible.builtin.assert:
+    that:
+      - not (ardoise_backup_enabled | bool)
+      - ardoise_domain != 'ardoise.sylvain.cloud'
+    fail_msg: >-
+      ardoise_demo ouvre l'instance à tout le monde : jamais sur celle du
+      foyer (ardoise.sylvain.cloud), et sans sauvegarde (rien à garder).
+
+- name: Copy the reference data of the demonstration
+  ansible.builtin.copy:
+    src: demo-seed.json
+    dest: "{{ ardoise_base_path }}/demo-seed.json"
+    mode: "0644"
+
+- name: Write the reset script
+  ansible.builtin.template:
+    src: demo-reset.sh.j2
+    dest: "{{ ardoise_base_path }}/demo-reset.sh"
+    mode: "0750"
+
+- name: Write the reset units
+  ansible.builtin.template:
+    src: "{{ item }}.j2"
+    dest: "~/.config/systemd/user/{{ item }}"
+    mode: "0600"
+  loop:
+    - ardoise-demo-reset.service
+    - ardoise-demo-reset.timer
+
+# Premier déploiement : sans cela la démonstration resterait vide jusqu'au
+# premier passage du timer. Le script pose .seeded quand il a réussi.
+- name: Load the reference data once
+  ansible.builtin.command: "/bin/sh {{ ardoise_base_path }}/demo-reset.sh"
+  args:
+    creates: "{{ ardoise_base_path }}/.seeded"
+
+- name: Enable the reset timer
+  ansible.builtin.systemd:
+    name: ardoise-demo-reset.timer
+    scope: user
+    enabled: true
+    state: started
+    daemon_reload: true
