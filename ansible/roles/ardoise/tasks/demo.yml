@@ -5,7 +5,7 @@
   ansible.builtin.copy:
     src: demo-seed.json
     dest: "{{ ardoise_base_path }}/demo-seed.json"
-    mode: "0644"
+    mode: "0600"
 
 - name: Write the reset script
   ansible.builtin.template:
