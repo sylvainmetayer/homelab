@@ -24,7 +24,7 @@ The host side of the public Flip Planning demo (`ansible/demo-planning.yml`, ADR
 `demo-planning-reset.timer` is a user unit of `sylvain`, like `dc@`. It fires every 30 min (`flip_planning_demo_reset_schedule`) and runs `{{ docker_base_path }}/demo_planning_reset/reset.sh`, which:
 
 1. runs `docker compose stop app`;
-2. drops and recreates the database (`dropdb --force`, `createdb -O festival`), then restores `reference.dump` into it (`pg_restore --no-owner --role=festival --exit-on-error`): the application's own procedure (`site/src/docs/installer/instance-de-demo.md`); a `pg_restore --clean` would keep a table a newer version added, and the next migration would fail;
+2. drops and recreates the database (`dropdb --force`, `createdb -O festival`), then, between the two, creates the group role `planning_application` if it is missing (application 7.0: the dump names it in its grants, and a role belongs to the server, not to the database, so it must exist before `pg_restore`; the login `planning_app` is made, with its password, by the `db-roles` service of the instance's compose at each start of the stack, the reset never needs that password), then restores `reference.dump` into it (`pg_restore --no-owner --role=festival --exit-on-error`): the application's own procedure (`site/src/docs/installer/instance-de-demo.md`); a `pg_restore --clean` would keep a table a newer version added, and the next migration would fail;
 3. recreates the app container (`docker compose up --detach --force-recreate --no-deps app`), whether the restore succeeded or not, so its logs never cover more than half an hour. An `EXIT` trap does it too when the script is killed (systemd `TimeoutStartSec`) after the stop.
 
 A missing dump makes the script fail before stopping anything.
@@ -36,7 +36,7 @@ The outage is about 20 s. Uptime Kuma's monitor (300 s interval, one retry at 60
 
 ### The reference dump
 
-Made once on the host by the application's `scripts/demo/generer-dump.sh` (a throwaway stack: PostgreSQL, Mailpit, the app; the showcase scenario, a solve, the published plan, the three local accounts `rh@`, `responsable@`, `lecteur@example.org`, and the fixed animateur space `/animateur/00000000-0000-4000-8000-0000000de305`). Neither in the image nor in this repo. Redo it when the showcase scenario changes; a dump made by an older version stays valid (the app migrates it at start-up).
+Made once on the host by the application's `scripts/demo/generer-dump.sh` (a throwaway stack: PostgreSQL, Mailpit, the app; the showcase scenario, a solve, the published plan, the three local accounts `rh@`, `responsable@`, `lecteur@example.org`, and the fixed animateur space `/animateur/00000000-0000-4000-8000-0000000de305`). Neither in the image nor in this repo. Redo it when the showcase scenario changes; a dump made by an older version stays valid (the app migrates it at start-up), (a 6.x dump gets V194, and with it the grants and row policies, at the first start after each reset; redo it with the 7.0 tag once the demo runs the 7.0 image, so that every reset starts from an already migrated base).
 
 ```bash
 /opt/apps/demo_planning_reset/dump.sh <version>   # the version of the deployed image
