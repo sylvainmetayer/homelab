@@ -1,6 +1,6 @@
 # 0042. Démo publique d'Ardoise sur le serveur de démo, sans compte
 
-- **Statut** : proposée
+- **Statut** : acceptée
 - **Date** : 2026-12-12
 
 ## Contexte
