@@ -26,3 +26,4 @@
         ardoise_backup_enabled: false
         # dc@ est remplacé par un sleep et l'image n'est pas tirée ici.
         ardoise_demo_seed_now: false
+        ardoise_demo_reset_healthcheck_url: https://uptime.example.invalid/api/push/tofu-demo-ardoise-reset

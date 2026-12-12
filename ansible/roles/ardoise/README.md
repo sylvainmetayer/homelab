@@ -86,7 +86,9 @@ Le même rôle avec `ardoise_demo: true`, passé dans l'entrée de rôle du play
   visiteur est le compte `demo`. Pangolin l'ouvre à tous les pays sans SSO
   (`website_demo_ardoise.tf`). **Jamais sur l'instance du foyer** : le rôle
   refuse `ardoise_demo` avec le domaine du foyer ou avec la sauvegarde.
-- **Option `-demo` du serveur** : pièces jointes et import de fichier refusés,
+- **Option `-demo` du serveur** : un bandeau dit sur chaque page que les
+  données sont inventées et effacées ; pièces jointes et import de fichier
+  refusés et non proposés,
   dépenses répétées non créées, base bornée à 64 Mo (au-delà, lecture seule
   jusqu'à la remise à zéro). Ni ntfy (le jeton n'est pas écrit dans `.env`),
   ni Pocket ID, ni sauvegarde.
@@ -95,7 +97,10 @@ Le même rôle avec `ardoise_demo: true`, passé dans l'entrée de rôle du play
   `files/demo-seed.json` (un projet inventé, en anglais, ses dates ramenées au
   jour de la remise) par `ardoise import-project`, dans une base neuve échangée
   avec l'ancienne : un import qui échoue laisse la démo telle quelle, et
-  l'unité en échec (`systemctl --user status ardoise-demo-reset`), sans alerte.
+  l'unité en échec (`systemctl --user status ardoise-demo-reset`). Une remise
+  réussie pousse le moniteur Uptime Kuma « Reset Demo Ardoise »
+  (`uptime_cron_demo_ardoise_reset_url`) : sans push pendant trois heures et
+  quart, il alerte.
   Coupure de quelques secondes. Elle retire aussi les mots de passe d'appli :
   une appli Android connectée à la démo revient à l'écran de connexion.
   À la main : `systemctl --user start ardoise-demo-reset`.

@@ -53,6 +53,21 @@
         scope: user
       register: ardoise_demo_timer
 
+    - name: Read the reset unit and its push configuration
+      ansible.builtin.command: "{{ item }}"
+      changed_when: false
+      loop:
+        - grep -c 'ExecStartPost=/usr/local/bin/uptime-push --strict --agent ardoise-demo-reset /opt/apps/ardoise/reset-push.curl up' .config/systemd/user/ardoise-demo-reset.service
+        - stat -c %a /opt/apps/ardoise/reset-push.curl
+        - test -x /usr/local/bin/uptime-push
+      register: ardoise_demo_push
+
+    - name: Assert the reset pushes from a private file
+      ansible.builtin.assert:
+        that:
+          - ardoise_demo_push.results[0].stdout == '1'
+          - ardoise_demo_push.results[1].stdout == '600'
+
     - name: Check the syntax of the reset script
       ansible.builtin.command: sh -n /opt/apps/ardoise/demo-reset.sh
       changed_when: false

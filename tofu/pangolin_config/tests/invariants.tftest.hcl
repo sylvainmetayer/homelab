@@ -922,6 +922,11 @@ override_resource {
 }
 
 override_resource {
+  target = uptimekuma_monitor_push.cron_demo_ardoise_reset
+  values = { push_token = "push-cron-demo-ardoise-reset" }
+}
+
+override_resource {
   target = uptimekuma_monitor_push.cron_nas_cert
   values = { push_token = "push-cron-nas-cert" }
 }
@@ -2703,6 +2708,7 @@ run "outputs_read_by_ansible_point_at_their_own_push_monitor" {
         uptime_backup_monica_crm_url        = output.uptime_backup_monica_crm_url
         uptime_backup_betisier_url          = output.uptime_backup_betisier_url
         uptime_cron_betisier_reset_url      = output.uptime_cron_betisier_reset_url
+        uptime_cron_demo_ardoise_reset_url  = output.uptime_cron_demo_ardoise_reset_url
         uptime_backup_dawarich_url          = output.uptime_backup_dawarich_url
         uptime_backup_trek_url              = output.uptime_backup_trek_url
         uptime_backup_healthlog_url         = output.uptime_backup_healthlog_url
@@ -3363,6 +3369,19 @@ run "monitors_are_filed_and_alert" {
       && uptimekuma_monitor_push.cron_betisier_reset.interval < 60 * 60 * 24 * 3
     )
     error_message = "Reset Betisier : rangé avec les healthchecks, notifié sur Telegram et ntfy, timer quotidien et intervalle de deux à trois jours."
+  }
+
+  # La démonstration d'Ardoise est remise à zéro chaque heure
+  # (ardoise_demo_reset_schedule) : deux passages manqués passent, pas trois.
+  assert {
+    condition = (
+      uptimekuma_monitor_push.cron_demo_ardoise_reset.parent == uptimekuma_monitor_group.self_hosted.id
+      && toset(uptimekuma_monitor_push.cron_demo_ardoise_reset.notification_ids) == toset(local.alert_notification_ids)
+      && strcontains(file("${path.module}/../../ansible/roles/ardoise/defaults/main.yml"), "ardoise_demo_reset_schedule: hourly")
+      && uptimekuma_monitor_push.cron_demo_ardoise_reset.interval > 60 * 60 * 3
+      && uptimekuma_monitor_push.cron_demo_ardoise_reset.interval < 60 * 60 * 4
+    )
+    error_message = "Reset Demo Ardoise : rangé avec les healthchecks, notifié sur Telegram et ntfy, timer horaire et intervalle de trois à quatre heures."
   }
 
   # Le NAS pousse une fois par jour (nas-proxy-cert-check.timer, rôle
