@@ -18,6 +18,8 @@
 #   verify_compose_healthchecks        autres services qui doivent avoir un healthcheck
 #   verify_compose_healthy_dependencies  liste de {service, dependency}
 #   verify_compose_internal_networks   clés de réseaux qui doivent être internes
+#   verify_compose_one_shots           services qui s'arrêtent seuls (`restart: "no"`
+#                                      voulu), exemptés de la règle de redémarrage
 - name: Render the compose model of {{ verify_compose_service }}
   ansible.builtin.command: docker compose config --format json
   args:
@@ -72,7 +74,9 @@
   ansible.builtin.assert:
     that:
       - >-
-        verify_compose.services.values() | map(attribute='restart', default='no')
+        verify_compose.services | dict2items
+        | rejectattr('key', 'in', verify_compose_one_shots | default([]))
+        | map(attribute='value') | map(attribute='restart', default='no')
         | reject('match', '^(always|unless-stopped|on-failure(:[0-9]+)?)$')
         | list | length == 0
     fail_msg: >-

@@ -113,6 +113,14 @@ flip_planning_db_name: "festival"
 # demo_planning_db_password); never a flip_planning_* key in secrets/ansible.sops.yaml,
 # which would beat that override.
 flip_planning_db_password: ""
+# 7.0: the application runs as a LIMITED account (row policies per edition),
+# member of the group role planning_application; the account above is the
+# schema OWNER (DB_OWNER_USER: migrations, pg_dump). The compose `db-roles`
+# one-shot creates the login at every start and gives it this password. Derived
+# from app_secrets_seed and the instance, like the other generated database
+# passwords: no SOPS key to create, and one value per instance.
+flip_planning_app_db_user: "planning_app"
+flip_planning_app_db_password: "{{ (app_secrets_seed ~ '-' ~ flip_planning_service ~ '-app-db') | hash('sha256') }}"
 
 # App secrets
 # Sensitive: passed per instance by flip.yml (prod_planning_mcp_api_key /
