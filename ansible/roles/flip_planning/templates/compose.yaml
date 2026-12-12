@@ -58,9 +58,48 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+      db-roles:
+        condition: service_completed_successfully
     networks:
       - {{ flip_planning_container_prefix }}
       - {{ flip_planning_newt_network }}
+
+  # 7.0: creates (or realigns) the LIMITED account of the application, then
+  # exits — same script as the application's own docker-compose.prod.yml.
+  # Idempotent, run at every start of the stack, on a new database as on an
+  # existing one. The owner (POSTGRES_USER below) keeps the migrations and the
+  # backup, never the application's queries.
+  db-roles:
+    mem_limit: 64m
+    container_name: {{ flip_planning_container_prefix }}-db-roles
+    security_opt:
+      - no-new-privileges:true
+    image: postgres:19.0@sha256:4ea94de574c17f0372722806c949757050fbb1cd7648410fe45d6bba275cc00e
+    restart: "no"
+    environment:
+      PGHOST: postgres
+      PGDATABASE: {{ flip_planning_db_name }}
+      PGUSER: {{ flip_planning_db_user }}
+      PGPASSWORD: {{ flip_planning_db_password }}
+      APP_PASSWORD: {{ flip_planning_app_db_password }}
+    entrypoint: ["bash", "-c"]
+    command:
+      - |
+        until pg_isready -q; do sleep 1; done
+        psql -v ON_ERROR_STOP=1 -f - <<'SQL'
+        SELECT 'CREATE ROLE planning_application NOLOGIN'
+          WHERE NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'planning_application') \gexec
+        SELECT format('CREATE ROLE %I LOGIN IN ROLE planning_application', '{{ flip_planning_app_db_user }}')
+          WHERE NOT EXISTS (SELECT FROM pg_roles WHERE rolname = '{{ flip_planning_app_db_user }}') \gexec
+        \getenv app_password APP_PASSWORD
+        SELECT format('ALTER ROLE %I PASSWORD %L', '{{ flip_planning_app_db_user }}', :'app_password') \gexec
+        GRANT planning_application TO {{ flip_planning_app_db_user }};
+        SQL
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - {{ flip_planning_container_prefix }}
 
   postgres:
     mem_limit: 512m

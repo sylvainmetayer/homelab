@@ -12,6 +12,8 @@
   vars:
     verify_compose_service: "{{ flip_instance.service }}"
     verify_compose_databases: "{{ ['postgres'] + (['keycloak-db'] if flip_instance.keycloak else []) }}"
+    # Creates the limited account of the application, then exits (7.0).
+    verify_compose_one_shots: [db-roles]
     verify_compose_healthy_dependencies: >-
       {{ [{'service': 'app', 'dependency': 'postgres'}]
          + ([{'service': 'keycloak', 'dependency': 'keycloak-db'}] if flip_instance.keycloak else []) }}
@@ -109,7 +111,11 @@
     that:
       - ("\nPUBLIC_URL=https://" ~ flip_instance.domain ~ "\n") in env_content
       - ("\nSENTRY_ENVIRONMENT=" ~ flip_instance.sentry_environment ~ "\n") in env_content
-      - ("\nDB_PASSWORD=" ~ flip_instance.db_password ~ "\n") in env_content
+      # 7.0: the owner keeps the old password, the application gets its own account.
+      - ("\nDB_OWNER_USER=festival\n") in env_content
+      - ("\nDB_OWNER_PASSWORD=" ~ flip_instance.db_password ~ "\n") in env_content
+      - ("\nDB_USER=planning_app\n") in env_content
+      - ("\nDB_PASSWORD=" ~ flip_instance.db_password ~ "\n") not in env_content
       - ("\nADMIN_PASSWORD=" ~ flip_instance.admin_password ~ "\n") in env_content
       - ("\nPLANNING_MCP_API_KEY=" ~ flip_instance.mcp_api_key ~ "\n") in env_content
       - >-
