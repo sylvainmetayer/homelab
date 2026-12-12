@@ -57,7 +57,9 @@
       ansible.builtin.command: "{{ item }}"
       changed_when: false
       loop:
-        - grep -c 'ExecStartPost=/usr/local/bin/uptime-push --strict --agent ardoise-demo-reset /opt/apps/ardoise/reset-push.curl up' .config/systemd/user/ardoise-demo-reset.service
+        - >-
+          grep -c 'ExecStartPost=/usr/local/bin/uptime-push --strict --agent ardoise-demo-reset /opt/apps/ardoise/reset-push.curl up'
+          {{ ansible_facts['user_dir'] }}/.config/systemd/user/ardoise-demo-reset.service
         - stat -c %a /opt/apps/ardoise/reset-push.curl
         - test -x /usr/local/bin/uptime-push
       register: ardoise_demo_push
