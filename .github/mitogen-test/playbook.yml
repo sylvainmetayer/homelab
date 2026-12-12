@@ -76,6 +76,14 @@
       delegate_to: localhost
       register: probe_delegated
       changed_when: false
+    # Les deux hôtes sont la même machine : sans cela ils créent
+    # ~/.ansible_async en même temps et l'un échoue (FileExistsError).
+    - name: Create the async directory once
+      ansible.builtin.file:
+        path: "~/.ansible_async"
+        state: directory
+        mode: "0700"
+      run_once: true
     - name: Async task
       ansible.builtin.command: sleep 1
       async: 30
