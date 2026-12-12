@@ -49,3 +49,28 @@ resource "pangolin_resource_rule" "demo_ardoise_worldwide" {
   priority    = 3
   enabled     = true
 }
+
+# Remise à zéro de la démonstration (ardoise-demo-reset.timer, rôle ardoise,
+# demo-planning.yml) : un succès pousse ici. Une remise ratée laisse en ligne
+# ce que les visiteurs ont saisi, ou la démonstration arrêtée. Trois heures et
+# quart : deux passages manqués passent, pas trois.
+resource "uptimekuma_monitor_push" "cron_demo_ardoise_reset" {
+  name = "Reset ${pangolin_resource.website["demo_ardoise"].name}"
+
+  # Not a backup: grouped with the healthchecks. See uptime_globals.tf.
+  parent = uptimekuma_monitor_group.self_hosted.id
+
+  interval = 60 * 195
+
+  retry_interval = 20
+  active         = true
+  tags           = [local.tofu_tag, { tag_id : uptimekuma_tag.self_hosted.id }]
+
+  notification_ids = local.alert_notification_ids
+}
+
+output "uptime_cron_demo_ardoise_reset_url" {
+  description = "DEMO ARDOISE - URL push de la remise à zéro (ardoise-demo-reset)"
+  value       = "${local.uptimekuma_endpoint}/api/push/${uptimekuma_monitor_push.cron_demo_ardoise_reset.push_token}"
+  sensitive   = true
+}

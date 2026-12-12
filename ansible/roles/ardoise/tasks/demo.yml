@@ -13,6 +13,23 @@
     dest: "{{ ardoise_base_path }}/demo-reset.sh"
     mode: "0750"
 
+# URL push du moniteur « Reset Demo Ardoise » (jeton), lue par curl -K. Vide :
+# le service ne pousse rien, le fichier part.
+- name: Write the push URL of the demonstration reset
+  when: ardoise_demo_reset_healthcheck_url | length > 0
+  diff: false
+  no_log: true
+  ansible.builtin.copy:
+    content: "url = {{ ardoise_demo_reset_healthcheck_url | to_json }}\n"
+    dest: "{{ ardoise_demo_reset_push_config }}"
+    mode: "0600"
+
+- name: Remove the push URL of the demonstration reset
+  when: ardoise_demo_reset_healthcheck_url | length == 0
+  ansible.builtin.file:
+    path: "{{ ardoise_demo_reset_push_config }}"
+    state: absent
+
 - name: Write the reset units
   ansible.builtin.template:
     src: "{{ item }}.j2"

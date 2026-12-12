@@ -74,6 +74,7 @@
         newt_client_id: "{{ terraform_outputs.demo_planning_newt_id.value | default('') }}"
         newt_client_secret: "{{ terraform_outputs.demo_planning_newt_secret.value | default('') }}"
         guestroll_backup_healthcheck_url: "{{ terraform_outputs.uptime_backup_guestroll_url.value | default('') }}"
+        ardoise_demo_reset_healthcheck_url: "{{ terraform_outputs.uptime_cron_demo_ardoise_reset_url.value | default('') }}"
         # Jetons d'accès Pangolin des agents Beszel et de journaux.
         beszel_agent_hub_headers: "{{ terraform_outputs.beszel_agent_hub_headers.value[inventory_hostname] | default('') }}"
         log_agent_pangolin_token_id: "{{ terraform_outputs.log_agent_access_tokens.value[inventory_hostname].id | default('') }}"

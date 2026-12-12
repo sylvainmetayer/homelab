@@ -55,6 +55,14 @@ ardoise_demo_reset_schedule: hourly
 # Charger le jeu de données dès le déploiement. false sous Molecule seulement :
 # l'image n'y est pas tirée, rien ne peut y lancer import-project.
 ardoise_demo_seed_now: true
+# URL push du moniteur « Reset Demo Ardoise » (sortie
+# uptime_cron_demo_ardoise_reset_url de tofu/pangolin_config, lue par
+# demo-planning.yml) : la remise à zéro y pousse quand elle a réussi. Vide,
+# elle ne pousse rien.
+ardoise_demo_reset_healthcheck_url: ""
+# Fichier de configuration curl (« url = … », 0600) qui porte cette URL : hors
+# de la ligne de commande de curl (ps, systemctl show, _CMDLINE du journal).
+ardoise_demo_reset_push_config: "{{ ardoise_base_path }}/reset-push.curl"
 
 # Borgmatic backup configuration
 ardoise_backup_enabled: true

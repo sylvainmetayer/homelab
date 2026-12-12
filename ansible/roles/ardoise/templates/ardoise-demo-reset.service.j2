@@ -5,5 +5,10 @@ Description=Reset the public Ardoise demonstration to its reference data
 [Service]
 Type=oneshot
 ExecStart=/bin/sh {{ ardoise_base_path }}/demo-reset.sh
+{% if ardoise_demo_reset_healthcheck_url %}
+# Atteint seulement quand la remise a réussi. --strict : un push raté fait
+# échouer l'unité, systemctl --user --failed le montre aussi.
+ExecStartPost={{ uptime_push_bin }} --strict --agent ardoise-demo-reset {{ ardoise_demo_reset_push_config }} up
+{% endif %}
 # Une remise bloquée ne doit pas enchaîner avec la suivante.
 TimeoutStartSec=5min
