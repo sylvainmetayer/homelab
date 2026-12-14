@@ -10,7 +10,7 @@ services:
     # ~23 Mio contre ~9 en 7.4 (mesuré le 2026-11-04, à vide). 7.4 et 8.2
     # écrivent le RDB 12 : un retour en 7.4 relit le dump, tant qu'aucune clé
     # de module n'y entre.
-    image: redis:8.2-alpine@sha256:949b65ae063b8ba9d0c869e732a3722a474dcda11718d4affaeb7a325b83a3d7
+    image: redis:8.2-alpine@sha256:c2f846a0f0768d6b8049518442de3de14b71e07e12a1450fcb2573602ac0dcf3
     container_name: dawarich-redis
     security_opt:
       - no-new-privileges:true
