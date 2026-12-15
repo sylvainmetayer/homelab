@@ -34,6 +34,9 @@ La dernière ligne donne le nombre de lignes par table.
 
 ## 2. Importer dans Ardoise
 
+Si `/opt/apps/ardoise/import` existe déjà (reste d'un essai interrompu), le
+supprimer d'abord : `scp -r` y rangerait `export` dedans.
+
 ```sh
 scp -r export sylvain@192.168.1.216:/opt/apps/ardoise/import
 ssh sylvain@192.168.1.216
@@ -45,7 +48,9 @@ rm -rf import
 ```
 
 La commande affiche une ligne `OK` par projet et finit par « soldes
-identiques à Cospend ». Un écart annule l'import : ne pas aller plus loin.
+identiques à Cospend ». Un écart annule l'import : relancer
+`systemctl --user start dc@ardoise` (la commande qui échoue ne le fait pas),
+puis ne pas aller plus loin.
 Pour rejouer sur une base déjà remplie : ajouter `-replace` après
 `import-cospend`. Il garde les mots de passe d'appli et **remplace tous les
 projets** : tout ce qui a été fait dans Ardoise depuis l'import précédent est
