@@ -16,6 +16,9 @@ docker.**
   `https://ardoise.sylvain.cloud/status.php` répond.
 - Chaque personne du foyer est dans le groupe Pocket ID `ardoise`.
 - Un clone du dépôt `ardoise` sur le poste (pour ses deux scripts).
+- La VM docker répond en SSH : `sylvain@192.168.1.216` à la maison. Dehors,
+  client Pangolin lancé, remplacer l'adresse par `docker-apps.internal` dans
+  les commandes `ssh` et `scp` ci-dessous.
 
 ## 1. Exporter Cospend (lecture seule)
 
@@ -24,7 +27,7 @@ dépenses : dossier privé, à effacer à la fin.
 
 ```sh
 umask 077
-ssh docker 'sh -s' < scripts/export-cospend.sh | python3 scripts/split-export.py export
+ssh sylvain@192.168.1.216 'sh -s' < scripts/export-cospend.sh | python3 scripts/split-export.py export
 ```
 
 La dernière ligne donne le nombre de lignes par table.
@@ -32,8 +35,8 @@ La dernière ligne donne le nombre de lignes par table.
 ## 2. Importer dans Ardoise
 
 ```sh
-scp -r export docker:/opt/apps/ardoise/import
-ssh docker
+scp -r export sylvain@192.168.1.216:/opt/apps/ardoise/import
+ssh sylvain@192.168.1.216
 systemctl --user stop dc@ardoise
 cd /opt/apps/ardoise
 docker compose run --rm -v ./import:/import:ro app import-cospend -db /data/ardoise.db /import
@@ -81,7 +84,7 @@ Le plus simple reste de ne rien régler dans Ardoise avant le jour J.
 ## 5. Geler Cospend
 
 ```sh
-ssh docker
+ssh sylvain@192.168.1.216
 docker exec -u abc nextcloud php /app/www/public/occ app:disable cospend
 ```
 
