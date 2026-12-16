@@ -82,6 +82,16 @@ class Redact(unittest.TestCase):
         self.assertClean(str(caught.exception))
         self.assertIn("Repository ssh://… does not exist.", str(caught.exception))
 
+    def test_extract_skips_xattrs_only(self):
+        done = subprocess.CompletedProcess([], 0, stdout="", stderr="")
+        with mock.patch("subprocess.run", return_value=done) as ran, mock.patch("builtins.print"):
+            rt.borg("extract", "repo::archive", "etc/file")
+            extract = ran.call_args.args[0]
+            rt.borg("list", "repo")
+            listing = ran.call_args.args[0]
+        self.assertEqual(extract[:4], ("borg", "extract", "--bypass-lock", "--noxattrs"))
+        self.assertNotIn("--noxattrs", listing)
+
 
 if __name__ == "__main__":
     unittest.main()
