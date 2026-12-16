@@ -119,7 +119,10 @@ def run(*args, stdin=None, check=True, cwd=None, quiet=False, show_error=False):
 
 def borg(*args, check=True, cwd=None, quiet=False, show_error=False):
     # Read-only sub-account: borg 1.x cannot write its lock there.
-    return run("borg", args[0], "--bypass-lock", *args[1:], check=check, cwd=cwd, quiet=quiet,
+    # The NAS (UGOS) tags its files with a "ug.archive_bit" xattr that a stock
+    # Linux refuses: borg extract would warn and exit 1 on sound data.
+    flags = ["--noxattrs"] if args[0] == "extract" else []
+    return run("borg", args[0], "--bypass-lock", *flags, *args[1:], check=check, cwd=cwd, quiet=quiet,
                show_error=show_error)
 
 

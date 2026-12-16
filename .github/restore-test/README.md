@@ -16,7 +16,9 @@ dépôt (`.github/scripts/restore_test.py`) :
   `expected_tables` doit en plus être présente : une seconde base listée là
   qui disparaît fait échouer l'app ;
 - un échantillon de 20 fichiers (≤ 5 Mio) est extrait : borg vérifie chaque
-  bloc qu'il déchiffre ;
+  bloc qu'il déchiffre. Sans les attributs étendus (`--noxattrs`) : UGOS pose
+  `ug.archive_bit` sur les fichiers du NAS, qu'un Linux ordinaire refuse, et
+  borg sortirait en 1 sur une archive saine ;
 - les dumps PostgreSQL (`pg_restore`) et MariaDB (`mariadb`) sont rejoués
   dans un conteneur jetable de l'image de la base du rôle (lue dans son
   `compose.yaml`) ;
