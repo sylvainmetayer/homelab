@@ -47,7 +47,7 @@
           - monica_crm_compose.services.monica_crm_db.networks.keys() | list == ['monica_crm']
         fail_msg: "Compose de monica_crm inattendu : {{ monica_crm_compose.services }}"
 
-    # L'image écrit son stockage en uid 1000 (USER monica).
+    # L'image écrit son stockage en uid 33 (USER www-data).
     - name: Stat the Monica CRM storage folder
       become: true
       ansible.builtin.stat:
@@ -64,7 +64,7 @@
         monica_crm_env: "{{ (monica_crm_env_raw.content | b64decode).splitlines() }}"
       ansible.builtin.assert:
         that:
-          - monica_crm_storage.stat.uid == 1000
+          - monica_crm_storage.stat.uid == 33
           - monica_crm_storage.stat.mode == '0700'
           - "'MONICA_SELF_HOSTED=true' in monica_crm_env"
           - "'MONICA_REGISTRATION_ENABLED=false' in monica_crm_env"

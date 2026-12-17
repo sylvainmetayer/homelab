@@ -8,7 +8,7 @@
 # base de données, et image de path_bypass_images.json).
 # security_opt et cap_drop restent écrits sur chaque service :
 # check_container_hardening.py ne suit pas les ancres. cap_drop : l'image
-# tourne en `monica` (uid 1000) dès le départ, Apache compris.
+# tourne en `www-data` (uid 33) dès le départ, Apache compris.
 x-monica: &monica
   image: ghcr.io/monicahq/monica:main-apache@sha256:f1506d4beaa9aabb8f842a3799ec907512a11a09defc1e66472de5d8d835b014
   init: true
