@@ -9,7 +9,7 @@ services:
     mem_limit: 256m
     # Variante Debian : la seule avec journalctl (systemd de trixie, celui
     # des hôtes), que lance la source journald.
-    image: docker.io/timberio/vector:0.63.0-debian@sha256:66a72f7c2ba5e0a8a188cf8d5ea50eb7f9802b24150190fed33e577eb60bba54
+    image: docker.io/timberio/vector:0.64.0-debian@sha256:7082f74b3b403057f75fdde4233a61e91c665b3c94106cd1792b86c2a5042a63
     container_name: log-agent
 {% if log_agent_dc_scope == 'system' %}
     logging:
