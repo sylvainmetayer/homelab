@@ -182,8 +182,9 @@ pousse le moniteur Uptime Kuma « S.M.A.R.T. <hôte> ».
   compteur grossit. Ce qui reste en cours se lit dans le message du moniteur
   (« N constat(s) : … »). Une alerte annoncée et ignorée ne revient donc pas :
   le contrôle trimestriel reste la relecture de fond.
-- **Un disque illisible** met le moniteur en `down` (le Pi derrière son pont,
-  par exemple) : le silence ne passe pas pour une bonne santé.
+- **Un disque illisible** trois fois de suite, à 15 s d'intervalle (un disque
+  USB en veille refuse la première lecture), met le moniteur en `down` (le Pi
+  derrière son pont, par exemple) : le silence ne passe pas pour une bonne santé.
 - Le contrôle à la main reste utile pour la pente, que l'alerte ne dit pas.
 
 Déploiement : `pi.yml` par la CI (installe `smartmontools`, absent du Pi),
