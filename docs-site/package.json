@@ -17,7 +17,7 @@
     "@fontsource-variable/literata": "^5.3.1",
     "@fontsource/ibm-plex-mono": "^5.3.2",
     "markdown-it-anchor": "^10.1.0",
-    "mermaid": "^12.4.1",
+    "mermaid": "^13.0.0",
     "pagefind": "^1.6.0"
   }
 }
