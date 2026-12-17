@@ -29,6 +29,12 @@ docker compose stop app
 # --force : coupe aussi une restauration d'une remise tuée (tuer `docker exec`
 # laisse tourner pg_restore dans le conteneur).
 docker exec "$db" dropdb -U "$user" --if-exists --force "$name"
+# 7.0 : le dump nomme le rôle de groupe planning_application dans ses droits ;
+# un rôle appartient au serveur, pas à la base, et doit exister avant
+# pg_restore. Le compte de connexion de l'appli, lui, est créé (et son mot de
+# passe posé) par le service db-roles du compose, à chaque démarrage de la pile.
+docker exec "$db" psql -U "$user" -d postgres -v ON_ERROR_STOP=1 -c \
+  "DO \$\$ BEGIN IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'planning_application') THEN CREATE ROLE planning_application NOLOGIN; END IF; END \$\$"
 docker exec "$db" createdb -U "$user" -O "$user" "$name"
 docker exec -i "$db" pg_restore -U "$user" -d "$name" --no-owner --role="$user" --exit-on-error < "$dump"
 docker compose up --detach --force-recreate --no-deps app
