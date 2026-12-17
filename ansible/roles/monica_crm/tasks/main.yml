@@ -20,6 +20,7 @@
     group: "33"
 
 # Sans `mode` : en récursif il s'appliquerait aussi aux fichiers (oauth-*.key).
+# Revenir à une image d'avant le 16/12/2026 demande de remettre 1000 ici aussi.
 - name: Hand the existing Monica CRM storage files to the container user
   become: true
   ansible.builtin.file:
@@ -28,6 +29,7 @@
     owner: "33"
     group: "33"
     recurse: true
+    follow: false
 
 - name: Template compose configuration
   diff: false
