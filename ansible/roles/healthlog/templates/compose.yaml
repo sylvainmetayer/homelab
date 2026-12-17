@@ -92,8 +92,9 @@ services:
     volumes:
       - backups:/var/lib/healthlog/backups
       - tmp:/tmp
-    # Au `compose stop`, laisse finir les requêtes et 30 s aux jobs en cours.
-    stop_grace_period: 120s
+    # Au `compose stop`, laisse finir une migration en cours (120 s chez
+    # l'amont) ; sous le TimeoutStopSec=120 de dc@, qui tuerait tout.
+    stop_grace_period: 110s
     healthcheck:
       test: ["CMD-SHELL", "wget --no-verbose --tries=1 --timeout=4 --spider http://127.0.0.1:3000/api/health || exit 1"]
       interval: 30s
