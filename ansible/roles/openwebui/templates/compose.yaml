@@ -9,7 +9,7 @@ services:
     mem_limit: 1200m
     # Variante -slim : sans torch ni modèles d'embeddings, sans Ollama ni CUDA
     # (RAG local inutile ici, BYPASS_EMBEDDING_AND_RETRIEVAL du .env).
-    image: ghcr.io/open-webui/open-webui:v0.14.0-slim@sha256:a1f53f3eef2c36ea9881940691eeed6a99fea48288485b78a8d3eba860814a1e
+    image: ghcr.io/open-webui/open-webui:v0.14.1-slim@sha256:d8795598db8923655d8153385b4ed7dc2178782a0ae5362d92d5c903a16291fc
     container_name: openwebui
     # L'uid de l'hôte : les bind mounts lui appartiennent (tasks/main.yml). Image
     # construite pour root (UID=0) : l'appli ne peut alors pas recopier ses

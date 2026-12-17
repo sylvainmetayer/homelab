@@ -11,7 +11,7 @@
 # sharing.open_chats, admins always; link /s/<share id>), through
 # local.openwebui_share_paths (ACCEPTs of local.path_bypasses, rules.tf). Each
 # path is one the page /s/<id> requests without a session, read off the Open
-# WebUI v0.14.0 sources (src/routes/+layout.svelte, src/routes/s/[id],
+# WebUI v0.14.1 sources (src/routes/+layout.svelte, src/routes/s/[id],
 # src/app.html, src/app.css, backend routers/chats.py and main.py); a bump of
 # the image is never automerged (path_bypass_images.json): they are read
 # again before the manual merge. Open WebUI's own authorisation still applies
@@ -62,7 +62,7 @@ locals {
     # What the shell loads: the SvelteKit build output (JS, CSS, locale
     # chunks), the image's static files (favicons, loader.js, custom.css),
     # the fonts of app.css and the PWA manifest. Same bytes for every Open
-    # WebUI v0.14.0 install, no user data.
+    # WebUI v0.14.1 install, no user data.
     "/_app/*"        = 3
     "/static/*"      = 3
     "/assets/*"      = 3
