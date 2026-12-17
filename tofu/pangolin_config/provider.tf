@@ -24,7 +24,7 @@ terraform {
     pocketid = {
       source = "pocket-id/pocketid"
       # La 3.x ne parle qu'à Pocket ID v3 (/api/admin/), la 2.x qu'à la v2.
-      version = "= 3.0.0"
+      version = "3.1.0"
     }
   }
 }
