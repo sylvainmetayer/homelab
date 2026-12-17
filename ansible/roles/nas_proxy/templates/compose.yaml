@@ -1,7 +1,7 @@
 ---
 services:
   traefik:
-    image: docker.io/traefik:v3.8.1@sha256:e7db1d52872c35deece0a5094549bd49ff8f63f940b88b92b9fc6a48a80c729a
+    image: docker.io/traefik:v3.8.2@sha256:941d9c397e4e3a22376d0c7d188c441375f42ff6314330a67ab9ea5a21c32968
     container_name: {{ nas_proxy_container_name }}
     mem_limit: {{ nas_proxy_mem_limit }}
     # Root dans le conteneur (propriétaire d'acme.json), sans autre capacité que
@@ -71,7 +71,7 @@ services:
   # de dc@ arrêterait nas-proxy à chaque essai. Même image, aucun secret :
   # ni identifiants OVH ni certificats.
   forward:
-    image: docker.io/traefik:v3.8.1@sha256:e7db1d52872c35deece0a5094549bd49ff8f63f940b88b92b9fc6a48a80c729a
+    image: docker.io/traefik:v3.8.2@sha256:941d9c397e4e3a22376d0c7d188c441375f42ff6314330a67ab9ea5a21c32968
     container_name: {{ nas_proxy_forward_container_name }}
     mem_limit: {{ nas_proxy_forward_mem_limit }}
     network_mode: host
