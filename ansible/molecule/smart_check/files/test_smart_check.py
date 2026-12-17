@@ -17,6 +17,8 @@ from unittest import mock
 
 import smart_check as sc
 
+sc.READ_RETRY_SECONDS = 0
+
 
 def hdd(pending=0, uncorrectable=0, reallocated=0, crc=0, passed=True, serial="HDD1"):
     return {
@@ -170,6 +172,21 @@ class CheckTest(unittest.TestCase):
         self.assertIsNotNone(notification)
         self.assertEqual(len(unreadable), 1)
         self.assertIn("/dev/sdd illisible", unreadable[0])
+
+    def test_a_sleeping_disk_is_read_again_once_awake(self):
+        answers = ["", "", json.dumps(hdd(pending=1))]
+        runs = [types.SimpleNamespace(stdout=out, returncode=2) for out in answers]
+        with mock.patch.object(sc.subprocess, "run", side_effect=runs):
+            notification, _, _, unreadable = sc.check(self.args)
+        self.assertEqual(unreadable, [])
+        self.assertIsNotNone(notification)
+
+    def test_a_disk_unreadable_three_times_is_reported(self):
+        run = mock.Mock(return_value=types.SimpleNamespace(stdout="", returncode=2))
+        with mock.patch.object(sc.subprocess, "run", run):
+            _, _, _, unreadable = sc.check(self.args)
+        self.assertEqual(run.call_count, sc.READ_ATTEMPTS)
+        self.assertEqual(len(unreadable), 1)
 
     def test_malformed_state_entries_are_dropped(self):
         with open(self.args.state_file, "w", encoding="utf-8") as handle:

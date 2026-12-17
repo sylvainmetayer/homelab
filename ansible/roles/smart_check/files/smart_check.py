@@ -32,6 +32,7 @@ import json
 import os
 import subprocess
 import sys
+import time
 import urllib.parse
 import urllib.request
 
@@ -44,6 +45,8 @@ SSD_WEAR_IDS = (177, 173, 169, 202, 231, 233, 232)
 WEAR_BUY, WEAR_NOW = 20, 10
 NVME_USED_BUY, NVME_SPARE_NOW = 80, 20
 PRIORITY_BUY, PRIORITY_NOW = 4, 5
+# Un disque USB en veille refuse la première lecture (« device will be ready soon ») et se réveille.
+READ_ATTEMPTS, READ_RETRY_SECONDS = 3, 15
 
 
 class CheckError(Exception):
@@ -51,6 +54,16 @@ class CheckError(Exception):
 
 
 def read_disk(smartctl, spec):
+    """Le JSON du disque, relu s'il est illisible : il peut être en train de se réveiller."""
+    for _ in range(READ_ATTEMPTS - 1):
+        try:
+            return _read_once(smartctl, spec)
+        except CheckError:
+            time.sleep(READ_RETRY_SECONDS)
+    return _read_once(smartctl, spec)
+
+
+def _read_once(smartctl, spec):
     """Le JSON de smartctl pour « chemin[:type] ». Son code de sortie est un
     masque de bits (un disque mal en point en met), il ne dit rien de la
     lisibilité : seule la présence des données compte."""
