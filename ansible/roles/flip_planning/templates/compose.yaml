@@ -70,7 +70,7 @@ services:
     container_name: {{ flip_planning_container_prefix }}-db
     security_opt:
       - no-new-privileges:true
-    image: postgres:19.0@sha256:4ea94de574c17f0372722806c949757050fbb1cd7648410fe45d6bba275cc00e
+    image: postgres:19.0@sha256:ffa9a6909478743bc0d0ad74a0540bba05b2986730665aa4ad8b092ec0422553
     restart: unless-stopped
     environment:
       POSTGRES_DB: {{ flip_planning_db_name }}
@@ -158,7 +158,7 @@ services:
     container_name: {{ flip_planning_container_prefix }}-keycloak
     security_opt:
       - no-new-privileges:true
-    image: "quay.io/keycloak/keycloak:26.8.2@sha256:b12c63c23040beff917078db3d32acfefae21383dc96362cd4b47dd7a9e3ec43"
+    image: "quay.io/keycloak/keycloak:26.8.3@sha256:d4b6ba7b426d96b94d4b47d631d6eaa435c86a4857785491522aec92c51bc222"
     restart: unless-stopped
     # `start`, not `start --optimized`: the official image is not built for
     # PostgreSQL nor for /auth, both BUILD options. Plain `start` re-augments
@@ -206,7 +206,7 @@ services:
     container_name: {{ flip_planning_container_prefix }}-keycloak-db
     security_opt:
       - no-new-privileges:true
-    image: postgres:19.0@sha256:4ea94de574c17f0372722806c949757050fbb1cd7648410fe45d6bba275cc00e
+    image: postgres:19.0@sha256:ffa9a6909478743bc0d0ad74a0540bba05b2986730665aa4ad8b092ec0422553
     restart: unless-stopped
     environment:
       POSTGRES_DB: {{ flip_planning_keycloak_db_name }}
