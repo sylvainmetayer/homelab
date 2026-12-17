@@ -116,7 +116,7 @@ log_agent_binary_version: "0.64.0"
 # Sommes des archives de la release (vector-<version>-SHA256SUMS) : get_url
 # refuse tout autre fichier. Une montée de version doit aussi les changer.
 log_agent_binary_sha256:
-  x86_64: f55cdc13e8e1f6930ba7e812d7791e0aa443a4caf7e5d830eec4051030d4a52c
-  aarch64: c7f0139eda43604fa2d0beea811c00c48818615747d1ab55720f1be13101fabf
+  x86_64: d84f6c3bf3faa3e07ab9af4149ebf68428ec062d197851078070a87d3895615b
+  aarch64: 608693a8282198e7949cda0b3ac4ed0a81442dfc38e0271e71f384f10351d2e2
 log_agent_binary_dir: /usr/local/lib/log-agent
 log_agent_config_dir: /etc/log-agent
