@@ -7,11 +7,11 @@ collections:
   # Dépendance de devsec.hardening (>=1.0.0 dans son MANIFEST), figée ici
   # plutôt que laissée à la version embarquée par le paquet ansible.
   - name: community.crypto
-    version: "3.6.0"
+    version: "3.6.1"
   - name: ansible.posix
     version: 2.2.2
   - name: community.sops
-    version: 2.5.1
+    version: 2.5.2
   - name: community.general
     version: "14.1.0"
   - name: amazon.aws

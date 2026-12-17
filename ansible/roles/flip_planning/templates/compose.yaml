@@ -105,7 +105,7 @@ services:
     networks:
       - {{ flip_planning_container_prefix }}
       - {{ flip_planning_newt_network }}
-    image: axllent/mailpit:v1.35.0@sha256:e8e223dffcee725fc0e54371980e4c640a8994bcc38426a381f71988ef0749ec
+    image: axllent/mailpit:v1.35.1@sha256:1f1a10999bb1ff72519f4d2693b1e08d878dd90f3beeb6abb5ecf1889f960721
 
   # The logo / mascot keys of BRANDING_IMAGES are URLs the browser fetches, not file paths:
   # the application only serves its Angular bundle (Quinoa, SPA fallback), so
@@ -129,7 +129,7 @@ services:
       - KILL
       - SETGID
       - SETUID
-    image: nginx:1.31.10-alpine@sha256:7fc0fb4af7bf006aeb31aea88069976060f8f0a0a86b667126742cc17f4e31ae
+    image: nginx:1.31.11-alpine@sha256:25a0ee122bb000ec1286aa01f6dd34c8e01fb1a2c730e723398c513093cdc2c8
     restart: unless-stopped
     volumes:
       - ./assets:/usr/share/nginx/html/assets:ro
