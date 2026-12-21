@@ -292,7 +292,7 @@ jobs:
       ACTIONLINT_VERSION: 1.7.12
       ACTIONLINT_SHA256: 8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8
       # renovate: datasource=github-releases depName=hadolint/hadolint
-      HADOLINT_VERSION: 2.16.1
+      HADOLINT_VERSION: 2.17.0
       HADOLINT_SHA256: a61d39d96e6567f80066a978f37374116392ebae7024f1e09130eb1c96402244
       # Sans somme : uvx l'installe depuis PyPI (en épingler une demande un
       # fichier d'exigences avec hachages, plus qu'une ligne).
