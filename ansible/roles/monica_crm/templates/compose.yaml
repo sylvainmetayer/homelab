@@ -10,7 +10,7 @@
 # check_container_hardening.py ne suit pas les ancres. cap_drop : l'image
 # tourne en `www-data` (uid 33) dès le départ, Apache compris.
 x-monica: &monica
-  image: ghcr.io/monicahq/monica:main-apache@sha256:3160e835dfc0288615a6c734c33fea0ea768a1d1aa0b34e666d8b61bcc2349c3
+  image: ghcr.io/monicahq/monica:main-apache@sha256:bdefef8cb9673504ce58647c3f36314c32572ef625cc5d64d6cef0701c9a5c03
   init: true
   restart: unless-stopped
   env_file:
