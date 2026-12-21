@@ -35,16 +35,17 @@ locals {
       site_id   = pangolin_site.pc_sylvain.id
       port      = 3389
     }
-    # PC du père (Fedora, GNOME), créé le 13/11/2026 : VNC de la session par le
-    # relais local (5901), comme pc_sylvain_vnc. Mode d'emploi :
+    # PC du père (Fedora, Xfce en session X11), créé le 13/11/2026 : x11vnc sur
+    # la boucle locale (5900), qui parle l'authentification VNC classique, donc
+    # sans le relais de pc_sylvain_vnc. Mode d'emploi :
     # docs/runbooks/support-a-distance-famille.md (partie Fedora). Pas de RDP :
-    # le client RDP du navigateur est refusé par GNOME.
+    # Xfce n'a pas de serveur RDP.
     pc_papa_vnc = {
       name      = "PC Papa (VNC)"
       mode      = "vnc"
       subdomain = "d-9lsa9c"
       site_id   = pangolin_site.pc_papa.id
-      port      = 5901
+      port      = 5900
     }
   }
 }
