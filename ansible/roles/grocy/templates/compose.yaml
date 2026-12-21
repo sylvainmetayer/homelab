@@ -9,7 +9,7 @@ services:
     # L'image linuxserver : son init démarre en root, rend config/ à
     # PUID/PGID et lie /app/www/data à config/data (grocy.db, config.php,
     # images), puis tourne en abc.
-    image: lscr.io/linuxserver/grocy:4.7.1@sha256:93975fb6e86b4580ed0306160e604ef32e05779ad4462175bbc28d6da88bef81
+    image: lscr.io/linuxserver/grocy:4.8.0@sha256:59ccbca5983fa1dd2d1a2c4cd5fdd9c9bebbbd0fd4a6caa06aa1588547fb7bc4
     container_name: grocy
     security_opt:
       - no-new-privileges:true
