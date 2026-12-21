@@ -49,7 +49,8 @@ resource "pangolin_resource_rule" "dawarich_home_ip" {
 #   connection without a session only for a valid live share
 #   (app/channels/application_cable/connection.rb). It also accepts the
 #   logged-in user's Rails session cookie, and so does
-#   /api/v1/maps/hexagons an API key: whoever holds one of those now reaches
+#   /api/v1/maps/hexagons an API key or, since 1.26.0, that same cookie
+#   (api_controller.rb): whoever holds one of those now reaches
 #   these two endpoints from any country without the SSO in front. Both are
 #   already full credentials for the account, and only these two endpoints
 #   answer them without the SSO - the rest of the app and of /api/v1 stays
@@ -57,7 +58,9 @@ resource "pangolin_resource_rule" "dawarich_home_ip" {
 # - Shared month stats, achievements and yearly digest, `/shared/...`: their
 #   `sharing_uuid` plus `public_accessible?`. The month page draws its map from
 #   /api/v1/maps/hexagons, which skips the API key only when a sharing uuid is
-#   given (hexagons_controller.rb).
+#   given (hexagons_controller.rb). Since 1.26.0 the digest also serves its
+#   preview images there (`/shared/digest/<uuid>/{og,story}.png`), behind the
+#   same `public_accessible?`.
 #
 # Rails serves its own static files; map tiles come from an external host.
 # Not opened: the ingestion APIs (Overland, OwnTracks... - they get in from
