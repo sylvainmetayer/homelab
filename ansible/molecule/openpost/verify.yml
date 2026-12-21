@@ -71,9 +71,11 @@
           - (openpost_env.OPENPOST_ENCRYPTION_KEY | b64decode | length) == 32
           - openpost_env.OPENPOST_JWT_SECRET != openpost_env.OPENPOST_ENCRYPTION_KEY
           - openpost_env.OPENPOST_TRUSTED_PROXY_CIDRS == '172.16.0.0/12'
-          # Rien ne part vers l'amont : les diagnostics sont allumés par défaut.
+          # Rien ne part vers l'amont : les diagnostics sont allumés par défaut,
+          # le formulaire de retour aussi depuis la v9.18.
           - openpost_env.OPENPOST_TELEMETRY_ENABLED == 'false'
           - openpost_env.OPENPOST_DIAGNOSTICS_ENABLED == 'false'
+          - openpost_env.OPENPOST_FEEDBACK_ENABLED == 'false'
           - openpost_env.OPENPOST_UPDATE_CHECK_ENABLED == 'false'
           # LinkedIn en libre-service : pas de w_member_social_feed demandé.
           - openpost_env.OPENPOST_DISABLE_LINKEDIN_THREAD_REPLIES == 'true'
