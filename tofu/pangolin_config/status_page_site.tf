@@ -13,11 +13,12 @@
 # Page de statut publique du site personnel. Elle sert surtout aux badges du
 # README du dépôt site : Uptime Kuma ne sert /api/badge/<id>/… que pour les
 # sondes présentes sur une page de statut publiée.
+# Sans `published` : obsolète depuis breml/uptimekuma 0.8.0, Uptime Kuma sert
+# toute page de statut sans compte et `false` est refusé.
 resource "uptimekuma_status_page" "site" {
   slug        = "sylvain-dev"
   title       = "sylvain.dev"
   description = "Disponibilité du site personnel www.sylvain.dev"
-  published   = true
 
   show_powered_by         = false
   show_tags               = false

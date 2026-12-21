@@ -18,12 +18,13 @@ resource "uptimekuma_tag" "managed_by" {
 }
 
 # No local of pins for the monitors, unlike local.resource_pins
-# (resource_defaults.tf): in breml/uptimekuma 0.6.0, as in 0.5.0 and 0.4.0
-# (re-checked on the upgrade to 0.6.0, 2026-11-22: no monitor, proxy, tag or
-# status page resource changed since 0.5.0; the notifications lost is_active), every
-# optional+computed attribute of uptimekuma_monitor_push, _group, _http and
-# _http_keyword (upside_down, active, max_retries, accepted_status_codes, ignore_tls...)
-# carries a static provider default (resource_monitor_base.go,
+# (resource_defaults.tf): in breml/uptimekuma 0.8.1, as in every version since
+# 0.4.0 (re-checked on the upgrade to 0.8.1, 2026-12-21: notification_ids
+# became a set, no default moved; the status page now reads its show_* flags
+# back), every optional+computed attribute of uptimekuma_monitor_push, _group,
+# _http and _http_keyword (upside_down, active, max_retries,
+# accepted_status_codes, ignore_tls...) carries a static provider default
+# (resource_monitor_base.go,
 # resource_monitor_http_base.go) and is read back from the server on refresh.
 # Left out, it is pinned to that default: a box ticked in the UI (upside_down
 # on a push monitor, green with no push) shows in the next plan as an update
