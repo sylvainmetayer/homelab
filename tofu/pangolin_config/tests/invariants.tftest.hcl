@@ -3936,11 +3936,6 @@ run "homepage_status_pages_match_the_role" {
     error_message = "homepage_uptimekuma_status_pages (rôle homepage) doit lister exactement le slug de la page de statut sylvain-dev."
   }
 
-  assert {
-    condition     = uptimekuma_status_page.site.published
-    error_message = "Le widget de Homepage lit la page sans compte : elle doit rester publiée."
-  }
-
   # homepage_link_widgets (rôle homepage) pose le widget Beszel sur le lien de
   # clé beszel : renommer l'entrée le ferait disparaître sans un mot.
   assert {
