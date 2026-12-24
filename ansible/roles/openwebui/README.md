@@ -91,7 +91,8 @@ Conduit passe le mur SSO de Pangolin avec un jeton d'accès de la ressource
 saisi dans ses en-têtes personnalisés (`P-Access-Token-Id`, `P-Access-Token`).
 Le jeton n'ouvre aucun chemin et ne saute pas le filtre pays. Ensuite la
 connexion d'Open WebUI par le formulaire : un compte né par Pocket ID se pose
-d'abord un mot de passe (étape 1 ci-dessous). Détail :
+d'abord un mot de passe (étape 1 ci-dessous). Depuis Open WebUI 0.14.2, il faut
+Conduit 4.3.5 au moins : avant, la connexion tombe au bout de 15 minutes. Détail :
 [`docs/acces-mobile.md`](../../../docs/acces-mobile.md).
 
 ### Secours
