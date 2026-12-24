@@ -1,5 +1,5 @@
 [tools]
-opentofu = '1.13.12'
+opentofu = '1.13.13'
 sops = '3.13.3'
 age = '1.4.0'
 'github:github/copilot-cli' = '1.0.129'
