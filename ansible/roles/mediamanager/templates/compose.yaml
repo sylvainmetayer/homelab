@@ -62,7 +62,7 @@ services:
     mem_limit: {{ mediamanager_db_mem_limit }}
     mem_reservation: {{ mediamanager_db_mem_reservation }}
     # PostgreSQL 17, la version que demande MediaManager.
-    image: docker.io/library/postgres:17.12@sha256:2c8b5bd9fc09bfde001dd6a6f7cd19294a20be098d555b64c945a1de8a233a49
+    image: docker.io/library/postgres:17.12@sha256:00bac32e99d4924150fa2a55aa5ae7ef0cea493b04f9484af55219ca20152a57
     container_name: mediamanager-db
 {% if mediamanager_dc_scope == 'system' %}
     logging:
@@ -185,7 +185,7 @@ services:
     # et il perd face à eux sous contention (docs/conventions/resource-limits.md).
     cpus: 2.00
     cpu_shares: 512
-    image: lscr.io/linuxserver/qbittorrent:5.3.1@sha256:28815c59056685ecaa8a5daa56c632912093f834268f29763bb51c48600167fc
+    image: lscr.io/linuxserver/qbittorrent:5.3.1@sha256:af8cc154ff9011302b023e3e9b62366e6c5abaadacb9cbb18b8c346a2802835e
     container_name: mediamanager-qbittorrent
 {% if mediamanager_dc_scope == 'system' %}
     logging:
@@ -226,7 +226,7 @@ services:
 
   prowlarr:
     mem_limit: {{ mediamanager_prowlarr_mem_limit }}
-    image: lscr.io/linuxserver/prowlarr:3.1.0@sha256:1aa1afd6c10534389d0659d61108d9a5a983dff0e7e03e39c93b53a64c2df0e0
+    image: lscr.io/linuxserver/prowlarr:3.2.1@sha256:e89b1e7cabe90c1764742170febaaf01bb8feb2e59c1bbcdb76a3db20fd33c3f
     container_name: mediamanager-prowlarr
 {% if mediamanager_dc_scope == 'system' %}
     logging:
