@@ -10,17 +10,17 @@
 # (groupe blocky de renovate.json).
 blocky_mode: dc
 
-blocky_image: "ghcr.io/0xerr0r/blocky:v0.38.0@sha256:04a5467be7b950b04e0070a50bf6d5e8b701f60ca58dc5753f514390dc884092"
+blocky_image: "ghcr.io/0xerr0r/blocky:v0.39.0@sha256:2cf3aef8dded3d5d834685641ed87858abdca5057d54e138a397a67897bfbdd2"
 blocky_service: blocky
 blocky_base_path: "{{ docker_base_path }}/{{ blocky_service }}"
 
 # renovate: datasource=github-releases depName=0xERR0R/blocky
-blocky_binary_version: "v0.38.0"
+blocky_binary_version: "v0.39.0"
 # Sommes des archives de la release (blocky_checksums.txt) : get_url refuse
 # tout autre fichier. Une montée de version doit aussi les changer.
 blocky_binary_sha256:
-  x86_64: 22811303e06de7b6ae8f4144e7016cfcd2a22e2248aa5c03cc288f702d369536
-  arm64: 15fe80c1fd4136efa7a5066787720bd0a4d170465a7d15be0d7cde30ace11fd2
+  x86_64: 0d749543d2f62945042122216f567f89b81edeb67859181c0567d87205e84d31
+  arm64: 87ba3ab5b267acd927788874feeac0acb2f1cc6c3d449bd658c7a329a1c2b73e
 blocky_binary_dir: /usr/local/lib/blocky
 blocky_config_dir: /etc/blocky
 
