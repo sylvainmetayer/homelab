@@ -113,8 +113,9 @@ quelques jours sans souci : avec lui part le retour arrière.
 
 **Retour arrière** (perd ce qui a été ajouté dans la base depuis la montée),
 `dc@immich` arrêté : supprimer `postgres/19`, remettre le contenu de
-`postgres/14.bak` dans `postgres/`, revenir par un revert aux images v3.4.3 et
-`postgres:14-…` (Pi, NAS et `compose/immich/`).
+`postgres/14.bak` dans `postgres/`, revenir aux images v3.4.3 et `postgres:14-…`
+(Pi, NAS et `compose/immich/`) par un revert de #1988 **et** de #1987 : sans le
+second, l'image `-upgrade` referait la migration.
 
 Les modèles de machine learning passent à la révision `v2`
 (`MACHINE_LEARNING_MODEL_REVISION`, défaut de la v4). Comparés le 24/12 sur
