@@ -29,7 +29,7 @@ Aucun autre rôle ne lance de Postgres ni de MariaDB.
 
 | Appli (rôle) | Hôte, playbook, tag | Conteneur de la base | Utilisateur (appli et dump), base | Source du mot de passe |
 |---|---|---|---|---|
-| Immich (`immich`) | pi, `pi.yml`, `immich` | `immich_postgres` (`ghcr.io/immich-app/postgres:14-…`) | `postgres` (superutilisateur), `immich` | SOPS `immich_db_password` |
+| Immich (`immich`) | pi, `pi.yml`, `immich` | `immich_postgres` (`ghcr.io/immich-app/postgres:19-…`) | `postgres` (superutilisateur), `immich` | SOPS `immich_db_password` |
 | Dawarich (`dawarich`) | docker, `docker.yml`, `dawarich` | `dawarich-db` (`postgis/postgis:17-3.5-alpine`) | `dawarich`, `dawarich` | **dérivé** : `sha256(app_secrets_seed ~ '-dawarich-db')` (`defaults/main.yml`) |
 | HealthLog (`healthlog`) | docker, `docker.yml`, `healthlog` | `healthlog-db` (`postgres:19.0-alpine`) | `healthlog`, `healthlog` | **dérivé** : `sha256(app_secrets_seed ~ '-healthlog-db')` |
 | Jellystat (`jellystat`) | docker, `docker.yml`, `jellystat` | `jellystat-db` (`postgres:19.0-alpine`) | `jellystat`, `jellystat` | **dérivé** : `sha256(app_secrets_seed ~ '-jellystat-db')` |
