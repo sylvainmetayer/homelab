@@ -107,6 +107,12 @@ compris) dans `postgres/14.bak`. Immich reconstruit ensuite ses index
 vectoriels. Répété le 24/12 sur une copie de la base du Pi (2 Go) : migration
 en 85 s, index en 80 s, pic de 0,8 Gio.
 
+Une fois la migration constatée (`docker logs immich_postgres` : « Major
+upgrade 14 -> 19 complete » ; `immich_server` : « Reindexed clip_index »,
+« Reindexed face_index »), une PR retire le suffixe `-upgrade` de l'image.
+`postgres/14.bak` se supprime à la main après quelques jours sans souci : avec
+lui part le retour arrière.
+
 **Retour arrière** (perd ce qui a été ajouté dans la base depuis la montée),
 `dc@immich` arrêté : supprimer `postgres/19`, remettre le contenu de
 `postgres/14.bak` dans `postgres/`, revenir par un revert aux images v3.4.3 et
