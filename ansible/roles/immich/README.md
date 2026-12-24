@@ -97,3 +97,23 @@ appel à la base), `/` répond 200 ; **non essayé** : une session contre un vra
 Immich et sa base. `mem_limit` :
 512m (~93 Mio mesurés au repos), à remesurer sur le Pi (`mem_report`).
 Pas de volume, pas de port publié, pas de sauvegarde.
+
+## Montée en v4 et PostgreSQL 19 (2026-12-24)
+
+[Guide amont](https://immich.app/blog/v4-migration). L'image
+`postgres:19-vectorchord1.5.0-upgrade` migre le cluster 14 à son premier
+démarrage : le nouveau est dans `postgres/19`, l'ancien (schéma d'Immich 3
+compris) dans `postgres/14.bak`. Immich reconstruit ensuite ses index
+vectoriels. Répété le 24/12 sur une copie de la base du Pi (2 Go) : migration
+en 85 s, index en 80 s, pic de 0,8 Gio.
+
+**Retour arrière** (perd ce qui a été ajouté dans la base depuis la montée),
+`dc@immich` arrêté : supprimer `postgres/19`, remettre le contenu de
+`postgres/14.bak` dans `postgres/`, revenir par un revert aux images v3.4.3 et
+`postgres:14-…` (Pi, NAS et `compose/immich/`).
+
+Les modèles de machine learning passent à la révision `v2`
+(`MACHINE_LEARNING_MODEL_REVISION`, défaut de la v4). Comparés le 24/12 sur
+25 photos à ceux d'avant, sur l'iGPU du NAS : mêmes visages détectés,
+similarité moyenne des vecteurs de 0,999 (recherche) et 0,998 (visages) ; rien
+à recalculer.
