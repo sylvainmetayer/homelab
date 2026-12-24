@@ -77,7 +77,7 @@ services:
     # Redis au `compose stop` de dc@.
     mem_limit: 2g
     stop_grace_period: 60s
-    image: freikin/dawarich:1.26.0@sha256:f6e803b5326119508e4e4014232e8b736d61e234161af151de0411d9def0b108
+    image: freikin/dawarich:1.26.1@sha256:a954e5b3a8a47dfe5ddc28cce8a840ae02cdd16ceda399ec0ad26366bfb6d737
     container_name: dawarich-app
     # L'entrypoint démarre en root, donne tmp et db à PUID:PGID puis passe à ce
     # compte (gosu) : le processus de l'appli n'a plus aucune capacité. CHOWN :
