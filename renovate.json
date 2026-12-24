@@ -155,6 +155,13 @@
       "allowedVersions": "!/^v?\\d+\\.\\d+\\.\\d{8}$/"
     },
     {
+      "description": "PairDrop 1.11.5 ne démarre pas (ua-parser-js 2 sans export par défaut, schlagmichdoch/PairDrop#559) : attendre la suivante",
+      "matchPackageNames": [
+        "ghcr.io/schlagmichdoch/pairdrop"
+      ],
+      "allowedVersions": "!/^v?1\\.11\\.5$/"
+    },
+    {
       "description": "Beszel: the hub, the agent image (plain and -alpine) and the agent binary of the newt LXC (beszel_agent defaults) move together, an agent newer or older than its hub is not supported",
       "groupName": "beszel",
       "matchPackageNames": [
