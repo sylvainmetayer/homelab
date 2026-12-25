@@ -80,7 +80,7 @@ curl https://ia.sylvain.cloud/v1/chat/completions -H "Authorization: Bearer $K" 
 
   La clé `openrouter` est bien la bonne ici : c'est la clé d'essai, et le
   fournisseur est choisi par le nom du modèle (`tofu/pangolin_config/ai_gateway.tf`
-  n'a aucune clé `infomaniak`, vérifié le 25/12/2026). Les budgets de
+  n'a aucune clé `infomaniak`). Les budgets de
   cette clé (2 M tokens bloquants, 5 $ indicatifs) s'ajoutent donc à celui du
   fournisseur Infomaniak (1,4 M tokens, bloquant) : c'est lui qui arrête en premier.
 

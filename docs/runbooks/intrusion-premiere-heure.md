@@ -57,7 +57,7 @@ flowchart TD
 
 ### 2. Garder les traces, avant toute reconstruction
 
-- **VictoriaLogs** (`logs.sylvain.cloud`, VM docker) : 30 jours, plafonné à 5 Gio, **sans sauvegarde**. Exporter la fenêtre utile de chaque hôte (requête LogsQL du genre `host:pangolin _time:3d`, syntaxe de la doc VictoriaLogs ; export exact : à vérifier). Un intrus root sur la VM peut effacer ou falsifier ces lignes.
+- **VictoriaLogs** (`logs.sylvain.cloud`, VM docker) : 30 jours, plafonné à 5 Gio, **sans sauvegarde**. Exporter la fenêtre utile de chaque hôte (requête LogsQL du genre `host:pangolin _time:3d`, syntaxe valide d'après la doc VictoriaLogs, envoyée à `/select/logsql/query` comme le fait `ci_key_audit` ; l'export complet d'un hôte n'a pas été essayé). Un intrus root sur la VM peut effacer ou falsifier ces lignes.
 - **Journal de l'hôte** : `-t canary`, `-u ssh`, `-t ssh-login-notify`, `_COMM=sudo` ([jeton-piege.md](jeton-piege.md)). Il est plafonné (rôle `host_tuning`) : le copier maintenant. Pangolin : aussi le journal d'accès de Traefik, `/opt/pangolin/config/traefik/logs`.
 - **État vivant** (commandes Linux usuelles, hors dépôt) : `last -F`, `loginctl list-sessions`, `ps -ef --forest`, `ss -tupn`, `docker ps -a`, `systemctl list-timers`, les `authorized_keys` de `sylvain` et de root. Copier la sortie vers le poste, tirée par le poste, jamais poussée depuis l'hôte.
 - **Disque**, VM ou LXC :
@@ -134,7 +134,7 @@ Flip Planning garde les données des personnes planifiées. Prévenir **dès que
 
 - **D'abord le responsable du traitement** (l'organisateur, `flip_planning_legal_responsable_traitement`, dans SOPS, pas dans le dépôt), tout de suite.
   - Il évalue le risque et notifie la CNIL, sauf si la violation est improbable de présenter un risque pour les personnes (72 h après en avoir eu connaissance, RGPD art. 33), et avertit les personnes si le risque est élevé (art. 34).
-  - Sylvain héberge : son statut de sous-traitant (art. 33, al. 2) est à vérifier au contrat.
+  - Sylvain héberge : son statut de sous-traitant est à vérifier au contrat (art. 33, al. 2 du RGPD : le sous-traitant notifie le responsable « dans les meilleurs délais »).
 - **Les utilisateurs**, par lui ou avec lui : ce qui est su, ce qui ne l'est pas, ce qu'ils doivent faire. Sans délai si le service est coupé ou le planning modifié pendant un événement ou une collecte de disponibilités.
 - Tourner les secrets de flip déconnecte tout le monde : le dire avant.
 - Démo et vitrine (données fictives) : personne à prévenir.

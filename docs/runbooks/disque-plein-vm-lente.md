@@ -66,7 +66,7 @@ flowchart TD
 - **Données d'une appli qui gonflent** : traiter dans l'appli (corbeille Nextcloud, etc.), pas par `rm` dans `/opt/apps`.
 - **Conteneur au plafond mémoire** : remonter son `mem_limit` à environ 2× le `memory.peak` mesuré, et ajouter `mem_reservation` ≈ le pic pour une base. Dans le `compose.yaml` du rôle, PR, merge (= déploiement).
 - **Boucle OOM** : réduire le nombre de workers de l'image (variable d'environnement de l'appli) plutôt que d'augmenter la RAM.
-- **Disque de la VM trop petit** : augmenter `docker_vm.disk_size` dans `tofu/proxmox/terraform.tfvars`, `mise run plan-proxmox`, puis `mise run apply-proxmox`. Puis, à chaud, dans la VM : `sudo growpart /dev/vda 1 && sudo resize2fs /dev/vda1`. Sinon un redémarrage suffit, mais il coupe toutes les applis : cloud-init y agrandit la partition et le système de fichiers à chaque démarrage (modules `growpart` et `resizefs`, fréquence `PER_ALWAYS`, relevé sur la VM le 25/12/2026 ; la racine `ext4` est sur `vda1`, dernière partition). Jamais essayé après un vrai agrandissement : contrôler avec `lsblk` et `df -h /`.
+- **Disque de la VM trop petit** : augmenter `docker_vm.disk_size` dans `tofu/proxmox/terraform.tfvars`, `mise run plan-proxmox`, puis `mise run apply-proxmox`. Puis, à chaud, dans la VM : `sudo growpart /dev/vda 1 && sudo resize2fs /dev/vda1`. Sinon un redémarrage suffit, mais il coupe toutes les applis : cloud-init agrandit la partition à chaque démarrage. Jamais essayé après un vrai agrandissement : contrôler avec `lsblk` et `df -h /`.
 
 ## Vérification
 

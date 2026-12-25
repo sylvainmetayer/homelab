@@ -84,7 +84,7 @@ flowchart TD
    ```bash
    pvesm add nfs nas-backup --server 192.168.1.137 --export /volume1/pve-backup --content backup --options vers=3 --prune-backups keep-last=2
    ```
-   Valeurs de `tofu/proxmox/backup.tf`. Relevé sur l'hôte le 25/12/2026 : `pvesm add <type> <storage> [OPTIONS]` (usage affiché par `pvesm add nfs` sans argument, rien créé) et `/etc/pve/storage.cfg` porte `server 192.168.1.137`, `export /volume1/pve-backup`, `content backup`, `options vers=3`, `prune-backups keep-last=2`, les mêmes valeurs ; la commande elle-même n'a pas été lancée. Le NAS n'exporte qu'à l'IP 192.168.1.26 : une autre IP demande `nas_nfs_exports` et `nas.yml`.
+   Valeurs de `tofu/proxmox/backup.tf`. Ce sont les valeurs de `/etc/pve/storage.cfg` de l'hôte actuel ; la commande n'a jamais été lancée. Le NAS n'exporte qu'à l'IP 192.168.1.26 : une autre IP demande `nas_nfs_exports` et `nas.yml`.
 2. Lister les archives : `ls /mnt/pve/nas-backup/dump/` (`vzdump-lxc-200-*`, `vzdump-qemu-100-*`). Prendre les plus récentes dont le `.log` est sans `ERROR:`.
 3. **Le LXC d'abord** (petit, il rend le DNS redondant et l'accès distant) :
    ```bash
@@ -123,7 +123,7 @@ Pas d'archive : tout est hors site, rien n'est perdu, mais rien n'est rapide. M�
 ### D. Remettre Tofu et Ansible d'accord
 
 1. `mise exec -- tofu -chdir=tofu/proxmox plan` : stockage `nas-backup` (déjà créé) et job vzdump à recréer (rien à faire pour les deux si A bis les a remis : à vérifier), jamais un `must be replaced` sur la VM ou le LXC (les invités restaurés sont retrouvés par leur id).
-2. Le storage créé à la main s'importe par la CLI (`tofu import`, identifiant : le nom du storage, `nas-backup`, d'après la page d'import de `proxmox_storage_nfs` du provider bpg, relue le 25/12/2026 ; adresse de la ressource à lire dans `tofu/proxmox/backup.tf`).
+2. Le storage créé à la main s'importe par la CLI (`tofu import`, identifiant : le nom du storage, `nas-backup` ; adresse de la ressource dans `tofu/proxmox/backup.tf`).
 3. Le job a un id fixe : si l'apply le refuse comme déjà pris (remis par A bis), l'importer (commande de `tofu/proxmox/backup.tf`) :
    ```bash
    mise exec -- tofu -chdir=tofu/proxmox import proxmox_backup_job.nightly backup-cbfcde61-8413

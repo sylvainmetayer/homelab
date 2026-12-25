@@ -26,7 +26,7 @@ flowchart TD
 
 Conséquence : une PR = un commit sur `main`, titre de la PR (et `(#numéro)`), messages des commits dans le corps. Les commits intermédiaires d'une PR ne sont plus sur `main` ; `deploy-docker-app.yaml` diffe la plage depuis le dernier push réussi, il n'en dépend pas.
 
-## Sur le poste (déjà en place, à vérifier)
+## Sur le poste (en place : `gpg.format ssh` et `commit.gpgsign true` dans la config globale)
 
 La clé est `keys/perso.pub`, tenue par l'agent SSH de KeePassXC. Le bloc « SSH SIGNING » de `~/.ssh/allowed_signers` est posé par les dotfiles.
 

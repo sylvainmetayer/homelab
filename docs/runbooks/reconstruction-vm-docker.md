@@ -94,9 +94,10 @@ URL push, clés IA vides). Un webhook HTTPS déjà enregistré dans une base par
 Serveur `cx53` par défaut (16 vCPU, 32 Gio, 320 Go ; la VM de production a 3
 cœurs, 12 Gio et 190 Gio dont ~105 Gio écrits : le `cx43`, 160 Go, serait trop
 juste avec les images Docker) à Falkenstein (`fsn1`, le datacenter de la Storage Box). Prix
-horaire : **à confirmer dans la console ou par `hcloud server-type describe cx53`
-avant l'`apply`** : l'ordre de grandeur est de quelques centimes l'heure, donc
-moins de 1 € pour l'exercice. Une IPv4 publique à 0,50 €/mois au prorata.
+horaire : 0,0481 € HT d'après la page publique de Hetzner (cost-optimized),
+donc moins de 1 € pour l'exercice ; cette page ne liste pourtant pas `fsn1` pour
+le `cx53` et le dit indisponible : **à confirmer dans la console ou par
+`hcloud server-type describe cx53` avant l'`apply`**. Une IPv4 publique à 0,50 €/mois au prorata.
 Aucun volume, aucune sauvegarde Hetzner.
 
 Le `cx53` peut être indisponible à fsn1 (`resource_unavailable` à l'`apply`,

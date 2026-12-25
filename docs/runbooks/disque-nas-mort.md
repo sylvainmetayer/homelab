@@ -97,7 +97,7 @@ flowchart TD
 ## Vérification
 
 - `https://media.sylvain.cloud` et `https://nas.sylvain.cloud` répondent.
-- Moniteurs verts : « Healthcheck NAS », « Certificats NAS » (le certificat est redemandé par DNS-01 : limites de Let's Encrypt à vérifier si on enchaîne les essais), « Backup Jellyfin » et « Backup Médias » (après 02:30), « kDrive vers NAS ».
+- Moniteurs verts : « Healthcheck NAS », « Certificats NAS » (le certificat est redemandé par DNS-01 : Let's Encrypt limite à 5 certificats par semaine pour le même jeu de noms et 50 par domaine enregistré : ne pas enchaîner les essais), « Backup Jellyfin » et « Backup Médias » (après 02:30), « kDrive vers NAS ».
 - Depuis l'hôte Proxmox : `showmount -e 192.168.1.137` liste `/volume1/pve-backup 192.168.1.26`, et une archive neuve est dans `/mnt/pve/nas-backup/dump/`.
 - Agent Beszel `nas` en ligne, S.M.A.R.T. lisible.
 
