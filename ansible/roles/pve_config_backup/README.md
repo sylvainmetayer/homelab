@@ -18,6 +18,8 @@ config » (`tofu/pangolin_config/backup_pve_config.tf`), dépôt testé par
 - `/etc/network/interfaces` (+ `interfaces.d/`), `/etc/hosts`,
   `/etc/hostname`, `/etc/resolv.conf` : écrits par l'installeur, régénérés
   par personne.
+- `/var/lib/vz/snippets` : les deux fichiers cloud-init écrits par
+  `tofu/proxmox`, sans lesquels la VM docker restaurée refuse de démarrer.
 
 ## Ce qui ne l'est pas, et pourquoi
 

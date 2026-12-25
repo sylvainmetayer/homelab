@@ -26,6 +26,7 @@
           - pve_config.sqlite_databases is not defined
           - "'/etc/network/interfaces' in pve_config.source_directories"
           - "'/etc/hosts' in pve_config.source_directories"
+          - "'/var/lib/vz/snippets' in pve_config.source_directories"
           - "'/var/lib/borgmatic-sqlite/pve_config' in pve_config.source_directories"
           - "'/var/lib/pve-cluster/config.db' in pve_config.exclude_patterns"
           - "'/var/lib/pve-cluster/config.db-wal' in pve_config.exclude_patterns"

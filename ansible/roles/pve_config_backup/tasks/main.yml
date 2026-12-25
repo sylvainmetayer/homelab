@@ -23,5 +23,7 @@
       - /etc/hosts
       - /etc/hostname
       - /etc/resolv.conf
+      # Les deux fichiers cloud-init de la VM docker : absents, qm start échoue.
+      - /var/lib/vz/snippets
     borgmatic_app_sqlite_databases:
       - /var/lib/pve-cluster/config.db

@@ -1,6 +1,6 @@
 # L'hôte Proxmox est mort
 
-Jamais joué de bout en bout : la partie A bis n'est pas planifiée. La restauration de la VM docker (B.4) l'a été sur une copie sans réseau le 25/12/2026, 20 minutes ([exercice](test-restauration-vm.md#exercice-vm-entiere)).
+Joué par morceaux, jamais de bout en bout. L'installation (A), la configuration (A bis) et le LXC (B.3) l'ont été le 25/12/2026 sur un Proxmox 9.3 jetable sans réseau ([exercice](#exercice-hote-jetable)). La restauration de la VM docker (B.4) l'a été sur une copie sans réseau le 25/12/2026, 20 minutes ([exercice](test-restauration-vm.md#exercice-vm-entiere)).
 
 L'hôte (`pve`, 192.168.1.26, nœud `proxmox`) porte la VM docker (id 100) et le LXC newt (id 200). Le site de documentation n'en dépend pas (Cloudflare Pages, [docs-site/README.md](../../docs-site/README.md)).
 
@@ -35,14 +35,14 @@ flowchart TD
 
 ### A. Réinstaller l'hôte
 
-1. Installer Proxmox VE depuis l'ISO officielle sur un disque assez grand (VM de 190 Gio, `tofu/proxmox/terraform.tfvars`), système de fichiers par défaut : un LVM-thin nommé `local-lvm`, que le dépôt attend (`storage = "local-lvm"` dans `terraform.tfvars`, `vzdump_restore_test_restore_storage`, commentaire de `pve.yml`). Nom du nœud **`proxmox`**, IP `192.168.1.26/24`, passerelle `192.168.1.254`.
+1. Installer Proxmox VE depuis l'ISO officielle sur un disque assez grand (VM de 190 Gio, `tofu/proxmox/terraform.tfvars`), système de fichiers par défaut : un LVM-thin nommé `local-lvm`, que le dépôt attend (`storage = "local-lvm"` dans `terraform.tfvars`, `vzdump_restore_test_restore_storage`, commentaire de `pve.yml`). Nom du nœud **`proxmox`** (FQDN `proxmox.lan` à l'installation), IP `192.168.1.26/24`, passerelle `192.168.1.254`.
 2. Remettre la configuration de l'ancien hôte depuis Borg (A bis) : elle ramène `authorized_keys`, le certificat ACME de `pve.sylvain.cloud`, le jeton de Tofu, le storage `nas-backup` et le job vzdump. Sans archive utilisable : mettre les `keys/*.pub` utiles dans `/etc/pve/priv/authorized_keys` (console de l'hôte) et refaire le certificat (ACME DNS-01 OVH) dans l'interface.
 3. **Clé d'hôte** : la lire sur l'hôte (console), jamais par `ssh-keyscan`, et remplacer la ligne `pve,…` d'`ansible/known_hosts` par PR ([cle-hote-ssh-changee.md](cle-hote-ssh-changee.md)). Les clés des invités restaurés ne changent pas.
 4. Jeton d'API pour Tofu : revenu avec la configuration (A bis), le `PROXMOX_TOKEN` de `secrets/secrets.sops.yaml` marche encore. Sinon en créer un ([rotation-des-secrets.md](rotation-des-secrets.md), « Proxmox ») : ses droits sont dans le `user.cfg` de l'archive.
 
 ### A bis. Remettre la configuration de l'hôte (Borg)
 
-**Jamais essayé** : la sauvegarde existe, sa restauration n'a pas été jouée.
+Joué le 25/12/2026 sur un Proxmox 9.3 neuf, avec la configuration d'un hôte en 9.2 : 6 secondes pour l'étape 2, tout est revenu ([exercice](#exercice-hote-jetable)).
 
 `/etc/pve` est la vue FUSE de la base `/var/lib/pve-cluster/config.db` : c'est elle qu'on remet, en entier, sur l'hôte neuf, avant de restaurer les invités. Dépôt `backup/pve/pve_config` (rôle `pve_config_backup`, [README](../../ansible/roles/pve_config_backup/README.md)), une archive par nuit à 01:00.
 
@@ -51,9 +51,10 @@ flowchart TD
    D=ssh://<user>@<server>:23/./pve/pve_config
    cd "$(mktemp -d)"
    borg list --bypass-lock --last 3 "$D"
-   borg extract --bypass-lock "$D::<archive>" var/lib/borgmatic-sqlite/pve_config etc
+   borg extract --bypass-lock "$D::<archive>" var/lib/borgmatic-sqlite/pve_config etc var/lib/vz/snippets   # snippets : archives d'après le 25/12/2026 seulement
    sqlite3 var/lib/borgmatic-sqlite/pve_config/var_lib_pve-cluster_config.db 'PRAGMA integrity_check'   # ok
    scp var/lib/borgmatic-sqlite/pve_config/var_lib_pve-cluster_config.db root@192.168.1.26:/root/config.db.restaure
+   scp var/lib/vz/snippets/*.yaml root@192.168.1.26:/root/   # rangés à l'étape B.4
    ```
    L'hôte neuf n'a encore que le mot de passe root de l'installation : `scp` par mot de passe, ou une clé USB et la console.
 2. **Sur l'hôte neuf** (installé avec le nom de nœud `proxmox` : la base range tout sous `nodes/proxmox`), sans invité créé :
@@ -72,11 +73,13 @@ flowchart TD
    pvecm updatecerts
    systemctl restart pvedaemon pveproxy pvestatd pve-firewall
    ```
-   Échec (pmxcfs ne démarre pas, interface vide) : remettre `/root/config.db.neuf` de la même façon et passer à l'étape A.2 « sans archive ».
+   `authorized_keys` de root est dans la base : à partir d'ici, ce sont les clés de l'ancien hôte qui ouvrent, plus celle ajoutée à l'installation. Garder la session ouverte jusqu'à une nouvelle connexion réussie.
+
+   Échec (pmxcfs ne démarre pas, interface vide) : remettre `/root/config.db.neuf` de la même façon et passer à l'étape A.2 « sans archive » (retour arrière joué lui aussi).
 3. **Ne jamais écraser sur l'hôte neuf** `/etc/fstab`, `/etc/lvm` et `/boot` (propres au disque, absents de l'archive).
    - `/etc/network/interfaces` de l'archive ne se copie pas tel quel : le nom de la carte réseau change d'une machine à l'autre (`ip -br link`). N'en reprendre que ce qui manque (adresse et passerelle de `vmbr0`, en gardant le `bridge-ports` de l'installeur), puis `ifreload -a`.
    - `/etc/hosts`, `/etc/hostname`, `/etc/resolv.conf` : comparer avec ceux de l'installeur, mêmes nom et IP attendus.
-4. Contrôler : interface web sur `https://192.168.1.26:8006` avec le certificat de `pve.sylvain.cloud`, les utilisateurs et le realm `pocketid` présents, `pvesm status` montre `nas-backup` (alors l'étape B.1 est déjà faite), `cat /etc/pve/jobs.cfg` montre le job vzdump.
+4. Contrôler : interface web sur `https://192.168.1.26:8006` avec le certificat de `pve.sylvain.cloud`, les utilisateurs et le realm `pocketid` présents, `pvesm status` montre `nas-backup` (alors l'étape B.1 est déjà faite), `cat /etc/pve/jobs.cfg` montre le job vzdump. Après un redémarrage, `pvescheduler` (qui lance vzdump) n'est actif qu'une fois les invités démarrés : environ 1 min 30 à l'exercice.
 
 ### B. Restaurer depuis le NAS
 
@@ -91,7 +94,12 @@ flowchart TD
    pct restore 200 /mnt/pve/nas-backup/dump/<archive LXC> --storage local-lvm
    pct start 200
    ```
-4. **Puis la VM** (190 Gio de disque : **20 minutes** relevées le 25/12/2026, écriture bridée à 70 Mo/s ; ce qui suit sur cloud-init et le retour sous l'id 100 n'a pas été essayé). Elle démarre sur deux fichiers cloud-init `snippets` du storage `local` (`user_data_file_id` et `vendor_data_file_id`, `tofu/proxmox/proxmox_docker_vm.tf`), absents de vzdump comme de l'archive `pve_config` : sur un hôte réinstallé, **`qm start` échoue tant qu'ils ne sont pas recréés**. Les recréer d'abord, depuis le poste, par un apply ciblé sur ces deux fichiers seulement (un apply complet verrait leur id inconnu et remplacerait la VM, `tofu/proxmox/README.md`) :
+   12 secondes de restauration et 7 de démarrage à l'exercice, `newt` et `blocky` actifs. L'avertissement « You may need to enable nesting » et l'état `degraded` (trois unités `.mount`) sont sans effet.
+4. **Puis la VM** (190 Gio de disque : **20 minutes** relevées le 25/12/2026, écriture bridée à 70 Mo/s ; le retour sous l'id 100, sur le réseau, n'a pas été essayé). Elle démarre sur deux fichiers cloud-init `snippets` du storage `local` (`tofu/proxmox/proxmox_docker_vm.tf`), absents de vzdump : sans eux, **`qm start` échoue** (« volume 'local:snippets/docker-user-config.yaml' does not exist », constaté). Ils sont dans l'archive `pve_config` depuis le premier `pve.yml --tags backup` qui suit le 25/12/2026 ; les remettre avant de démarrer :
+   ```bash
+   install -d /var/lib/vz/snippets && mv /root/docker-*-config.yaml /var/lib/vz/snippets/
+   ```
+   Archive sans eux : les recréer depuis le poste, par un apply ciblé sur ces deux fichiers seulement (un apply complet verrait leur id inconnu et remplacerait la VM, `tofu/proxmox/README.md`) :
    ```bash
    mise exec -- tofu -chdir=tofu/proxmox plan \
      -target=proxmox_virtual_environment_file.docker_user_config \
@@ -148,8 +156,30 @@ Pas d'archive : tout est hors site, rien n'est perdu, mais rien n'est rapide. M�
 - **Le Pi est un point de défaillance unique pour le DNS du poste de Sylvain** (constaté par Sylvain, décembre 2026 ; toute la maison après la bascule du DHCP, reportée) : l'hôte Proxmox mort emporte le Blocky du LXC, il ne reste que celui du Pi.
 - Ne garder qu'une copie des archives sur le NAS est un risque accepté (ADR 0026).
 - Droits du jeton Proxmox et configuration de l'ACME : dans l'archive Borg `pve_config` (A bis), pas encore écrits dans le dépôt.
-- Jouer A bis une fois sur un Proxmox jetable (VM imbriquée) : jamais fait.
 - Rejouer la restauration complète de la VM sur une copie de temps en temps : une archive seulement vérifiée prouve moins ([exercice](test-restauration-vm.md#exercice-vm-entiere)).
+
+## Exercice : hôte jetable
+
+Joué le 25/12/2026 sur le poste, dans une VM QEMU sans accès au réseau (carte
+coupée du LAN et d'Internet, même IP 192.168.1.26 à l'intérieur), détruite
+ensuite.
+
+| Étape | Durée relevée |
+|---|---|
+| Installation automatique de Proxmox VE 9.3-1 depuis l'ISO officielle | 2 min 42 s |
+| Configuration remise depuis l'archive Borg de la nuit (A bis, étape 2) | 6 s |
+| LXC newt restauré, puis démarré (B.3) | 12 s + 7 s |
+
+Revenus : les 3 comptes, le realm `pocketid`, le storage `nas-backup`, le job
+vzdump, le certificat de `pve.sylvain.cloud`, les clés SSH, le pare-feu ; tout
+tient après un redémarrage. Le retour à la base neuve marche.
+
+Non essayé, faute de réseau : le montage du NAS, la connexion par Pocket ID, le
+renouvellement ACME, le jeton de Tofu et l'apply ciblé, la réponse DNS de
+Blocky, et la VM docker elle-même sur cet hôte (son démarrage est joué à part,
+[test-restauration-vm.md](test-restauration-vm.md#exercice-vm-entiere)).
+L'archive a été lue depuis l'ancien hôte, pas par `restore-test` (étape 1). La
+vraie machine reste le cas à découvrir : le nom de sa carte réseau change.
 
 ## À vérifier sur place
 
