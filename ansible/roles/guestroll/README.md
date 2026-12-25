@@ -1,6 +1,6 @@
 # guestroll
 
-[Guestroll](https://achedon12.github.io/guestroll/) (v0.6.2, MIT) sur
+[Guestroll](https://achedon12.github.io/guestroll/) (v1.0.1, MIT) sur
 **https://guestroll.sylvain.cloud** : partage de photos d'événement par QR
 code. Les invités scannent le code, leur appareil photo s'ouvre dans le
 navigateur, et leurs photos, vidéos et mots du livre d'or arrivent dans
@@ -20,10 +20,16 @@ ni `su-exec`.
 merge qui touche ce rôle ne change rien sur l'hôte tant que le playbook n'est
 pas rejoué (`ansible-playbook demo-planning.yml --tags guestroll`).
 
-Projet jeune (v0.1.0 à v0.6.2 en quelques mois) : Renovate propose les
-versions, jamais d'automerge (image de `path_bypass_images.json`), et une
-montée migre la base au démarrage, sans retour arrière autre que la
-sauvegarde.
+Projet jeune (v0.1.0 en octobre, stable depuis la 1.0.0 du 10/12/2026, qui
+promet la compatibilité des variables d'environnement, des adresses des QR
+codes et des sauvegardes sur toute la 1.x ; les 0.x ne reçoivent plus de
+correctifs) : Renovate propose les versions, jamais d'automerge (image de
+`path_bypass_images.json`), et une montée migre la base au démarrage, sans
+retour arrière autre que la sauvegarde. Une sauvegarde faite par une version
+plus récente est refusée à la restauration par une plus ancienne (1.0.0).
+Depuis la 0.8.0 un réglage numérique invalide, et depuis la 1.0.0 un
+interrupteur qui n'est pas `true`/`false`, `1`/`0`, `yes`/`no` ou `on`/`off`,
+arrêtent le serveur au démarrage : relire le `.env` rendu avant de merger.
 
 ## Qui passe où
 
@@ -78,6 +84,10 @@ clés du bucket, `demo-planning.yml` déploie la démo seule et le dit
    organisent (il ouvre à la fois le mur Pangolin et le client OIDC).
 6. Ouvrir https://guestroll.sylvain.cloud/admin et se connecter avec le
    **compte local** `admin` (mot de passe : plus bas). C'est le propriétaire.
+   Depuis la 0.9.0 on se connecte avec une **adresse e-mail** : celle de
+   `ADMIN_EMAIL` (`guestroll_admin_email`), que le `.env` ne porte que si le
+   courriel est configuré ; sinon l'identifiant `admin` passe encore, jusqu'à
+   ce que l'appli demande d'ajouter une adresse (après quoi il ne passe plus).
    Dans Réglages, Compte, « Lier » son identité Pocket ID : les connexions
    suivantes passent par le bouton « Pocket ID ».
 7. Une autre personne du groupe qui clique « Pocket ID » pour la première
@@ -130,9 +140,12 @@ existent. Rappel `https://guestroll.sylvain.cloud/api/admin/oidc/callback`
 
 ## Secours : le compte local
 
-Le login local ne se ferme pas (pas de réglage pour ça). Le compte `admin` est
-recalé à chaque démarrage sur `ADMIN_PASSWORD` et remis propriétaire : son mot
-de passe ne se change pas dans l'interface. Il est dérivé de
+Le login local ne se ferme pas (pas de réglage pour ça). Le compte `admin`
+(propriétaire) est recalé à chaque démarrage sur `ADMIN_PASSWORD` et remis
+propriétaire : son mot de passe ne se change pas dans l'interface. Il se
+connecte par l'adresse `ADMIN_EMAIL` (ou son adresse changée depuis dans
+Réglages, Compte), et par l'identifiant `admin` seulement tant qu'il n'en a
+aucune. Il est dérivé de
 `app_secrets_seed` (ADR 0034), sans clé SOPS ; le lire sur l'hôte :
 
 ```bash
@@ -181,8 +194,14 @@ journaux) jusqu'au prochain passage.
   entre deux passages de `--tags egress` : l'avis arrive en retard, Renovate
   propose de toute façon la montée. Pas de conteneur « updater » (il
   monterait le socket Docker).
-- Toujours fermés : tout autre SMTP, les webhooks Discord, Slack ou JSON et
-  l'export WebDAV réglés dans l'interface (ajouter le nom à
+- **Statistiques anonymes** (0.9.0, allumées par défaut, un appel par jour à
+  `stats.leoderoin.fr`, que le filtre de sortie refuse) : coupées par
+  `ANONYMOUS_STATS=false`, ce qui supprime aussi l'avis du tableau de bord.
+- Toujours fermés : tout autre SMTP, les webhooks Discord, Slack ou JSON,
+  l'export WebDAV et la synchronisation vers Immich ou Nextcloud (0.11.0,
+  `LIBRARY_ALLOW_LAN` vaut `true` par défaut : une adresse privée est
+  acceptée par l'appli, c'est le filtre de l'hôte qui l'arrête) réglés dans
+  l'interface (ajouter le nom à
   `demo_planning_https_hosts` et rejouer `--tags egress`).
 - Les adresses privées sont refusées par l'appli (`WEBHOOK_ALLOW_PRIVATE` et
   `CLOUD_ALLOW_PRIVATE` à false) : rien ne vise les autres conteneurs du
@@ -218,6 +237,11 @@ journaux) jusqu'au prochain passage.
   d'un événement, sinon le noyau peut tuer Newt, donc tout l'hôte.
 
 ## Capacité mesurée
+
+Tirs faits sur les versions 0.6.2 à 0.8.0 ; la 0.11.0 a ajouté des
+traitements (contrôles automatiques de chaque photo ; la détection de
+nudité, que chaque événement doit allumer, prend ~150 Mo de mémoire pendant
+son exécution, `NUDITY_DETECTION=false` la retire) et n'a pas été remesurée : à refaire avant un grand événement.
 
 Tirs du 07/12/2026 contre l'URL publique, démo éteinte, par un script qui se
 comporte comme le client web (un envoi à la fois par invité, sur 429 attente
@@ -257,6 +281,10 @@ Ce qu'il faut en retenir :
   221 Mio : sa limite sur cet hôte est à 512 Mio (`host_vars/demo-planning`).
 - Les limites par adresse (240 envois par minute, tout un lieu partage
   l'adresse de son Wi-Fi) et par événement (600) sont au-dessus de ce débit.
+  Depuis la 0.11.0 s'ajoute une limite de **nouvelles sessions d'invité** :
+  60 par minute et par adresse (derrière `TRUST_PROXY`), 1 000 par événement.
+  Elle n'était pas là aux tirs : 60 invités qui scannent le QR code dans la
+  même minute depuis le Wi-Fi du lieu sont à la limite (non mesuré).
 
 Tirs du 08/12/2026, Guestroll 0.8.0, mêmes conditions et même script, tous
 les invités au même instant, 3 images traitées à la fois :
