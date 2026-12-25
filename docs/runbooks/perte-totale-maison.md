@@ -78,8 +78,9 @@ dans un clone.
 - **Les médias du NAS** (`/volume1/media` : films, séries, musique, livres) :
   ni Borg ni miroir hors site, RAID 1 et instantanés Btrfs sur les mêmes
   disques. Seule issue : une copie que Sylvain aurait ailleurs, ou les
-  ré-obtenir. Piste à vérifier : les films et séries de kDrive (ligne
-  « kDrive » ci-dessus) sont-ils une copie de ces médias ? Le dépôt ne le dit pas.
+  ré-obtenir. Piste : les films et séries de kDrive (ligne « kDrive »
+  ci-dessus) en sont-ils une copie ? Les tailles diffèrent (1,27 To dans kDrive,
+  484 Go sur le NAS) : à comparer à la main.
 - **Les archives vzdump** (images de la VM docker et du LXC) : seule copie sur
   le NAS ([ADR 0026](../adr/0026-vzdump-sur-le-nas-seul.md)). La VM se
   reconstruit **depuis Borg appli par appli**, pas depuis une image.
@@ -244,7 +245,7 @@ référence, vérification par appli). Ce qui suit vaut pour une VM sur Proxmox.
    son sous-compte ([sauvegarde-et-restauration.md](sauvegarde-et-restauration.md),
    « Clé non autorisée », qui explique aussi pourquoi il refuse tout si la clé
    d'un hôte manque). Pi et NAS absents : `-e '{"backup_storage_box_hosts":
-   ["docker"]}'` (lu dans `ansible/backup.yaml` le 25/12/2026 : la liste est une variable de `host_vars/backups`, donc `-e` (variables en ligne de commande) la remplace, et la vérification de clé et les envois bouclent sur elle ; la première play, elle, vise toujours les sept hôtes : un absent y sort « UNREACHABLE » et le reste continue, pas essayé), et refaire de même pour le Pi à
+   ["docker"]}'` (détail et limite : [sauvegarde-et-restauration.md](sauvegarde-et-restauration.md)), et refaire de même pour le Pi à
    l'étage 5.
 3. `ansible-playbook docker.yml` pour le reste de la pile. Les applis démarrent
    **à vide** (règle de « Règles valables à chaque étage »).
