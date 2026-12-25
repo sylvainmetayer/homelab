@@ -1,6 +1,6 @@
 # openpost
 
-[OpenPost](https://github.com/getopenpost/openpost) (v9.0.2) sur
+[OpenPost](https://github.com/getopenpost/openpost) sur
 **https://posts.sylvain.cloud** : planification de publications sur les réseaux
 sociaux, pour le foyer. Hôte **flip**, `dc@openpost`, un seul conteneur
 `openpost` (binaire Go, PostgreSQL 17 embarqué depuis la v8 et médias sous
