@@ -107,7 +107,7 @@ Notes :
 | Immich : base PostgreSQL | 1 | même dépôt, dump fait dans le conteneur `immich_postgres` | oui | ~1 h (est.) | CI : dump rejoué, table non vide | — |
 | Immich Power Tools, Selfie Timelapse | 3 | Power Tools sans état ; sorties du timelapse dans le dépôt Borg ci-dessus | oui | < 30 min (est.) | non | clés d'API dans SOPS |
 | Blocky (DNS) | 3 | aucune, config par Ansible ; une 2e instance sur le LXC | oui (via le dépôt) | < 30 min (est.) | non | — |
-| Système du Pi | 3 | aucune ; `pi.yml` reconfigure | sans objet | non trouvé dans le dépôt (installation « à la main ») | non | image de l'OS, installation de base |
+| Système du Pi | 3 | aucune ; `pi.yml` reconfigure | sans objet | installation « à la main » ; relevé sur le Pi le 25/12/2026 : Raspberry Pi 4 Model B, Debian 13, image d'origine `reference 2024-07-04` ([pi-mort.md](runbooks/pi-mort.md)) | non | image de l'OS, installation de base |
 
 Note : le dossier `library` pèse 488 Go, mesuré le 08/12/2026 sur le Pi (386 Go d'originaux, 75 Go de vidéos transcodées, 27 Go de vignettes). Le test de restauration liste l'archive, rejoue le dump de la base et lit un échantillon ; les originaux ne sont pas extraits en entier.
 
@@ -205,10 +205,10 @@ Ce que la matrice montre et qui n'est ni décidé ni couvert. Aucun achat propos
 
 | # | Trou |
 |---|---|
-| 1 | **Films et séries du NAS** (484 Go) : ni Borg ni copie hors de la maison ; RAID 1 et instantanés Btrfs seulement (un par jour à 00:00, 15 gardés au relevé du 17/11). Le reste des médias est dans Borg (`media`), testé par échantillon. |
+| 1 | **Films et séries du NAS** (484 Go) : ni Borg ni copie hors de la maison ; RAID 1 et instantanés Btrfs seulement (un par jour à 00:00, 15 gardés au relevé du 17/11 ; dernier instantané du 25/12/2026 à 00:00 ; `media/films` + `media/series` : 120 + 364 Go, soit les 484 Go). Le reste des médias est dans Borg (`media`), testé par échantillon. |
 | 2 | **Immich, seule copie hors site** : une archive Borg par nuit ; `library` pèse 488 Go, dont 386 Go d'originaux (mesuré le 08/12/2026) ; durée d'extraction complète jamais relevée, aucun test n'extrait les originaux en entier. |
 | 3 | **Hôte Proxmox** : installation non décrite ; restauration de `/etc/pve` depuis Borg jamais jouée ; VM jamais restaurée en test, seulement lue. |
-| 4 | **Scrub Btrfs du NAS** : pas de scrub planifié visible, à régler dans UGOS. **Usure et secteurs en attente** : Beszel n'alerte que sur le verdict global ; `smart_check` (ntfy hebdomadaire sur une hausse ; `pve` et NAS à la main, le Pi par la CI) comble le trou. |
+| 4 | **Scrub Btrfs du NAS** : pas de planning visible ; le dernier scrub date du 07/11/2026 (sans erreur, relevé le 25/12/2026), à régler dans UGOS. **Usure et secteurs en attente** : Beszel n'alerte que sur le verdict global ; `smart_check` (ntfy hebdomadaire sur une hausse ; `pve` et NAS à la main, le Pi par la CI) comble le trou. |
 | 5 | **Rangement des clés** : les clés age `pro` et `secours` sont rangées ([perte-cle-ou-poste.md](runbooks/perte-cle-ou-poste.md) ; `secours` a une copie dans KeePass, hors de la maison). Restent sans lieu écrit : la copie hors ligne de `secours` (voulu, le dépôt est public), le mot de passe papier des KeePass et `backup_passphrase` hors SOPS. S'ils sont dans la maison, ils partent avec elle. |
 | 6 | **`backup_passphrase` unique** : sa perte ferme tous les dépôts Borg et les colonnes chiffrées de HealthLog et Dawarich. |
 | 7 | **Données sans sauvegarde** : démo publique de Flip Planning (remise au dump de référence, ADR 0038), journal de Promptoramix, miroir kDrive (hors Borg), fichiers de Guestroll (bucket OVH versionné, une seule copie, ADR 0039). |

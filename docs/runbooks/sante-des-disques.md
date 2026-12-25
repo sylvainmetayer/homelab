@@ -95,7 +95,7 @@ Ansible, et le dépôt ne peut pas le vérifier.
 
 ## Contrôle trimestriel à la main (usure, secteurs)
 
-Lecture seule, en root sur `pve`, avec `sudo` sur le NAS (`/usr/sbin/smartctl` y est ; l'agent Beszel du NAS emporte le sien : à vérifier).
+Lecture seule, en root sur `pve`, avec `sudo` sur le NAS (`/usr/sbin/smartctl` y est ; l'agent Beszel du NAS emporte le sien : `docker exec beszel-agent smartctl --version` donne 7.5, relevé le 25/12/2026).
 
 ```bash
 smartctl -H -A /dev/sda    # sur chaque disque : sda, sdb, sdc au NAS (sdc s'il est revenu) ; sda sur pve
@@ -119,7 +119,7 @@ d'UGOS, peut doubler un scrub qu'UGOS programme déjà, et que le RAID 1 est
 un `md` sous Btrfs (`md1`, puis LVM, puis Btrfs sur `/volume1` ; `lsblk` le montre), ce
 qui change ce que le scrub répare.
 
-**À vérifier dans UGOS** (menu à chercher : stockage, volume `volume1`,
+**Relevé le 25/12/2026** (`sudo btrfs scrub status /volume1`) : un scrub a tourné le samedi 07/11/2026 à 00:58, 3 h 18, 1,92 Tio, « no errors found » ; qui l'a lancé (UGOS ou la main) et s'il est planifié : non relevé. **À vérifier dans UGOS** (menu à chercher : stockage, volume `volume1`,
 maintenance ou vérification) :
 
 1. Existe-t-il un scrub planifié du volume, et quand a-t-il tourné la dernière
@@ -151,7 +151,7 @@ Des compteurs non nuls, ou des erreurs non corrigeables, valent une alerte :
 copier ce qui compte, puis [disque-nas-mort.md](disque-nas-mort.md). Le RAID 1 étant
 un `md` sous Btrfs, le scrub **détecte** une corruption mais ne la répare
 pas depuis le second disque : la vérification du RAID (`md`) est l'affaire
-d'UGOS, à vérifier aussi (`cat /proc/mdstat` : `[UU]` tant que les deux disques sont là).
+d'UGOS, à vérifier aussi (`cat /proc/mdstat` : `[UU]` tant que les deux disques sont là ; relevé le 25/12/2026 : `md1` `raid1` `[2/2] [UU]`, `sync_action` `idle`, et `/etc/cron.weekly/` du NAS contient `checkarray` et `mdcheck` ; qui les lance et si UGOS programme sa propre vérification : non relevé).
 
 ## Remplissage du thin pool de pve
 
