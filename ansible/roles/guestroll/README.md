@@ -198,13 +198,12 @@ journaux) jusqu'au prochain passage.
   `stats.leoderoin.fr`, que le filtre de sortie refuse) : coupées par
   `ANONYMOUS_STATS=false`, ce qui supprime aussi l'avis du tableau de bord.
 - Toujours fermés : tout autre SMTP, les webhooks Discord, Slack ou JSON,
-  l'export WebDAV et la synchronisation vers Immich ou Nextcloud (0.11.0,
-  `LIBRARY_ALLOW_LAN` vaut `true` par défaut : une adresse privée est
-  acceptée par l'appli, c'est le filtre de l'hôte qui l'arrête) réglés dans
-  l'interface (ajouter le nom à
+  l'export WebDAV et la synchronisation vers Immich ou Nextcloud (0.11.0)
+  réglés dans l'interface (ajouter le nom à
   `demo_planning_https_hosts` et rejouer `--tags egress`).
 - Les adresses privées sont refusées par l'appli (`WEBHOOK_ALLOW_PRIVATE` et
-  `CLOUD_ALLOW_PRIVATE` à false) : rien ne vise les autres conteneurs du
+  `CLOUD_ALLOW_PRIVATE` à false par défaut, `LIBRARY_ALLOW_LAN=false` posé par
+  le rôle ; le filtre de l'hôte ne l'arrêterait pas) : rien ne vise les autres conteneurs du
   réseau `newt`, où tourne une démo publique sans compte.
 
 ## Limites et place
@@ -238,10 +237,10 @@ journaux) jusqu'au prochain passage.
 
 ## Capacité mesurée
 
-Tirs faits sur les versions 0.6.2 à 0.8.0 ; la 0.11.0 a ajouté des
-traitements (contrôles automatiques de chaque photo ; la détection de
-nudité, que chaque événement doit allumer, prend ~150 Mo de mémoire pendant
-son exécution, `NUDITY_DETECTION=false` la retire) et n'a pas été remesurée : à refaire avant un grand événement.
+Tirs faits sur les versions 0.6.2 à 0.8.0. La 0.11.0 contrôle chaque photo et
+n'a pas été remesurée : à refaire avant un grand événement. La détection de
+nudité, à allumer par événement, prend ~150 Mo de plus : la laisser éteinte
+tant que `mem_limit` n'a pas été recalé, les pics mesurés touchent déjà 2 Go.
 
 Tirs du 07/12/2026 contre l'URL publique, démo éteinte, par un script qui se
 comporte comme le client web (un envoi à la fois par invité, sur 429 attente
