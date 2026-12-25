@@ -224,6 +224,78 @@ snapshot. Une fois par an, avec la **clé admin** (entrée « Sauvegarde KeePass
 versions du bucket : [Rétention, une fois par an, avec la clé
 admin](../../tofu/keepass_backup/README.md#rétention-une-fois-par-an-avec-la-clé-admin).
 
+## Remplacer les accès
+
+À faire une fois : les anciennes valeurs de `keepass_backup_restic` (clé S3
+writer et mot de passe du dépôt) sont dans l'historique public des dotfiles,
+chiffrées pour une ancienne clé age. Le jour où celle-ci fuit, elles ouvrent la
+sauvegarde. Même procédure si le poste est volé. Compter 20 minutes, d'une
+traite : entre les étapes 2 et 4, le passage horaire échoue (notification au
+bout de 40 minutes environ). Les copies locales, elles, continuent.
+
+Avant de commencer : `keepass-backup run` puis `keepass-backup check` doivent
+réussir, et l'ancien mot de passe papier doit être sous la main.
+
+1. Générer le nouveau mot de passe du dépôt dans KeePassXC (sans apostrophe :
+   le rôle la refuse) et l'écrire **sur papier**. Garder l'ancien papier
+   jusqu'à l'étape 6.
+2. Remplacer la clé S3 du poste, depuis `tofu/keepass_backup` (attendu :
+   `1 to add, 0 to change, 1 to destroy`, rien d'autre). L'ancienne clé cesse
+   aussitôt :
+
+   ```bash
+   mise exec -- tofu init
+   mise exec -- tofu apply -replace=ovh_cloud_project_user_s3_credential.writer
+   ```
+
+3. Changer le mot de passe du dépôt avec la **clé admin** (entrée « Sauvegarde
+   KeePass / restic OVH admin » ; la clé du poste ne peut pas supprimer
+   l'ancien). L'ancien mot de passe est lu dans le fichier du poste, le nouveau
+   est demandé deux fois :
+
+   ```bash
+   (
+     cd / && set -a && . ~/.config/keepass-backup/env && set +a
+     read -rsp 'AWS_ACCESS_KEY_ID admin : ' AWS_ACCESS_KEY_ID; echo
+     read -rsp 'AWS_SECRET_ACCESS_KEY admin : ' AWS_SECRET_ACCESS_KEY; echo
+     export AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY
+     restic key passwd
+   )
+   ```
+
+4. Mettre les trois valeurs dans les dotfiles (`sops host_vars/home.sops.yaml`,
+   clé `keepass_backup_restic` : `password`, `access_key_id`,
+   `secret_access_key`), les deux dernières lues dans `tofu/keepass_backup` par
+   `mise exec -- tofu output -raw writer_access_key` et `writer_secret_key`.
+   Puis, depuis les dotfiles :
+
+   ```bash
+   ansible-playbook playbook/setup-home.yaml --tags keepass_backup
+   ```
+
+5. Vérifier : la sauvegarde passe, se restaure, et une seule clé ouvre le
+   dépôt (datée du jour) :
+
+   ```bash
+   keepass-backup run
+   keepass-backup check
+   ( cd / && set -a && . ~/.config/keepass-backup/env && set +a && restic key list )
+   ```
+
+6. Refaire l'étape 1 du [test trimestriel](#test-trimestriel) avec le nouveau
+   papier, puis détruire l'ancien. Pousser le sops des dotfiles, et retirer le
+   paragraphe « Rotation en attente » de leur `.sops.yaml`.
+
+En cas d'échec à l'étape 3, l'ancien mot de passe ouvre toujours le dépôt :
+mettre d'abord les deux clés S3 dans le sops (étape 4), la sauvegarde repart,
+puis reprendre l'étape 3.
+
+Le mot de passe changé, la clé maîtresse du dépôt reste la même : quelqu'un qui
+aurait déjà copié `keys/` avec les anciens accès pourrait la retrouver, mais il
+lui faudrait la nouvelle clé S3 pour lire les données. Seul un dépôt neuf
+(`restic init`, puis `restic copy`) change la clé maîtresse : à réserver au cas
+où une lecture du bucket par un tiers est avérée.
+
 ## Objet écrasé
 
 Un objet du dépôt restic écrasé ou supprimé dans le bucket se récupère par
