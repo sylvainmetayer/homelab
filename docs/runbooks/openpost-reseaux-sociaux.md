@@ -533,8 +533,8 @@ serveur. Compte visé : `@sylvain@bdx.town`, espace **Personnel**.
 
 **Défaut d'OpenPost v7.42.2** (corrigé en amont dans la
 v7.42.5, « resolve instance URL before exchange readiness » ; l'image est
-aujourd'hui en v9.0.2, le contournement ne devrait plus servir, à vérifier au
-prochain compte Mastodon) : l'étape 3 répond « provider operation is not ready:
+en v9.32.0 sur flip au 25/12/2026 (`docker ps`), le contournement ne devrait plus
+servir ; non essayé depuis : à vérifier au prochain compte Mastodon) : l'étape 3 répond « provider operation is not ready:
 needs_configuration » (409 sur `/api/v1/accounts/mastodon/exchange` dans les
 logs du conteneur). La page envoie le serveur sans `https://` (`bdx.town`),
 alors qu'OpenPost l'a enregistré sous `https://bdx.town` ; le saisir avec

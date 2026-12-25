@@ -244,7 +244,7 @@ référence, vérification par appli). Ce qui suit vaut pour une VM sur Proxmox.
    son sous-compte ([sauvegarde-et-restauration.md](sauvegarde-et-restauration.md),
    « Clé non autorisée », qui explique aussi pourquoi il refuse tout si la clé
    d'un hôte manque). Pi et NAS absents : `-e '{"backup_storage_box_hosts":
-   ["docker"]}'` (à vérifier en `--check`), et refaire de même pour le Pi à
+   ["docker"]}'` (lu dans `ansible/backup.yaml` le 25/12/2026 : la liste est une variable de `host_vars/backups`, donc `-e` (variables en ligne de commande) la remplace, et la vérification de clé et les envois bouclent sur elle ; la première play, elle, vise toujours les sept hôtes : un absent y sort « UNREACHABLE » et le reste continue, pas essayé), et refaire de même pour le Pi à
    l'étage 5.
 3. `ansible-playbook docker.yml` pour le reste de la pile. Les applis démarrent
    **à vide** (règle de « Règles valables à chaque étage »).
