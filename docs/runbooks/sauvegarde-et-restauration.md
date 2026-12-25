@@ -99,8 +99,7 @@ sudo /root/.local/bin/borgmatic --config /etc/borgmatic.d/rss.yaml --verbosity 1
   `backup.yaml` lit la clé de `docker`, `pi`, `pangolin`, `flip`, `nas`, `pve` et
   `demo-planning` et **refuse tout si l'une manque** (hôte pas encore reconstruit) : le
   limiter aux hôtes présents (pas `--limit`) par
-  `-e '{"backup_storage_box_hosts": ["docker"]}'` (liste à adapter ; à vérifier
-  en `--check`). Les reconstructions
+  `-e '{"backup_storage_box_hosts": ["docker"]}'` (liste à adapter ; lu dans `ansible/backup.yaml` le 25/12/2026 : la liste est une variable de `host_vars/backups`, donc `-e` (variables en ligne de commande) la remplace, et la vérification de clé et les envois bouclent sur elle ; la première play, elle, vise toujours les sept hôtes : un absent y sort « UNREACHABLE » et le reste continue, pas essayé). Les reconstructions
   ([perte-totale-maison.md](perte-totale-maison.md),
   [reconstruction-flip.md](reconstruction-flip.md),
   [reconstruction-demo-planning.md](reconstruction-demo-planning.md)) renvoient ici.

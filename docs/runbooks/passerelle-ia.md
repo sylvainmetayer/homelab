@@ -78,6 +78,11 @@ curl https://ia.sylvain.cloud/v1/chat/completions -H "Authorization: Bearer $K" 
   -d '{"model":"<modèle>","max_tokens":50,"messages":[{"role":"user","content":"Bonjour"}]}'
 ```
 
+  La clé `openrouter` est bien la bonne ici : c'est la clé d'essai, et le
+  fournisseur est choisi par le nom du modèle (`tofu/pangolin_config/ai_gateway.tf`
+  n'a aucune clé `infomaniak`, vérifié le 25/12/2026). Le plafond de 5 € / 2 M
+  tokens de cette clé vaut donc aussi pour Infomaniak.
+
 - Modèles (liste relevée, la casse compte) :
 
   | Nom à envoyer | Modèle |
