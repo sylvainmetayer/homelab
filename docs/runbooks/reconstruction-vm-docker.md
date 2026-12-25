@@ -4,7 +4,7 @@ Cette page sert deux fois : **l'exercice** (reconstruire toute la VM docker sur
 un serveur Hetzner Cloud jetable, chronomètre en main, puis le détruire) et le
 **sinistre réel** (étage 4 de [perte-totale-maison.md](perte-totale-maison.md),
 quand ni l'hôte Proxmox ni l'archive vzdump n'existent plus). Elle ferme deux
-trous écrits : « VM jamais restaurée » ([matrice des données](../matrice-des-donnees.md))
+trous écrits : « VM jamais remise en service » ([matrice des données](../matrice-des-donnees.md))
 et « hébergeur provisoire : non préparé » (perte-totale-maison, étage 2).
 
 Statut : **joué deux fois** (novembre 2026). Durée de référence : environ 40 min
