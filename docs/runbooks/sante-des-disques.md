@@ -119,7 +119,7 @@ d'UGOS, peut doubler un scrub qu'UGOS programme déjà, et que le RAID 1 est
 un `md` sous Btrfs (`md1`, puis LVM, puis Btrfs sur `/volume1` ; `lsblk` le montre), ce
 qui change ce que le scrub répare.
 
-**Relevé le 25/12/2026** (`sudo btrfs scrub status /volume1`) : un scrub a tourné le samedi 07/11/2026 à 00:58, 3 h 18, 1,92 Tio, « no errors found » ; qui l'a lancé (UGOS ou la main) et s'il est planifié : non relevé. **À vérifier dans UGOS** (menu à chercher : stockage, volume `volume1`,
+**Relevé le 25/12/2026** (`sudo btrfs scrub status /volume1`) : un scrub a tourné le samedi 07/11/2026 à 00:58, 3 h 18, 1,92 Tio, « no errors found » ; d'après [disque-nas-mort.md](disque-nas-mort.md) il a été lancé à la main ; s'il en existe un de planifié dans UGOS : non relevé. **À vérifier dans UGOS** (menu à chercher : stockage, volume `volume1`,
 maintenance ou vérification) :
 
 1. Existe-t-il un scrub planifié du volume, et quand a-t-il tourné la dernière
