@@ -69,3 +69,4 @@
       failed_when: >-
         newt_network.rc != 0
         or (newt_network.stdout | from_json)[0].Labels['com.docker.compose.network'] | default('') != 'newt'
+        or (newt_network.stdout | from_json)[0].Labels['com.docker.compose.project'] | default('') != 'newt'
