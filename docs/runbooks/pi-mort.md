@@ -80,6 +80,9 @@ vzdump, pas d'image.
    $borgmatic extract --config $config --archive latest --destination /opt/restore
    systemctl --user -M sylvain@ stop dc@immich 2>/dev/null   # si Immich a déjà démarré à vide
    for d in library timelapse_output timelapse_config; do
+     # Rejouée après une première passe, la boucle ne doit rien déplacer ni effacer :
+     # sans cette garde, la photothèque déjà en place passerait en `.vide`, puis serait supprimée.
+     [ -d "/opt/restore/opt/apps/immich/$d" ] || { echo "$d : déjà déplacé ou absent de l'extraction"; continue; }
      rm -rf "/opt/apps/immich/$d.vide"
      [ ! -e "/opt/apps/immich/$d" ] || mv "/opt/apps/immich/$d" "/opt/apps/immich/$d.vide"
      mv "/opt/restore/opt/apps/immich/$d" /opt/apps/immich/
@@ -167,6 +170,8 @@ aucune PR qui déploie pendant ce temps.
    t() { docker exec immich_server node -e 'fetch("https://example.com",{signal:AbortSignal.timeout(6000)}).then(r=>console.log(r.status),()=>console.log("coupé"))'; }
    t; iptables -I DOCKER-USER -o "$(ip route show default | awk '{print $5}')" -j REJECT; t
    ```
+   Un redémarrage de la copie efface cette règle : la reposer avant de laisser
+   tourner Immich (la base restaurée porte les réglages OAuth et SMTP de la vraie).
 4. **Données** : le rôle PostgreSQL de Power Tools d'abord (étape 6 de « Réparation »),
    puis la restauration hors de la session SSH :
    ```bash
@@ -174,7 +179,8 @@ aucune PR qui déploie pendant ce temps.
    systemd-run --unit=restaure drill-restore-app immich ; journalctl -fu restaure
    ```
 5. **Contrôler** : l'empreinte SHA-1 de chaque original est dans la base
-   (`asset.checksum`) ; la recalculer sur tous les fichiers prend 75 s sur ce serveur.
+   (`asset.checksum`) ; la recalculer sur tous les fichiers et comparer (75 s mesurées,
+   14 processus en parallèle sur le disque local).
 6. **Détruire** : « Destruction » de
    [reconstruction-vm-docker.md](reconstruction-vm-docker.md#destruction-fait-partie-de-la-procedure).
 

@@ -40,6 +40,7 @@ openwebui_mcp_victorialogs_enabled: false
 # la passerelle IA est vide.
 
 # --- Copie de demo-planning (demo-planning.yml, -e drill_source=demo-planning) ---
+# Tout le groupe drill en hérite, mais seul demo-planning.yml joue ces rôles.
 # Ce que host_vars/demo-planning pose pour le vrai hôte, moins toute sortie des
 # conteneurs : ni bucket, ni SMTP, ni Bugsink, ni GitHub. Jamais ce fichier
 # host_vars en `-e @…` : il porte ansible_host, et viserait le vrai serveur.
