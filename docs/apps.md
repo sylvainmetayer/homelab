@@ -15,7 +15,6 @@ Each app is an Ansible role (`ansible/roles/<role>`) deployed by the playbook of
 | [Monica](https://www.monicahq.com/) 6 | `monica_crm` | Personal CRM, current version, on `crm.sylvain.cloud`, which took over every contact of the paused 3.7; Pocket ID login, MCP server for Claude (`/mcp` with a Pangolin token, its OAuth paths open without SSO). Detail: `ansible/roles/monica_crm/README.md`. |
 | [BookStack](https://www.bookstackapp.com/) | `wiki` | Wiki |
 | [Nextcloud](https://nextcloud.com/) | `nextcloud` | File sync, behind the SSO; sync clients (app passwords only, `token_auth_enforced`) and public share links pass by path (`tofu/pangolin_config/website_nextcloud.tf`) |
-| Nextcloud to Infomaniak copy | `dav_copy` | **Temporary** (running since 12/11/2026, expected end late December 2026 / early January 2027): one-way copy of Nextcloud's calendars, tasks and contacts to Infomaniak (`dav-copy.timer`), no container. Not a backup. [Detail](#nextcloud-to-infomaniak-copy-detail). |
 | [Papra](https://papra.app/) | `papra` | The document app (replaced Paperless-ngx in November 2026): scanned documents with OCR, tags, full-text search, on `papra.sylvain.cloud`. [Detail](#papra-detail). |
 | [Dawarich](https://dawarich.app/) | `dawarich` | Location history |
 | [TREK](https://github.com/liketrek/TREK) | `trek` | Trip planner |
@@ -103,10 +102,6 @@ Static demo of the future Neonova site (nginx image from a private repo and priv
 ### Vitrine asso detail
 
 Static demo of an association's site (nginx image from a private repo and private GHCR package, its name kept out of this repo in the SOPS key `vitrine_asso_image`), behind the SSO and a PIN
-
-### Nextcloud to Infomaniak copy detail
-
-**Temporary**, no container: `dav-copy.timer` (hourly once on) copies Nextcloud's calendars, tasks and contacts one way to Infomaniak (`dav_copy.py`, standard library only), during the parallel run before the phones switch over (started 12/11/2026, expected to end late December 2026 or early January 2027); monitor « Copie DAV : Nextcloud vers Infomaniak » (`cron_dav_copy.tf`). Not a backup. Played only when its four SOPS keys exist, timer on only once its state file is in place ([role README](../ansible/roles/dav_copy/README.md))
 
 ### Papra detail
 
