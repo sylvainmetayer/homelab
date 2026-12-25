@@ -3562,7 +3562,6 @@ run "monitors_are_filed_and_alert" {
     error_message = "Factures OVH : rangé avec les healthchecks, Telegram et ntfy, actif, sans PENDING, 36 h pour un passage quotidien, lu par docker.yml."
   }
 
-
   # Alertes sur les journaux (rôle log_alerts) : la VM docker pousse toutes les N
   # minutes ; deux passages manqués passent, pas trois. Sans max_retries : le
   # moniteur ne tombe que sans battement (le contrôle est aveugle), les alertes
