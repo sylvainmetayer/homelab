@@ -95,7 +95,7 @@ quelle des deux côtés).
 | Threads | app « Threads API » | s'inviter comme testeur |
 | YouTube | console.cloud.google.com, client OAuth, API YouTube Data v3 | écran de consentement en « test » : jeton de 7 jours ; projet non audité : vidéos privées |
 | LinkedIn | linkedin.com/developers | profil seul ; identifiants dans SOPS, voir « LinkedIn » plus bas |
-| X | console.x.com, OAuth 1.0a en lecture et écriture | payant à l'usage, crédits à acheter ; clés dans SOPS (`openpost_x_api_key`, `openpost_x_api_key_secret`) et plafond de 1 $ par mois posés par le rôle (`OPENPOST_X_MONTHLY_BUDGET_MICROUSD`) ; runbook, « X » |
+| X | console.x.com, OAuth 2.0 en lecture et écriture | payant à l'usage, crédits à acheter, sans plafond côté OpenPost ; clés dans SOPS (`openpost_x_oauth2_client_id`, `openpost_x_oauth2_client_secret`) ; runbook, « X » |
 | TikTok | developers.tiktok.com, Login Kit et Content Posting API | preuve de propriété du domaine pour l'envoi par URL (`/media/`) ; app non auditée : publication directe privée |
 | Pinterest, Telegram, bot Discord | — | pas dans le formulaire : JSON `OPENPOST_PROVIDER_APPS`, non câblé dans le rôle |
 

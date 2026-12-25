@@ -58,7 +58,7 @@ et Google, elles, n'ont pas bougé.
 | Instagram (compte professionnel lié à cette page, même app Meta) | branché |
 | LinkedIn (profil) | branché |
 | Mastodon (`@sylvain@bdx.town`) | branché |
-| X | prêt côté OpenPost, pas encore connecté (crédits à acheter) |
+| X | app créée, pas encore connecté (clés OAuth 2.0 à poser, crédits à acheter) |
 | TikTok, YouTube | écrits d'après les guides amont, **pas encore essayés** : ce qui y est marqué « à confirmer » se corrige au premier branchement, et cette ligne s'en va |
 
 Guides amont, à relire si un écran ne correspond plus :
@@ -460,9 +460,11 @@ Palier « Development » : 500 appels par app et 100 par membre sur 24 h.
 
 L'API de X est **payante à l'usage** (« Pay Per
 Use ») : sans crédits achetés dans la console, rien ne se publie. OpenPost
-compte 0,015 $ par post et 0,20 $ par post contenant un lien (ses valeurs par
-défaut, à recouper avec la console) et s'arrête au plafond mensuel posé par le
-rôle : **1 $** (`OPENPOST_X_MONTHLY_BUDGET_MICROUSD=1000000` dans `env.j2`).
+estime un post à 0,015 $, et à 0,20 $ s'il contient un lien (ses valeurs par
+défaut, à recouper avec la console). Il n'arrête **rien** de lui-même : son
+plafond mensuel ne vaut que pour son édition hébergée (`main.go`, v9.32.0). La
+seule limite est le solde de crédits : en acheter peu, sans recharge
+automatique.
 
 ### Le compte développeur et l'app
 
@@ -484,37 +486,46 @@ le compte X de Sylvain (accord « Developer PPU Pilot Agreement » accepté).
 
    et `https://posts.sylvain.cloud` en site web. Vérifier après
    enregistrement que la ligne « Jeton d'accès » de l'onglet *Keys & Tokens*
-   dit bien « Lire et écrire ». L'ID client et le secret OAuth 2.0 affichés à
-   ce moment ne servent pas : OpenPost parle OAuth 1.0a.
+   dit bien « Lire et écrire ». Garder l'**ID client** et le **Secret client**
+   OAuth 2.0 affichés à ce moment (le secret une seule fois ; perdu, il se
+   régénère dans *Keys & Tokens*). La « Clé Consommateur » et la « Secret Key »
+   (OAuth 1.0a) ne servent plus : X retire OAuth 1.0a en 2027 (le 31 janvier
+   d'après OpenPost, le 31 mars d'après la doc de X).
 3. **Facturation → Crédits** : acheter des crédits (à la main, jamais par un
    agent).
 
 ### OpenPost
 
 Comme LinkedIn, rien à saisir dans l'interface. Les deux clés SOPS
-`openpost_x_api_key` (la Clé Consommateur) et `openpost_x_api_key_secret` (la
-Secret Key) sont rendues en `X_CLIENT_ID` et `X_CLIENT_SECRET` :
+`openpost_x_oauth2_client_id` et `openpost_x_oauth2_client_secret` sont rendues
+en `X_OAUTH2_CLIENT_ID` et `X_OAUTH2_CLIENT_SECRET` :
 
 ```bash
-sops set secrets/ansible.sops.yaml '["openpost_x_api_key"]' '"…"'
-sops set secrets/ansible.sops.yaml '["openpost_x_api_key_secret"]' '"…"'
+sops set secrets/ansible.sops.yaml '["openpost_x_oauth2_client_id"]' '"…"'
+sops set secrets/ansible.sops.yaml '["openpost_x_oauth2_client_secret"]' '"…"'
+sops unset secrets/ansible.sops.yaml '["openpost_x_api_key"]'
+sops unset secrets/ansible.sops.yaml '["openpost_x_api_key_secret"]'
 ```
 
-puis `ansible-playbook flip.yml --tags openpost` (le merge le fait), et dans
-l'espace **Personnel** : **Comptes → X → Connecter**, autoriser chez X. Un
+Dans `secrets/secrets-rotation.yaml`, même commit : renommer les deux entrées
+`openpost_x_api_key*` comme les clés, `last_rotated` au jour même. Pousser
+`secrets/`, bump du sous-module dans une PR, puis `ansible-playbook flip.yml
+--tags openpost` à la main (un bump de `secrets/` ne déploie rien).
+
+Dans l'espace **Personnel** : **Comptes → X → Connecter**, autoriser chez X. Un
 texte court, sans lien, pour vérifier ; le supprimer.
 
-Clés perdues ou à changer : « Régénérer » sur la ligne « Clé Consommateur »
-(la paire change), les deux `sops set`, le playbook, `last_rotated` dans
-`secrets/secrets-rotation.yaml`, puis reconnecter le compte.
+Secret perdu ou à changer : le régénérer dans *Keys & Tokens*, `sops set`, le
+playbook, `last_rotated` dans `secrets/secrets-rotation.yaml`, puis reconnecter
+le compte.
 
 ### Si ça ne marche pas (X)
 
 | Symptôme | Vérifier |
 |---|---|
-| X grisé, « Configuration requise » | `grep -c '^X_CLIENT_' /opt/apps/openpost/.env` sur flip répond 2 ; sinon les clés SOPS ou le playbook |
-| Échec à l'autorisation | URL de rappel identique ; ce sont bien les clés OAuth 1.0, pas l'ID client OAuth 2.0 |
-| Connecté mais publication refusée | solde de crédits dans la console ; plafond mensuel d'OpenPost atteint ; permission repassée à « Lire » : la corriger puis reconnecter |
+| X grisé, « Configuration requise » | `grep -c '^X_OAUTH2_CLIENT_' /opt/apps/openpost/.env` sur flip répond 2 ; sinon les clés SOPS ou le playbook |
+| Échec à l'autorisation | URL de rappel identique ; ce sont bien l'ID client et le Secret client OAuth 2.0, pas la « Clé Consommateur » ; app de type « Application Web » |
+| Connecté mais publication refusée | solde de crédits dans la console ; permission repassée à « Lire » : la corriger puis reconnecter |
 
 ## Mastodon
 
