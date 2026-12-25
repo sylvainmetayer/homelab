@@ -80,7 +80,7 @@ dans les runbooks (mentions « jamais joué », « non joué », « pas encore
 essayé », « non testé »). Les exercices datés le sont pour des samedis ;
 chaque ligne dit où se trouvent les étapes : aucune procédure d'exercice n'est
 ajoutée ici. Un exercice joué se raye de cette liste et se corrige dans son
-runbook. Joués en partie le 25/12/2026 : la VM docker entière, Jellyfin sur le NAS et la mise
+runbook. Joués en partie le 25/12/2026 : la VM docker entière, la configuration de l'hôte Proxmox, Jellyfin sur le NAS et la mise
 en place d'un dépôt copié, la liste ne garde que ce qui reste.
 
 | Quoi | Pourquoi c'est important | Exercice | Comment, en une ligne |
@@ -90,7 +90,7 @@ en place d'un dépôt copié, la liste ne garde que ce qui reste.
 | Perte totale de la maison, « sur table » : [perte-totale-maison.md](perte-totale-maison.md) | rien n'y a été rejoué ; plusieurs mentions « à vérifier » (dont les seconds facteurs) | **06/02/2027** | lire les étages 1 à 6 un par un depuis une autre machine, sans rien casser ni restaurer, avec la « Feuille d'exercice : reprise depuis un PC vierge » du même fichier ; chaque « à vérifier » tranché se corrige à la page |
 | Remise en place de Jellyfin sur le NAS depuis Borg, et MediaManager : [disque-nas-mort.md](disque-nas-mort.md), partie B, étapes 5 et 8 | l'extraction et un démarrage sur une copie sont joués (25/12/2026) ; l'arrêt, la recopie en place, `media.yaml` et la base de MediaManager non | non planifié | étapes 5.1, 5.4, 5.6 et 8 |
 | Remise d'un vrai dépôt Borg depuis un instantané de la Storage Box : [sauvegarde-et-restauration.md](sauvegarde-et-restauration.md), « Restaurer une appli », point 7 | chaque moitié est jouée à part (copie d'un vrai instantané ; mise en place d'un dépôt d'essai, 25/12/2026), jamais l'enchaînement sur un vrai dépôt | non planifié | le point 7 en entier |
-| Remise de la configuration de l'hôte Proxmox depuis Borg (A bis) : [hote-proxmox-mort.md](hote-proxmox-mort.md) | la sauvegarde `pve_config` existe, sa restauration non ; elle ramène clés, ACME, jeton, storage `nas-backup` | non planifié | sur un Proxmox jetable (VM imbriquée), les étapes de la partie A bis |
+| Remise en service d'un hôte Proxmox neuf sur le réseau : [hote-proxmox-mort.md](hote-proxmox-mort.md), parties A.3, B.1 et D | l'installation, la configuration (A bis) et le LXC sont joués sur un Proxmox jetable sans réseau (25/12/2026) ; NAS, Pocket ID, ACME, jeton de Tofu et carte réseau d'une autre machine non | non planifié | sur une vraie machine de rechange |
 | Réinstallation d'un Pi : [pi-mort.md](pi-mort.md), « Réparation », étapes 1 à 4 et 7 | la photothèque entière et Immich sont joués sur une copie jetable (25/12/2026, 36 min) ; le système du Pi, son réseau, Blocky et la durée par la connexion de la maison non | non planifié | sur un SSD de rechange |
 | Coupure de courant, exercice à froid : [coupure-de-courant.md](coupure-de-courant.md) | une vraie coupure a eu lieu, pas l'exercice ; les étapes 7 à 9 n'ont pas été relevées | non planifié | le runbook, étape par étape |
 | Rotation des clés S3 après les anciennes versions du state : [rotation-des-secrets.md](rotation-des-secrets.md) | marquée « non testé » (le fichier racine est à tourner entier) | non planifié | la section concernée du runbook |

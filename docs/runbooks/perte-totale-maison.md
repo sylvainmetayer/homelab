@@ -88,7 +88,7 @@ dans un clone.
   configuration (`/etc/pve` : storages, realm OpenID, jetons, ACME) n'est pas
   perdue : elle est dans Borg (dépôt `pve_config`), à
   remettre à l'étage 3 ([hote-proxmox-mort.md](hote-proxmox-mort.md), partie
-  **A bis**, jamais jouée).
+  **A bis**, jouée sur un hôte jetable le 25/12/2026).
 - **Le miroir kDrive du NAS et son historique `versions/`** (anciennes versions
   de fichiers remplacés, absentes de kDrive) : le miroir se recopie depuis
   kDrive, pas `versions/`. Les films et séries exclus de la copie n'ont jamais
