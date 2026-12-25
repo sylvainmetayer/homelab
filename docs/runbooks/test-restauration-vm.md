@@ -1,6 +1,6 @@
 # Test de restauration des sauvegardes vzdump (VM docker, LXC newt)
 
-La restauration complète de la VM docker n'a jamais été jouée (le test ne fait que `vma verify`) : exercice prévu le 09/01/2027 (voir [runbooks/README](README.md#jamais-joues)).
+La restauration complète de la VM docker a été jouée à la main le 25/12/2026, sur une copie sans réseau : 20 minutes ([l'exercice](#exercice-vm-entiere)). Le test automatique, lui, ne fait que lire son archive.
 
 Le job vzdump de Proxmox (21:00) sauvegarde la VM docker (id 100) et le LXC
 newt (200) sur le storage `nas-backup`. Le 2 et le 16 de chaque mois à 10:00,
@@ -124,8 +124,8 @@ chaque mois à 10:00, `vzdump-restore-test.timer` (rôle `vzdump_restore_test`,
   journal sans erreur) est entièrement décompressée et vérifiée
   (`zstd -d -c … | vma verify -` : somme zstd de chaque trame, structure VMA
   de chaque disque), une dizaine de minutes de lecture sur le NFS. Pas de
-  restauration : 190 Gio de disque virtuel (~105 Gio écrits sur le SSD des
-  invités) et une mémoire que l'hôte n'a pas (15 Gio, dont 12 à la VM docker).
+  restauration automatique : ~80 Gio écrits sur le SSD des invités, que les
+  applis sentent passer. Elle se joue à la main, voir plus bas.
 
 Le résultat part sur **ntfy** (topic `scripts`, priorité haute sur échec,
 basse sinon) avec le détail, et au moniteur
@@ -167,3 +167,67 @@ Garde-fous du script :
   borne tous. Dépassé, systemd envoie SIGTERM au script seul
   (`KillMode=mixed`), qui tue la commande en cours et détruit ses copies
   avant de rapporter.
+
+## Exercice : VM entière
+
+Joué le 25/12/2026 sur l'hôte, à côté de la vraie VM, avec l'archive du soir
+même (42,3 Go). À refaire de préférence après 22:00, hors du 2 et du 16 au
+matin (le test automatique prend aussi l'id 990).
+
+| Étape | Durée relevée |
+|---|---|
+| `qmrestore`, disque de 190 Gio (77 Go occupés) | 19 min 48 s |
+| Démarrage jusqu'à la réponse de l'agent | 12 s |
+| Contrôles (bases, trois applis) puis destruction | 12 min |
+
+Contrôlé dans la copie : 12 bases SQLite (`PRAGMA integrity_check`), 5 bases
+MariaDB (`mariadb-check`), 3 bases PostgreSQL (relues en entier par
+`pg_dumpall`), toutes bonnes ; BookStack, Ardoise et Homebox répondent. Non
+essayé : les 56 conteneurs ensemble, le retour sous l'id 100 avec le réseau et
+les fichiers cloud-init ([hote-proxmox-mort.md](hote-proxmox-mort.md), B.4).
+
+**Deux risques.** Une copie branchée au réseau se battrait avec la vraie VM
+(même IP, même Newt, mêmes envois) : elle n'a jamais de carte réseau. Et
+sans frein, l'écriture sature le SSD partagé : les applis ont ralenti pendant
+la première minute, d'où les limites ci-dessous.
+
+En root sur l'hôte :
+
+```bash
+pvesm list local-lvm --vmid 990; qm status 990; pct status 990   # rien, et deux erreurs « does not exist »
+lvs pve/data                                    # au moins 100 Go libres
+free -m                                         # au moins 3 Go « available »
+ls -t /mnt/pve/nas-backup/dump/vzdump-qemu-100-*.vma.zst | head -1
+systemd-run --unit restaure-990 -p IOWriteBandwidthMax="/dev/sda 70M" \
+  qmrestore <archive> 990 --storage local-lvm --unique 1 --bwlimit 153600
+journalctl -fu restaure-990                     # jusqu'à « Deactivated successfully »
+```
+
+Avant tout démarrage : petite mémoire, plus de réseau, et rien qui parte seul.
+
+```bash
+qm set 990 --onboot 0 --memory 2048 --balloon 0 --cores 2 --cpuunits 50 --name exercice-990
+qm set 990 --delete net0
+qm set 990 --delete cicustom
+qm config 990 | grep -E '^(net|cicustom|hostpci|usb|args)'   # ne doit rien afficher
+L=$(losetup -Pf --show /dev/pve/vm-990-disk-1); M=$(mktemp -d); mount ${L}p1 $M
+for u in docker.service docker.socket containerd.service borgmatic.timer borgmatic.service; do
+  ln -sf /dev/null $M/etc/systemd/system/$u; done
+rm -f $M/var/lib/systemd/linger/*
+sed -i 's/"RestartPolicy":{"Name":"[a-z-]*"/"RestartPolicy":{"Name":"no"/' $M/var/lib/docker/containers/*/hostconfig.json
+umount $M; losetup -d $L
+qm start 990
+```
+
+Sans réseau, tout passe par l'agent : `qm guest exec 990 -- /bin/bash -c '…'`.
+Dedans, `systemctl unmask docker.service docker.socket containerd.service`,
+`systemctl start docker` (aucun conteneur ne doit démarrer : `docker ps`), puis
+`docker start <base>`, la contrôler, l'arrêter, une à la fois : 2 Go de
+mémoire ne portent pas tout. `log-alerts.service` en échec est attendu.
+
+Finir par la destruction, après avoir relu le nom :
+
+```bash
+qm config 990 | grep '^name: exercice-990' && qm stop 990 && qm destroy 990 --destroy-unreferenced-disks 0
+pvesm list local-lvm --vmid 990; qm list        # plus de 990
+```
