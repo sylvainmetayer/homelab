@@ -4,10 +4,12 @@
 > `tofu/pangolin_config/org.tf`), plus « hors code » : un Pangolin reconstruit
 > la retrouve par le plan. Les requêtes sont à **7 jours** (et non 30 :
 > commit `278cfdd2`, la base faisait 924 Mo le 12/11/2026 à 30 jours) ;
-> connexions 30 jours, accès et actions 90 jours, inchangés. Le `VACUUM` reste
-> sans trace dans le dépôt.
+> connexions 30 jours, accès et actions 90 jours, inchangés. Le `VACUUM` a été
+> joué le 18/11/2026 (924 → 631 Mo, Pangolin arrêté 1 min 15) : procédure dans
+> [vacuum-base-pangolin.md](../runbooks/vacuum-base-pangolin.md), commit
+> `19bed486`.
 
-- **Statut** : acceptée (rétention) ; VACUUM à confirmer
+- **Statut** : acceptée (rétention) ; VACUUM joué le 18/11/2026
 - **Date** : 2026-10-28
 
 ## Contexte
@@ -23,8 +25,9 @@ avait déjà figé Pangolin sur un verrou SQLite
 
 - Rétention des journaux de l'org réglée par l'API de Pangolin : requêtes et
   connexions **30 jours**, accès et actions **90 jours**.
-- Un `VACUUM` de `db.sqlite` pour rendre la place déjà prise : **à
-  confirmer**, aucune trace dans le dépôt ni dans les PR.
+- Un `VACUUM` de `db.sqlite` pour rendre la place déjà prise : joué le
+  18/11/2026, 924 → 631 Mo ([runbook](../runbooks/vacuum-base-pangolin.md),
+  commit `19bed486`). La PR de cette décision n'en disait rien.
 
 ## Alternatives écartées
 

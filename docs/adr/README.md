@@ -75,7 +75,7 @@ d'écran en visant. Mêmes six rubriques partout. Les alternatives écartées ti
 | [0002](0002-pangolin-seule-entree-publique.md) | Pangolin seule entrée publique, FR/DE seulement, chemins ouverts relus | acceptée (exceptions : 0025, 0030, 0032) |
 | [0003](0003-crowdsec-sur-pangolin.md) | CrowdSec sur Pangolin, plugin Traefik, AppSec en détection seule | acceptée |
 | [0004](0004-nextcloud-derriere-le-sso.md) | Nextcloud derrière le SSO, mots de passe d'application obligatoires | acceptée |
-| [0005](0005-retention-journaux-pangolin.md) | Base de Pangolin : rétention des journaux 30/90 jours | acceptée (requêtes ramenées à 7 jours et réglage déclaré en Tofu depuis ; VACUUM à confirmer) |
+| [0005](0005-retention-journaux-pangolin.md) | Base de Pangolin : rétention des journaux 30/90 jours | acceptée (requêtes ramenées à 7 jours et réglage déclaré en Tofu depuis ; VACUUM joué le 18/11/2026) |
 | [0006](0006-objets-faits-main-audites.md) | Objets faits main dans Pangolin et Uptime Kuma audités au plan | acceptée (passerelles VPN déclarées depuis 0021) |
 | [0007](0007-donnees-sur-le-nas.md) | Données d'applis sur le NAS en NFSv3, Jellyfin sur le NAS, relais du 443 | acceptée (volet NFS non appliqué depuis le 2026-11-04) |
 | [0008](0008-renovate-hebdomadaire.md) | Renovate : PR hebdomadaires, images à état manuelles, automerge ciblé | acceptée (automerge de `planning-equipes` coupé depuis le 2026-11-30) |

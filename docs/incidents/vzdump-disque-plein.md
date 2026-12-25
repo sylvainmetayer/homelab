@@ -5,8 +5,9 @@
 La sauvegarde vzdump de la VM docker a **échoué chaque soir du 30/09 au
 27/10/2026** (« No space left on device ») ; celle du LXC newt passait. Soit
 quatre semaines sans nouvelle image de la VM (les deux archives précédentes
-restaient, de plus en plus vieilles). Comment cela a été vu : à confirmer
-([ADR 0026](../adr/0026-vzdump-sur-le-nas-seul.md) ne le dit pas).
+restaient, de plus en plus vieilles). Le constat est celui de la PR #890 du 27/10 (relevés en lecture
+seule : 18 Go libres sur `/`, dernière archive réussie le 29/09). Ce qui a mis
+sur la piste : à confirmer ([ADR 0026](../adr/0026-vzdump-sur-le-nas-seul.md) ne le dit pas).
 
 ## Cause
 
