@@ -25,8 +25,8 @@ class _NoRedirect(urllib.request.HTTPRedirectHandler):
 
 
 def run(clone, *command, **kwargs):
-    # Le code du dépôt ne reçoit pas le jeton ntfy : environnement réduit.
-    env = {"PATH": os.environ["PATH"], "EVENT_NAME": "push"}
+    # EVENT_NAME : deploy_window.py juge comme pour un merge.
+    env = {**os.environ, "EVENT_NAME": "push"}
     return subprocess.run(command, cwd=clone, env=env, stdout=subprocess.PIPE, text=True, check=True, **kwargs).stdout
 
 

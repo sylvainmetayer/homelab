@@ -140,10 +140,6 @@ class DeployWatchTest(unittest.TestCase):
         self.tick()
         self.assertEqual(len(self.decisions()), 1)
 
-    def test_the_repository_code_does_not_see_the_token(self):
-        with mock.patch.dict(os.environ, {"NTFY_TOKEN": "x"}):
-            self.assertNotIn("NTFY_TOKEN", dw.run(self.state, "env"))
-
     def test_the_token_does_not_follow_a_redirect(self):
         seen = []
 

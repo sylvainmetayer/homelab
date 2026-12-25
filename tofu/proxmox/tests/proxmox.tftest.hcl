@@ -316,7 +316,7 @@ run "deployer_lxc" {
     condition = (
       can(regex(yamldecode(file("${path.module}/../../ansible/host_vars/deployer/variables.yaml")).setup_refused_key, "/x/keys/github-actions.pub"))
       && fileexists("${path.module}/../../keys/github-actions.pub")
-      && strcontains(file("${path.module}/../../ansible/00-setup.yaml"), "reject('search', setup_refused_key | default('^$'))")
+      && strcontains(file("${path.module}/../../ansible/00-setup.yaml"), "reject('search', setup_refused_key | default('^$', true))")
     )
     error_message = "00-setup.yaml ne doit pas poser keys/github-actions.pub sur le contrôleur (setup_refused_key)."
   }

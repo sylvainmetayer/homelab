@@ -12,6 +12,8 @@ Joué par `deployer.yml` sur le LXC `deployer` (Proxmox, id 201, `192.168.1.201`
 4. Rien à déployer : il avance sans interroger GitHub.
 5. Sinon il lit les contrôles GitHub Actions du commit (API publique, sans jeton), ceux du déploiement exclus : en cours, il repasse ; en échec, il annonce une fois qu'il aurait attendu ; verts, il annonce ce qu'il aurait déployé.
 
+Il exécute deux scripts de `main`, qui peuvent donc lire son jeton ntfy (topic `scripts`) : la même confiance que le déploiement lui-même.
+
 Différence voulue avec GitHub : le déploiement actuel n'attend pas les contrôles.
 
 État dans `/var/lib/deploy-watch/` : `done` (dernier commit traité), `decisions.jsonl` (une ligne par décision), `homelab/` (le clone). Le perdre fait seulement repartir du `main` du moment.

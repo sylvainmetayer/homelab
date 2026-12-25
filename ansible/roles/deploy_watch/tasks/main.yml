@@ -5,13 +5,15 @@
     fail_msg: "ntfy_scripts_token (secrets/ansible.sops.yaml) ne doit pas être vide."
     quiet: true
 
-# python3-yaml : resolve_docker_tags.py du dépôt.
-- name: Install git and PyYAML
+# python3-yaml : resolve_docker_tags.py du dépôt. tzdata : sans lui
+# deploy_window.py plante en code 1, celui d'une fenêtre fermée.
+- name: Install git, PyYAML and the time zones
   become: true
   ansible.builtin.apt:
     name:
       - git
       - python3-yaml
+      - tzdata
     state: present
     update_cache: true
     cache_valid_time: 3600
