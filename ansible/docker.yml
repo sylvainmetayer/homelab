@@ -142,6 +142,8 @@
       tags: homebox,app
     - role: papra
       tags: papra,app
+      vars:
+        papra_ovh_push_url: "{{ terraform_outputs.uptime_cron_papra_ovh_url.value | default('') }}"
     - role: grocy
       tags: grocy,app
     - role: ardoise

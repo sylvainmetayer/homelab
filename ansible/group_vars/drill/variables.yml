@@ -38,6 +38,9 @@ openwebui_mcp_victorialogs_enabled: false
 # déplace des courriels : l'intake de Papra reste coupé, c'est son défaut).
 # papra_enrich (papra-enrich.timer) ne s'installe pas : sans state, la clé de
 # la passerelle IA est vide.
+# Les factures OVH (papra-ovh.timer) s'installeraient avec les clés SOPS : la
+# copie n'appelle pas l'API OVH, ni ne pousse sur le moniteur de la production.
+papra_ovh_enabled: false
 
 # --- Copie de demo-planning (demo-planning.yml, -e drill_source=demo-planning) ---
 # Tout le groupe drill en hérite, mais seul demo-planning.yml joue ces rôles.

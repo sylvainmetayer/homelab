@@ -148,6 +148,34 @@ papra_enrich_skip_chars: 100000
 papra_enrich_schedule: "*:20"
 papra_enrich_organization_id: "{{ papra_intake_organization_id }}"
 
+# Factures OVH (tasks/ovh.yml, files/papra_ovh_bills.py) : une fois par jour,
+# un script lit GET /me/bill et GET /me/bill/{id} de l'API OVH (clé en lecture
+# seule) et dépose le PDF des nouvelles factures dans ingestion/<organisation>/.
+# Installé seulement quand les trois clés SOPS papra_ovh_application_key,
+# papra_ovh_application_secret et papra_ovh_consumer_key sont là (lues telles
+# quelles, aucune variable du rôle ne porte leur nom) ; sinon retiré.
+# Procédure : README.md du rôle.
+papra_ovh_enabled: >-
+  {{ papra_ovh_application_key | default('') | length > 0
+  and papra_ovh_application_secret | default('') | length > 0
+  and papra_ovh_consumer_key | default('') | length > 0 }}
+# Obligatoire une fois installé (AAAA-MM-JJ) : les factures datées avant ce
+# jour ne sont jamais déposées, pour ne pas verser tout l'historique.
+papra_ovh_since: ""
+papra_ovh_endpoint: https://eu.api.ovh.com/1.0
+# Hôtes autorisés pour le pdfUrl des factures (HTTPS seulement, redirections
+# comprises) : le PDF se télécharge avec un jeton dans l'adresse.
+papra_ovh_allowed_hosts:
+  - www.ovh.com
+  - www.ovhcloud.com
+papra_ovh_schedule: "*-*-* 07:30:00"
+papra_ovh_organization_id: "{{ papra_intake_organization_id }}"
+# Moniteur Uptime Kuma (push) : sortie uptime_cron_papra_ovh_url de
+# tofu/pangolin_config (cron_papra_ovh.tf), donnée par l'entrée du rôle dans
+# docker.yml. Vide avant l'apply : l'échec reste visible dans le journal et
+# l'unité seulement.
+papra_ovh_push_url: ""
+
 # Borgmatic backup configuration
 papra_backup_enabled: true
 papra_backup_borgmatic_target: "{{ backup_storage_box_url }}/papra"

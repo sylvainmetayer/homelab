@@ -169,6 +169,7 @@ application key / application secret / consumer key :
 | `OVH_APPLICATION_KEY`, `OVH_APPLICATION_SECRET`, `OVH_CONSUMER_KEY` (racine) | provider ovh de `tofu/dns`, `tofu/s3_state`, `tofu/keepass_backup`, `tofu/guestroll_storage`, `tofu/pangolin` (déclaré, sans ressource), `tofu/ref`, `tofu/site`, `tofu/1y`, `tofu/planning`, `tofu/ardoise` | un `plan` vide dans chacun de ces modules |
 | `nas_ovh_application_key`, `nas_ovh_application_secret`, `nas_ovh_consumer_key` (Ansible) | défi DNS-01 de Let's Encrypt du Traefik du NAS (`nas_proxy`) | `ansible-playbook nas.yml --tags nas_proxy`, puis un renouvellement de certificat réussi dans les logs de `nas-proxy` |
 | `pangolin_ovh_application_key`, `pangolin_ovh_application_secret`, `pangolin_ovh_consumer_key` (Ansible) | défi DNS-01 des jokers `*.sylvain.cloud` et `*.sylvain.dev` du Traefik de Pangolin (ADR 0031) | `ansible-playbook pangolin.yaml --tags pangolin` (redémarre la pile), puis un renouvellement réussi : `docker logs traefik 2>&1 \| grep -i acme` |
+| `papra_ovh_application_key`, `papra_ovh_application_secret`, `papra_ovh_consumer_key` (Ansible) | lecture des factures OVH (`GET /me/bill` et `GET /me/bill/*` seulement), dépôt des PDF dans Papra (`papra-ovh.timer`) | `ansible-playbook docker.yml --tags papra`, puis `sudo systemctl start papra-ovh.service && journalctl -u papra-ovh -n 20` (« Passage terminé », moniteur « Papra : factures OVH » UP) |
 
 L'application de Pangolin est restreinte à `POST record`, `POST refresh` et
 `DELETE record/*` des deux zones (lien `createToken` prérempli dans
@@ -205,6 +206,7 @@ application de Tofu, elle, se supprime une fois la nouvelle validée.
 
 - `pangolin_ovh_*` : DNS-01 des jokers sur Pangolin (jeton du 09/11/2026).
 - `nas_ovh_*` : DNS-01 du Traefik du NAS (jeton du 10/11/2026, PR #1355).
+- `papra_ovh_*` : lecture seule des factures (`GET /me/bill`, `GET /me/bill/*`), rôle `papra`. Son application ne sert qu'à cela : la consumer key se refait par `https://eu.api.ovh.com/createToken/?GET=/me/bill&GET=/me/bill/*` (application créée sur `createApp`, nommée « papra-factures »), sans toucher à Tofu ni aux certificats ; un jeton cassé se voit au passage suivant (moniteur DOWN), sans autre conséquence que des factures non déposées.
 - Le plugin ACME de Proxmox (certificat de `pve.sylvain.cloud`, « ACME DNS-01
   OVH, configuré sur le nœud », `tofu/proxmox/provider.tf`), hors SOPS. Le
   suivi du mainteneur cite une application `proxmox-acme`, et aussi l'usage de

@@ -36,3 +36,10 @@
           - "@example.org"
         # Si le timer du remplissage se déclenche pendant le test.
         papra_ai_base_url: https://ia.example.invalid/v1
+        # Factures OVH installées (clés SOPS fictives) : unités, script,
+        # configuration, timer. Le timer ne passe pas pendant le test : l'API
+        # est un nom invalide, et verify.yml lance le script contre rien.
+        papra_ovh_since: "2026-01-01"
+        papra_ovh_endpoint: https://api.example.invalid/1.0
+        papra_ovh_push_url: http://127.0.0.1:18080/api/push/molecule-papra-ovh # NOSONAR
+        papra_ovh_schedule: "2099-01-01"

@@ -79,3 +79,7 @@
 # Remplissage par l'IA (defaults, papra_enrich_*) : installé ou retiré.
 - name: Configure the Papra AI enrichment
   ansible.builtin.import_tasks: enrich.yml
+
+# Factures OVH (defaults, papra_ovh_*) : installé ou retiré.
+- name: Configure the Papra OVH bills
+  ansible.builtin.import_tasks: ovh.yml

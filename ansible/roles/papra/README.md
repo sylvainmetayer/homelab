@@ -187,9 +187,8 @@ the units, the script and the configuration (the folders stay). Before a
 `/etc/papra-enrich.json`, which holds the keys): remove the SOPS key
 `papra_enrich_api_key` and replay the role, which then deletes them.
 
-Follow-up, not wired: an Uptime Kuma push monitor (like
-`ntfy-subscribers-check`) to be told when the run keeps failing (expired app
-password, IMAP down).
+The mail intake has no monitor yet (expired app password, IMAP down): a failed
+run only shows in `journalctl -u papra-intake`.
 
 ### Scanning on the Epson XP-3100 (phone, no code)
 
@@ -214,6 +213,92 @@ What leaves the house: the scan goes through the mail provider of the
 sending account, then to Infomaniak. Nothing should go to Epson Connect (Smart
 Panel scans over the LAN). Not checked on the real printer: Smart Panel's
 scan, its supported-printer list and its output formats on this model.
+
+## OVH bills (`papra_ovh_*`, off until the SOPS keys exist)
+
+New OVH invoices reach Papra with no click: `papra-ovh.timer` (every day at
+07:30, `papra_ovh_schedule`, catches up after a power cut) runs
+`files/papra_ovh_bills.py` (Python stdlib, tests in the Molecule scenario) as the
+container's user. Per pass:
+
+1. `GET /auth/time` (no signature, for the clock drift), `GET /me/bill` (the
+   ids), then `GET /me/bill/{id}` of each id not yet known. Requests are signed
+   as python-ovh does (API v1): `X-Ovh-Signature: $1$` + SHA-1 of
+   `secret+consumer+GET+url+body+timestamp`, with `X-Ovh-Application`,
+   `X-Ovh-Consumer`, `X-Ovh-Timestamp`. The API answers are never followed
+   through a redirect.
+2. A bill dated before `papra_ovh_since` is noted `old` and never downloaded
+   (the whole history is not poured into Papra). `papra_ovh_since`
+   (`AAAA-MM-JJ`, in `host_vars/docker/variables.yaml`) is **required** once
+   the keys exist: the role refuses to install without it.
+3. The PDF is fetched from the bill's `pdfUrl`, whose address carries a token:
+   it is never logged, only HTTPS on `papra_ovh_allowed_hosts` is accepted
+   (`www.ovh.com`, `www.ovhcloud.com`; every redirect is checked again, three at
+   most), no OVH signature is sent to it. The content must start with `%PDF-`,
+   end with `%%EOF` and be at most `papra_max_upload_size` (25 MB): an HTML
+   login page, a truncated file or an oversized one is an error, not a document.
+4. The file `OVH - <bill id> - <date>.pdf` is written to `ovh-tmp/`, fsynced,
+   then hard-linked into `ingestion/<organization>/` (Papra never sees a
+   partial file); only then is the bill written to the state file
+   (`/var/lib/papra-ovh/state.json`, atomic). A pass killed between the two
+   re-drops the same file next time (Papra refuses an exact duplicate by its
+   SHA-256, and the name is the same): never a loss, at worst one duplicate.
+
+One failing bill does not stop the others; the pass then ends failed (unit
+`failed`) and pushes DOWN. A pass with no error pushes UP, new bill or not.
+Retries: two more tries (1 s, 3 s) on a 429, a 5xx or a network error, none on
+another 4xx. Logs (`journalctl -u papra-ovh`): bill id and kind of error, never
+the address of the PDF, a key or the content.
+
+**Alert.** The existing mechanism of the neighbouring scripts: an Uptime Kuma
+push monitor through `uptime-push` (role dependency, URL read from the 0600
+configuration, never from a command line), `tofu/pangolin_config/cron_papra_ovh.tf`
+("Papra : factures OVH", 36 h for a daily pass, `max_retries = 0`, Telegram and
+ntfy). No monitor-less variant: a failed unit alone is seen by nobody, and a
+timer that stopped (or a role silently removed) leaves no failed unit at all,
+only a monitor that stops hearing from it catches that. Until the monitor is
+applied (`papra_ovh_push_url` empty), the deploy prints a warning and the
+failure stays in the journal only.
+
+State lost (disk replaced): the next pass lists everything since
+`papra_ovh_since` again and re-drops those bills; Papra's SHA-256 check
+discards the ones still in its library. The state is not in Borg
+(`/var/lib/papra-ovh`).
+
+### Enabling it
+
+1. In the OVH console, create an application at
+   `https://eu.api.ovh.com/createApp/` (name « papra-factures »): its application
+   key and secret. Then the consumer key, with **exactly these two rights**:
+   `GET /me/bill` and `GET /me/bill/*` (IAM action `account:apiovh:me/bill/get`;
+   the two paths share it), validity unlimited, through
+   `https://eu.api.ovh.com/createToken/?GET=/me/bill&GET=/me/bill/*`. Log in
+   with the account whose bills are wanted, and keep the application separate
+   from the Tofu, Pangolin and NAS ones (revoking one must not cut the others).
+2. Store the three keys without echo (same `sops set` recipe as the mail
+   intake, `secrets/ansible.sops.yaml`): `papra_ovh_application_key`,
+   `papra_ovh_application_secret`, `papra_ovh_consumer_key`, with their entries in
+   `secrets/secrets-rotation.yaml` in the same commit of the `secrets/` submodule
+   (`kind: provider`, `last_rotated` the day, `estimated: false`,
+   `how: docs/runbooks/rotation-des-secrets.md#ovh`), then the submodule bump in a
+   PR. The Lint fails on a SOPS key without its entry, and on an entry without
+   its key: both go in together.
+3. In `ansible/host_vars/docker/variables.yaml`:
+   `papra_ovh_since: "AAAA-MM-JJ"` (first bill to take).
+4. `tofu/pangolin_config` apply (the monitor, output
+   `uptime_cron_papra_ovh_url`), then `ansible-playbook docker.yml --tags papra`
+   from `ansible/` (a bump of `secrets/` alone deploys nothing).
+5. First try, as `sylvain` over SSH, nothing written:
+   `python3 -I /usr/local/libexec/papra_ovh_bills.py --config /etc/papra-ovh.json --dry-run`
+   (lists, downloads, checks each PDF; no deposit, no state, no push). A message
+   « adresse refusée … hôte reçu : X » means OVH serves PDFs from another host:
+   add it to `papra_ovh_allowed_hosts`. Then
+   `sudo systemctl start papra-ovh.service && journalctl -u papra-ovh -n 30`
+   for the real first pass.
+
+Without one of the three keys the role removes the timer, the units, the
+script and `/etc/papra-ovh.json` (the state stays). The drill copy never
+installs it (`papra_ovh_enabled: false` in `group_vars/drill`).
 
 ## Connexion par Pocket ID
 

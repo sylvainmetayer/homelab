@@ -1022,6 +1022,11 @@ override_resource {
 }
 
 override_resource {
+  target = uptimekuma_monitor_push.cron_papra_ovh
+  values = { push_token = "push-cron-papra-ovh" }
+}
+
+override_resource {
   target = uptimekuma_monitor_push.cron_dav_copy
   values = { push_token = "push-cron-dav-copy" }
 }
@@ -2738,6 +2743,7 @@ run "outputs_read_by_ansible_point_at_their_own_push_monitor" {
         uptime_backup_yamtrack_url          = output.uptime_backup_yamtrack_url
         uptime_backup_openwebui_url         = output.uptime_backup_openwebui_url
         uptime_cron_ci_key_audit_url        = output.uptime_cron_ci_key_audit_url
+        uptime_cron_papra_ovh_url           = output.uptime_cron_papra_ovh_url
         uptime_cron_log_alerts_url          = output.uptime_cron_log_alerts_url
         uptime_cron_dav_copy_url            = output.uptime_cron_dav_copy_url
         # flip.yml (production, démo)
@@ -3544,6 +3550,22 @@ run "monitors_are_filed_and_alert" {
       && strcontains(file("${path.module}/../../ansible/docker.yml"), "terraform_outputs.uptime_cron_ci_key_audit_url.value")
     )
     error_message = "Clé de CI : rangé avec les healthchecks, Telegram et ntfy, actif, sans PENDING, intervalle de trois périodes de ci_key_audit_schedule (*:0/N), lu par docker.yml."
+  }
+
+  # Factures OVH (rôle papra) : un passage par jour, up même sans facture ;
+  # un jour et demi sans push passe, pas davantage. Sans max_retries : un down
+  # poussé notifie tout de suite. docker.yml lit la sortie dans l'entrée du rôle.
+  assert {
+    condition = (
+      uptimekuma_monitor_push.cron_papra_ovh.parent == uptimekuma_monitor_group.self_hosted.id
+      && toset(uptimekuma_monitor_push.cron_papra_ovh.notification_ids) == toset(local.alert_notification_ids)
+      && uptimekuma_monitor_push.cron_papra_ovh.active == true
+      && uptimekuma_monitor_push.cron_papra_ovh.max_retries == 0
+      && uptimekuma_monitor_push.cron_papra_ovh.interval == 36 * 60 * 60
+      && strcontains(file("${path.module}/../../ansible/roles/papra/defaults/main.yml"), "papra_ovh_schedule: \"*-*-* 07:30:00\"")
+      && strcontains(file("${path.module}/../../ansible/docker.yml"), "terraform_outputs.uptime_cron_papra_ovh_url.value")
+    )
+    error_message = "Factures OVH : rangé avec les healthchecks, Telegram et ntfy, actif, sans PENDING, 36 h pour un passage quotidien, lu par docker.yml."
   }
 
   # Copie DAV (rôle dav_copy, temporaire) : la VM docker pousse toutes les heures
