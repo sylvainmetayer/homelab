@@ -56,6 +56,8 @@ MAX_LIST = 5000  # garde-fou sur la réponse de la liste
 class BillError(Exception):
     """Échec sur une facture ou sur l'API : le message ne porte ni clé ni URL."""
 
+    retry = False  # vrai : fetch() réessaie
+
 
 def log(message):
     print(message, flush=True)
@@ -103,29 +105,40 @@ class CheckedRedirect(urllib.request.HTTPRedirectHandler):
         return super().redirect_request(req, fp, code, msg, headers, target)
 
 
+def fetch_once(opener, request, limit):
+    """Une tentative : le corps, ou BillError(retry=...) selon que l'erreur vaut
+    un nouvel essai (429, 5xx, réseau) ou non (autre 4xx, 3xx, réponse trop grosse)."""
+    try:
+        with opener.open(request, timeout=DOWNLOAD_TIMEOUT) as response:
+            body = response.read(limit + 1)
+    except urllib.error.HTTPError as error:
+        error.close()
+        failure = BillError(f"HTTP {error.code}")
+        failure.retry = error.code == 429 or error.code >= 500
+        raise failure from None
+    except ValueError:
+        raise BillError("réponse illisible") from None
+    except OSError as error:  # URLError en dérive
+        failure = BillError(f"réseau ({type(error).__name__})")
+        failure.retry = True
+        raise failure from None
+    if len(body) > limit:
+        raise BillError(f"réponse de plus de {limit} octets")
+    return body
+
+
 def fetch(opener, request, limit, sleep=time.sleep):
     """Corps de la réponse (limit octets au plus, sinon BillError), avec deux
-    nouveaux essais sur 429, 5xx et erreur réseau. Une autre erreur 4xx ou 3xx
-    est définitive. Aucun message ne reprend l'adresse."""
-    for attempt in range(len(RETRY_DELAYS) + 1):
+    nouveaux essais sur 429, 5xx et erreur réseau. Aucun message ne reprend
+    l'adresse."""
+    for delay in RETRY_DELAYS:
         try:
-            with opener.open(request, timeout=DOWNLOAD_TIMEOUT) as response:
-                body = response.read(limit + 1)
-            if len(body) > limit:
-                raise BillError(f"réponse de plus de {limit} octets")
-            return body
-        except urllib.error.HTTPError as error:
-            error.close()
-            if error.code != 429 and error.code < 500:
-                raise BillError(f"HTTP {error.code}") from None
-            reason = f"HTTP {error.code}"
-        except (urllib.error.URLError, OSError, ValueError) as error:
-            if isinstance(error, ValueError):
-                raise BillError("réponse illisible") from None
-            reason = f"réseau ({type(error).__name__})"
-        if attempt == len(RETRY_DELAYS):
-            raise BillError(reason)
-        sleep(RETRY_DELAYS[attempt])
+            return fetch_once(opener, request, limit)
+        except BillError as error:
+            if not error.retry:
+                raise
+        sleep(delay)
+    return fetch_once(opener, request, limit)
 
 
 class Ovh:
@@ -194,7 +207,7 @@ def save_state(path, state):
             json.dump(state, f, sort_keys=True)
             f.flush()
             os.fsync(f.fileno())
-        os.replace(tmp, path)
+        os.replace(tmp, path)  # NOSONAR - tmp créé par mkstemp à côté de state_file (configuration)
     except BaseException:
         os.unlink(tmp)
         raise
@@ -211,7 +224,7 @@ def deliver(name, payload, dest_dir, tmp_dir):
             f.flush()
             os.fsync(f.fileno())
         try:
-            os.link(tmp_path, os.path.join(dest_dir, name))
+            os.link(tmp_path, os.path.join(dest_dir, name))  # NOSONAR - name = identifiant validé par BILL_ID_RE + date ISO
         except FileExistsError:
             pass
     finally:
@@ -229,6 +242,24 @@ def bill_date(detail):
     return datetime.datetime.fromisoformat(str(detail["date"]).replace("Z", "+00:00")).date()
 
 
+def handle_bill(bill_id, config, ovh, state, dry_run, sleep):
+    """Une facture : 1 si déposée, 0 sinon (trop ancienne ou essai à blanc).
+    Met à jour state ; lève BillError, KeyError, TypeError, ValueError ou OSError."""
+    detail = ovh.get("/me/bill/" + urllib.parse.quote(bill_id, safe=""))
+    day = bill_date(detail)
+    if day < config["since"]:
+        state[bill_id] = "old"
+        return 0
+    pdf = download_pdf(str(detail["pdfUrl"]), config, sleep)
+    if dry_run:
+        log(f"{bill_id} : à déposer ({len(pdf)} octets)")
+        return 0
+    deliver(f"OVH - {bill_id} - {day.isoformat()}.pdf", pdf, config["dest_dir"], config["tmp_dir"])
+    state[bill_id] = "done"
+    log(f"{bill_id} : déposée ({len(pdf)} octets)")
+    return 1
+
+
 def run(config, ovh, dry_run=False, sleep=time.sleep):
     """Un passage. Renvoie (déposées, erreurs)."""
     state = load_state(config["state_file"])
@@ -238,32 +269,15 @@ def run(config, ovh, dry_run=False, sleep=time.sleep):
     if not isinstance(ids, list) or len(ids) > MAX_LIST:
         raise BillError("liste des factures inattendue")
     delivered, errors = 0, 0
-    for bill_id in sorted(str(i) for i in ids):
-        if bill_id in state:
-            continue
-        if not BILL_ID_RE.match(bill_id):
-            log("facture ignorée : identifiant inattendu")
-            errors += 1
-            continue
+    for bill_id in sorted(str(i) for i in ids if str(i) not in state):
         try:
-            detail = ovh.get("/me/bill/" + urllib.parse.quote(bill_id, safe=""))
-            day = bill_date(detail)
-            if day < config["since"]:
-                state[bill_id] = "old"
-            else:
-                pdf = download_pdf(str(detail["pdfUrl"]), config, sleep)
-                name = f"OVH - {bill_id} - {day.isoformat()}.pdf"
-                if dry_run:
-                    log(f"{bill_id} : à déposer ({len(pdf)} octets)")
-                    continue
-                deliver(name, pdf, config["dest_dir"], config["tmp_dir"])
-                state[bill_id] = "done"
-                delivered += 1
-                log(f"{bill_id} : déposée ({len(pdf)} octets)")
+            if not BILL_ID_RE.match(bill_id):
+                raise BillError("identifiant inattendu")
+            delivered += handle_bill(bill_id, config, ovh, state, dry_run, sleep)
         except (BillError, KeyError, TypeError, ValueError, OSError) as error:
             # Ni détail de la facture, ni adresse : l'identifiant et la nature de l'erreur.
             text = str(error) if isinstance(error, BillError) else type(error).__name__
-            log(f"{bill_id} : échec ({text})")
+            log(f"{bill_id[:40]} : échec ({text})")
             errors += 1
             continue
         if not dry_run:
