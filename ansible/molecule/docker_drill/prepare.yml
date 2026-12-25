@@ -13,3 +13,9 @@
         path: /root/.ssh
         state: directory
         mode: "0700"
+
+    # La préparation commune le crée sans étiquettes : le rôle n'aurait rien à créer.
+    - name: Remove the shared newt network, the role under test creates it
+      become: true
+      ansible.builtin.command: docker network rm newt
+      changed_when: true
