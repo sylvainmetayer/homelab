@@ -140,6 +140,7 @@
           - "'SCHEDULER_INTERVAL_SECONDS=60' in guestroll_env_lines"
           - guestroll_env_lines | select('match', '^ADMIN_PASSWORD=[0-9a-f]{64}$') | list | length == 1
           - guestroll_env_lines | select('match', '^SESSION_SECRET=[0-9a-f]{64}$') | list | length == 1
+          - guestroll_env_text is search('(?m)^LIBRARY_ALLOW_LAN=false$')
           - guestroll_env_text is not search('(?m)^(SMTP_ALLOW_PLAIN|UPDATER_URL|WEBHOOK_ALLOW_PRIVATE|CLOUD_ALLOW_PRIVATE)=')
           - guestroll_env_text is not search('(?m)^(DEMO_MODE|METRICS_TOKEN|BACKUP_DIR)=')
         quiet: true
