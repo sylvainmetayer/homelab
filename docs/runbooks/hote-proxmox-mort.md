@@ -1,6 +1,6 @@
 # L'hôte Proxmox est mort
 
-Jamais joué de bout en bout : la partie A bis n'est pas planifiée, la restauration complète de la VM docker est prévue le 09/01/2027 (voir [runbooks/README](README.md#jamais-joues)).
+Jamais joué de bout en bout : la partie A bis n'est pas planifiée. La restauration de la VM docker (B.4) l'a été sur une copie sans réseau le 25/12/2026, 20 minutes ([exercice](test-restauration-vm.md#exercice-vm-entiere)).
 
 L'hôte (`pve`, 192.168.1.26, nœud `proxmox`) porte la VM docker (id 100) et le LXC newt (id 200). Le site de documentation n'en dépend pas (Cloudflare Pages, [docs-site/README.md](../../docs-site/README.md)).
 
@@ -91,7 +91,7 @@ flowchart TD
    pct restore 200 /mnt/pve/nas-backup/dump/<archive LXC> --storage local-lvm
    pct start 200
    ```
-4. **Puis la VM** (190 Gio de disque : le test bimensuel ne fait que vérifier l'archive, la restauration complète n'a **jamais été essayée**, durée à vérifier). Elle démarre sur deux fichiers cloud-init `snippets` du storage `local` (`user_data_file_id` et `vendor_data_file_id`, `tofu/proxmox/proxmox_docker_vm.tf`), absents de vzdump comme de l'archive `pve_config` : sur un hôte réinstallé, **`qm start` échoue tant qu'ils ne sont pas recréés**. Les recréer d'abord, depuis le poste, par un apply ciblé sur ces deux fichiers seulement (un apply complet verrait leur id inconnu et remplacerait la VM, `tofu/proxmox/README.md`) :
+4. **Puis la VM** (190 Gio de disque : **20 minutes** relevées le 25/12/2026, écriture bridée à 70 Mo/s ; ce qui suit sur cloud-init et le retour sous l'id 100 n'a pas été essayé). Elle démarre sur deux fichiers cloud-init `snippets` du storage `local` (`user_data_file_id` et `vendor_data_file_id`, `tofu/proxmox/proxmox_docker_vm.tf`), absents de vzdump comme de l'archive `pve_config` : sur un hôte réinstallé, **`qm start` échoue tant qu'ils ne sont pas recréés**. Les recréer d'abord, depuis le poste, par un apply ciblé sur ces deux fichiers seulement (un apply complet verrait leur id inconnu et remplacerait la VM, `tofu/proxmox/README.md`) :
    ```bash
    mise exec -- tofu -chdir=tofu/proxmox plan \
      -target=proxmox_virtual_environment_file.docker_user_config \
@@ -149,7 +149,7 @@ Pas d'archive : tout est hors site, rien n'est perdu, mais rien n'est rapide. M�
 - Ne garder qu'une copie des archives sur le NAS est un risque accepté (ADR 0026).
 - Droits du jeton Proxmox et configuration de l'ACME : dans l'archive Borg `pve_config` (A bis), pas encore écrits dans le dépôt.
 - Jouer A bis une fois sur un Proxmox jetable (VM imbriquée) : jamais fait.
-- Une restauration complète de la VM, essayée une fois, vaut mieux qu'une archive seulement vérifiée ([test-restauration-vm.md](test-restauration-vm.md)).
+- Rejouer la restauration complète de la VM sur une copie de temps en temps : une archive seulement vérifiée prouve moins ([exercice](test-restauration-vm.md#exercice-vm-entiere)).
 
 ## À vérifier sur place
 
