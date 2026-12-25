@@ -116,6 +116,48 @@ run "drill_is_isolated_from_production" {
   }
 }
 
+run "drill_tunnel_is_off_unless_asked" {
+  command = plan
+
+  variables {
+    drill = {
+      enabled           = true
+      allowed_ssh_cidrs = ["203.0.113.7/32"]
+    }
+  }
+
+  assert {
+    condition     = !contains([for r in hcloud_firewall.drill[0].rule : r.port if r.direction == "out"], "51820")
+    error_message = "Sans drill.newt, la copie ne doit pas pouvoir ouvrir de tunnel vers Pangolin."
+  }
+}
+
+run "drill_tunnel_reaches_pangolin_only" {
+  command = plan
+
+  variables {
+    drill = {
+      enabled           = true
+      newt              = true
+      allowed_ssh_cidrs = ["203.0.113.7/32"]
+    }
+  }
+
+  override_resource {
+    target = hcloud_server.pangolin
+    values = {
+      ipv4_address = "198.51.100.9"
+    }
+  }
+
+  assert {
+    condition = [
+      for r in hcloud_firewall.drill[0].rule : tolist(r.destination_ips) if r.direction == "out" && r.port == "51820" && r.protocol == "udp"
+    ] == [tolist(["198.51.100.9/32"])]
+    error_message = "drill.newt ouvre udp/51820 vers le seul serveur Pangolin."
+  }
+}
+
 run "drill_refuses_ssh_open_to_the_world" {
   command = plan
 

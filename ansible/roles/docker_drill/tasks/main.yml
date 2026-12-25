@@ -15,10 +15,14 @@
     quiet: true
 
 # Les applis rejoignent le réseau `newt` (external: true dans leurs compose) :
-# le conteneur Newt le crée en production, et il n'y en a pas ici.
+# le conteneur Newt le crée en production, et il n'y en a pas ici. Les étiquettes sont
+# celles de Compose : `-e drill_newt=true` (pi.yml) lance ensuite le rôle newt, qui
+# refuserait un réseau sans elles.
 - name: Create the newt Docker network, without any Newt container
   become: true
-  ansible.builtin.command: docker network create --driver bridge newt
+  ansible.builtin.command: >-
+    docker network create --driver bridge
+    --label com.docker.compose.project=newt --label com.docker.compose.network=newt newt
   register: docker_drill_newt_network
   changed_when: docker_drill_newt_network.rc == 0
   failed_when: docker_drill_newt_network.rc != 0 and 'already exists' not in docker_drill_newt_network.stderr

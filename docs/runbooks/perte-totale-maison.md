@@ -268,8 +268,8 @@ en **arrêtant l'appli avant** de rejouer son dump. Proposition d'ordre :
    il peut démarrer dès l'étage 2 passé, en parallèle des étages 3 et 4. Le Pi
    n'existe plus : pour revoir les photos sans attendre un Pi neuf, la
    [copie jetable de pi-mort.md](pi-mort.md#exercice-copie-jetable) marche sur un
-   serveur x86 (jouée le 25/12/2026) ; la rendre publique derrière Pangolin reste à
-   écrire ([ADR 0020](../adr/0020-garder-le-raspberry-pi-pour-immich.md)).
+   serveur x86 (jouée le 25/12/2026), et se
+   [remet en ligne](pi-mort.md#remettre-les-photos-en-ligne-depuis-la-copie) à la même adresse.
    Un Pi neuf a une **nouvelle adresse MAC** : réservation de la box à refaire.
 2. **Nextcloud** (calendriers, fichiers : `compose`, `config`, `data`, `redis`
    et dump MariaDB), puis **HealthLog** (sa clé de chiffrement dérive de

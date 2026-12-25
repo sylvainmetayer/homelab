@@ -31,7 +31,7 @@ sauvegarde ZIP, pour ne jamais écrire dans le vrai bucket.
 | Rôle ou tâche | Sur la copie | Pourquoi |
 |---|---|---|
 | `pre_tasks` de `docker.yml` | `terraform_outputs = {}` | chaque URL push Uptime Kuma, client OIDC et clé de la passerelle IA que les rôles lisent dans le state tombe sur `default('')` : rien ne rapporte à la production, aucune appli ne s'y authentifie ni n'y dépense de budget |
-| `newt` | **exclu** | il se connecterait au site `docker` avec les identifiants de production et volerait son trafic ; le réseau `newt` est créé sans lui (ce rôle) |
+| `newt` | **exclu** | il se connecterait au site `docker` avec les identifiants de production et volerait son trafic ; le réseau `newt` est créé sans lui (ce rôle). Exception, `pi.yml -e drill_newt=true`, sinistre réel seulement ([`pi-mort.md`](../../../docs/runbooks/pi-mort.md#remettre-les-photos-en-ligne-depuis-la-copie)) |
 | `borgmatic` (hôte) | sans clé générée, **sans service ni minuteur, masqués** | la clé est celle du sous-compte `restore-test` ; une sauvegarde ne peut pas partir |
 | `borgmatic` (`app.yml`) | configuration écrite, **jamais de `repo-create`** | la configuration sert `borgmatic extract` et `restore` ; les dépôts sont ceux de production |
 | `borg-readonly` (`borgmatic_borg_bin`) | refuse `create`, `prune`, `compact`, `delete`, `recreate`, `rename`, `init`, `key`, `upgrade`, `serve`, `break-lock`, `with-lock`, `import-tar`, `transfer`, `config`, `--repair` | deuxième verrou après le système de fichiers de la Storage Box ; pose `--bypass-lock` (borg 1.x verrouille même pour lire) |

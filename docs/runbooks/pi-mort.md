@@ -190,6 +190,43 @@ vignettes et vidéos dérivées sont là ; 1 000 photos et vidéos tirées au ha
 l'API (aperçu et original). Un seul fichier cité par la base manque, un `.xmp` : il manque
 aussi sur le Pi, ce n'est pas la sauvegarde.
 
+### Remettre les photos en ligne depuis la copie
+
+**Seulement si le Pi est mort ou perdu.** La copie prend le tunnel du Pi (site Pangolin
+`pi`) : avec un Pi vivant, les deux se disputeraient le trafic. Une fois l'étape 5
+passée, `https://photos.sylvain.cloud` revient avec ses comptes, sa connexion Pocket ID
+et l'accès de l'appli mobile ; ni le DNS ni `tofu/pangolin_config` ne changent.
+
+1. Débrancher le Pi, s'il existe encore ; dans Pangolin, le site « Raspberry PI » est
+   hors ligne.
+2. Ouvrir la sortie du tunnel (udp/51820 vers Pangolin). Le même `-var` qu'à l'étape 1,
+   avec `newt=true` ; le plan ne change que le pare-feu :
+   ```bash
+   mise exec -- tofu -chdir=tofu/pangolin apply -var "drill={enabled=true,newt=true,name=\"immich-drill\",server_type=\"cpx62\",allowed_ssh_cidrs=[\"$ip/32\"]}"
+   ```
+   Tant que la copie sert, tout `apply` de `tofu/pangolin` sans ce `-var` la **détruit**.
+3. Sur la copie, retirer la coupure de l'étape 3 (Immich doit joindre Pocket ID, Newt
+   doit joindre Pangolin) :
+   ```bash
+   iptables -D DOCKER-USER -o "$(ip route show default | awk '{print $5}')" -j REJECT
+   ```
+4. Depuis `ansible/`, avec le `$D` de l'étape 2 :
+   ```bash
+   ansible-playbook pi.yml $D -e drill_newt=true -e immich_domain=photos.sylvain.cloud --tags newt,immich
+   ```
+5. Vérifier : `docker logs newt` dit « Tunnel connection to server established », puis
+   la cible passe à `healthy` (une minute) ; ouvrir le site depuis un téléphone en 4G.
+
+**Rien n'est sauvegardé depuis la copie** (Borg y est en lecture seule) : dire au foyer de
+ne rien effacer des téléphones. Le serveur coûte environ 180 € par mois : c'est un
+dépannage, le temps d'un Pi neuf. Le jour de la bascule, arrêter Newt sur la copie avant
+de l'allumer sur le Pi, laisser les téléphones renvoyer leurs photos récentes, puis détruire.
+
+Essayé le 25/12/2026 avec un Immich vide, un tunnel et une adresse d'essai créés pour
+l'occasion : tunnel monté en 17 s ; sans compte, renvoi vers la page de connexion ; avec
+un jeton d'appli, une photo envoyée, son aperçu et l'original relus à l'identique. **Pas
+essayé** : la reprise du vrai site `pi`, ni la connexion Pocket ID depuis la copie.
+
 ## À vérifier sur place
 
 **Sur le Pi actuel**, tant qu'il marche :
