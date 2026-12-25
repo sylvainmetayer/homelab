@@ -1,6 +1,6 @@
 # Sauvegarde en échec, restauration d'une appli depuis Borg
 
-Jamais joué de bout en bout : la restauration Borg du NAS est prévue le 19/12/2026, la mise en place d'un dépôt copié depuis un instantané de la Storage Box n'est pas planifiée (voir [runbooks/README](README.md#jamais-joues)).
+Joués le 25/12/2026 : la restauration Borg du NAS (Jellyfin, [disque-nas-mort.md](disque-nas-mort.md), étape 5) et la mise en place d'un dépôt copié (point 7, sur un dépôt d'essai). Jamais joué de bout en bout : la copie depuis un vrai instantané de la Storage Box, enchaînée jusqu'à la mise en place sur un vrai dépôt (voir [runbooks/README](README.md#jamais-joues)).
 
 Rappels : borgmatic tourne en **root** (`/root/.local/bin/borgmatic`), une
 config par appli dans `/etc/borgmatic.d/<app>.yaml`, lancées toutes ensemble
@@ -169,8 +169,10 @@ restore` des dumps SQL, cas SQLite) est dans
    (`drill`) utilisent `--tags app` ([reconstruction-vm-docker.md](reconstruction-vm-docker.md), T3).
 7. **Dépôt lui-même effacé ou abîmé** : les snapshots de la Storage Box
    (9 quotidiens, `tofu/pangolin/storage_box.tf`) se lisent depuis le compte
-   principal. Jouée à blanc, sauf la mise en place à la place du dépôt
-   vivant (les deux `mv` du dernier pas).
+   principal. La lecture de `.zfs` et la copie depuis un vrai instantané ont
+   été jouées à blanc ; la mise en place (les deux `mv`) a été jouée le
+   25/12/2026 sur un dépôt d'essai créé pour cela depuis demo-planning (Borg
+   1.4.5), pas sur un vrai dépôt.
    - *Le shell de la Storage Box n'exécute qu'une commande par connexion* :
      `ssh -p 23 <compte> cmd1; cmd2` ne lance que `cmd1`. Une connexion par
      commande.
@@ -210,7 +212,7 @@ restore` des dumps SQL, cas SQLite) est dans
      **NAS** (borgmatic en conteneur, README du rôle `borgmatic`) : ni
      `/root/.local/bin/borgmatic` ni `BORG_BASE_DIR` n'y passent tels quels,
      passer par le conteneur ; non joué.
-   - *Mettre en place* (non joué) : arrêter `borgmatic.timer` sur l'hôte,
+   - *Mettre en place* (joué le 25/12/2026 sur un dépôt d'essai : `cp -a` après une première archive, deuxième archive, puis les deux `mv`, une connexion par commande, tous à 0 ; un sous-compte fait ces `cp` et `mv` dans son propre dossier ; Borg refuse d'ouvrir avec le message cité ci-dessous, et après suppression de `security/<id>` et `cache/<id>` la liste, une nouvelle archive et `check --repository-only` passent) : arrêter `borgmatic.timer` sur l'hôte,
      `mv` de l'ancien dépôt en `<app>.efface` puis de `<app>.restaure` à sa
      place (une connexion par `mv`). Le dossier Borg habituel de root connaît
      ce dépôt dans un état plus récent que la copie : borg refuserait de

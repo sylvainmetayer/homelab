@@ -1,6 +1,6 @@
 # Un disque du NAS meurt, ou le NAS entier
 
-Jamais joué de bout en bout : la restauration Borg du NAS (« 5. Jellyfin depuis Borg ») est prévue le 19/12/2026, le reste de la partie B n'est pas planifié (voir [runbooks/README](README.md#jamais-joues)).
+Jamais joué de bout en bout (voir [runbooks/README](README.md#jamais-joues)). Joué le 25/12/2026 : l'étape 5.2, l'extraction de Jellyfin depuis Borg, et le démarrage d'un Jellyfin jetable sur les données extraites (détail à l'étape 5). Non joué : 5.1 et 5.4 (arrêt et recopie en place), `media.yaml`, MediaManager, le reste de la partie B.
 
 Le NAS Ugreen (UGOS Pro, 192.168.1.137) range ses données sur un volume en RAID 1 (`/volume1`, 3,7 To d'après `tofu/proxmox/backup.tf`). Un RAID 1 n'est pas une sauvegarde : un disque mort se remplace, deux disques (ou le boîtier) morts font perdre ce qui n'a pas de copie ailleurs.
 
@@ -77,14 +77,15 @@ flowchart TD
    Jellyfin démarre à vide : c'est sans conséquence tant qu'on l'arrête avant l'étape 5.
 5. **Jellyfin depuis Borg** :
    1. Arrêter l'unité (système, sur le NAS) : `sudo systemctl stop dc@jellyfin`.
-   2. Extraire avec l'enrobage :
+   2. Créer le dossier `restore` (`sudo mkdir /volume1/docker/borgmatic/restore`) puis extraire avec l'enrobage :
       ```bash
       sudo /volume1/docker/borgmatic/borgmatic --config /volume1/docker/borgmatic/borgmatic.d/jellyfin.yaml extract --archive latest --destination /volume1/docker/borgmatic/restore
       ```
       Le conteneur n'a ni `CHOWN` ni `FOWNER` : borg ne rend alors pas les propriétaires et tout sort en `root:root`, sans erreur (sur `config/config` de Jellyfin : `0:0` sans, `1000:10` avec).
+      Joué le 25/12/2026, commande telle quelle : code 0, 60 s, 4 304 fichiers, 1,4 Go ; tout sort en `root:root`, et `chown -R 1000:10` sur le dossier `jellyfin` extrait suffit. Le dossier `restore` doit exister avant (créé par `mkdir` à l'essai).
    3. Pour garder les propriétaires, lancer à la main `sudo docker compose --file /volume1/docker/borgmatic/compose.yaml run --rm --cap-add CHOWN --cap-add FOWNER borgmatic --config … extract …`, ou `chown -R 1000:10` sous `config/` avant le redémarrage.
    4. Recopier `config/` sous `/volume1/docker/jellyfin/`.
-   5. Remettre les copies SQLite (`find /volume1/docker/borgmatic/restore -name '*.db'` : sous `var/lib/borgmatic-sqlite/jellyfin/`, monté au même chemin dans le conteneur, [README de borgmatic](../../ansible/roles/borgmatic/README.md) ; procédure SQLite dans [sauvegarde-et-restauration.md](sauvegarde-et-restauration.md)), puis redémarrer.
+   5. Remettre les copies SQLite (`find /volume1/docker/borgmatic/restore -name '*.db'` : sous `var/lib/borgmatic-sqlite/jellyfin/`, monté au même chemin dans le conteneur, [README de borgmatic](../../ansible/roles/borgmatic/README.md) ; procédure SQLite dans [sauvegarde-et-restauration.md](sauvegarde-et-restauration.md)), puis redémarrer. Après l'extraction, `config/data/` ne contient aucune base : la seule est `restore/var/lib/borgmatic-sqlite/jellyfin/volume1_docker_jellyfin_config_data_jellyfin.db`, à recopier en `config/data/jellyfin.db` (`pragma integrity_check` : ok, 35 tables, le 25/12/2026). Un Jellyfin jetable (même image 12.4, sans réseau, plafonné à 1 Go) a démarré sur ces données : sain en 22 s, 2 comptes, 5 377 éléments, assistant de démarrage déjà fait ; le vrai Jellyfin n'a pas été arrêté et le dossier `restore` a été supprimé ensuite.
    6. Médias : livres, livres audio, musique et clips de la même façon avec `media.yaml` (ils sortent sous `restore/volume1/media/`, à recopier dans le dossier partagé). Films et séries : depuis la copie que Sylvain aura (à vérifier).
 6. **vzdump** : sur l'hôte Proxmox, `pvesm status` doit montrer `nas-backup` actif (un montage resté bloqué se reprend quand le NAS répond : à vérifier). Tant qu'aucune archive n'existe, **les invités n'ont aucune image** : lancer tout de suite :
    ```bash
