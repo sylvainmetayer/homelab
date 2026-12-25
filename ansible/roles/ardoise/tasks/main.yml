@@ -9,7 +9,7 @@
   ansible.builtin.assert:
     that:
       - inventory_hostname != 'docker'
-      - "'drill' not in group_names"
+      - "('drill' not in group_names or drill_source | default('') == 'demo-planning')"
       - not (ardoise_backup_enabled | bool)
       - ardoise_domain != 'ardoise.sylvain.cloud'
     fail_msg: >-
