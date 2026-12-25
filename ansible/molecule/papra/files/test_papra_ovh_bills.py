@@ -143,42 +143,44 @@ class Base(unittest.TestCase):
         self.output = out.getvalue() + err.getvalue()
         return result
 
-    def files(self):
-        return sorted(os.listdir(self.dest))
 
-    def state(self):
-        with open(self.config["state_file"]) as f:
-            return json.load(f)
+def listing(directory):
+    return sorted(os.listdir(directory))
+
+
+def read_state(config):
+    with open(config["state_file"]) as f:
+        return json.load(f)
 
 
 class Passes(Base):
     def test_first_pass_deposits_recent_bills_only_then_nothing_twice(self):
         self.assertEqual(self.run_pass(), (2, 0))
-        self.assertEqual(self.files(), ["OVH - FR2 - 2026-12-02.pdf", "OVH - FR3 - 2026-12-20.pdf"])
-        with open(os.path.join(self.dest, self.files()[0]), "rb") as f:
+        self.assertEqual(listing(self.dest), ["OVH - FR2 - 2026-12-02.pdf", "OVH - FR3 - 2026-12-20.pdf"])
+        with open(os.path.join(self.dest, listing(self.dest)[0]), "rb") as f:
             self.assertEqual(f.read(), PDF)
-        self.assertEqual(oct(os.stat(os.path.join(self.dest, self.files()[0])).st_mode & 0o777), "0o600")
-        self.assertEqual(self.state(), {"FR1": "old", "FR2": "done", "FR3": "done"})
+        self.assertEqual(oct(os.stat(os.path.join(self.dest, listing(self.dest)[0])).st_mode & 0o777), "0o600")
+        self.assertEqual(read_state(self.config), {"FR1": "old", "FR2": "done", "FR3": "done"})
         self.assertEqual(os.listdir(self.tmp), [])
         hits = len(self.server.hits)
         # Papra a importé et vidé le dossier : rien n'est redéposé, ni même relu.
-        for name in self.files():
+        for name in listing(self.dest):
             os.unlink(os.path.join(self.dest, name))
         self.assertEqual(self.run_pass(), (0, 0))
-        self.assertEqual(self.files(), [])
+        self.assertEqual(listing(self.dest), [])
         self.assertEqual(self.server.hits[hits:], ["/1.0/auth/time", "/1.0/me/bill"])
 
     def test_new_bill_alone_on_next_pass(self):
         self.run_pass()
         self.server.bills["FR4"] = "2027-01-03T00:00:00+01:00"
         self.assertEqual(self.run_pass(), (1, 0))
-        self.assertIn("OVH - FR4 - 2027-01-03.pdf", self.files())
+        self.assertIn("OVH - FR4 - 2027-01-03.pdf", listing(self.dest))
 
     def test_wrong_secret_is_refused(self):
         self.config["application_secret"] = "other"
         with self.assertRaisesRegex(ob.BillError, "HTTP 403"):
             self.run_pass()
-        self.assertEqual(self.files(), [])
+        self.assertEqual(listing(self.dest), [])
 
     def test_list_error_stops_the_pass(self):
         self.server.list_status = 401
@@ -196,13 +198,13 @@ class Passes(Base):
     def test_failed_download_does_not_stop_others_and_is_retried_later(self):
         self.server.pdf_mode["FR2"] = "500"
         self.assertEqual(self.run_pass(), (1, 1))
-        self.assertEqual(self.files(), ["OVH - FR3 - 2026-12-20.pdf"])
-        self.assertNotIn("FR2", self.state())
+        self.assertEqual(listing(self.dest), ["OVH - FR3 - 2026-12-20.pdf"])
+        self.assertNotIn("FR2", read_state(self.config))
         self.assertNotIn(URL_TOKEN, self.output)
         # Coupure finie : la reprise dépose FR2, et seulement lui.
         self.server.pdf_mode.clear()
         self.assertEqual(self.run_pass(), (1, 0))
-        self.assertEqual(self.files(), ["OVH - FR2 - 2026-12-02.pdf", "OVH - FR3 - 2026-12-20.pdf"])
+        self.assertEqual(listing(self.dest), ["OVH - FR2 - 2026-12-02.pdf", "OVH - FR3 - 2026-12-20.pdf"])
 
     def test_not_a_pdf_or_truncated_or_too_big_is_never_deposited(self):
         self.server.pdf_mode.update({"FR2": "html", "FR3": "cut"})
@@ -210,7 +212,7 @@ class Passes(Base):
         self.server.pdf_mode.clear()
         self.server.pdf_padding["FR2"] = 6000
         self.assertEqual(self.run_pass(), (1, 1))
-        self.assertEqual(self.files(), ["OVH - FR3 - 2026-12-20.pdf"])
+        self.assertEqual(listing(self.dest), ["OVH - FR3 - 2026-12-20.pdf"])
         self.assertEqual(os.listdir(self.tmp), [])
 
     def test_4xx_download_is_an_error_without_the_token(self):
@@ -227,7 +229,7 @@ class Passes(Base):
             # L'adresse du faux serveur (http) est refusée dès le départ : rien n'est lu.
             self.assertEqual(self.run_pass(), (0, 2))
         self.assertTrue(spy.called)
-        self.assertEqual(self.files(), [])
+        self.assertEqual(listing(self.dest), [])
         self.assertNotIn(URL_TOKEN, self.output)
 
     def test_crash_between_deposit_and_state_gives_no_duplicate(self):
@@ -241,14 +243,14 @@ class Passes(Base):
         with mock.patch.object(ob, "save_state", side_effect=die_after_a_deposit):
             with self.assertRaises(RuntimeError):
                 self.run_pass()
-        self.assertEqual(self.files(), ["OVH - FR2 - 2026-12-02.pdf"])
+        self.assertEqual(listing(self.dest), ["OVH - FR2 - 2026-12-02.pdf"])
         self.assertEqual(self.run_pass(), (2, 0))  # FR2 déjà là : compté, pas redéposé
-        self.assertEqual(self.files(), ["OVH - FR2 - 2026-12-02.pdf", "OVH - FR3 - 2026-12-20.pdf"])
+        self.assertEqual(listing(self.dest), ["OVH - FR2 - 2026-12-02.pdf", "OVH - FR3 - 2026-12-20.pdf"])
         self.assertEqual(os.listdir(self.tmp), [])
 
     def test_dry_run_writes_nothing(self):
         self.assertEqual(self.run_pass(dry_run=True), (0, 0))
-        self.assertEqual(self.files(), [])
+        self.assertEqual(listing(self.dest), [])
         self.assertFalse(os.path.exists(self.config["state_file"]))
 
     def test_unreadable_state_is_never_overwritten(self):
@@ -256,7 +258,7 @@ class Passes(Base):
             f.write("[]")
         with self.assertRaises(ob.BillError):
             self.run_pass()
-        self.assertEqual(self.files(), [])
+        self.assertEqual(listing(self.dest), [])
 
     def test_unsafe_bill_id_is_refused(self):
         self.server.bills["../x"] = "2026-12-05T00:00:00Z"
