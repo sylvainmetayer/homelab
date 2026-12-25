@@ -151,7 +151,7 @@ Des compteurs non nuls, ou des erreurs non corrigeables, valent une alerte :
 copier ce qui compte, puis [disque-nas-mort.md](disque-nas-mort.md). Le RAID 1 étant
 un `md` sous Btrfs, le scrub **détecte** une corruption mais ne la répare
 pas depuis le second disque : la vérification du RAID (`md`) est l'affaire
-d'UGOS, à vérifier aussi (`cat /proc/mdstat` : `[UU]` tant que les deux disques sont là . Le NAS a `checkarray` et `mdcheck` dans `/etc/cron.weekly/` ; si UGOS programme sa propre vérification : non relevé).
+d'UGOS, à vérifier aussi (`cat /proc/mdstat` : `[UU]` tant que les deux disques sont là). Le NAS a `checkarray` et `mdcheck` dans `/etc/cron.weekly/` ; si UGOS programme sa propre vérification : non relevé.
 
 ## Remplissage du thin pool de pve
 
