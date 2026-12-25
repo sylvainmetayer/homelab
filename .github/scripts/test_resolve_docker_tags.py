@@ -185,7 +185,8 @@ class PlaybookAt(unittest.TestCase):
     def test_reads_the_playbook_at_head(self):
         head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=SCRIPT.parents[2],
                               capture_output=True, text=True, check=True).stdout.strip()
-        self.assertEqual(rdt.playbook_at(head, rdt.ANSIBLE_DIR / "flip.yml")[0]["hosts"], "flip")
+        hosts = rdt.playbook_at(head, rdt.ANSIBLE_DIR / "flip.yml")[0]["hosts"]
+        self.assertEqual(rdt.default_host(hosts), "flip")
 
 
 class RealPlaybooks(unittest.TestCase):
