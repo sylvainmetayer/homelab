@@ -1,6 +1,6 @@
 # Le Raspberry Pi (ou son SSD) est mort
 
-Jamais joué de bout en bout : restauration complète non planifiée (voir [runbooks/README](README.md#jamais-joues)).
+Joué en partie le 25/12/2026 : les données et Immich, en entier, sur une [copie jetable](#exercice-copie-jetable) (36 min). La réinstallation d'un Pi, elle, n'a jamais été jouée (voir [runbooks/README](README.md#jamais-joues)).
 
 Le Pi (192.168.1.96) fait tourner Immich (avec Selfie
 Timelapse) et le premier Blocky. Il est volontairement hors de Proxmox
@@ -74,15 +74,24 @@ vzdump, pas d'image.
    borgmatic=/root/.local/bin/borgmatic
    config=/etc/borgmatic.d/immich.yaml
    $borgmatic list --config $config
-   # Directement en place : le SSD ne tient pas la photothèque deux fois.
-   # Forme non essayée : vérifier d'abord le chemin par `borgmatic list`.
-   $borgmatic extract --config $config --archive latest --path opt/apps/immich --destination /
+   # À côté puis déplacé, sur le même disque : une seule copie de la photothèque
+   # à la fois (la forme jouée le 25/12/2026, celle de drill-restore-app).
+   mkdir -p /opt/restore
+   $borgmatic extract --config $config --archive latest --destination /opt/restore
+   systemctl --user -M sylvain@ stop dc@immich 2>/dev/null   # si Immich a déjà démarré à vide
+   for d in library timelapse_output timelapse_config; do
+     rm -rf "/opt/apps/immich/$d.vide"
+     [ ! -e "/opt/apps/immich/$d" ] || mv "/opt/apps/immich/$d" "/opt/apps/immich/$d.vide"
+     mv "/opt/restore/opt/apps/immich/$d" /opt/apps/immich/
+   done
    ```
 
-   Le dossier `library` (les photos) pèse ce que pèse la photothèque (488 Go,
-   dont 386 Go d'originaux, mesuré le 08/12/2026 ; `borg info` donne la taille) : sur le SSD de 931,5 Go
-   elle ne tient pas deux fois, d'où l'extraction directe en place, sans copie
-   intermédiaire.
+   `library` pèse 488 Go, dont 386 Go d'originaux (08/12/2026) : sur le SSD de
+   931,5 Go elle ne tient pas deux fois, donc extraire sur ce même disque, où `mv`
+   ne recopie rien. Ne pas extraire sur `/` : l'archive porte aussi les
+   configurations borgmatic. **Durée** : 35 min sur un serveur du datacenter de la
+   Storage Box ; sur le Pi, plus long (connexion de la maison, disque USB,
+   processeur), non mesuré : à 500 Mbit/s, la ligne seule demande plus de deux heures.
 6. **La base** : la démarrer seule, puis rejouer le dump, Immich arrêté
    (sinon il migre pendant le rejeu) :
 
@@ -127,7 +136,53 @@ vzdump, pas d'image.
   photothèque entière).
 - La photothèque n'a qu'une copie hors du Pi (Borg). Le Pi n'est pas dans
   vzdump et ne le sera pas (ADR 0020) ; la durée d'une restauration complète
-  n'a pas été mesurée : à faire une fois, sur un SSD de rechange.
+  est mesurée sur un serveur loué (36 min, ci-dessous), pas sur le Pi.
+
+## Exercice : copie jetable
+
+Toute la photothèque restaurée depuis Borg sur un serveur Hetzner loué quelques
+heures, avec un Immich complet, sans toucher au Pi. Mêmes outils et même isolation
+que [reconstruction-vm-docker.md](reconstruction-vm-docker.md). Environ 1 €. Aussi le
+plus court chemin pour **revoir les photos** si la maison est perdue. Ne fusionner
+aucune PR qui déploie pendant ce temps.
+
+1. **Serveur** : 640 Go de disque local (`cpx62`, 0,25 €/h ; vérifier qu'il dépasse la
+   photothèque d'au moins 60 Go) ; le plan ne crée que trois objets :
+   ```bash
+   ip=$(curl -4 -s https://ifconfig.me)
+   mise exec -- tofu -chdir=tofu/pangolin apply -var "drill={enabled=true,name=\"immich-drill\",server_type=\"cpx62\",allowed_ssh_cidrs=[\"$ip/32\"]}"
+   mise exec -- tofu -chdir=tofu/pangolin output -raw drill_known_hosts_line > ansible/known_hosts.drill
+   ( umask 077; mise exec -- tofu -chdir=tofu/pangolin output -raw storage_box_restore_test_ssh_private_key > "$XDG_RUNTIME_DIR/drill_borg_key" )
+   ```
+2. **Base puis Immich à vide** (2 min chacun), depuis `ansible/` :
+   ```bash
+   D="-e drill_target=drill -e drill_source=pi -e docker_drill_key_file=$XDG_RUNTIME_DIR/drill_borg_key"
+   ansible-playbook pi.yml $D --tags setup
+   ansible-playbook pi.yml $D --tags immich
+   ```
+3. **Couper la sortie des conteneurs**, en root sur la copie, avant toute donnée. L'image
+   d'Immich n'a ni `wget` ni `curl` : essayer avec `node`, qui doit répondre 200 avant
+   la règle et échouer après :
+   ```bash
+   t() { docker exec immich_server node -e 'fetch("https://example.com",{signal:AbortSignal.timeout(6000)}).then(r=>console.log(r.status),()=>console.log("coupé"))'; }
+   t; iptables -I DOCKER-USER -o "$(ip route show default | awk '{print $5}')" -j REJECT; t
+   ```
+4. **Données** : le rôle PostgreSQL de Power Tools d'abord (étape 6 de « Réparation »),
+   puis la restauration hors de la session SSH :
+   ```bash
+   docker exec immich_postgres psql -U postgres -c 'CREATE ROLE power_tools'
+   systemd-run --unit=restaure drill-restore-app immich ; journalctl -fu restaure
+   ```
+5. **Contrôler** : l'empreinte SHA-1 de chaque original est dans la base
+   (`asset.checksum`) ; la recalculer sur tous les fichiers prend 75 s sur ce serveur.
+6. **Détruire** : « Destruction » de
+   [reconstruction-vm-docker.md](reconstruction-vm-docker.md#destruction-fait-partie-de-la-procedure).
+
+Résultat du 25/12/2026, archive de la nuit : 504 Go sur le disque, extraction en 35 min 9 s,
+base rejouée en 51 s. Les **99 560 originaux ont la bonne empreinte**, les 273 475
+vignettes et vidéos dérivées sont là ; 1 000 photos et vidéos tirées au hasard s'ouvrent par
+l'API (aperçu et original). Un seul fichier cité par la base manque, un `.xmp` : il manque
+aussi sur le Pi, ce n'est pas la sauvegarde.
 
 ## À vérifier sur place
 

@@ -10,7 +10,8 @@ drill_mode: true
 # --- Borg : les dépôts de production, en lecture seule ---
 # Le sous-compte restore-test (tofu/pangolin/storage_box.tf), dossier racine
 # backup/ : ses dépôts sont sous docker/<appli> (flip/<appli> avec
-# -e drill_source=flip, exercice de reconstruction-flip.md). Le système de fichiers de la
+# -e drill_source=flip, pi/<appli> avec pi, demo-planning/<appli> avec
+# demo-planning : exercices de leurs runbooks). Le système de fichiers de la
 # Storage Box lui refuse toute écriture, quel que soit le client ; borg-readonly
 # (rôle docker_drill) refuse en plus toute commande qui écrit.
 backup_storage_box_subaccount:
@@ -37,3 +38,21 @@ openwebui_mcp_victorialogs_enabled: false
 # déplace des courriels : l'intake de Papra reste coupé, c'est son défaut).
 # papra_enrich (papra-enrich.timer) ne s'installe pas : sans state, la clé de
 # la passerelle IA est vide.
+
+# --- Copie de demo-planning (demo-planning.yml, -e drill_source=demo-planning) ---
+# Ce que host_vars/demo-planning pose pour le vrai hôte, moins toute sortie des
+# conteneurs : ni bucket, ni SMTP, ni Bugsink, ni GitHub. Jamais ce fichier
+# host_vars en `-e @…` : il porte ansible_host, et viserait le vrai serveur.
+demo_planning_dns_servers: [86.54.11.100, 86.54.11.200]
+demo_planning_sentry_dsn: ""
+demo_planning_https_hosts: []
+demo_planning_smtp_hosts: []
+demo_planning_ssh_hosts: ["{{ drill_borg_server }}"]
+demo_planning_guestroll_ready: true
+# Guestroll restauré ne reçoit ni les clés du vrai bucket (il y écrirait et y
+# effacerait), ni sa sauvegarde ZIP de 3 h, ni un compte d'envoi.
+guestroll_s3_access_key_id: exercice
+guestroll_s3_secret_access_key: exercice
+guestroll_app_backup_cron: ""
+guestroll_smtp_enabled: false
+guestroll_update_check: false

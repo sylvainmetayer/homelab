@@ -1,10 +1,31 @@
 ---
 - name: Configure PI
-  hosts: pi
+  # `-e drill_target=drill -e drill_source=pi` : la copie jetable d'Immich
+  # (docs/runbooks/pi-mort.md, « Exercice »). Sans cela, la production.
+  hosts: "{{ drill_target | default('pi') }}"
   pre_tasks:
+    - name: Check that drill mode and the drill group go together
+      tags: always
+      ansible.builtin.assert:
+        that:
+          - (inventory_hostname in groups.get('drill', [])) == (drill_mode | default(false) | bool)
+          - not (drill_mode | default(false) | bool) or drill_source | default('') == 'pi'
+        fail_msg: >-
+          {{ inventory_hostname }} : drill_mode et groupe drill doivent aller ensemble,
+          avec -e drill_source=pi (docs/runbooks/pi-mort.md)
+        quiet: true
+
     # Secrets SOPS et sorties du state de tofu/pangolin_config (terraform_outputs).
     - name: Load secrets and the pangolin_config state outputs
       ansible.builtin.import_tasks: tasks/pangolin_config_outputs.yml
+
+    # Copie jetable : ni URL push, ni clé IA, ni identifiants du Newt de production.
+    - name: Drill mode, forget the pangolin_config state outputs
+      tags: always
+      no_log: true
+      when: drill_mode | default(false) | bool
+      ansible.builtin.set_fact:
+        terraform_outputs: {}
 
     - name: Load healthcheck URLs from Terraform state outputs
       tags: always
@@ -30,36 +51,47 @@
       tags: security,setup
     - role: borgmatic
       tags: backup,setup
+    # Copie jetable seulement : réseau `newt` sans Newt, borg en lecture seule.
+    - role: docker_drill
+      tags: drill,setup
+      when: drill_mode | default(false) | bool
     - role: decommission_app
       tags: [decommission, never]
     - role: newt
       tags: newt,setup
+      when: not (drill_mode | default(false) | bool)
     - role: immich
       tags: app,immich
     # Filtrage DNS du LAN, première des deux instances (l'autre : le LXC newt,
     # lxc.yml). En conteneur, publié sur l'IP LAN du Pi.
     - role: blocky
       tags: app,blocky
+      when: not (drill_mode | default(false) | bool)
     # Agent de supervision, vers le hub de la VM docker par le LAN.
     - role: beszel_agent
       tags: beszel_agent,monitoring
+      when: not (drill_mode | default(false) | bool)
     # Agent de journaux, vers VictoriaLogs (vmauth) de la VM docker par le LAN.
     - role: log_agent
       tags: log_agent,monitoring
+      when: not (drill_mode | default(false) | bool)
     # Rapport mémoire des conteneurs, chaque lundi sur ntfy (topic scripts).
     - role: mem_report
       tags: mem_report,monitoring
+      when: not (drill_mode | default(false) | bool)
     # Mises à jour apt en attente, chaque lundi sur ntfy (topic scripts) :
     # unattended-upgrades n'installe que Debian-Security et le noyau de
     # Raspberry Pi, pas Docker (docs/runbooks/mises-a-jour-hotes.md).
     - role: update_notify
       tags: update_notify,monitoring
+      when: not (drill_mode | default(false) | bool)
       vars:
         update_notify_schedule: "Mon *-*-* 08:45:00"
     # Usure du NVMe (derrière un pont USB Realtek), chaque lundi sur ntfy sur
     # une hausse ; installe smartmontools, absent du Pi.
     - role: smart_check
       tags: smart_check,monitoring
+      when: not (drill_mode | default(false) | bool)
       vars:
         smart_check_devices:
           - { path: /dev/sda, type: sntrealtek }

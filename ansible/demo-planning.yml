@@ -30,8 +30,22 @@
 # du hub et de vmauth : `docker.yml --tags beszel,victoria_logs` avant
 # `--tags monitoring` ici, pour un hôte neuf.
 - name: Configure the public demo server of Flip Planning
-  hosts: demo-planning
+  # `-e drill_target=drill -e drill_source=demo-planning` : la copie jetable
+  # (docs/runbooks/reconstruction-demo-planning.md, « Exercice »). Sans cela, la
+  # production.
+  hosts: "{{ drill_target | default('demo-planning') }}"
   pre_tasks:
+    - name: Check that drill mode and the drill group go together
+      tags: always
+      ansible.builtin.assert:
+        that:
+          - (inventory_hostname in groups.get('drill', [])) == (drill_mode | default(false) | bool)
+          - not (drill_mode | default(false) | bool) or drill_source | default('') == 'demo-planning'
+        fail_msg: >-
+          {{ inventory_hostname }} : drill_mode et groupe drill doivent aller ensemble,
+          avec -e drill_source=demo-planning (docs/runbooks/reconstruction-demo-planning.md)
+        quiet: true
+
     # L'image Debian minimale de netcup ne l'a pas, et le module apt, qui en a
     # besoin, ne sait pas l'installer seul sur cet hôte : d'où apt-get à la main.
     - name: Install python3-apt, which the apt module needs # noqa: command-instead-of-module
@@ -66,6 +80,14 @@
     - name: Load secrets and the pangolin_config state outputs
       ansible.builtin.import_tasks: tasks/pangolin_config_outputs.yml
 
+    # Copie jetable : ni URL push, ni jeton, ni identifiants du Newt de production.
+    - name: Drill mode, forget the pangolin_config state outputs
+      tags: always
+      no_log: true
+      when: drill_mode | default(false) | bool
+      ansible.builtin.set_fact:
+        terraform_outputs: {}
+
     # no_log: newt_client_secret, which -v would write to run.log.
     - name: Load the newt credentials from the pangolin_config state outputs
       tags: always
@@ -82,6 +104,7 @@
 
     - name: Fail clearly when the demo-planning site has no newt credentials
       tags: newt,setup
+      when: not (drill_mode | default(false) | bool)
       ansible.builtin.assert:
         that:
           - newt_client_id | length > 0
@@ -109,7 +132,8 @@
       tags: flip_planning_demo,egress
       vars:
         flip_planning_demo_reset_enabled: false
-        flip_planning_demo_pangolin_ip: "{{ hostvars['pangolin'].ansible_host }}"
+        # Copie jetable : une adresse de documentation (RFC 5737), rien n'y répond.
+        flip_planning_demo_pangolin_ip: "{{ '192.0.2.1' if drill_mode | default(false) | bool else hostvars['pangolin'].ansible_host }}"
         flip_planning_demo_proxy_enabled: false
         flip_planning_demo_dns_servers: "{{ demo_planning_dns_servers }}"
         # Bugsink (the demo's errors) and Guestroll's bucket: the only names a
@@ -145,8 +169,13 @@
     - role: borgmatic
       tags: backup,setup
       when: demo_planning_guestroll_ready | bool
+    # Copie jetable seulement : réseau `newt` sans Newt, borg en lecture seule.
+    - role: docker_drill
+      tags: drill,setup
+      when: drill_mode | default(false) | bool
     - role: newt
       tags: newt,setup
+      when: not (drill_mode | default(false) | bool)
     # The demo: the same role as production on flip, its own secrets
     # (demo_planning_*, never a flip_planning_* SOPS key, which would beat these
     # `vars:`), unbranded, the application's public demo mode.
@@ -212,10 +241,12 @@
     # laisse passer HTTPS.
     - role: beszel_agent
       tags: beszel_agent,monitoring
+      when: not (drill_mode | default(false) | bool)
       vars:
         beszel_agent_hub_url: "https://monitoring.sylvain.cloud"
     - role: log_agent
       tags: log_agent,monitoring
+      when: not (drill_mode | default(false) | bool)
       vars:
         log_agent_url: "https://logs.sylvain.cloud"
     # Mises à jour apt en attente, chaque lundi sur ntfy (topic scripts), comme
@@ -224,6 +255,7 @@
     # l'hôte, que le filtre de sortie laisse passer (rôle flip_planning_demo).
     - role: update_notify
       tags: update_notify,monitoring
+      when: not (drill_mode | default(false) | bool)
       vars:
         update_notify_schedule: "Mon *-*-* 09:45:00"
     # Once the instance exists: the reset timer.
