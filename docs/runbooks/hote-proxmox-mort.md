@@ -51,10 +51,10 @@ Joué le 25/12/2026 sur un Proxmox 9.3 neuf, avec la configuration d'un hôte en
    D=ssh://<user>@<server>:23/./pve/pve_config
    cd "$(mktemp -d)"
    borg list --bypass-lock --last 3 "$D"
-   borg extract --bypass-lock "$D::<archive>" var/lib/borgmatic-sqlite/pve_config etc var/lib/vz/snippets   # snippets : archives d'après le 25/12/2026 seulement
+   borg extract --bypass-lock "$D::<archive>" var/lib/borgmatic-sqlite/pve_config etc var/lib/vz/snippets   # « never matched » : archive d'avant les snippets, voir B.4
    sqlite3 var/lib/borgmatic-sqlite/pve_config/var_lib_pve-cluster_config.db 'PRAGMA integrity_check'   # ok
    scp var/lib/borgmatic-sqlite/pve_config/var_lib_pve-cluster_config.db root@192.168.1.26:/root/config.db.restaure
-   scp var/lib/vz/snippets/*.yaml root@192.168.1.26:/root/   # rangés à l'étape B.4
+   scp -r var/lib/vz/snippets root@192.168.1.26:/root/   # rangés à l'étape B.4
    ```
    L'hôte neuf n'a encore que le mot de passe root de l'installation : `scp` par mot de passe, ou une clé USB et la console.
 2. **Sur l'hôte neuf** (installé avec le nom de nœud `proxmox` : la base range tout sous `nodes/proxmox`), sans invité créé :
@@ -95,9 +95,9 @@ Joué le 25/12/2026 sur un Proxmox 9.3 neuf, avec la configuration d'un hôte en
    pct start 200
    ```
    12 secondes de restauration et 7 de démarrage à l'exercice, `newt` et `blocky` actifs. L'avertissement « You may need to enable nesting » et l'état `degraded` (trois unités `.mount`) sont sans effet.
-4. **Puis la VM** (190 Gio de disque : **20 minutes** relevées le 25/12/2026, écriture bridée à 70 Mo/s ; le retour sous l'id 100, sur le réseau, n'a pas été essayé). Elle démarre sur deux fichiers cloud-init `snippets` du storage `local` (`tofu/proxmox/proxmox_docker_vm.tf`), absents de vzdump : sans eux, **`qm start` échoue** (« volume 'local:snippets/docker-user-config.yaml' does not exist », constaté). Ils sont dans l'archive `pve_config` depuis le premier `pve.yml --tags backup` qui suit le 25/12/2026 ; les remettre avant de démarrer :
+4. **Puis la VM** (190 Gio de disque : **20 minutes** relevées le 25/12/2026, écriture bridée à 70 Mo/s ; le retour sous l'id 100, sur le réseau, n'a pas été essayé). Elle démarre sur deux fichiers cloud-init `snippets` du storage `local` (`tofu/proxmox/proxmox_docker_vm.tf`), absents de vzdump : sans eux, **`qm start` échoue** (« volume 'local:snippets/docker-user-config.yaml' does not exist », constaté). Ils ne sont dans l'archive `pve_config` que depuis le premier `pve.yml --tags backup` lancé à la main après le 25/12/2026 ; les remettre avant de démarrer :
    ```bash
-   install -d /var/lib/vz/snippets && mv /root/docker-*-config.yaml /var/lib/vz/snippets/
+   install -d /var/lib/vz/snippets && mv /root/snippets/* /var/lib/vz/snippets/
    ```
    Archive sans eux : les recréer depuis le poste, par un apply ciblé sur ces deux fichiers seulement (un apply complet verrait leur id inconnu et remplacerait la VM, `tofu/proxmox/README.md`) :
    ```bash
