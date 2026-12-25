@@ -1,4 +1,16 @@
 ---
+# Une source absente fait échouer toute la sauvegarde, et un hôte neuf n'a pas
+# encore ce dossier.
+- name: Ensure the snippets folder exists
+  when: pve_config_backup_enabled
+  tags: backup
+  ansible.builtin.file:
+    path: /var/lib/vz/snippets
+    state: directory
+    owner: root
+    group: root
+    mode: "0755" # NOSONAR (mode posé par Proxmox)
+
 # /etc/pve est le FUSE de pmxcfs : sa vraie source est la base SQLite
 # config.db (en WAL), copiée par « VACUUM INTO » avant borg, jamais lue
 # vivante. Plus les fichiers réseau que l'installeur écrit et que ni Ansible
