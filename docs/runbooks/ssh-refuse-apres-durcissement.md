@@ -160,7 +160,7 @@ et les MAC etm dès qu'ils ont sntrup ou mlkem.
 | OpenSSH de Windows 10/11 (Win32-OpenSSH) | 9.5 (Windows 11 24H2) | 8.1p1 des versions antérieures : refusé, VS Code Remote-SSH compris (il utilise ce client) |
 | RHEL / Rocky / Alma 9 | — | OpenSSH 8.7 avec la crypto-policy DEFAULT sans sntrup : refusé sauf politique adaptée |
 | PuTTY / plink | 0.78 (sntrup) ; 0.83 pour mlkem | 0.74 testé : refusé ; 0.78 et 0.83 testés : passent |
-| WinSCP, FileZilla (moteur PuTTY) | version embarquant PuTTY ≥ 0.78 (WinSCP 6.x, à vérifier) | plus ancien : refusé |
+| WinSCP, FileZilla (moteur PuTTY) | version embarquant PuTTY ≥ 0.78 (WinSCP 6.5.7, du 09/09/2026, passe à PuTTY 0.85 d'après son historique de versions, lu le 25/12/2026 ; la première version de WinSCP en 0.78 ou plus : non relevée) | plus ancien : refusé |
 | Dropbear (`dbclient`) | 2025.87 environ (2025.89 testé : passe) | 2022.83 (Debian 12) testé : refusé |
 | paramiko (scripts Python, ancien connecteur Ansible `paramiko_ssh`) | aucune version à ce jour | 3.5.1 testé : refusé (ni sntrup ni mlkem) |
 | libssh (Remmina, KDE, `ansible-pylibssh`) | 0.11 (sntrup) | 0.10 et avant |
