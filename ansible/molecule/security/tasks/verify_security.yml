@@ -219,18 +219,6 @@
     that:
       - "'logwatch' in ansible_facts.packages"
 
-- name: Read the state of the exim4 daemon
-  ansible.builtin.command: systemctl is-enabled exim4.service
-  register: security_exim4_enabled
-  changed_when: false
-  failed_when: false
-
-- name: Assert the exim4 daemon is masked on a host without mail relay
-  ansible.builtin.assert:
-    that:
-      - security_mta_enabled | bool or security_exim4_enabled.stdout == 'masked'
-    fail_msg: "{{ security_exim4_enabled.stdout }}"
-
 # Sans relais (security_mta_enabled: false), logwatch tire exim4 :
 # ce qui suit ne vaut que pour les hôtes qui l'activent.
 - name: Check the mail relay

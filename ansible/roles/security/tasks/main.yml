@@ -5,23 +5,22 @@
   ansible.builtin.import_tasks: mta.yml
   when: security_mta_enabled | bool
 
+# Sans relais, logwatch installe exim4 : son démon n'a rien à recevoir, et échoue
+# sur un hôte sans IPv6 (il écoute aussi ::1). Masqué avant l'installation, il ne
+# démarre jamais ; le courrier local part par /usr/sbin/sendmail, sans démon.
+- name: Mask the exim4 daemon on a host without mail relay
+  ansible.builtin.file:
+    src: /dev/null
+    dest: /etc/systemd/system/exim4.service
+    state: link
+  when: not security_mta_enabled | bool
+
 - name: Install security packages
   ansible.builtin.apt:
     name: "{{ ['fail2ban', 'unattended-upgrades', 'apt-listchanges', 'logwatch']
               + (['ufw'] if security_ufw_enabled | bool else [])
               + (['auditd'] if security_auditd_enabled | bool else []) }}"
     state: present
-
-# Sans relais, logwatch vient d'installer exim4 : son démon n'a rien à recevoir,
-# et échoue sur un hôte sans IPv6 (il écoute aussi ::1). Le courrier local part
-# par /usr/sbin/sendmail, sans démon.
-- name: Stop the exim4 daemon of a host without mail relay
-  when: not security_mta_enabled | bool
-  ansible.builtin.systemd_service:
-    name: exim4.service
-    state: stopped
-    enabled: false
-    masked: true
 
 - name: Harden the system and sshd with devsec.hardening
   ansible.builtin.import_tasks: devsec.yml
