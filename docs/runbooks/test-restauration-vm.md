@@ -196,7 +196,7 @@ En root sur l'hôte :
 ```bash
 pvesm list local-lvm --vmid 990; qm status 990; pct status 990   # rien, et deux erreurs « does not exist »
 lvs pve/data                                    # au moins 100 Go libres
-lvs -o devices pve/data_tdata                   # le disque à brider plus bas (/dev/sda3 → /dev/sda)
+pvs                                             # le disque du groupe pve, à brider plus bas (/dev/sda3 → /dev/sda)
 free -m                                         # au moins 3 Go « available »
 ls -t /mnt/pve/nas-backup/dump/vzdump-qemu-100-*.vma.zst | head -1
 systemd-run --unit restaure-990 -p IOWriteBandwidthMax="/dev/sda 70M" \
