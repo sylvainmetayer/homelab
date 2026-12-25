@@ -1,6 +1,6 @@
 # Reconstruction complète de Pangolin depuis Borg
 
-Jamais joué de bout en bout : la partie Pocket ID n'est pas planifiée (voir [runbooks/README](README.md#jamais-joues)).
+Jamais joué d'une traite : la partie Pocket ID l'a été à part, le 25/12/2026, dans une copie isolée.
 
 Le serveur en place vient d'un ancien snapshot Packer (Packer a quitté le
 dépôt). Une reconstruction repart de `debian-13` nu + `user_data.yaml`, puis
@@ -163,8 +163,12 @@ la seule VM Pangolin, un poste normal les a déjà.
    écrire dans une base restée `root:root`. `compose.yaml` et
    `.env` sont rendus par le rôle à l'étape 6, inutile de les recopier ; la
    clé `pocket_id_encryption_key` de SOPS doit être celle d'avant, elle
-   déchiffre les secrets de la base. Cette partie n'a pas été jouée à la
-   répétition : à faire à la prochaine.
+   déchiffre les secrets de la base. Joué le 25/12/2026 dans une copie isolée
+   sur la VM Pangolin (réseau Docker `--internal`, dossier effacé ensuite) :
+   9 s, bases intègres, même clé de signature publiée que le vrai (preuve que
+   la clé de chiffrement est la bonne), mêmes lignes partout sauf le journal
+   d'audit et les tâches internes. Pas essayé : une connexion par passkey, qui
+   exige la vraie adresse.
 
    **ntfy : rien d'obligatoire.** Il tourne aussi sur cette VM (`/opt/ntfy`,
    rôle `ntfy`, [ADR 0037](../adr/0037-ntfy-sur-la-vm-pangolin.md)) : l'étape 6

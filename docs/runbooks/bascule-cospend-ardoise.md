@@ -6,8 +6,10 @@ Ardoise ([ADR 0041](../adr/0041-ardoise-remplace-cospend.md),
 qu'on veut : tant que l'étape 5 n'est pas faite, Cospend reste la référence.
 
 Répétée le 10/12/2026 sur un poste, avec l'export du jour : 13 projets,
-2 205 dépenses, soldes identiques à ceux de Cospend. **Jamais jouée sur la VM
-docker.**
+2 205 dépenses, soldes identiques à ceux de Cospend. Répétée le 25/12/2026 sur
+la VM docker, dans une Ardoise jetable coupée du réseau : 13 projets,
+2 217 dépenses (dont 57 à la corbeille), soldes identiques, `-replace` compris,
+2 s en tout. La vraie Ardoise n'a pas été touchée.
 
 ## Avant
 

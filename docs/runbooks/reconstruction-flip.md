@@ -184,11 +184,12 @@ programmés. Moins de 1 €. Ne fusionner aucune PR qui déploie pendant ce temp
    ansible-playbook flip.yml $D --tags setup
    ansible-playbook flip.yml $D --tags app
    ```
-3. **Couper la sortie des conteneurs**, sur la copie, en root. La seconde
-   commande doit échouer, sinon s'arrêter là :
+3. **Couper la sortie des conteneurs**, sur la copie, en root. Le premier `wget`
+   doit réussir et le second échouer, sinon s'arrêter là :
    ```bash
-   iptables -I DOCKER-USER -o eth0 -j REJECT
-   docker exec openpost wget -q -T 5 -O /dev/null https://example.com
+   docker exec openpost wget -q -T 5 -O /dev/null https://example.com && echo sort
+   iptables -I DOCKER-USER -o "$(ip route show default | awk '{print $5}')" -j REJECT
+   docker exec openpost wget -q -T 5 -O /dev/null https://example.com || echo coupé
    ```
    Un redémarrage de la copie efface cette règle : la reposer avant tout.
 4. **Données** : `drill-restore-app flip_planning` (41 s, appli et Keycloak),

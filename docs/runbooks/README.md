@@ -28,7 +28,7 @@ choix dans [../adr/](../adr/README.md).
 | Déploiement CI cassé, PR Renovate qui casse une appli | [deploiement-ci-casse.md](deploiement-ci-casse.md) |
 | Perte de la clé age, d'une clé SSH ou d'un poste | [perte-cle-ou-poste.md](perte-cle-ou-poste.md) |
 | Reconstruction complète de Pangolin depuis Borg | [reconstruction-pangolin.md](reconstruction-pangolin.md) |
-| Reconstruction de flip (Flip Planning, Promptoramix) depuis Borg, sans image Hetzner : **jamais joué** | [reconstruction-flip.md](reconstruction-flip.md) |
+| Reconstruction de flip (Flip Planning, Promptoramix) depuis Borg, sans image Hetzner : base, applis et données jouées sur une copie jetable le 25/12/2026 (« Exercice »), la bascule derrière Pangolin jamais | [reconstruction-flip.md](reconstruction-flip.md) |
 | Reconstruction de la VM docker depuis Borg, sur un serveur Hetzner Cloud jetable : exercice chronométré, et hébergeur provisoire d'un sinistre | [reconstruction-vm-docker.md](reconstruction-vm-docker.md) |
 | Reconstruction du VPS demo-planning (démo publique de Flip Planning, Guestroll) : base de Guestroll depuis Borg, bucket S3 intact, dump de référence de la démo à refaire, SMTP netcup : **jamais joué** | [reconstruction-demo-planning.md](reconstruction-demo-planning.md) |
 | Un hôte a changé de clé d'hôte SSH | [cle-hote-ssh-changee.md](cle-hote-ssh-changee.md) |
@@ -92,7 +92,6 @@ en place d'un dépôt copié, la liste ne garde que ce qui reste.
 | Remise d'un vrai dépôt Borg depuis un instantané de la Storage Box : [sauvegarde-et-restauration.md](sauvegarde-et-restauration.md), « Restaurer une appli », point 7 | chaque moitié est jouée à part (copie d'un vrai instantané ; mise en place d'un dépôt d'essai, 25/12/2026), jamais l'enchaînement sur un vrai dépôt | non planifié | le point 7 en entier |
 | Remise de la configuration de l'hôte Proxmox depuis Borg (A bis) : [hote-proxmox-mort.md](hote-proxmox-mort.md) | la sauvegarde `pve_config` existe, sa restauration non ; elle ramène clés, ACME, jeton, storage `nas-backup` | non planifié | sur un Proxmox jetable (VM imbriquée), les étapes de la partie A bis |
 | Reprise complète du Pi (Immich) depuis Borg : [pi-mort.md](pi-mort.md) | la photothèque n'a qu'une copie hors du Pi ; la durée de la restauration complète n'est pas mesurée | non planifié | « Réparation » de pi-mort.md sur un SSD de rechange |
-| Partie Pocket ID de la reconstruction de Pangolin : [reconstruction-pangolin.md](reconstruction-pangolin.md) | restaurer la base et la clé `pocket_id_encryption_key` n'a pas été jouée à la répétition | non planifié | à la prochaine répétition de ce runbook |
 | Coupure de courant, exercice à froid : [coupure-de-courant.md](coupure-de-courant.md) | une vraie coupure a eu lieu, pas l'exercice ; les étapes 7 à 9 n'ont pas été relevées | non planifié | le runbook, étape par étape |
 | Rotation des clés S3 après les anciennes versions du state : [rotation-des-secrets.md](rotation-des-secrets.md) | marquée « non testé » (le fichier racine est à tourner entier) | non planifié | la section concernée du runbook |
 | TikTok et YouTube dans OpenPost : [openpost-reseaux-sociaux.md](openpost-reseaux-sociaux.md) | écrits d'après la doc amont, pas encore essayés | non planifié | au premier branchement |
