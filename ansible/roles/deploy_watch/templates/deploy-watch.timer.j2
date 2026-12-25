@@ -1,0 +1,10 @@
+# {{ ansible_managed }}
+[Unit]
+Description=Deploy controller, every 5 minutes
+
+[Timer]
+OnCalendar={{ deploy_watch_schedule }}
+RandomizedDelaySec=30s
+
+[Install]
+WantedBy=timers.target

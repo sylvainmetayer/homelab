@@ -1,0 +1,10 @@
+---
+# Contrôleur de déploiement, étape 1 : observation (README du rôle, ADR 0043).
+deploy_watch_repo_url: https://github.com/sylvainmetayer/homelab.git
+# Lu sans jeton (dépôt public) : 60 requêtes par heure pour toute la maison,
+# partagées avec ci_key_audit. Au plus une par passage, et seulement quand un
+# commit attend.
+deploy_watch_github_api: https://api.github.com/repos/sylvainmetayer/homelab
+deploy_watch_ntfy_url: https://ntfy.sylvain.cloud
+deploy_watch_ntfy_token: "{{ ntfy_scripts_token | default('') }}"
+deploy_watch_schedule: "*:0/5"

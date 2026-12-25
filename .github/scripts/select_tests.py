@@ -81,6 +81,7 @@ PLAYBOOK_HOSTS = {
     "ansible/pangolin.yaml": "pangolin",
     "ansible/nas.yml": "nas",
     "ansible/lxc.yml": "newt-lxc",
+    "ansible/deployer.yml": "deployer",
     "ansible/pve.yml": "pve",
     "ansible/00-setup.yaml": None,
     "ansible/backup.yaml": None,

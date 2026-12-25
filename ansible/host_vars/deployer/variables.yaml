@@ -1,0 +1,16 @@
+---
+# LXC non privilégié de Proxmox (Debian 13), comme newt-lxc dont il reprend
+# les réglages du rôle security : le conteneur n'a ni iptables, ni audit
+# noyau, ni montages à lui.
+security_ufw_enabled: false
+security_auditd_enabled: false
+security_os_hardening_enabled: false
+security_fail2ban_ignoreip:
+  - 127.0.0.1/8
+  - ::1
+  - 192.168.1.0/24
+security_unattended_reboot_time: "04:15"
+security_mta_enabled: true
+
+# La clé que détient GitHub n'ouvre pas la machine qui doit la remplacer.
+setup_refused_key: github-actions\.pub$

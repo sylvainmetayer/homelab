@@ -14,7 +14,7 @@ Ce que le dépôt suppose de la box :
 - **Réseau local** : `192.168.1.0/24`, passerelle et DHCP en `192.168.1.254`. **Tous** les hôtes en dépendent (`tofu/proxmox` : VM et LXC à IP fixe avec cette passerelle).
 - **DNS annoncés par le DHCP** : ceux de la Bbox elle-même. Blocky (`192.168.1.200` puis `192.168.1.96`, [dns-blocky.md](dns-blocky.md)) n'est réglé que sur le poste de Sylvain ; la bascule du DHCP est reportée, à réévaluer vers mars 2027 ([ADR 0012](../adr/0012-filtrage-dns-blocky.md)). Valeurs exactes à relire dans la Bbox.
 - **Baux réservés** : Pi `192.168.1.96`, NAS `192.168.1.137` (en DHCP : bail indispensable), imprimante. Dépendants : DNS, Immich, `known_hosts`, DNS public de `tofu/dns`.
-- **Hôtes à IP fixe hors DHCP** : VM docker `.216`, LXC `.200`, hôte Proxmox `.26`. À exclure de la plage DHCP (« À vérifier sur place »).
+- **Hôtes à IP fixe hors DHCP** : VM docker `.216`, LXC newt `.200`, LXC deployer `.201`, hôte Proxmox `.26`. À exclure de la plage DHCP (« À vérifier sur place »).
 - **Redirections de ports** : **aucune** (accès de secours WireGuard rejeté : [ADR 0015](../adr/0015-acces-de-secours-wireguard.md)).
 - **IP publique** : fixe par contrat. Dépendant : `home_ip`, étape 5.
 
@@ -67,7 +67,7 @@ flowchart TD
 
 **Interface de la Bbox actuelle** (une séance, tant qu'elle marche ; relever hors du dépôt public) :
 
-- Serveur DHCP : la plage distribuée, qui doit exclure `.26`, `.200` et `.216` ; les DNS annoncés, ceux de la Bbox (`192.168.1.200` puis `192.168.1.96` seulement si la bascule a été faite) ; l'IPv6 et le DNS qu'il annonce (étape 4 de « Bascule du DHCP de la Bbox », [dns-blocky.md](dns-blocky.md)).
+- Serveur DHCP : la plage distribuée, qui doit exclure `.26`, `.200`, `.201` et `.216` ; les DNS annoncés, ceux de la Bbox (`192.168.1.200` puis `192.168.1.96` seulement si la bascule a été faite) ; l'IPv6 et le DNS qu'il annonce (étape 4 de « Bascule du DHCP de la Bbox », [dns-blocky.md](dns-blocky.md)).
 - Baux réservés : Pi `192.168.1.96`, NAS `192.168.1.137` (tous deux en DHCP : ni l'un ni l'autre n'a d'IP fixe dans son système, les deux baux sont à recréer avec les bonnes MAC avant tout le reste), imprimante. Relever chaque MAC.
 - Noms des appareils : celui du Pi (`pi.lan`) et du NAS (`data.lan`), que Blocky renvoie à la box (rôle `blocky`).
 - Sauvegarde ou export de la configuration : le menu existe-t-il ? Si oui, en garder un export hors du dépôt.

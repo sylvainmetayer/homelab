@@ -296,3 +296,28 @@ run "vzdump_on_nas" {
     error_message = "Le dossier temporaire de vzdump doit rester local (sur le NFS, le tar du LXC non privilégié ne peut pas l'ouvrir), posé par pve.yml dans /etc/vzdump.conf : l'API refuse tmpdir à un jeton."
   }
 }
+
+# Contrôleur de déploiement (ADR 0043) : l'IP de l'inventaire, et jamais la clé
+# que détient GitHub.
+run "deployer_lxc" {
+  command = plan
+
+  assert {
+    condition     = proxmox_virtual_environment_container.deployer.initialization[0].ip_config[0].ipv4[0].address == "${regex("(?m)^deployer ansible_host=([0-9.]+)", file("${path.module}/../../ansible/inventory/hosts"))[0]}/24"
+    error_message = "L'adresse du LXC deployer doit être celle de ansible/inventory/hosts."
+  }
+
+  assert {
+    condition     = proxmox_virtual_environment_container.deployer.unprivileged == true && proxmox_virtual_environment_container.deployer.features[0].nesting == false
+    error_message = "Le LXC deployer doit rester non privilégié, sans nesting."
+  }
+
+  assert {
+    condition = (
+      can(regex(yamldecode(file("${path.module}/../../ansible/host_vars/deployer/variables.yaml")).setup_refused_key, "/x/keys/github-actions.pub"))
+      && fileexists("${path.module}/../../keys/github-actions.pub")
+      && strcontains(file("${path.module}/../../ansible/00-setup.yaml"), "reject('search', setup_refused_key | default('^$', true))")
+    )
+    error_message = "00-setup.yaml ne doit pas poser keys/github-actions.pub sur le contrôleur (setup_refused_key)."
+  }
+}
