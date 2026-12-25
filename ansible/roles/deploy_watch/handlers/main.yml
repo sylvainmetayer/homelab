@@ -1,0 +1,8 @@
+---
+# Un OnCalendar modifié ne s'applique qu'au redémarrage du timer.
+- name: Restart deploy-watch timer
+  become: true
+  ansible.builtin.systemd:
+    name: deploy-watch.timer
+    state: restarted
+    daemon_reload: true

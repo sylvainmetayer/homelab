@@ -312,7 +312,7 @@ class RealPlaybooks(unittest.TestCase):
         self.assertEqual(rdt.default_host("{{ target }}"), "{{ target }}")
 
     def test_host_vars_of_a_manual_host_deploy_nothing(self):
-        for host in ("nas", "pve", "newt-lxc"):
+        for host in ("nas", "pve", "newt-lxc", "deployer"):
             result, _ = self.run_script(f"ansible/host_vars/{host}/variables.yaml")
             self.assertEqual(set(result.values()), {""}, host)
 

@@ -1,0 +1,23 @@
+# {{ ansible_managed }}
+[Unit]
+Description=Deploy controller, observation only (says what it would deploy)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+Environment=REPO_URL={{ deploy_watch_repo_url }}
+Environment=GITHUB_API={{ deploy_watch_github_api }}
+Environment=NTFY_URL={{ deploy_watch_ntfy_url }}
+# 0600 root : le jeton ntfy n'est ni dans l'unité ni sur la ligne de commande.
+EnvironmentFile=/etc/deploy-watch.env
+DynamicUser=yes
+StateDirectory=deploy-watch
+ExecStart=/usr/bin/python3 -I /usr/local/libexec/deploy_watch.py
+TimeoutStartSec=4min
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6

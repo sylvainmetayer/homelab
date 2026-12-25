@@ -6,7 +6,7 @@ Two kinds of tests: Molecule for the Ansible roles, `tofu test` for the modules.
 
 ## Molecule
 
-One scenario per role, `ansible/molecule/<role>/` (scenario name = role name), run from `ansible/` (`molecule test -s <role>`). Every role has its scenario (68 roles). A new role gets a scenario: copy `ansible/molecule/trek/`; CI discovers it automatically.
+One scenario per role, `ansible/molecule/<role>/` (scenario name = role name), run from `ansible/` (`molecule test -s <role>`). Every role has its scenario (69 roles). A new role gets a scenario: copy `ansible/molecule/trek/`; CI discovers it automatically.
 
 ### Scenario kinds
 

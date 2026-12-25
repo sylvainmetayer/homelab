@@ -36,7 +36,7 @@ Un rôle ou un playbook modifié ne veut donc pas dire « déployé » : le jour
 
 ## Les playbooks jamais lancés par la CI
 
-**`nas.yml`, `pve.yml`, `lxc.yml`, `pc-support.yml`, `demo-planning.yml` et `00-setup.yaml` ne sont jamais lancés par la CI : je les joue à la main depuis `ansible/`.** La CI n'a pas les clés du NAS ni de l'hôte Proxmox, le LXC Newt porte son propre accès au LAN, et la démo publique et la station de travail sont volontairement manuelles.
+**`nas.yml`, `pve.yml`, `lxc.yml`, `deployer.yml`, `pc-support.yml`, `demo-planning.yml` et `00-setup.yaml` ne sont jamais lancés par la CI : je les joue à la main depuis `ansible/`.** La CI n'a pas les clés du NAS ni de l'hôte Proxmox, le LXC Newt porte son propre accès au LAN, et la démo publique et la station de travail sont volontairement manuelles.
 
 Conséquence : un merge qui change un rôle de ces playbooks (`jellyfin`, `mediamanager`, `kdrive_sync`…) finit vert sans rien déployer. Rien ne le rappelle : je lance `ansible-playbook <playbook> --tags <rôle> --check --diff`, puis sans `--check`. Pas de `-i` (l'inventaire est dans `ansible.cfg`). Détail : [conventions/ansible.md](conventions/ansible.md).
 

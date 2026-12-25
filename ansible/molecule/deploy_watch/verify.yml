@@ -1,0 +1,61 @@
+---
+- name: Verify
+  hosts: all
+  become: true
+  gather_facts: false
+  pre_tasks:
+    - name: Load the fake secrets as the playbooks load secrets/ansible.sops.yaml
+      ansible.builtin.import_tasks: ../_shared/tasks/load_fake_secrets.yml
+  tasks:
+    - name: Verify the units
+      ansible.builtin.command: systemd-analyze verify deploy-watch.service deploy-watch.timer
+      register: deploy_watch_verify_analyze
+      changed_when: false
+      failed_when: >-
+        deploy_watch_verify_analyze.rc != 0
+        or (deploy_watch_verify_analyze.stderr_lines | select('search', 'deploy-watch') | list | length > 0)
+
+    # safe.directory : le dépôt est à root, pas au compte de l'unité.
+    - name: Create a repository to watch
+      ansible.builtin.shell:
+        cmd: |
+          set -e
+          git config --system --replace-all safe.directory '*'
+          git init --quiet --initial-branch=main /srv/homelab
+          cd /srv/homelab
+          git -c user.name=t -c user.email=t@example.com commit --quiet --allow-empty -m x
+        creates: /srv/homelab/.git
+
+    - name: Run the controller twice
+      ansible.builtin.systemd:
+        name: deploy-watch.service
+        state: started
+      loop: [1, 2]
+      changed_when: false
+
+    - name: Read what it left
+      ansible.builtin.shell:
+        cmd: |
+          set -e
+          cat /var/lib/private/deploy-watch/done; echo
+          git -C /srv/homelab rev-parse HEAD
+          systemctl is-enabled deploy-watch.timer
+          stat -c '%U %a' /etc/deploy-watch.env
+          journalctl -u deploy-watch.service -o cat --no-pager
+          systemctl show deploy-watch.service
+          cat /etc/systemd/system/deploy-watch.service
+      register: deploy_watch_verify_run
+      changed_when: false
+
+    - name: Assert it started from main, unprivileged, the token out of the unit
+      vars:
+        deploy_watch_verify_lines: "{{ deploy_watch_verify_run.stdout_lines }}"
+      ansible.builtin.assert:
+        that:
+          - deploy_watch_verify_lines[0] == deploy_watch_verify_lines[1]
+          - deploy_watch_verify_lines[2:4] == ['enabled', 'root 600']
+          - "'départ à ' ~ deploy_watch_verify_lines[0][:8] in deploy_watch_verify_run.stdout"
+          - "'rien de nouveau' in deploy_watch_verify_run.stdout"
+          - "'DynamicUser=yes' in deploy_watch_verify_lines"
+          - ntfy_scripts_token not in deploy_watch_verify_run.stdout
+        quiet: true

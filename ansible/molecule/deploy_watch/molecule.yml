@@ -1,0 +1,6 @@
+---
+# Configuration commune : .config/molecule/config.yml (racine du dépôt).
+# La logique du script est testée par .github/scripts/test_deploy_watch.py ; ici,
+# la vraie unité, durcie, contre un dépôt local.
+scenario:
+  name: deploy_watch

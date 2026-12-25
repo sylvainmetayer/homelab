@@ -1,0 +1,23 @@
+---
+# LXC deployer de Proxmox : contrôleur de déploiement (ADR 0043). Étape 1, en
+# observation : il dit ce qu'il déploierait et n'a la clé d'aucun hôte. Rien
+# d'autre ne tourne ici. Lancé à la main seulement, jamais par la CI.
+#
+# Création du LXC et premier passage : ansible/roles/deploy_watch/README.md.
+- name: Configure the deploy controller
+  hosts: deployer
+  pre_tasks:
+    # ntfy_scripts_token, et pangolin_smtp_* pour le rôle security.
+    - name: Load secrets into the global namespace
+      tags: always
+      community.sops.load_vars:
+        file: "{{ playbook_dir }}/../secrets/ansible.sops.yaml"
+        expressions: evaluate-on-load
+        return_method: vars-only
+  roles:
+    - role: security
+      become: true
+      tags: security,setup
+    - role: deploy_watch
+      become: true
+      tags: deploy_watch

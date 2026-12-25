@@ -103,7 +103,10 @@
       ansible.posix.authorized_key:
         user: sylvain
         exclusive: true
-        key: "{{ query('file', *query('fileglob', playbook_dir + '/../keys/*.pub')) | join('\n') }}"
+        key: "{{ query('file', *setup_keys) | join('\n') }}"
+      vars:
+        # setup_refused_key : clé de keys/ que l'hôte n'accepte pas (host_vars/deployer).
+        setup_keys: "{{ query('fileglob', playbook_dir + '/../keys/*.pub') | reject('search', setup_refused_key | default('^$')) }}"
 
   roles:
     - role: andrewrothstein.starship

@@ -1,0 +1,19 @@
+---
+- name: Converge
+  hosts: all
+  vars_files:
+    - ../../group_vars/all/variables.yml
+    - ../../host_vars/deployer/variables.yaml
+  pre_tasks:
+    - name: Load the fake secrets as the playbooks load secrets/ansible.sops.yaml
+      ansible.builtin.import_tasks: ../_shared/tasks/load_fake_secrets.yml
+  roles:
+    # Horaire lointain : le verify lance l'unité lui-même. Le dépôt n'existe
+    # qu'à partir du verify, et le premier passage n'appelle ni GitHub ni ntfy.
+    - role: deploy_watch
+      become: true
+      vars:
+        deploy_watch_repo_url: file:///srv/homelab
+        deploy_watch_github_api: http://127.0.0.1:9 # NOSONAR
+        deploy_watch_ntfy_url: http://127.0.0.1:9 # NOSONAR
+        deploy_watch_schedule: "2099-01-01"
