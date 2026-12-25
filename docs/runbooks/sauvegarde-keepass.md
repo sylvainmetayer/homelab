@@ -229,8 +229,12 @@ admin](../../tofu/keepass_backup/README.md#rétention-une-fois-par-an-avec-la-cl
 À faire une fois : les anciennes valeurs de `keepass_backup_restic` (clé S3
 writer et mot de passe du dépôt) sont dans l'historique public des dotfiles,
 chiffrées pour une ancienne clé age. Le jour où celle-ci fuit, elles ouvrent la
-sauvegarde. Même procédure si le poste est volé. Compter 20 minutes, d'une
-traite : entre les étapes 2 et 4, le passage horaire échoue (notification au
+sauvegarde. Poste volé : même procédure, mais d'abord retirer sa clé age des
+destinataires du `.sops.yaml` des dotfiles (`sops updatekeys`, puis `sops
+rotate`), sinon le voleur lit aussi les nouvelles valeurs ; à l'étape 3, l'ancien
+mot de passe vient du papier et le fichier `env` n'existe plus sur le poste de
+remplacement (`RESTIC_REPOSITORY` : `tofu output -raw restic_repository`).
+Compter 20 minutes, d'une traite : entre les étapes 2 et 4, le passage horaire échoue (notification au
 bout de 40 minutes environ). Les copies locales, elles, continuent.
 
 Avant de commencer : `keepass-backup run` puis `keepass-backup check` doivent
@@ -282,9 +286,10 @@ réussir, et l'ancien mot de passe papier doit être sous la main.
    ( cd / && set -a && . ~/.config/keepass-backup/env && set +a && restic key list )
    ```
 
-6. Refaire l'étape 1 du [test trimestriel](#test-trimestriel) avec le nouveau
-   papier, puis détruire l'ancien. Pousser le sops des dotfiles, et retirer le
-   paragraphe « Rotation en attente » de leur `.sops.yaml`.
+6. Pousser le sops des dotfiles (les nouvelles clés S3 n'existent sinon que sur
+   le poste), retirer le paragraphe « Rotation en attente » de leur
+   `.sops.yaml`, refaire l'étape 1 du [test trimestriel](#test-trimestriel) avec
+   le nouveau papier, et seulement alors détruire l'ancien.
 
 En cas d'échec à l'étape 3, l'ancien mot de passe ouvre toujours le dépôt :
 mettre d'abord les deux clés S3 dans le sops (étape 4), la sauvegarde repart,
