@@ -1,0 +1,147 @@
+---
+# Factures OVH (defaults, papra_ovh_*). Les clés OVH sont les clés SOPS
+# papra_ovh_application_key / papra_ovh_application_secret /
+# papra_ovh_consumer_key, lues telles quelles : aucune variable du rôle ne
+# porte leur nom (précédence de SOPS, docs/conventions/secrets.md).
+- name: Assert the Papra OVH bills are fully configured
+  when: papra_ovh_enabled | bool
+  ansible.builtin.assert:
+    that:
+      - papra_ovh_since is match('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+      - papra_ovh_organization_id is match('^org_[a-z0-9]+$')
+      - papra_ovh_endpoint is match('^https://')
+      - papra_ovh_allowed_hosts | length > 0
+      # Sans dossier surveillé, les PDF s'empileraient dans ingestion/.
+      - papra_ingestion_enabled | bool
+    fail_msg: >-
+      papra_ovh_since (AAAA-MM-JJ, première facture à déposer) manquant ou mal
+      formé, papra_ovh_organization_id mal formé (org_...),
+      papra_ovh_allowed_hosts vide ou papra_ingestion_enabled à false.
+      Procédure : ansible/roles/papra/README.md.
+
+- name: Warn when the Papra OVH bills have no monitor
+  when: papra_ovh_enabled | bool and papra_ovh_push_url | length == 0
+  ansible.builtin.debug:
+    msg: >-
+      Pas d'URL push : uptime_cron_papra_ovh_url vide (tofu/pangolin_config pas
+      appliqué). Un échec ne se verrait que dans le journal et l'unité.
+
+- name: Install the Papra OVH bills
+  when: papra_ovh_enabled | bool
+  block:
+    # Au compte du conteneur : Papra lit puis supprime ce qui est déposé.
+    - name: Ensure the Papra OVH bills staging folder exists
+      ansible.builtin.file:
+        path: "{{ papra_ovh_tmp_dir }}"
+        state: directory
+        owner: "{{ ansible_facts['user_id'] }}"
+        group: "{{ ansible_facts['user_gid'] }}"
+        mode: "0700"
+
+    # /usr/local/libexec n'existe pas partout (rôle mem_report).
+    - name: Ensure the Papra OVH bills script folder exists
+      become: true
+      ansible.builtin.file:
+        path: "{{ papra_ovh_script | dirname }}"
+        state: directory
+        owner: root
+        group: root
+        # Dossier système standard, traversé par le compte de l'unité.
+        mode: "0755" # NOSONAR
+
+    - name: Install the Papra OVH bills script
+      become: true
+      ansible.builtin.copy:
+        src: papra_ovh_bills.py
+        dest: "{{ papra_ovh_script }}"
+        owner: root
+        group: root
+        # Lu par le compte de l'unité ; rien de secret.
+        mode: "0644" # NOSONAR
+
+    # Les clés OVH et l'URL du push en clair : 0600 au compte de l'unité,
+    # diff: false (un --diff les écrirait dans run.log).
+    - name: Write the Papra OVH bills configuration
+      become: true
+      diff: false
+      no_log: true
+      ansible.builtin.copy:
+        content: "{{ papra_ovh_config | to_nice_json }}\n"
+        dest: "{{ papra_ovh_config_file }}"
+        owner: "{{ papra_intake_service_user }}"
+        group: root
+        mode: "0600"
+      vars:
+        papra_ovh_config:
+          endpoint: "{{ papra_ovh_endpoint }}"
+          application_key: "{{ papra_ovh_application_key }}"
+          application_secret: "{{ papra_ovh_application_secret }}"
+          consumer_key: "{{ papra_ovh_consumer_key }}"
+          since: "{{ papra_ovh_since }}"
+          allowed_hosts: "{{ papra_ovh_allowed_hosts }}"
+          max_bytes: "{{ papra_max_upload_size | int }}"
+          dest_dir: "{{ papra_ovh_dest_dir }}"
+          tmp_dir: "{{ papra_ovh_tmp_dir }}"
+          state_file: "{{ papra_ovh_state_file }}"
+          push_url: "{{ papra_ovh_push_url }}"
+          uptime_push_bin: "{{ uptime_push_bin }}"
+
+    # 0644 : les clés sont dans le fichier de configuration (0600).
+    - name: Install the Papra OVH bills service and timer
+      become: true
+      loop:
+        - papra-ovh.service
+        - papra-ovh.timer
+      ansible.builtin.template:
+        src: "{{ item }}.j2"
+        dest: "/etc/systemd/system/{{ item }}"
+        owner: root
+        group: root
+        mode: "0644" # NOSONAR
+      notify: Restart papra-ovh timer
+      register: papra_ovh_units
+
+    # Le timer seul : le service, oneshot, n'est jamais lancé par Ansible.
+    - name: Enable the Papra OVH bills
+      become: true
+      when: not (ansible_check_mode and papra_ovh_units is changed)
+      ansible.builtin.systemd:
+        name: papra-ovh.timer
+        state: started
+        enabled: true
+        daemon_reload: true
+
+- name: Check whether a Papra OVH bills timer is installed
+  when: not papra_ovh_enabled | bool
+  ansible.builtin.stat:
+    path: /etc/systemd/system/papra-ovh.timer
+  register: papra_ovh_timer
+
+# Les fichiers partent même sans timer (installation interrompue avant lui) :
+# la configuration porte les clés. L'état (/var/lib/papra-ovh) reste : réinstaller
+# plus tard ne redépose pas ce qui l'a été.
+- name: Remove the Papra OVH bills
+  when: not papra_ovh_enabled | bool
+  become: true
+  block:
+    - name: Stop the Papra OVH bills
+      when: papra_ovh_timer.stat.exists
+      ansible.builtin.systemd:
+        name: papra-ovh.timer
+        state: stopped
+        enabled: false
+
+    - name: Delete the Papra OVH bills files
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: absent
+      loop:
+        - /etc/systemd/system/papra-ovh.timer
+        - /etc/systemd/system/papra-ovh.service
+        - "{{ papra_ovh_script }}"
+        - "{{ papra_ovh_config_file }}"
+
+    - name: Forget the Papra OVH bills units
+      when: papra_ovh_timer.stat.exists
+      ansible.builtin.systemd:
+        daemon_reload: true

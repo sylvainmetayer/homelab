@@ -1,0 +1,7 @@
+---
+# Script de push Uptime Kuma partagé (rôle uptime_push), posé avant ce rôle et
+# sous ses tags : papra_ovh_bills.py l'appelle (papra_ovh_push_url).
+#
+# No galaxy_info block: this role is not published (cf. flip_planning).
+dependencies:
+  - role: uptime_push

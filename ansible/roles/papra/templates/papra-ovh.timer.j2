@@ -1,0 +1,12 @@
+# {{ ansible_managed }}
+[Unit]
+Description=Daily fetch of the new OVH bills into Papra
+
+[Timer]
+OnCalendar={{ papra_ovh_schedule }}
+RandomizedDelaySec=15min
+# Un hôte éteint à l'heure dite rattrape au démarrage.
+Persistent=true
+
+[Install]
+WantedBy=timers.target

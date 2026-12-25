@@ -12,3 +12,12 @@ papra_intake_tmp_dir: "{{ papra_base_path }}/intake-tmp"
 # l'unité.
 papra_enrich_script: /usr/local/libexec/papra_enrich.py
 papra_enrich_config_file: /etc/papra-enrich.json
+# Factures OVH : clés OVH en clair, 0600 au compte de l'unité. Le sas est hors
+# de tout dossier d'organisation mais sous le même montage que ingestion/
+# (le dépôt est un lien dur). L'état (identifiants déposés) est dans le
+# StateDirectory de l'unité.
+papra_ovh_script: /usr/local/libexec/papra_ovh_bills.py
+papra_ovh_config_file: /etc/papra-ovh.json
+papra_ovh_dest_dir: "{{ papra_base_path }}/ingestion/{{ papra_ovh_organization_id }}"
+papra_ovh_tmp_dir: "{{ papra_base_path }}/ovh-tmp"
+papra_ovh_state_file: /var/lib/papra-ovh/state.json
