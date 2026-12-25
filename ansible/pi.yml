@@ -57,9 +57,14 @@
       when: drill_mode | default(false) | bool
     - role: decommission_app
       tags: [decommission, never]
+    # Copie jetable : sans Newt, sauf sinistre réel. Il prend alors le site `pi`, celui
+    # du Pi mort : jamais tant que le Pi répond (docs/runbooks/pi-mort.md).
     - role: newt
       tags: newt,setup
-      when: not (drill_mode | default(false) | bool)
+      when: not (drill_mode | default(false) | bool) or (drill_newt | default(false) | bool)
+      vars:
+        newt_client_id: "{{ newt_pi_client_id }}"
+        newt_client_secret: "{{ newt_pi_client_secret }}"
     - role: immich
       tags: app,immich
     # Filtrage DNS du LAN, première des deux instances (l'autre : le LXC newt,

@@ -32,6 +32,9 @@ variable "drill" {
     # SSH n'est ouvert qu'à ces adresses : l'IP publique du poste, en /32
     # (curl -s https://ifconfig.me). Jamais 0.0.0.0/0.
     allowed_ssh_cidrs = optional(list(string), [])
+    # Sinistre réel seulement : laisse sortir le tunnel de Newt vers Pangolin, pour
+    # remettre les photos en ligne depuis la copie (docs/runbooks/pi-mort.md).
+    newt = optional(bool, false)
   })
   default = {}
 
@@ -89,6 +92,17 @@ resource "hcloud_firewall" "drill" {
       protocol        = rule.value.protocol
       port            = rule.value.port
       destination_ips = local.public_ips
+    }
+  }
+
+  # WireGuard vers gerbil, sur le seul serveur Pangolin.
+  dynamic "rule" {
+    for_each = var.drill.newt ? [1] : []
+    content {
+      direction       = "out"
+      protocol        = "udp"
+      port            = "51820"
+      destination_ips = ["${hcloud_server.pangolin.ipv4_address}/32"]
     }
   }
 
