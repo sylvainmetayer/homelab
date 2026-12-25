@@ -49,7 +49,7 @@ Autres lecteurs du mot de passe, à changer aussi (les fichiers des applis elles
 - HealthLog : `.env` (`DATABASE_URL`, templaté) ; compose (`POSTGRES_PASSWORD`, lu à l'initdb seulement).
 - Jellystat : `.env` (`POSTGRES_PASSWORD`, templaté) ; compose (`POSTGRES_PASSWORD`, lu à l'initdb seulement).
 - MediaManager : `config/config.toml` (`[database] password`, templaté) ; compose (`POSTGRES_PASSWORD`, lu à l'initdb seulement). **Pas de dump** : borgmatic en conteneur sur le NAS ([README du rôle](../../ansible/roles/mediamanager/README.md)).
-- Flip Planning production : `.env` (`DB_PASSWORD`, templaté).
+- Flip Planning production : `.env` (`DB_OWNER_PASSWORD`, templaté ; `DB_PASSWORD` est le mot de passe dérivé de `planning_app`, à ne pas toucher) ; compose (`PGPASSWORD` du service `db-roles`, templaté ; `POSTGRES_PASSWORD`, lu à l'initdb seulement).
 - Keycloak de production : `compose.yaml` (`KC_DB_PASSWORD`, `POSTGRES_PASSWORD`, templaté).
 - Betisier : `/opt/apps/betisier/config/config.inc.php` (`DBPASSWD`, à la main).
 - Monica : `.env` (`DB_PASSWORD`, templaté).

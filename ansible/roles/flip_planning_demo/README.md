@@ -36,7 +36,7 @@ The outage is about 20 s. Uptime Kuma's monitor (300 s interval, one retry at 60
 
 ### The reference dump
 
-Made once on the host by the application's `scripts/demo/generer-dump.sh` (a throwaway stack: PostgreSQL, Mailpit, the app; the showcase scenario, a solve, the published plan, the three local accounts `rh@`, `responsable@`, `lecteur@example.org`, and the fixed animateur space `/animateur/00000000-0000-4000-8000-0000000de305`). Neither in the image nor in this repo. Redo it when the showcase scenario changes; a dump made by an older version stays valid (the app migrates it at start-up), (a 6.x dump gets V194, and with it the grants and row policies, at the first start after each reset; redo it with the 7.0 tag once the demo runs the 7.0 image, so that every reset starts from an already migrated base).
+Made once on the host by the application's `scripts/demo/generer-dump.sh` (a throwaway stack: PostgreSQL, Mailpit, the app; the showcase scenario, a solve, the published plan, the three local accounts `rh@`, `responsable@`, `lecteur@example.org`, and the fixed animateur space `/animateur/00000000-0000-4000-8000-0000000de305`). Neither in the image nor in this repo. Redo it when the showcase scenario changes; a dump made by an older version stays valid (the app migrates it at start-up; a 6.x dump gets V194, and with it the grants and row policies, at the first start after each reset: redo it with the 7.0 tag once the demo runs the 7.0 image, so that every reset starts from an already migrated base).
 
 ```bash
 /opt/apps/demo_planning_reset/dump.sh <version>   # the version of the deployed image
