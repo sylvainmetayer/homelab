@@ -216,7 +216,7 @@ run "inventory_names_match_ansible" {
   }
 
   assert {
-    condition     = strcontains(file("${path.module}/../../ansible/flip.yml"), "hosts: ${hcloud_server.flip.name}")
+    condition     = strcontains(file("${path.module}/../../ansible/flip.yml"), "| default('${hcloud_server.flip.name}')")
     error_message = "Le nom du serveur flip doit être celui que vise ansible/flip.yml."
   }
 
