@@ -29,13 +29,17 @@
 - name: Install the Papra OVH bills
   when: papra_ovh_enabled | bool
   block:
-    # Au compte du conteneur : Papra lit puis supprime ce qui est déposé.
-    - name: Ensure the Papra OVH bills staging folder exists
+    # Au compte de l'unité, qui est celui du conteneur : Papra lit puis supprime
+    # ce qui est déposé. Le dossier de dépôt est créé ici aussi : seule la
+    # relève par e-mail le faisait, et seulement quand elle est activée.
+    - name: Ensure the Papra OVH bills folders exist
+      loop:
+        - "{{ papra_ovh_dest_dir }}"
+        - "{{ papra_ovh_tmp_dir }}"
       ansible.builtin.file:
-        path: "{{ papra_ovh_tmp_dir }}"
+        path: "{{ item }}"
         state: directory
-        owner: "{{ ansible_facts['user_id'] }}"
-        group: "{{ ansible_facts['user_gid'] }}"
+        owner: "{{ papra_intake_service_user }}"
         mode: "0700"
 
     # /usr/local/libexec n'existe pas partout (rôle mem_report).
@@ -83,6 +87,7 @@
           dest_dir: "{{ papra_ovh_dest_dir }}"
           tmp_dir: "{{ papra_ovh_tmp_dir }}"
           state_file: "{{ papra_ovh_state_file }}"
+          ignored: "{{ papra_ovh_ignored_bills }}"
           push_url: "{{ papra_ovh_push_url }}"
           uptime_push_bin: "{{ uptime_push_bin }}"
 

@@ -244,6 +244,14 @@ container's user. Per pass:
    re-drops the same file next time (Papra refuses an exact duplicate by its
    SHA-256, and the name is the same): never a loss, at worst one duplicate.
 
+A bill that can never be fetched (gone on OVH's side, no PDF) would keep the
+monitor red forever: put its id, as the journal prints it, in
+`papra_ovh_ignored_bills` (a list, `host_vars/docker`): it is then never read
+again. A cut or truncated answer counts as a network error (retried).
+An invalid configuration file also pushes DOWN when its monitor URL can still be
+read. The state is written once per deposited bill, and once at the end of a
+pass for the old ones.
+
 One failing bill does not stop the others; the pass then ends failed (unit
 `failed`) and pushes DOWN. A pass with no error pushes UP, new bill or not.
 Retries: two more tries (1 s, 3 s) on a 429, a 5xx or a network error, none on
