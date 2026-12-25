@@ -7,7 +7,8 @@ entries that those templates reference through Jinja (beszel_agent,
 flip_planning and its Keycloak, pangolin's geoipupdate and crowdsec). A Jinja
 expression is skipped, its value is read where it is defined. Prints a JSON
 list of {"ref", "name"} for the workflow matrix, one entry per distinct image
-(two references of one digest are scanned once).
+(two references of one digest are scanned once). An image that only a paused
+app uses ("paused" in .github/restore-test/apps.json) is left out.
 `name` is the code scanning category: the repository with its registry
 dropped and `/` turned into `-`, so that a Renovate bump of the tag or the
 digest keeps it (a new category would leave the old one's alerts open). A
@@ -89,6 +90,14 @@ def split_ref(ref):
     return "-".join(parts), tag, digest
 
 
+def paused_roles(root):
+    """Roles of the paused apps (docs/runbooks/app-en-pause.md): nothing runs their images."""
+    path = root / ".github/restore-test/apps.json"
+    if not path.exists():
+        return set()
+    return {app["role"] for app in json.loads(path.read_text()).values() if app.get("paused")}
+
+
 def images(root=ROOT):
     # ref -> (role, key) of every place that pins it.
     found = {}
@@ -98,18 +107,24 @@ def images(root=ROOT):
             for ref, key in refs_in(path.read_text(), pattern):
                 found.setdefault(ref, set()).add((role, key.removeprefix(role + "_")))
 
+    paused = paused_roles(root)
     # One scan per digest; its first location (sorted) names it.
     by_image = {}
     for ref in sorted(found):
         name, _, digest = split_ref(ref)
         entry = by_image.setdefault(digest or ref, [ref, name, set()])
         entry[2].update(found[ref])
-    entries = [(ref, name, min(places)) for ref, name, places in by_image.values()]
+    entries = list(by_image.values())
 
     names = Counter(name for _, name, _ in entries)
-    roles = Counter((name, role) for _, name, (role, _) in entries)
+    roles = Counter((name, min(places)[0]) for _, name, places in entries)
     result = []
-    for ref, name, (role, key) in entries:
+    for ref, name, places in entries:
+        # Skipped here, once the names are settled: dropping a paused app
+        # earlier would rename the category of an image of the same repository.
+        if {role for role, _ in places} <= paused:
+            continue
+        role, key = min(places)
         if names[name] > 1:
             name += f"-{role}" if roles[(name, role)] == 1 else f"-{role}-{key}"
         result.append({"ref": ref, "name": re.sub(r"[^A-Za-z0-9._-]", "-", name)})

@@ -143,6 +143,25 @@ class Names(unittest.TestCase):
         })
         self.assertEqual(entries, [{"ref": "nginx:1.0", "name": "nginx"}])
 
+    def test_image_of_a_paused_app_is_skipped(self):
+        # b is paused: its own image goes, the one it shares with a stays, and
+        # the redis of a keeps the category it had before the pause.
+        files = {
+            "ansible/roles/a/templates/compose.yaml": (
+                f"services:\n  app:\n    image: ghcr.io/org/shared:1@{D1}\n  cache:\n    image: redis:8@{D2}\n"
+            ),
+            "ansible/roles/b/templates/compose.yaml": (
+                f"services:\n  app:\n    image: ghcr.io/org/shared:1@{D1}\n  cache:\n    image: redis:7@{D3}\n"
+                f"  own:\n    image: ghcr.io/org/b:1@{D4}\n"
+            ),
+        }
+        apps = '{"b-app": {"role": "b", "paused": %s}, "a": {"role": "a"}}'
+        path = ".github/restore-test/apps.json"
+        running = scan({**files, path: apps % "false"})
+        paused = scan({**files, path: apps % "true"})
+        self.assertEqual([e["name"] for e in running], ["org-b", "org-shared", "redis-a", "redis-b"])
+        self.assertEqual([e["name"] for e in paused], ["org-shared", "redis-a"])
+
     def test_registry_with_port_is_dropped(self):
         self.assertEqual(ti.split_ref(f"registry:5000/org/app:1@{D1}"), ("org-app", "1", D1))
         self.assertEqual(ti.split_ref("org/app"), ("org-app", "", ""))
