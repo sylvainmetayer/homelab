@@ -5,10 +5,10 @@
 Les **cibles** (targets) de la ressource Flip Planning ont été **détruites**
 (`AGENTS.md`, règle « Pangolin provider » : « two outages: flip-planning's
 targets destroyed… »). Ce qui les a détruites : une mise à jour de `pangolin_resource.flip_planning`
-dont l'`apply` a échoué sur l'aller-retour des listes d'en-têtes
-(`hc_headers = []`, que le fournisseur ne sait pas relire, commit `eeb7252f`),
-après avoir détruit les trois cibles (commit `16224d96` : « restoring what the
-failed apply destroyed », tous deux du 30/08/2026, juste après minuit). La durée de la
+dont l'`apply` a échoué en route, le 30/08/2026 juste après minuit. La ressource
+portait un en-tête `X-Pangolin` posé à la main dans l'interface et absent du
+code : le plan voulait le retirer, et le fournisseur n'a pas su relire la liste
+vidée (commit `eeb7252f`). La durée de la
 coupure et l'heure de l'`apply` : à confirmer, le dépôt ne les donne pas. Les
 cibles ont été recréées par le plan qui a suivi ; aucune autre ressource n'est
 citée comme touchée.
@@ -19,9 +19,11 @@ Le mécanisme est dans le message du commit `16224d96` : cinq attributs
 `optional+computed` non déclarés (`ssl`, `enabled`, `block_access`,
 `email_whitelist_enabled`, `sticky_session`) se planifiaient « ~ false ->
 (known after apply) » à chaque mise à jour, ce qui a mis la ressource dans le
-plan, où la mise à jour a échoué sur les en-têtes en laissant les trois cibles
-détruites. Ce ne sont donc pas ces attributs qui les ont détruites, mais l'`apply`
-échoué qu'ils ont provoqué. C'est la classe de panne que `AGENTS.md` range avec l'autre : des attributs
+plan. C'est cette mise à jour qui a échoué sur les en-têtes, en laissant les
+trois cibles détruites : sans attributs non déclarés, pas de mise à jour, donc
+pas de panne. Le même jour, `hc_headers = []` faisait échouer 15 autres cibles
+pour la même raison, une liste d'en-têtes vide que le fournisseur ne sait pas
+relire. C'est la classe de panne de la règle d'`AGENTS.md` : des attributs
 `optional+computed` non déclarés veulent dire « accepter ce que l'API
 contient », ils apparaissent « (known after apply) » à chaque mise à jour, et
 un plan ne peut jamais contredire le serveur (`resource_defaults.tf`). Les cinq

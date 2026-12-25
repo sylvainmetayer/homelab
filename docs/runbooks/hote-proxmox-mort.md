@@ -82,7 +82,7 @@ flowchart TD
 
 1. Le storage (déjà là si A bis a marché) :
    ```bash
-   pvesm add nfs nas-backup --server 192.168.1.137 --export /volume1/pve-backup --content backup --options vers=3
+   pvesm add nfs nas-backup --server 192.168.1.137 --export /volume1/pve-backup --content backup --options vers=3 --prune-backups keep-last=2
    ```
    Valeurs de `tofu/proxmox/backup.tf`. Relevé sur l'hôte le 25/12/2026 : `pvesm add <type> <storage> [OPTIONS]` (usage affiché par `pvesm add nfs` sans argument, rien créé) et `/etc/pve/storage.cfg` porte `server 192.168.1.137`, `export /volume1/pve-backup`, `content backup`, `options vers=3`, `prune-backups keep-last=2`, les mêmes valeurs ; la commande elle-même n'a pas été lancée. Le NAS n'exporte qu'à l'IP 192.168.1.26 : une autre IP demande `nas_nfs_exports` et `nas.yml`.
 2. Lister les archives : `ls /mnt/pve/nas-backup/dump/` (`vzdump-lxc-200-*`, `vzdump-qemu-100-*`). Prendre les plus récentes dont le `.log` est sans `ERROR:`.
