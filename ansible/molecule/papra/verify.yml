@@ -610,6 +610,11 @@
       vars:
         papra_ovh_since: "2026-01-01"
 
+    # Les unités réécrites préviennent le redémarrage du timer : avant son retrait
+    # plus bas, sinon le handler (joué en fin de play) ne trouverait plus l'unité.
+    - name: Run the handlers of the OVH bills tasks now
+      ansible.builtin.meta: flush_handlers
+
     - name: Stat the papra ingestion folder recreated by the OVH bills tasks
       ansible.builtin.stat:
         path: /opt/apps/papra/ingestion/org_z9tq7wl3o5airawxel6f3e5i
