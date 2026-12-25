@@ -40,8 +40,11 @@ vzdump, pas d'image.
    (celui du Pi actuel ; passer à `pi` reste un choix à
    faire), compte `sylvain`, clé SSH. Aucun `BOOT_ORDER` à reporter : le Pi
    démarre sur le SSD USB avec l'ordre par défaut, sans carte SD insérée.
-   Version exacte de l'image : « À vérifier sur place » (le Pi est « à la
-   main », hors Tofu).
+   Le Pi actuel (relevé le 25/12/2026) : Raspberry Pi 4 Model B Rev 1.2,
+   Debian 13 (trixie), noyau `6.18.65+rpt-rpi-v8`, et `/etc/rpi-issue` dit
+   « Raspberry Pi reference 2024-07-04 » (pi-gen) : l'image d'origine date de
+   juillet 2024 et le système a été monté en Debian 13 depuis. L'image exacte
+   à poser pour un Pi neuf reste un choix (le Pi est « à la main », hors Tofu).
 2. **Réseau** : IP `192.168.1.96`. Le Pi l'obtient par DHCP (« Wired connection 1 ») : le bail est réservé dans la
    Bbox, par adresse MAC, sans quoi un Pi ou une Bbox neufs lui donneraient une
    autre adresse : un **nouveau Pi a une nouvelle MAC**, mettre la réservation à
@@ -135,9 +138,10 @@ vzdump, pas d'image.
 - Nom d'hôte : `reese` ([docs/conventions/ansible.md](../conventions/ansible.md)
   le dit aussi) ; passer à `pi` reste à choisir, puis vérifier le nom du bail
   dans la Bbox (`pi.lan` est servi par la Bbox, pas par Blocky).
-- Système (Debian 13), EEPROM (aucun `BOOT_ORDER`, seul `POWER_OFF_ON_HALT=0`),
-  disque (SSD USB de 931,5 Go) : à relire après un changement de disque ou de
-  version.
+- Système (Debian 13), EEPROM (aucun `BOOT_ORDER`, seul `POWER_OFF_ON_HALT=0` :
+  `vcgencmd bootloader_config` donne aussi `BOOT_UART=0` et `WAKE_ON_GPIO=1`),
+  disque (SSD USB de 931,5 Go) : relevés sur le Pi le 25/12/2026, conformes ;
+  à relire après un changement de disque ou de version.
 
 **Interface de la Bbox** :
 
