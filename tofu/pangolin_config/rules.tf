@@ -50,7 +50,9 @@ locals {
   #            - promptoramix_drop, the catch-all DROP behind its two ACCEPTs;
   #            - the home-IP ACCEPTs at 9 (immich_home_ip, dawarich_home_ip,
   #              trek_home_ip). Behind the country PASS they were never reached
-  #              from the home connection, which is French.
+  #              from the home connection, which is French. Dawarich's is at 2:
+  #              its web app calls the two routes of its PASS (3). TREK's stays
+  #              behind trek_mcp on purpose: a token there, even from home;
   #            Rules sharing a priority on one resource all carry the same
   #            action, so the order Pangolin picks between them cannot matter
   #            (pinned by the `tied_rules_share_their_action` test).
