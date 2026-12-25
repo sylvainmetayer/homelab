@@ -135,7 +135,7 @@ Notes :
 | Donnée | Étage | Copies | Survit à la maison | Reprise | Test | Non protégé |
 |---|---|---|---|---|---|---|
 | Pangolin : base SQLite, `config/` (certificats, clés), `compose.yaml` | 2 (note) | Borg `pangolin` à 01:00 (~10 Go, dont ~7,7 Go de copies de migration) ; en plus 7 images quotidiennes Hetzner de la VM (restent chez Hetzner) | oui | ~45 min de bout en bout (**mesuré** le 28/10 sur une VM jetable) | CI | journaux Traefik exclus ; perte max 1 jour |
-| Pocket ID ([ADR 0030](adr/0030-pocket-id-fournisseur-identite-pilote.md)) : base SQLite (comptes, passkeys, clients OIDC), `data/`, `.env` (clé de chiffrement) | 3 (les passkeys se refont par un code créé sur l'hôte, [pocket-id.md](runbooks/pocket-id.md)) | Borg `pocket_id` de la VM Pangolin | oui | ~15 min (est.) | CI | rien |
+| Pocket ID ([ADR 0030](adr/0030-pocket-id-fournisseur-identite-pilote.md)) : base SQLite (comptes, passkeys, clients OIDC), `data/`, `.env` (clé de chiffrement) | 3 (les passkeys se refont par un code créé sur l'hôte, [pocket-id.md](runbooks/pocket-id.md)) | Borg `pocket_id` de la VM Pangolin | oui | quelques minutes (9 s de restauration, 25/12/2026) | CI, [exercice](runbooks/reconstruction-pangolin.md) | rien |
 | ntfy ([ADR 0037](adr/0037-ntfy-sur-la-vm-pangolin.md)) : `config`, `user.db` (réglages et abonnements de l'interface web) | 3 (comptes et jetons sont déclarés par le rôle et recréés au démarrage) | Borg `ntfy` de la VM Pangolin | oui | ~15 min (est.) | CI | `cache.db` (messages de 30 jours au plus, déjà reçus) |
 
 Note : étage 2 parce que Pangolin porte l'accès public et les identifiants des sites ; les Newt se reconnectent seuls si la base revient ([reconstruction-pangolin.md](runbooks/reconstruction-pangolin.md)).

@@ -116,7 +116,8 @@ Depuis le dossier `/opt/pocket-id`, `sudo docker compose exec pocket-id
   borg citée ci-dessus disparaît à son tour avec la rétention.
 - **Restauration** : [sauvegarde-et-restauration.md](sauvegarde-et-restauration.md),
   dépôt `pocket_id` du sous-compte de Pangolin ; même clé de chiffrement que
-  celle du `.env` archivé.
+  celle du `.env` archivé. Commandes, jouées le 25/12/2026 :
+  [reconstruction-pangolin.md](reconstruction-pangolin.md), « Pocket ID aussi ».
 - **Retour arrière** : ADR 0030 (décision, puis « Fin du pilote »).
 
 ## Inviter le foyer (lien d'inscription)
