@@ -29,7 +29,7 @@ règles passent **avant** le SSO (`rules.tf`) :
 |---|---|---|
 | 1 | `DROP` des chemins qui contiennent un `\` (`backslash_guard`), sur toute ressource qui a une règle de chemin | Pangolin ne normalise pas `\`, que Node change en `/` : `/shared/..\..\api/trips` passerait pour `/shared/*` |
 | 2 à 9 | `ACCEPT` de chemin (`local.path_bypasses`, 2 à 6 aujourd'hui), les `PASS` de chemin (priorité 3 : `/mcp` de TREK et de Monica 6, Beszel, VictoriaLogs, le site `sylvain.dev`, la démo ; 7 pour Karakeep) | `ACCEPT` : servi tout de suite, **sans SSO et sans filtre pays**. `PASS` : saute les règles pays, garde l'authentification Pangolin |
-| 9 | `ACCEPT` de l'IP de la maison (`home_ip`, Immich, Dawarich, TREK) | toute la ressource, sans SSO, depuis la connexion de la maison |
+| 9 (2 pour Dawarich) | `ACCEPT` de l'IP de la maison (`home_ip`, Immich, Dawarich, TREK) | toute la ressource, sans SSO, depuis la connexion de la maison |
 | 10, 11 | `PASS` pays FR, DE | vers l'authentification (SSO) |
 | 20 | `PASS` pays de voyage (`var.travel_countries`) | idem, jusqu'à la date de fin |
 | 99 | `DROP` tous pays | refus |
@@ -203,7 +203,7 @@ reste.
 ## L'IP de la maison
 
 `ACCEPT` de `home_ip` (clé de `secrets/secrets.sops.yaml`) en priorité 9 sur
-Immich, Dawarich et TREK : depuis la maison,
+Immich et TREK, 2 sur Dawarich (devant les deux `PASS` du site, que sa carte appelle aussi) : depuis la maison,
 toute la ressource répond sans SSO, et sans le code PIN Pangolin d'Immich
 (`pangolin_resource_pincode.immich`). C'est ce qui fait marcher l'appli
 mobile d'Immich sur le Wi-Fi de la maison, et l'envoi de positions de

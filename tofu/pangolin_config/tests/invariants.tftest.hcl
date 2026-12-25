@@ -1761,9 +1761,22 @@ run "bypass_rules_sit_in_their_priority_band" {
         pangolin_resource_rule.trek_home_ip,
       ] :
       rule.action == "ACCEPT" && rule.match == "IP" && rule.value == "203.0.113.10"
-      && rule.priority == 9 && rule.enabled == true
+      && rule.priority < 10 && rule.enabled == true
     ])
-    error_message = "Les ACCEPT de l'IP maison doivent être à la priorité 9, devant les PASS pays (10-11) : derrière, l'IP maison (française) n'atteignait jamais la règle."
+    error_message = "Les ACCEPT de l'IP maison doivent être devant les PASS pays (10-11) : derrière, l'IP maison (française) n'atteignait jamais la règle."
+  }
+
+  assert {
+    condition = alltrue([
+      for rule in [pangolin_resource_rule.dawarich_site_stats, pangolin_resource_rule.dawarich_site_countries] :
+      pangolin_resource_rule.dawarich_home_ip.priority < rule.priority
+    ])
+    error_message = "L'ACCEPT de l'IP maison de Dawarich doit précéder ses PASS par chemin : sa carte appelle ces deux routes, renvoyées sinon au SSO depuis la maison."
+  }
+
+  assert {
+    condition     = pangolin_resource_rule.trek_mcp.priority < pangolin_resource_rule.trek_home_ip.priority
+    error_message = "Le PASS de /mcp de TREK doit précéder l'ACCEPT de l'IP maison : un assistant y présente un jeton, même depuis la maison."
   }
 }
 

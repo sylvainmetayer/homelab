@@ -26,13 +26,15 @@ locals {
 # Created by hand in the Pangolin UI and declared here so LIVE and code agree.
 # Same pattern as `pangolin_resource_rule.immich_home_ip`: the home connection
 # is allowed in by IP regardless of the geo rules.
-# Priority 9 for the same reason (see there).
+# Priority 2, not 9 like the others: in front of the two PASS of the site build
+# below (3), which would otherwise send the map's own calls to these routes to
+# the SSO wall, from home only (its visited countries were missing, 2026-12-25).
 resource "pangolin_resource_rule" "dawarich_home_ip" {
   resource_id = pangolin_resource.website["dawarich"].id
   action      = "ACCEPT"
   match       = "IP"
   value       = local.home_ip
-  priority    = 9
+  priority    = 2
   enabled     = true
 }
 
