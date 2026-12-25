@@ -6,7 +6,7 @@ Gramps et scanopy répondaient **503** (« no available server » de Traefik),
 puis les trois cibles de Flip Planning ont fini à `hcHealth="unhealthy"` de la
 même façon (`websites.tf`). Durée : le dépôt dit deux choses, « pendant des
 heures » (`notifications.tf`) et « pendant des semaines » (`resource_defaults.tf`).
-Laquelle est juste : à confirmer. Date : corrigé le 30/08/2026 (commits `8a9aaded`, `08c63c6f`) ; début de la
+Laquelle est juste : à confirmer. Date : corrigé le 30/08/2026 (commits `08c63c6f` à 17:30 pour Flip Planning, `8a9aaded` à 17:55 pour les 15 autres) ; début de la
 panne : à confirmer.
 
 ## Cause
@@ -16,7 +16,8 @@ panne : à confirmer.
 Tofu ne les envoie pas, il ne met pas de valeur par défaut (`websites.tf`).
 Une sonde sans schéma ne réussit jamais ; Pangolin retire alors la cible du
 répartiteur de charge. Pourquoi seules certaines cibles ont été touchées :
-à confirmer.
+le message du commit `8a9aaded` dit que Pangolin a stocké NULL pour gramps et
+scanopy, pas pour trek et dawarich, sans en donner la raison.
 
 ## Ce qui a manqué
 

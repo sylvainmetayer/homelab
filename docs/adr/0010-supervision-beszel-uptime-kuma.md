@@ -1,7 +1,7 @@
 # 0010. Supervision : Beszel pour les hôtes, Uptime Kuma (PikaPods) pour les services
 
 - **Statut** : acceptée ; journaux : VictoriaLogs en place depuis, voir [0011](0011-journaux-victorialogs.md)
-- **Date** : 2026-10-26 (Beszel) ; Uptime Kuma : date à confirmer
+- **Date** : 2026-10-26 (Beszel) ; Uptime Kuma : en service au plus tard le 2026-01-17 (le commit `39cde03f` y pousse déjà les sauvegardes borgmatic), date exacte de l'arrivée non écrite
 
 ## Contexte
 

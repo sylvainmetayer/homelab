@@ -4,20 +4,29 @@
 
 Les **cibles** (targets) de la ressource Flip Planning ont été **détruites**
 (`AGENTS.md`, règle « Pangolin provider » : « two outages: flip-planning's
-targets destroyed… »). Ce qui les a détruites, la date, la durée de la
-coupure, les ressources touchées au-delà de Flip Planning : à confirmer, le
-dépôt ne les donne pas.
+targets destroyed… »). Ce qui les a détruites : une mise à jour de `pangolin_resource.flip_planning`
+dont l'`apply` a échoué sur l'aller-retour des listes d'en-têtes
+(`hc_headers = []`, que le fournisseur ne sait pas relire, commit `eeb7252f`),
+après avoir détruit les trois cibles (commit `16224d96` : « restoring what the
+failed apply destroyed », tous deux du 30/08/2026, juste après minuit). La durée de la
+coupure et l'heure de l'`apply` : à confirmer, le dépôt ne les donne pas. Les
+cibles ont été recréées par le plan qui a suivi ; aucune autre ressource n'est
+citée comme touchée.
 
 ## Cause
 
-À confirmer : le dépôt ne décrit pas le mécanisme. Il établit seulement la
-classe de panne, que `AGENTS.md` range avec l'autre : des attributs
+Le mécanisme est dans le message du commit `16224d96` : cinq attributs
+`optional+computed` non déclarés (`ssl`, `enabled`, `block_access`,
+`email_whitelist_enabled`, `sticky_session`) se planifiaient « ~ false ->
+(known after apply) » à chaque mise à jour, ce qui a mis la ressource dans le
+plan, où la mise à jour a échoué sur les en-têtes en laissant les trois cibles
+détruites. Ce ne sont donc pas ces attributs qui les ont détruites, mais l'`apply`
+échoué qu'ils ont provoqué. C'est la classe de panne que `AGENTS.md` range avec l'autre : des attributs
 `optional+computed` non déclarés veulent dire « accepter ce que l'API
 contient », ils apparaissent « (known after apply) » à chaque mise à jour, et
 un plan ne peut jamais contredire le serveur (`resource_defaults.tf`). Les cinq
 attributs de `pangolin_resource` épinglés depuis : `ssl`, `enabled`,
-`block_access`, `email_whitelist_enabled`, `sticky_session`. Que l'un d'eux ait
-détruit les cibles n'est pas écrit.
+`block_access`, `email_whitelist_enabled`, `sticky_session`.
 
 ## Ce qui a manqué
 
@@ -25,8 +34,10 @@ détruit les cibles n'est pas écrit.
   ne signalait la dérive tant que rien ne mettait ces ressources à jour
   (`resource_defaults.tf`).
 - Une règle écrite : `AGENTS.md` la donne comme tirée de deux pannes (celle-ci
-  et [la suivante](pangolin-cibles-sans-sonde-503.md)) ; quand elle a été
-  écrite : à confirmer.
+  et [la suivante](pangolin-cibles-sans-sonde-503.md)) ; le commentaire de
+  `maintenance.tf` (« cost two outages ») date du 31/08/2026 (commit
+  `0b7560e3`) ; « two outages » est dans `AGENTS.md` depuis le 29/10/2026
+  (commit `61213535`, l'index).
 
 ## Action
 
