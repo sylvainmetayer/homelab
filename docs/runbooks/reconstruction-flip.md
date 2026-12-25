@@ -1,11 +1,11 @@
 # Reconstruction de flip depuis Borg
 
-Jamais joué de bout en bout : exercice prévu le 23/01/2027 (voir [runbooks/README](README.md#jamais-joues)). Ne pas le jouer tel quel pour s'entraîner : l'étape 1 remplace le vrai serveur ; une variante jetable est à écrire d'abord.
+**Pour s'entraîner, suivre « [Exercice](#exercice-copie-jetable) » plus bas, jamais « Réparation »** : son étape 1 remplace le vrai serveur.
 
-**Jamais joué.** Ce runbook est écrit d'après `ansible/flip.yml`, `tofu/pangolin/flip.tf`
-et les répétitions de [reconstruction-pangolin.md](reconstruction-pangolin.md) et de
-[reconstruction-vm-docker.md](reconstruction-vm-docker.md) ; chaque étape est à
-confirmer au premier exercice.
+Joué le 25/12/2026 sur une copie jetable : base de la machine, applis, données
+(étapes 3 à 5), environ 9 min de la création du serveur au dernier contrôle.
+Jamais joué, parce que seul le vrai flip le permet : le NAT, le Newt et la clé
+de sauvegarde de l'étape 3, et les étapes 1, 2, 6 et 7. Compter une heure.
 
 ```mermaid
 flowchart TD
@@ -131,13 +131,14 @@ Hetzner est le seul accès hors réseau.
      l'étape 4, ne pas les recopier de l'archive ;
    - si le Keycloak de production est déployé, sa base est dans la même archive :
      la rejouer de même (service `keycloak-db`, conteneur `<prefixe>-keycloak-db`)
-     avant de redémarrer l'appli (à confirmer au premier exercice) ;
-   - redémarrer l'appli, puis vérifier avec les animateurs et le planning réels.
+     avant de redémarrer l'appli ;
+   - redémarrer l'appli par `dc@flip_planning` : le conteneur `db-roles` repose
+     alors les droits du compte limité `planning_app`. Vérifier avec les
+     animateurs et le planning réels.
    - **OpenPost** : remettre `data/`, avec le `.env` de l'archive si
      `app_secrets_seed` a changé, puis rejouer `data/backup/openpost.dump`
      dans le PostgreSQL embarqué (`ansible/roles/openpost/README.md`,
-     « Sauvegarde »). Base vide (restauration
-     pas encore rejouée) : le premier compte créé devient administrateur,
+     « Sauvegarde »). Base vide : le premier compte créé devient administrateur,
      restaurer avant de laisser le foyer s'y connecter.
 
    Les sauvegardes de la nuit n'ont pas encore été reposées : la dernière
@@ -160,6 +161,46 @@ Hetzner est le seul accès hors réseau.
    `flip.yml` (règle et raison :
    [perte-totale-maison.md](perte-totale-maison.md#regles-valables-a-chaque-etage)).
 
+## Exercice : copie jetable
+
+Mêmes outils et même isolation que
+[reconstruction-vm-docker.md](reconstruction-vm-docker.md) (serveur `role=drill`
+sans réseau privé, Borg en lecture seule par `restore-test`, minuteur de
+sauvegarde masqué, ni Newt ni rapport). Deux différences : `flip.yml` avec
+`-e drill_source=flip`, et la sortie des conteneurs coupée **avant** de remettre
+les données : un OpenPost restauré publierait pour de vrai les messages
+programmés. Moins de 1 €. Ne fusionner aucune PR qui déploie pendant ce temps.
+
+1. **Serveur**, le même type que flip ; le plan ne crée que trois objets :
+   ```bash
+   ip=$(curl -4 -s https://ifconfig.me)
+   mise exec -- tofu -chdir=tofu/pangolin apply -var "drill={enabled=true,name=\"flip-drill\",server_type=\"cx23\",allowed_ssh_cidrs=[\"$ip/32\"]}"
+   mise exec -- tofu -chdir=tofu/pangolin output -raw drill_known_hosts_line > ansible/known_hosts.drill
+   ( umask 077; mise exec -- tofu -chdir=tofu/pangolin output -raw storage_box_restore_test_ssh_private_key > "$XDG_RUNTIME_DIR/drill_borg_key" )
+   ```
+2. **Base puis applis à vide** (2 min 15 et 1 min), depuis `ansible/` :
+   ```bash
+   D="-e drill_target=drill -e drill_source=flip -e docker_drill_key_file=$XDG_RUNTIME_DIR/drill_borg_key"
+   ansible-playbook flip.yml $D --tags setup
+   ansible-playbook flip.yml $D --tags app
+   ```
+3. **Couper la sortie des conteneurs**, sur la copie, en root. La seconde
+   commande doit échouer, sinon s'arrêter là :
+   ```bash
+   iptables -I DOCKER-USER -o eth0 -j REJECT
+   docker exec openpost wget -q -T 5 -O /dev/null https://example.com
+   ```
+   Un redémarrage de la copie efface cette règle : la reposer avant tout.
+4. **Données** : `drill-restore-app flip_planning` (41 s, appli et Keycloak),
+   puis `drill-restore-app openpost` et la commande `pg_restore` du
+   [README d'OpenPost](../../ansible/roles/openpost/README.md) (31 s en tout).
+5. **Contrôler** : conteneurs `healthy`, `planning_app` présent dans
+   `pg_stat_activity`, et le nombre de lignes de chaque table comparé à la
+   production. Résultat du 25/12/2026 : 426 tables identiques sur 429, les trois
+   autres étant des files internes d'OpenPost, qui avaient avancé depuis la nuit.
+6. **Détruire** : « Destruction » de
+   [reconstruction-vm-docker.md](reconstruction-vm-docker.md#destruction-fait-partie-de-la-procedure).
+
 ## Vérification
 
 ```bash
@@ -178,9 +219,7 @@ curl -sSI https://deb.debian.org | head -1          # la sortie par Pangolin mar
 
 ## Prévention
 
-- Jouer ce runbook une fois, puis corriger ce fichier de ce qui a
-  surpris (c'est la seule façon de lui retirer le « jamais joué » du titre).
+- Rejouer l'exercice une fois par an, ou après un changement de PostgreSQL.
 - Pas d'image Hetzner pour flip (voulu) : le temps de reprise
-  est celui d'une reconstruction complète, non mesuré (estimation : ~1 h de
-  [matrice-des-donnees.md](../matrice-des-donnees.md), plus le serveur).
+  est celui d'une reconstruction complète.
 - Surveiller les moniteurs « Backup » de flip : c'est la seule copie.
