@@ -595,6 +595,33 @@
           - papra_ovh_run.stdout is search('Passage en échec')
           - (papra_ovh_run.stdout ~ papra_ovh_run.stderr) is not search('molecule-papra-ovh')
 
+    # Le dossier de dépôt est créé par tasks/ovh.yml elle-même, relève par
+    # e-mail ou non (intake.yml n'est pas rejouée ici) : retiré, puis ovh.yml seule.
+    - name: Remove the papra ingestion folder of the organization
+      become: true
+      ansible.builtin.file:
+        path: /opt/apps/papra/ingestion/org_z9tq7wl3o5airawxel6f3e5i
+        state: absent
+
+    - name: Run the papra OVH bills tasks alone
+      ansible.builtin.include_role:
+        name: papra
+        tasks_from: ovh.yml
+      vars:
+        papra_ovh_since: "2026-01-01"
+
+    - name: Stat the papra ingestion folder recreated by the OVH bills tasks
+      ansible.builtin.stat:
+        path: /opt/apps/papra/ingestion/org_z9tq7wl3o5airawxel6f3e5i
+      register: papra_ovh_dest
+
+    - name: Assert the OVH bills tasks recreate the ingestion folder for the unit's user
+      ansible.builtin.assert:
+        that:
+          - papra_ovh_dest.stat.isdir
+          - papra_ovh_dest.stat.pw_name == 'sylvain'
+          - papra_ovh_dest.stat.mode == '0700'
+
     # Sans une des clés SOPS : le passage retire tout.
     - name: Run the papra OVH bills tasks without the SOPS key
       ansible.builtin.include_role:

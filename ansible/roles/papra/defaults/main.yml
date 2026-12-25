@@ -162,6 +162,10 @@ papra_ovh_enabled: >-
 # Obligatoire une fois installé (AAAA-MM-JJ) : les factures datées avant ce
 # jour ne sont jamais déposées, pour ne pas verser tout l'historique.
 papra_ovh_since: ""
+# Identifiants de factures que le script ne reprend jamais (une facture
+# introuvable ou sans PDF pour toujours laisserait le moniteur rouge). Un
+# identifiant par ligne, tel que le journal le donne.
+papra_ovh_ignored_bills: []
 papra_ovh_endpoint: https://eu.api.ovh.com/1.0
 # Hôtes autorisés pour le pdfUrl des factures (HTTPS seulement, redirections
 # comprises) : le PDF se télécharge avec un jeton dans l'adresse.

@@ -14,6 +14,7 @@ import os
 import tempfile
 import threading
 import unittest
+import urllib.parse
 import urllib.request
 from contextlib import redirect_stderr, redirect_stdout
 from unittest import mock
@@ -69,10 +70,18 @@ class FakeOvh(http.server.BaseHTTPRequestHandler):
                 return self.reply(200, b"<html>login</html>", "text/html")
             if kind == "cut":
                 return self.reply(200, PDF[:20], "application/pdf")
-            if kind == "redirect":
+            if kind in ("redirect_ok", "redirect_bad"):
+                where = "/pdf/real" if kind == "redirect_ok" else f"http://localhost:{s.server_port}/pdf/real"
                 self.send_response(302)
-                self.send_header("Location", "https://evil.example/x")
+                self.send_header("Location", where)
                 self.end_headers()
+                return
+            if kind == "short":  # annonce plus d'octets qu'elle n'en envoie, puis coupe
+                self.send_response(200)
+                self.send_header("Content-Length", "5000")
+                self.end_headers()
+                self.wfile.write(PDF[:10])
+                self.close_connection = True
                 return
             return self.reply(200, PDF + b"x" * s.pdf_padding.get(bill, 0), "application/pdf")
         if not self.signed():
@@ -222,15 +231,47 @@ class Passes(Base):
         self.assertNotIn(URL_TOKEN, self.output)
         self.assertNotIn(APP_SECRET, self.output)
 
-    def test_redirect_is_followed_only_to_an_allowed_host(self):
-        self.server.pdf_mode["FR2"] = "redirect"
-        mock.patch.stopall()  # vraie vérification d'adresse, y compris du Location
-        with mock.patch.object(ob, "check_url", wraps=ob.check_url) as spy:
-            # L'adresse du faux serveur (http) est refusée dès le départ : rien n'est lu.
-            self.assertEqual(self.run_pass(), (0, 2))
-        self.assertTrue(spy.called)
-        self.assertEqual(listing(self.dest), [])
-        self.assertNotIn(URL_TOKEN, self.output)
+    def test_real_redirect_is_followed_only_to_an_allowed_host(self):
+        self.server.bills = {"FR2": "2026-12-02T00:00:00+01:00"}
+        self.config["allowed_hosts"] = {"127.0.0.1"}
+
+        def http_check(url, hosts):  # la vraie règle, moins l'exigence de https (faux serveur en clair)
+            if (urllib.parse.urlsplit(url).hostname or "") not in hosts:
+                raise ob.BillError("adresse refusée")
+
+        with mock.patch.object(ob, "check_url", http_check):
+            self.server.pdf_mode["FR2"] = "redirect_bad"
+            self.assertEqual(self.run_pass(), (0, 1))
+            self.assertEqual(listing(self.dest), [])
+            self.assertNotIn("/pdf/real", self.server.hits)  # le Location étranger n'a pas été suivi
+            self.assertNotIn(URL_TOKEN, self.output)
+            self.server.pdf_mode["FR2"] = "redirect_ok"
+            self.assertEqual(self.run_pass(), (1, 0))
+            self.assertEqual(listing(self.dest), ["OVH - FR2 - 2026-12-02.pdf"])
+            self.assertIn("/pdf/real", self.server.hits)
+
+    def test_cut_response_is_a_retried_network_error_and_the_pass_goes_on(self):
+        self.server.pdf_mode["FR2"] = "short"
+        self.assertEqual(self.run_pass(), (1, 1))
+        self.assertIn("réseau (IncompleteRead)", self.output)
+        self.assertEqual(self.sleep.call_count, len(ob.RETRY_DELAYS))
+        self.assertEqual(listing(self.dest), ["OVH - FR3 - 2026-12-20.pdf"])
+
+    def test_ignored_bill_is_never_fetched(self):
+        self.config["ignored"] = {"FR2"}
+        self.assertEqual(self.run_pass(), (1, 0))
+        self.assertNotIn("/1.0/me/bill/FR2", self.server.hits)
+        self.assertNotIn("FR2", read_state(self.config))
+
+    def test_state_is_written_once_per_deposit_and_once_for_the_old_ones(self):
+        with mock.patch.object(ob, "save_state", wraps=ob.save_state) as spy:
+            self.run_pass()
+            self.assertEqual(spy.call_count, 2)  # FR2, FR3 ; FR1 (ancienne) part avec eux
+            spy.reset_mock()
+            self.server.bills = {"FR1": "2026-01-10T00:00:00+01:00", "FR0": "2025-01-10T00:00:00+01:00"}
+            os.unlink(self.config["state_file"])
+            self.run_pass()
+            self.assertEqual(spy.call_count, 1)  # seulement des anciennes : une écriture en fin de passage
 
     def test_crash_between_deposit_and_state_gives_no_duplicate(self):
         real_save = ob.save_state
@@ -333,6 +374,18 @@ class Main(Base):
             code, run = self.main_with(["--config", self.write_config()])
         self.assertEqual(code, 1)
         self.assertEqual(run.call_args.args[0][-2], "down")
+
+    def test_invalid_configuration_still_pushes_down(self):
+        path = self.write_config()
+        with open(path) as f:
+            config = json.load(f)
+        config["since"] = "pas une date"
+        with open(path, "w") as f:
+            json.dump(config, f)
+        code, run = self.main_with(["--config", path])
+        self.assertEqual(code, 1)
+        self.assertEqual(run.call_args.args[0][-2], "down")
+        self.assertIn("https://kuma.example/api/push/fake", run.call_args.kwargs["input"])
 
     def test_dry_run_pushes_nothing(self):
         code, run = self.main_with(["--config", self.write_config(), "--dry-run"])

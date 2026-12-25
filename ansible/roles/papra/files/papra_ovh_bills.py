@@ -34,6 +34,7 @@ Usage :
 import argparse
 import datetime
 import hashlib
+import http.client
 import json
 import os
 import re
@@ -70,6 +71,7 @@ def load_config(path):
     config["since"] = datetime.date.fromisoformat(config["since"])
     config["max_bytes"] = int(config.get("max_bytes", 26214400))
     config["endpoint"] = config.get("endpoint", "https://eu.api.ovh.com/1.0").rstrip("/")
+    config["ignored"] = {str(i) for i in config.get("ignored", [])}
     config["allowed_hosts"] = {h.strip().lower() for h in config.get("allowed_hosts", []) if h.strip()}
     return config
 
@@ -111,6 +113,9 @@ def fetch_once(opener, request, limit):
     try:
         with opener.open(request, timeout=DOWNLOAD_TIMEOUT) as response:
             body = response.read(limit + 1)
+            # read(n) rend le début sans erreur quand le serveur coupe : octets restants = réponse tronquée.
+            if len(body) <= limit and response.length:
+                raise http.client.IncompleteRead(body)
     except urllib.error.HTTPError as error:
         error.close()
         failure = BillError(f"HTTP {error.code}")
@@ -118,7 +123,7 @@ def fetch_once(opener, request, limit):
         raise failure from None
     except ValueError:
         raise BillError("réponse illisible") from None
-    except OSError as error:  # URLError en dérive
+    except (OSError, http.client.HTTPException) as error:  # URLError en dérive ; IncompleteRead, BadStatusLine
         failure = BillError(f"réseau ({type(error).__name__})")
         failure.retry = True
         raise failure from None
@@ -269,19 +274,25 @@ def run(config, ovh, dry_run=False, sleep=time.sleep):
     if not isinstance(ids, list) or len(ids) > MAX_LIST:
         raise BillError("liste des factures inattendue")
     delivered, errors = 0, 0
-    for bill_id in sorted(str(i) for i in ids if str(i) not in state):
+    saved = dict(state)
+    skipped = set(state) | config.get("ignored", set())
+    for bill_id in sorted(str(i) for i in ids if str(i) not in skipped):
         try:
             if not BILL_ID_RE.match(bill_id):
                 raise BillError("identifiant inattendu")
-            delivered += handle_bill(bill_id, config, ovh, state, dry_run, sleep)
+            gained = handle_bill(bill_id, config, ovh, state, dry_run, sleep)
         except (BillError, KeyError, TypeError, ValueError, OSError) as error:
             # Ni détail de la facture, ni adresse : l'identifiant et la nature de l'erreur.
             text = str(error) if isinstance(error, BillError) else type(error).__name__
             log(f"{bill_id[:40]} : échec ({text})")
             errors += 1
             continue
-        if not dry_run:
+        delivered += gained
+        if gained:
             save_state(config["state_file"], state)  # après chaque dépôt : un arrêt ne redépose rien
+            saved = dict(state)
+    if not dry_run and state != saved:  # les factures anciennes, en une écriture
+        save_state(config["state_file"], state)
     return delivered, errors
 
 
@@ -306,12 +317,29 @@ def push(config, status, message):
         print(f"push {status} en échec (uptime-push {result.returncode})", file=sys.stderr)
 
 
+def push_from_raw(path, message):
+    """Configuration invalide : DOWN quand même, si l'URL du moniteur se lit."""
+    try:
+        with open(path, encoding="utf-8") as f:  # NOSONAR
+            raw = json.load(f)
+        if isinstance(raw, dict) and raw.get("push_url") and raw.get("uptime_push_bin"):
+            push(raw, "down", message)
+    except (OSError, ValueError):
+        pass  # rien de lisible : le journal et l'unité en échec restent
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--config", required=True)
     parser.add_argument("--dry-run", action="store_true", help="liste et télécharge, ne dépose rien, n'écrit pas l'état")
     args = parser.parse_args()
-    config = load_config(args.config)
+    try:
+        config = load_config(args.config)
+    except (OSError, ValueError, KeyError, TypeError) as error:
+        log(f"Configuration illisible : {type(error).__name__}")
+        if not args.dry_run:
+            push_from_raw(args.config, "configuration illisible")
+        return 1
     try:
         delivered, errors = run(config, Ovh(config), args.dry_run)
     except (BillError, OSError) as error:
