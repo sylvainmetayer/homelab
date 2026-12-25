@@ -96,7 +96,7 @@ Chacune se relit dans son `website_<app>.tf` ; la liste des chemins ouverts est 
 | Ressource | Hôte | Particularité |
 |---|---|---|
 | `pwpush.sylvain.cloud` (Enclosed) | VM docker | Notes chiffrées à usage unique pour remettre un jeton renouvelé. Lecture (`local.enclosed_read_paths`) ouverte sans SSO de tout pays, création derrière le SSO. La clé ne quitte jamais le fragment du lien. |
-| `sante.sylvain.cloud` (HealthLog) | VM docker | Seules les notifications Withings (`/api/withings/webhook/<secret>`, un segment, sans filtre pays : Withings appelle de ses serveurs) passent sans SSO. |
+| `sante.sylvain.cloud` (HealthLog) | VM docker | Les notifications Withings (`/api/withings/webhook/<secret>`, un segment, sans filtre pays : Withings appelle de ses serveurs), les quatre adresses de l'appli Android HealthLog Sync et l'OAuth du MCP passent sans SSO. |
 
 ### Redirections, support à distance, sites statiques
 

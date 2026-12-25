@@ -59,9 +59,10 @@ Procédure : [docs/runbooks/pocket-id.md](../../../docs/runbooks/pocket-id.md).
 ## Accès
 
 Derrière le SSO Pangolin, les règles pays (FR, DE) et le login de HealthLog.
-Ouverts sans SSO : les notifications de Withings, et la surface OAuth du
-connecteur MCP (section « Connecteur MCP ») ; jetons d'accès Pangolin pour le
-seul `/mcp` (`tofu/pangolin_config/website_healthlog.tf`).
+Ouverts sans SSO : les notifications de Withings, les quatre adresses de
+l'appli Android HealthLog Sync, et la surface OAuth du connecteur MCP
+(section « Connecteur MCP ») ; jetons d'accès Pangolin pour le seul `/mcp`
+(`tofu/pangolin_config/website_healthlog.tf`).
 
 - **Callback OAuth Withings** (`/api/withings/callback`) : une redirection
   de withings.com vers sante.sylvain.cloud, dans le navigateur de
@@ -92,6 +93,18 @@ seul `/mcp` (`tofu/pangolin_config/website_healthlog.tf`).
   `path_bypass_images.json` (Renovate ne
   fusionne jamais une montée de HealthLog, les sources de `reread` sont
   relues avant).
+- **Appli Android HealthLog Sync**
+  ([healthlog-android-sync](https://github.com/MBombeck/healthlog-android-sync),
+  Health Connect vers HealthLog) : pas de session Pangolin ni de réglage
+  d'en-têtes, donc `ACCEPT` des quatre adresses exactes qu'elle appelle
+  (`healthlog_android_sync_paths`), sans filtre pays : `/api/version`
+  (publique, lue avant l'association), `/api/health-connect/pair` (code à
+  usage unique, 10 minutes, 10 essais par IP et par quart d'heure),
+  `/api/health-connect/state` et `/api/health-connect/batch` (jeton du
+  téléphone, qui n'ouvre rien d'autre). La page qui crée le code
+  (`/api/health-connect/pairing`) reste derrière le SSO. Associer :
+  Paramètres → Intégrations → Android, scanner le QR code. Téléphone perdu :
+  le déconnecter au même endroit, son jeton est révoqué.
 - **Téléphone (PWA)** : le navigateur du téléphone passe le SSO comme le
   poste, puis le login HealthLog ; la PWA installée garde les cookies du
   navigateur. Un jeton d'accès Pangolin n'apporterait rien : le navigateur

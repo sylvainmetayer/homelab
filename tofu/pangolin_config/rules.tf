@@ -247,7 +247,7 @@ locals {
     "Enclosed"      = local.enclosed_read_paths
     "Flip Planning" = merge(local.flip_planning_mcp_paths, local.flip_planning_keycloak_paths)
     "Guestroll"     = local.guestroll_guest_paths
-    "HealthLog"     = merge(local.healthlog_withings_webhook_paths, local.healthlog_mcp_public_paths)
+    "HealthLog"     = merge(local.healthlog_withings_webhook_paths, local.healthlog_android_sync_paths, local.healthlog_mcp_public_paths)
     "Karakeep"      = local.karakeep_public_paths
     "Monica"        = local.monica_crm_mcp_public_paths
     "Monica CRM"    = local.monica_dav_paths

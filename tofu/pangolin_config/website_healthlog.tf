@@ -2,7 +2,8 @@
 #
 # Health data: behind the SSO wall and the country rules like every resource,
 # then HealthLog's own login. Paths open without the SSO: the Withings
-# notifications (healthlog_withings_webhook_paths below) and the MCP's OAuth
+# notifications (healthlog_withings_webhook_paths below), the four routes of
+# the Android sync app (healthlog_android_sync_paths) and the MCP's OAuth
 # surface (healthlog_mcp_public_paths, end of file); `/mcp` itself is a PASS
 # with access tokens for the assistants. No token for people
 # (ansible/roles/healthlog/README.md, « Accès », « Connecteur MCP »):
@@ -79,6 +80,32 @@ output "uptime_backup_healthlog_url" {
 locals {
   healthlog_withings_webhook_paths = {
     "/api/withings/webhook/**" = 2
+  }
+}
+
+# HealthLog Sync, the Android app that sends Health Connect data
+# (MBombeck/healthlog-android-sync). It has no Pangolin session and no setting
+# for extra headers, and it calls these four URLs and nothing else
+# (HealthLogApi.kt, v0.5.1). Read off the HealthLog v1.50.2 sources:
+#
+# - /api/version: public in HealthLog too, build version and feature list. The
+#   app reads it before pairing; Pangolin's 401 there stopped it.
+# - /api/health-connect/pair: the one-time code of the settings page is the
+#   credential (128 random bits, 10 minutes, single use, read from the body,
+#   10 tries per IP per 15 minutes). It returns the device's token.
+# - /api/health-connect/state and /batch: that Bearer token only, scope
+#   health-connect:write, bound to the device (requirePairedDevice; a cookie
+#   session or any other token gets a 403). It reads no health data beyond the
+#   date of the newest reading per type.
+#
+# Exact paths: /api/health-connect/pairing, which makes the code, stays behind
+# the SSO.
+locals {
+  healthlog_android_sync_paths = {
+    "/api/version"              = 2
+    "/api/health-connect/pair"  = 2
+    "/api/health-connect/state" = 2
+    "/api/health-connect/batch" = 2
   }
 }
 
