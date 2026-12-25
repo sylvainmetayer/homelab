@@ -21,8 +21,9 @@ archives de la VM docker ne tenaient pas.
   pas ce qui existait alors, à confirmer.
 - Un stockage dimensionné pour trois archives de la VM.
 - Encore aujourd'hui : le test du 2 et du 16 (`vzdump_restore_test`) lit
-  l'archive de la VM mais **ne la restaure pas**, faute de disque et de mémoire
-  sur l'hôte. Une restauration complète n'a jamais été essayée.
+  l'archive de la VM mais **ne la restaure pas**, l'écriture
+  pèserait sur les applis. Une restauration complète a été jouée à la main le
+  25/12/2026 ([exercice](../runbooks/test-restauration-vm.md#exercice-vm-entiere)).
 
 ## Action
 

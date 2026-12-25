@@ -196,6 +196,7 @@ En root sur l'hôte :
 ```bash
 pvesm list local-lvm --vmid 990; qm status 990; pct status 990   # rien, et deux erreurs « does not exist »
 lvs pve/data                                    # au moins 100 Go libres
+lvs -o devices pve/data_tdata                   # le disque à brider plus bas (/dev/sda3 → /dev/sda)
 free -m                                         # au moins 3 Go « available »
 ls -t /mnt/pve/nas-backup/dump/vzdump-qemu-100-*.vma.zst | head -1
 systemd-run --unit restaure-990 -p IOWriteBandwidthMax="/dev/sda 70M" \
@@ -206,17 +207,20 @@ journalctl -fu restaure-990                     # jusqu'à « Deactivated succes
 Avant tout démarrage : petite mémoire, plus de réseau, et rien qui parte seul.
 
 ```bash
+# Entre parenthèses avec set -e : au premier échec, la copie ne démarre pas.
+( set -e
 qm set 990 --onboot 0 --memory 2048 --balloon 0 --cores 2 --cpuunits 50 --name exercice-990
 qm set 990 --delete net0
 qm set 990 --delete cicustom
-qm config 990 | grep -E '^(net|cicustom|hostpci|usb|args)'   # ne doit rien afficher
+if qm config 990 | grep -E '^(net|cicustom|hostpci|usb|args)'; then exit 1; fi
+qm config 990 | grep '^virtio0: local-lvm:vm-990-disk-1'     # le disque système
 L=$(losetup -Pf --show /dev/pve/vm-990-disk-1); M=$(mktemp -d); mount ${L}p1 $M
 for u in docker.service docker.socket containerd.service borgmatic.timer borgmatic.service; do
   ln -sf /dev/null $M/etc/systemd/system/$u; done
 rm -f $M/var/lib/systemd/linger/*
 sed -i 's/"RestartPolicy":{"Name":"[a-z-]*"/"RestartPolicy":{"Name":"no"/' $M/var/lib/docker/containers/*/hostconfig.json
 umount $M; losetup -d $L
-qm start 990
+qm start 990 )
 ```
 
 Sans réseau, tout passe par l'agent : `qm guest exec 990 -- /bin/bash -c '…'`.
