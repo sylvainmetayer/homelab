@@ -1,5 +1,5 @@
 ---
-# Copie jetable de la VM docker seulement (docker.yml : when: drill_mode). Passe
+# Copies jetables seulement (docker.yml, flip.yml, pi.yml, demo-planning.yml : when: drill_mode). Passe
 # après docker, docker_service et borgmatic, avant les applis. README du rôle.
 - name: Refuse to run outside a drill copy
   ansible.builtin.assert:
