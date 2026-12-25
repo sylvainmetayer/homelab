@@ -4,6 +4,7 @@
 - name: Ensure the snippets folder exists
   when: pve_config_backup_enabled
   tags: backup
+  become: true
   ansible.builtin.file:
     path: /var/lib/vz/snippets
     state: directory
