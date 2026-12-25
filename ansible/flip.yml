@@ -21,11 +21,32 @@
 #   5. ce playbook --tags backup : pas avant, sinon les archives de bases vides
 #      de flip s'ajoutent aux dépôts de production et comptent dans la rétention.
 - name: Configure the Flip Planning server
-  hosts: flip
+  # `-e drill_target=drill -e drill_source=flip` : la copie jetable
+  # (docs/runbooks/reconstruction-flip.md, « Exercice »). Sans cela, la production.
+  hosts: "{{ drill_target | default('flip') }}"
   pre_tasks:
+    - name: Check that drill mode and the drill group go together
+      tags: always
+      ansible.builtin.assert:
+        that:
+          - (inventory_hostname in groups.get('drill', [])) == (drill_mode | default(false) | bool)
+          - not (drill_mode | default(false) | bool) or drill_source | default('') == 'flip'
+        fail_msg: >-
+          {{ inventory_hostname }} : drill_mode et groupe drill doivent aller ensemble,
+          avec -e drill_source=flip (docs/runbooks/reconstruction-flip.md)
+        quiet: true
+
     # Secrets SOPS et sorties du state de tofu/pangolin_config (terraform_outputs).
     - name: Load secrets and the pangolin_config state outputs
       ansible.builtin.import_tasks: tasks/pangolin_config_outputs.yml
+
+    # Copie jetable : ni URL push, ni jeton, ni identifiants du Newt de production.
+    - name: Drill mode, forget the pangolin_config state outputs
+      tags: always
+      no_log: true
+      when: drill_mode | default(false) | bool
+      ansible.builtin.set_fact:
+        terraform_outputs: {}
 
     # The newt credentials come from the state too, rather than from
     # secrets/ansible.sops.yaml: the site is created by tofu/pangolin_config, which
@@ -54,6 +75,7 @@
     # An empty NEWT_ID starts a newt that retries forever without saying why.
     - name: Fail clearly when the flip site has no newt credentials
       tags: newt,setup
+      when: not (drill_mode | default(false) | bool)
       ansible.builtin.assert:
         that:
           - newt_client_id | length > 0
@@ -66,6 +88,7 @@
     # First: everything after it needs the Internet.
     - role: nat_client
       tags: nat,setup
+      when: not (drill_mode | default(false) | bool)
     - role: geerlingguy.docker
       become: true
       tags: setup
@@ -78,10 +101,15 @@
       tags: security,setup
     - role: borgmatic
       tags: backup,setup
+    # Copie jetable seulement : réseau `newt` sans Newt, borg en lecture seule.
+    - role: docker_drill
+      tags: drill,setup
+      when: drill_mode | default(false) | bool
     - role: decommission_app
       tags: [decommission, never]
     - role: newt
       tags: newt,setup
+      when: not (drill_mode | default(false) | bool)
     # Production: the festival's instance, hence the festival's visuals. Role
     # parameters rather than host_vars so that they brand this instance only;
     # paths are relative to the role's files/ directory. The Pangolin
@@ -140,6 +168,7 @@
     # travers le NAT de Pangolin.
     - role: beszel_agent
       tags: beszel_agent,monitoring
+      when: not (drill_mode | default(false) | bool)
       vars:
         beszel_agent_hub_url: "https://monitoring.sylvain.cloud"
     # Agent de journaux, vers VictoriaLogs par sa ressource publique (PASS sur
@@ -147,16 +176,19 @@
     # de Pangolin.
     - role: log_agent
       tags: log_agent,monitoring
+      when: not (drill_mode | default(false) | bool)
       vars:
         log_agent_url: "https://logs.sylvain.cloud"
     # Rapport mémoire des conteneurs, chaque lundi sur ntfy (topic scripts).
     - role: mem_report
       tags: mem_report,monitoring
+      when: not (drill_mode | default(false) | bool)
     # Mises à jour apt en attente, chaque lundi sur ntfy (topic scripts) :
     # unattended-upgrades n'installe que Debian-Security. Docker reste à la
     # main : redémarrer dockerd coupe le planning de production
     # (docs/runbooks/mises-a-jour-hotes.md).
     - role: update_notify
       tags: update_notify,monitoring
+      when: not (drill_mode | default(false) | bool)
       vars:
         update_notify_schedule: "Mon *-*-* 09:00:00"

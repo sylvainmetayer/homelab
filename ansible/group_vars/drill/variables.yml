@@ -9,13 +9,14 @@ drill_mode: true
 
 # --- Borg : les dépôts de production, en lecture seule ---
 # Le sous-compte restore-test (tofu/pangolin/storage_box.tf), dossier racine
-# backup/ : ses dépôts sont sous docker/<appli>. Le système de fichiers de la
+# backup/ : ses dépôts sont sous docker/<appli> (flip/<appli> avec
+# -e drill_source=flip, exercice de reconstruction-flip.md). Le système de fichiers de la
 # Storage Box lui refuse toute écriture, quel que soit le client ; borg-readonly
 # (rôle docker_drill) refuse en plus toute commande qui écrit.
 backup_storage_box_subaccount:
   username: "{{ drill_borg_user }}"
   server: "{{ drill_borg_server }}"
-backup_storage_box_url: "ssh://{{ drill_borg_user }}@{{ drill_borg_server }}/./docker"
+backup_storage_box_url: "ssh://{{ drill_borg_user }}@{{ drill_borg_server }}/./{{ drill_source | default('docker') }}"
 borgmatic_borg_bin: /usr/local/bin/borg-readonly
 
 # --- Durcissement (rôle security) ---

@@ -16,6 +16,11 @@ Lancer `docker.yml` contre la copie : `-e drill_target=drill` (`hosts:` vaut
 groupe). `-e docker_drill_key_file=<fichier>` donne la clé du sous-compte
 `restore-test`.
 
+Le même mode sert à une copie de flip : `flip.yml` avec, en plus,
+`-e drill_source=flip` (dépôts lus sous `flip/`, exigé par l'`assert` de ce
+playbook) et sans `nat_client`. Déroulé et coupure de la sortie des conteneurs :
+[`reconstruction-flip.md`](../../../docs/runbooks/reconstruction-flip.md#exercice-copie-jetable).
+
 | Rôle ou tâche | Sur la copie | Pourquoi |
 |---|---|---|
 | `pre_tasks` de `docker.yml` | `terraform_outputs = {}` | chaque URL push Uptime Kuma, client OIDC et clé de la passerelle IA que les rôles lisent dans le state tombe sur `default('')` : rien ne rapporte à la production, aucune appli ne s'y authentifie ni n'y dépense de budget |
