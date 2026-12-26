@@ -4,9 +4,9 @@
 # cycle de vie : les objets partent directement dans la classe, et la ressource
 # demanderait un jeton OVH renouvelé (LIFECYCLE_BUCKETS de ovh_credentials.py).
 #
-# Versionné : un objet n'est jamais écrasé par rclone (--immutable) ; si une clé
+# Versionné : un film remplacé garde son ancienne version ; si une clé
 # volée en écrasait un, l'original resterait (elle ne peut supprimer aucune
-# version, user.tf). Gratuit tant que rien n'est écrasé. Pas de SSE : les noms
+# version, user.tf). Facturé seulement pour ce qui est écrasé. Pas de SSE : les noms
 # et les contenus sont déjà chiffrés par rclone (crypt) avant d'arriver.
 resource "ovh_cloud_project_storage" "media_cold" {
   service_name = local.ovh_service_name

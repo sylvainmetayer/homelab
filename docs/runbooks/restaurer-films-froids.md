@@ -2,9 +2,11 @@
 
 ([ADR 0043](../adr/0043-copie-froide-des-films.md)). Le rôle `media_cold` envoie les nouveaux fichiers de `films` et `series` vers `media-froid-sylvain`, chiffrés par rclone (`crypt`). Il faut, pour récupérer : le mot de passe et le sel du crypt (SOPS, et KeePass) et la clé d'administration S3 du projet OVH.
 
-**Premier envoi** (519 Go, plusieurs jours, timer coupé) : sur le NAS, `sudo systemd-run --unit=media-cold-premier -p Nice=19 -p IOSchedulingClass=idle -p EnvironmentFile=/volume1/docker/media_cold/media_cold.env /bin/sh /volume1/docker/media_cold/media-cold-run.sh /volume1/docker/uptime-push /volume1/docker/media_cold/compose.yaml`. Fini : appliquer le moniteur (`tofu/pangolin_config`), `media_cold_timer_enabled: true` dans `host_vars/nas`, redéployer.
+**Premier envoi** (519 Go) : timer coupé, sur le NAS, `sudo systemctl start --no-block media-cold.service`, suivi par `journalctl -fu media-cold`. L'unité s'arrête au bout de 12 h ; la relancer reprend où elle en était, les fichiers finis sont sautés. Fini : appliquer le moniteur (`tofu/pangolin_config`), `media_cold_timer_enabled: true` dans `host_vars/nas`, redéployer.
 
-**Moniteur rouge `immutable file modified`** : un fichier source a changé de taille ; rien n'a été écrasé. Remettre l'ancien, ou le renommer (nouvel objet).
+**Envoi coupé net** (panne de courant, délai de 12 h) : les morceaux du fichier en cours restent facturés dans le bucket. Avec la clé d'administration, `aws s3api list-multipart-uploads`, puis `abort-multipart-upload` sur chacun, aucun envoi en cours.
+
+**Film remplacé** : le nouveau est envoyé, l'ancien reste comme ancienne version (facturé, environ 1 centime par mois pour 5 Go). Pour le reprendre : `aws s3api list-object-versions`, puis `--version-id` à la demande de restauration et au téléchargement.
 
 **Un fichier** : `rclone cryptdecode --reverse crypt: films/Film.mkv` donne le nom chiffré ; `aws s3api restore-object --endpoint-url https://s3.eu-west-par.io.cloud.ovh.net --bucket media-froid-sylvain --key <nom chiffré> --restore-request '{"Days":3}'` (clé d'administration) ; attendre jusqu'à 48 h (`head-object` : `ongoing-request="false"`) ; `rclone copy crypt:films/Film.mkv /destination -P`.
 
