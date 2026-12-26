@@ -80,9 +80,12 @@ jobs:
           ansible-galaxy role install -r requirements.yml
           ansible-galaxy collection install -r requirements.yml
 
+      # --offline : rôles et collections viennent du pas précédent. Sans lui,
+      # ansible-lint les redemande à Galaxy malgré le cache, et une panne de
+      # Galaxy bloque toutes les PR (26/12/2026, 503 toute la soirée).
       - name: Run ansible-lint
         working-directory: ansible
-        run: ansible-lint
+        run: ansible-lint --offline
 
       # Fichiers SOPS et inventaire de rotation : sous-module secrets/, dépôt
       # privé homelab-secrets (ADR 0018). Les contrôles qui suivent les lisent ;
