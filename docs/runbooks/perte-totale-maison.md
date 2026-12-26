@@ -69,18 +69,15 @@ dans un clone.
 - **kDrive (Infomaniak)**
   - Où : envois du téléphone, bases KeePass, et 1,27 To de films et séries hors du miroir du NAS (`Backups/Synology/tv`, `movies`, [kdrive-nas.md](kdrive-nas.md)).
   - Pour l'ouvrir : compte Infomaniak.
+- **Médias du NAS** (`/volume1/media`)
+  - Où : livres, livres audio, musique et clips de jeux dans Borg (`backup/nas/media`) ; films et séries chez OVH Cold Archive (une fois le premier envoi fait, [restaurer-films-froids.md](restaurer-films-froids.md)) et dans kDrive, `Videos/` (502 Go sur 519, copie figée au 26/12/2026).
+  - Pour l'ouvrir : la phrase de passe Borg ; pour OVH, le mot de passe et le sel du crypt (SOPS et KeePass) et le compte OVH ; pour kDrive, le compte Infomaniak.
 - **DNS, sites Pages, Uptime Kuma**
   - Où : OVH/Cloudflare, PikaPods.
   - Pour l'ouvrir : leurs comptes.
 
 **Perdu sans recours** (rien de plus ancien à restaurer) :
 
-- **Les médias du NAS** (`/volume1/media` : films, séries, musique, livres) :
-  ni Borg ni miroir hors site, RAID 1 et instantanés Btrfs sur les mêmes
-  disques. Seule issue : une copie que Sylvain aurait ailleurs, ou les
-  ré-obtenir. Piste : les films et séries de kDrive (ligne « kDrive »
-  ci-dessus) en sont-ils une copie ? Les tailles diffèrent (1,27 To dans kDrive,
-  484 Go sur le NAS) : à comparer à la main.
 - **Les archives vzdump** (images de la VM docker et du LXC) : seule copie sur
   le NAS ([ADR 0026](../adr/0026-vzdump-sur-le-nas-seul.md)). La VM se
   reconstruit **depuis Borg appli par appli**, pas depuis une image.
@@ -294,10 +291,14 @@ Par ordre de valeur, sans urgence :
 
 - Les applis d'étage 2 et 3 de la matrice (Monica, Karakeep, Homebox, Grocy,
   TREK, BookStack, Wishlist, FreshRSS, Beszel…), depuis Borg.
+  Une appli en pause (Grocy, Homebox, Jellystat, Yamtrack au 26/12/2026) n'est
+  pas démarrée par `docker.yml`, qui ne pose pas non plus sa configuration
+  borgmatic : son dépôt reste intact, la restaurer à la reprise
+  ([app-en-pause.md](app-en-pause.md)).
 - **Le NAS**, si un nouveau est acheté : [disque-nas-mort.md](disque-nas-mort.md),
   partie **B** (UGOS, dossiers partagés, `nas.yml`, Jellyfin depuis Borg,
-  job vzdump, première copie de kDrive à la main). Les médias repartent de
-  la copie que Sylvain aura, sinon de rien.
+  job vzdump, première copie de kDrive à la main). Livres, musique et clips
+  repartent de Borg (`media.yaml`), films et séries d'OVH ou de kDrive.
 - Le job vzdump (`tofu/proxmox/backup.tf`) à recréer avec le NAS, puis une
   archive à la main sans attendre 21:00.
 - **Le reste de la sécurité** : rotation des secrets du poste perdu (faite

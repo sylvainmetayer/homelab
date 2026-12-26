@@ -18,8 +18,9 @@ Les noms de menus d'UGOS et le matériel ne sont pas décrits dans le dépôt : 
 - **Jellyfin**, configuration et base. Jellyfin et `media.sylvain.cloud` tombent. Copie : Borg, `backup/nas/jellyfin`.
 - **Médias** (`/volume1/media`) : perdus avec les deux disques.
   - Livres, livres audio, musique et clips de jeux : Borg, `backup/nas/media`.
-  - **Films et séries : aucune copie dans le dépôt**, Borg ne les prend pas, le miroir kDrive les exclut ; il reste les instantanés d'UGOS, sur les mêmes disques. Copie éventuelle ailleurs : « À vérifier sur place ».
+  - **Films et séries : hors Borg.** Copie chiffrée chez OVH Cold Archive (une fois le premier envoi fait, [restaurer-films-froids.md](restaurer-films-froids.md)) et kDrive, `Videos/` (502 Go sur 519, copie figée au 26/12/2026).
 - **Copie de kDrive** (`/volume1/kdrive`) : le miroir et `versions/` disparaissent. Copie : kDrive lui-même (hors films et séries exclus, `host_vars/nas`).
+- **Miroir des dépôts GitHub** (`git_mirror`, 01:30) et **envoi des films vers OVH** (`media_cold`) : arrêtés, reposés par `nas.yml`. Le miroir est aussi dans Borg ; les dépôts restent chez GitHub.
 - **MediaManager** (essai) : tombe. Configuration et dump de la base dans Borg ([README du rôle](../../ansible/roles/mediamanager/README.md)).
 - **Machine learning d'Immich** (`immich_ml`, [README](../../ansible/roles/immich_ml/README.md)) : Immich retombe sur le ML du Pi, plus lent. Rien à sauver : modèles retéléchargés ; l'URL du NAS vit dans les réglages d'Immich.
 - **Traefik du NAS** (`nas_proxy`) et Newt du site `nas` : `media.`, `nas.` et `mediamanager.sylvain.cloud` tombent. Rien à sauver : certificats redemandés, identifiants Newt dans le state de `pangolin_config`.
@@ -86,7 +87,7 @@ flowchart TD
    3. Pour garder les propriétaires, lancer à la main `sudo docker compose --file /volume1/docker/borgmatic/compose.yaml run --rm --cap-add CHOWN --cap-add FOWNER borgmatic --config … extract …`, ou `chown -R 1000:10` sous `config/` avant le redémarrage.
    4. Recopier `config/` sous `/volume1/docker/jellyfin/`.
    5. Remettre les copies SQLite (`find /volume1/docker/borgmatic/restore -name '*.db'` : sous `var/lib/borgmatic-sqlite/jellyfin/`, monté au même chemin dans le conteneur, [README de borgmatic](../../ansible/roles/borgmatic/README.md) ; procédure SQLite dans [sauvegarde-et-restauration.md](sauvegarde-et-restauration.md)), puis redémarrer. Après l'extraction, `config/data/` ne contient aucune base : la seule est `restore/var/lib/borgmatic-sqlite/jellyfin/volume1_docker_jellyfin_config_data_jellyfin.db`, à recopier en `config/data/jellyfin.db` (`pragma integrity_check` : ok, 35 tables, le 25/12/2026). Un Jellyfin jetable (même image 12.4, sans réseau, plafonné à 1 Go) a démarré sur ces données : sain en 22 s, 2 comptes, 5 377 éléments, assistant de démarrage déjà fait ; le vrai Jellyfin n'a pas été arrêté et le dossier `restore` a été supprimé ensuite.
-   6. Médias : livres, livres audio, musique et clips de la même façon avec `media.yaml` (ils sortent sous `restore/volume1/media/`, à recopier dans le dossier partagé). Films et séries : depuis la copie que Sylvain aura (à vérifier).
+   6. Médias : livres, livres audio, musique et clips de la même façon avec `media.yaml` (ils sortent sous `restore/volume1/media/`, à recopier dans le dossier partagé). Films et séries : depuis OVH ([restaurer-films-froids.md](restaurer-films-froids.md), jusqu'à 48 h d'attente) ou kDrive, `Videos/`.
 6. **vzdump** : sur l'hôte Proxmox, `pvesm status` doit montrer `nas-backup` actif (un montage resté bloqué se reprend quand le NAS répond : à vérifier). Tant qu'aucune archive n'existe, **les invités n'ont aucune image** : lancer tout de suite :
    ```bash
    vzdump 100 200 --storage nas-backup --mode snapshot --compress zstd
@@ -105,7 +106,6 @@ flowchart TD
 
 - Surveiller le S.M.A.R.T. de `nas` dans Beszel ; remplacer un disque qui se dégrade avant qu'il meure. Beszel ne voit que le verdict global, pas les secteurs en attente : contrôle trimestriel et scrub Btrfs dans [sante-des-disques.md](sante-des-disques.md).
 - Le point faible reste ADR 0026 : les archives vzdump n'existent que sur ce NAS. Une copie hors du NAS (même du seul LXC, qui est petit) réduit le trou.
-- Les médias n'ont qu'une copie : décider d'une sauvegarde ou l'assumer.
 
 ## À vérifier sur place
 
@@ -125,5 +125,4 @@ flowchart TD
 **Hors du NAS** :
 
 - Uptime Kuma : le moniteur « S.M.A.R.T. NAS » reçoit des pushes, preuve que `smart_check` est déployé sur le NAS (`nas.yml --tags smart_check`, à la main, [sante-des-disques.md](sante-des-disques.md)).
-- Existe-t-il une copie des médias ailleurs (disque, autre lieu) ? Sinon, B.5 n'a rien à remettre pour eux.
 - Hôte Proxmox, une fois le NAS revenu après une coupure : `pvesm status` montre `nas-backup` actif sans intervention (montage resté bloqué, B.6).
