@@ -119,6 +119,7 @@
           - yamtrack_compose.services.app.mem_limit is defined
           - yamtrack_compose.services['yamtrack-redis'].mem_limit is defined
           - "'ports' not in yamtrack_compose.services.app"
+          - "'volumes' not in yamtrack_compose.services['yamtrack-redis']"
 
     # Webhook de Jellyfin (host_vars/docker l'active) : un nginx qui publie sur
     # le LAN seulement le chemin du webhook, pour l'IP du NAS ; l'appli, elle,
@@ -147,9 +148,9 @@
           - "'allow 192.168.1.137;' in yamtrack_webhook_text"
           - "'deny all;' in yamtrack_webhook_text"
           - "'access_log off;' in yamtrack_webhook_text"
+          - "'error_log /dev/stderr crit;' in yamtrack_webhook_text"
           - "'proxy_set_header Host yamtrack.sylvain.cloud;' in yamtrack_webhook_text"
           - yamtrack_webhook_text | regex_findall('location ') | length == 2
-          - "'volumes' not in yamtrack_compose.services['yamtrack-redis']"
 
     # db.sqlite3 (posée par prepare.yml) est copiée par « .backup » dans le
     # dossier de staging archivé, sa copie vivante hors de l'archive. Jamais
