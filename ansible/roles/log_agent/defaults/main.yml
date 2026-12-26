@@ -65,6 +65,11 @@ log_agent_redactions:
   # et le motif tk_ ci-dessus ne reconnaît pas la forme encodée.
   - pattern: '[?&]auth=[A-Za-z0-9_-]+'
     replacement: ?auth=***
+  # Jeton du compte Yamtrack dans l'URL du webhook de Jellyfin
+  # (/webhook/jellyfin/<jeton>, rôle yamtrack) : le nginx de l'image de Yamtrack
+  # écrit chaque requête, URL comprise, sur la sortie du conteneur.
+  - pattern: '/webhook/jellyfin/[^/?&#\s"]+'
+    replacement: /webhook/jellyfin/***
   # Jeton d'un lien d'invité d'Ardoise, dans des chemins ouverts sans SSO
   # (website_ardoise.tf) : le lien web /i/<jeton>, puis l'API publique de
   # Cospend que lit MoneyBuster, où le mot de passe suit le jeton (ancienne

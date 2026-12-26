@@ -45,7 +45,12 @@ par `yamtrack_webhook_enabled`, vrai dans `host_vars/docker`), publie
 vers l'appli (le reste : 404, 403 hors POST), pour la seule IP du NAS
 (`yamtrack_webhook_allowed_ip`, 403 pour toute autre). Docker contourne ufw
 pour un port publié : le filtre est celui de nginx, pas de ufw. Pas de journal
-d'accès (l'URL porte le jeton). En clair sur le LAN, comme Jellystat vers
+d'accès (l'URL porte le jeton) et seules les erreurs critiques de nginx sortent
+(les autres recopient la ligne de requête). Mais le nginx interne de l'image de
+Yamtrack, lui, écrit chaque requête sur la sortie du conteneur, jeton compris :
+il reste dans `docker logs yamtrack`, et l'agent de journaux le masque avant
+l'envoi à VictoriaLogs (`log_agent_redactions`, `/webhook/jellyfin/***`). En
+clair sur le LAN, comme Jellystat vers
 Jellyfin. Risque restant : une machine du LAN qui usurpe l'IP du NAS et
 devine un jeton (24 octets aléatoires) pourrait marquer des titres comme vus ;
 rien d'autre n'est joignable par là.
