@@ -863,6 +863,10 @@ ntfy relit à chaque démarrage : aucune commande dans l'appli.
   de CI (rôle `ci_key_audit`) : `ansible-playbook docker.yml --tags ci_key_audit`,
   sans quoi ses alertes ntfy échouent en 401 sans que rien ne le montre avant la
   première (reste le moniteur, donc Telegram).
+- `ntfy_scripts_token` est aussi copié sur le PC de Sylvain
+  (`~/.config/scan-secrets/ntfy-token`, 0600, posé à la main, rôle `scan_secrets`
+  des dotfiles) : après sa rotation, y remettre le nouveau, sans quoi les alertes
+  de ce contrôle n'arrivent plus sur le téléphone.
 - `ntfy_canary_token` est dans l'URL du webhook de chaque jeton
   Canarytokens.org : après sa rotation, refaire l'URL
   (`ansible/roles/canary/README.md`, « Webhook vers ntfy ») et la coller

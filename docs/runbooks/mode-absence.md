@@ -21,6 +21,7 @@ Le calendrier du dépôt, pour savoir quoi couper et quoi laisser. Ce qui expire
 |---|---|---|
 | vzdump (VM docker, LXC) | chaque soir 21:00 | [test-restauration-vm.md](test-restauration-vm.md) |
 | Borgmatic | 01:00 (NAS 02:30) | [sauvegarde-et-restauration.md](sauvegarde-et-restauration.md) |
+| Miroir des dépôts GitHub (NAS) | 01:30 | [README du rôle](../../ansible/roles/git_mirror/README.md) |
 | Copie kDrive vers le NAS | 04:00 | [kdrive-nas.md](kdrive-nas.md) |
 | Avis de mises à jour des hôtes | chaque lundi matin | [mises-a-jour-hotes.md](mises-a-jour-hotes.md) |
 | Test de restauration Borg | 1er et 15 du mois | [../conventions/ci.md](../conventions/ci.md) |

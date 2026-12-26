@@ -77,12 +77,12 @@ dans la maison. Toutes les applis de ce tableau y sont, sauf mention.
 | Monica 3.7 (supprimée le 26/12/2026, reprise dans Monica 6) | 3 | Borg `monica_v4`, seule copie, figée : `data`, `.env`, `compose.yaml` + dump MariaDB | oui | ~30 min (est.) | restaurée et comparée le 26/12/2026, plus testée depuis | archives gardées sans date de fin |
 | Monica 6 (`crm.sylvain.cloud`, rôle `monica_crm`) | 2 | Borg `monica_crm` : `storage` (fichiers joints, clés OAuth), `compose.yaml`, `.env` + dump MariaDB | oui | ~30 min (est.) | CI | `APP_KEY` dérivée de `backup_passphrase` (voir « Secrets ») |
 | Karakeep (marque-pages) | 2 | Borg : `data` + copies SQLite | oui | ~30 min (est.) | CI | `queue.db` (file de jobs) copiée aussi, vide par nature ; jobs en cours perdus avec le dernier jour |
-| Homebox (inventaire, factures, garanties) | 2 | Borg : `data` + copie SQLite | oui | ~30 min (est.) | CI | — |
-| Jellystat (historique de lecture de Jellyfin) | 2 | Borg : dump PostgreSQL + `compose.yaml` + `.env` | oui | ~30 min (est.) | CI | `backup-data/` (sauvegardes JSON à la demande) hors Borg |
-| Yamtrack (suivi de médias) | 2 | Borg : copie SQLite (`.backup`) + `compose.yaml` + `.env` | oui | ~30 min (est.) | CI | Redis (cache et file) hors Borg |
+| Homebox (inventaire, factures, garanties) | 2 | Borg : `data` + copie SQLite | oui | ~30 min (est.) | CI | en pause depuis le 26/12/2026 : dépôt figé, plus de sauvegarde nocturne |
+| Jellystat (historique de lecture de Jellyfin) | 2 | Borg : dump PostgreSQL + `compose.yaml` + `.env` | oui | ~30 min (est.) | CI | en pause depuis le 26/12/2026 : dépôt figé, plus de sauvegarde nocturne ; `backup-data/` (sauvegardes JSON à la demande) hors Borg |
+| Yamtrack (suivi de médias) | 2 | Borg : copie SQLite (`.backup`) + `compose.yaml` + `.env` | oui | ~30 min (est.) | CI | en pause depuis le 26/12/2026 : dépôt figé, plus de sauvegarde nocturne ; Redis (cache et file) hors Borg |
 | Open WebUI (chat, conversations) | 2 | Borg : `data` (uploads) + copie SQLite (`VACUUM INTO`) + `compose.yaml` + `.env` | oui | ~30 min (est.) | CI | `data/cache` exclu (se retélécharge) ; aucune donnée ailleurs, les modèles sont chez Anthropic par la passerelle |
 | Ardoise (dépenses partagées du foyer) | 2 | Borg : `data` + copie SQLite | oui | ~30 min (est.) | CI | — |
-| Grocy | 2 | Borg : `config` + copie SQLite | oui | ~30 min (est.) | CI | `log` et `viewcache` exclus (jetables) |
+| Grocy | 2 | Borg : `config` + copie SQLite | oui | ~30 min (est.) | CI | en pause depuis le 26/12/2026 : dépôt figé, plus de sauvegarde nocturne ; `log` et `viewcache` exclus (jetables) |
 | TREK (voyages) | 2 | Borg : `data`, `uploads` + copie SQLite | oui | ~30 min (est.) | CI | — |
 | BookStack (wiki) | 2 | Borg : `config` + dump MariaDB | oui | ~30 min (est.) | CI | — |
 | Wishlist (listes de cadeaux de la famille) | 2 | Borg : `data`, `uploads` + copie SQLite | oui | ~30 min (est.) | CI | — |
@@ -182,7 +182,7 @@ Notes :
 |---|---|---|
 | Panne de la VM docker ou de l'hôte Proxmox | l'état entre 01:00 et la panne | Borg de chaque appli et de la config de l'hôte (`pve_config`) ; image vzdump si le NAS tient |
 | Panne du Pi | Immich en ligne tant que le Pi est absent | Borg `immich` ; le disque USB peut survivre |
-| Panne du NAS | films et séries si les deux disques tombent ; images vzdump ; miroir kDrive | Borg (config de Jellyfin, de MediaManager avec le dump de sa base ; livres, musique, clips) ; kDrive chez Infomaniak ; aucune appli de la VM docker ne garde ses données sur le NAS aujourd'hui (`nas_storage`) |
+| Panne du NAS | images vzdump ; miroir kDrive | films et séries chez OVH (une fois le premier envoi fait) et dans kDrive (copie figée) ; Borg (config de Jellyfin, de MediaManager avec le dump de sa base ; livres, musique, clips) ; kDrive chez Infomaniak ; aucune appli de la VM docker ne garde ses données sur le NAS aujourd'hui (`nas_storage`) |
 | Panne de Pangolin ou flip | accès public ; flip n'a pas d'image Hetzner | Borg ; images Hetzner de Pangolin ; ~45 min pour Pangolin (mesuré) |
 | **Maison sinistrée** | VM docker, Pi, NAS (films et séries pour ce que kDrive n'a pas, miroir kDrive, images vzdump), poste (couches KeePass 0 et 1, clé age `perso` si seule) | tous les dépôts Borg (dont Immich), Pangolin et flip, kDrive, KeePass (OVH), films et séries (OVH, une fois le premier envoi fait, et kDrive, copie figée), states, secrets (GitHub), dépôt de code |
 | **Compromission** d'un hôte | ce que root de cet hôte efface de ses dépôts | les 9 instantanés (aucun sous-compte ne peut les effacer) ; les dépôts des autres hôtes. Un jeton Hetzner en écriture volé peut lever la protection de la box ([storage_box.tf](../tofu/pangolin/storage_box.tf)) |
@@ -197,7 +197,7 @@ Notes :
 ## Limites décidées (faits, pas des manques)
 
 - vzdump sur le NAS seul, sans copie hors site ([ADR 0026](adr/0026-vzdump-sur-le-nas-seul.md)) : le NAS perdu, plus d'image de la VM ni du LXC.
-- Écartés le 05/11/2026 par Sylvain : copie froide hors Hetzner, Borg en ajout seul (append-only), archive du courrier. Le miroir GitHub, écarté le même jour, a été repris le 10/12/2026 (rôle `git_mirror`, NAS puis Borg) : trop de dépôts pour compter sur les clones des postes.
+- Écartés le 05/11/2026 par Sylvain : copie froide hors Hetzner, Borg en ajout seul (append-only), archive du courrier. Le miroir GitHub, écarté le même jour, a été repris le 10/12/2026 (rôle `git_mirror`, NAS puis Borg) : trop de dépôts pour compter sur les clones des postes. Pour les films et séries seuls, une copie froide a été décidée le 26/12/2026 (OVH, [ADR 0043](adr/0043-copie-froide-des-films.md)).
 - La perte d'un compte fournisseur (Hetzner, OVH, Infomaniak, GitHub) n'est pas un scénario visé.
 
 ## Les trous
