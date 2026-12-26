@@ -48,3 +48,15 @@ karakeep_backup_enabled: true
 karakeep_backup_borgmatic_target: "{{ backup_storage_box_url }}/karakeep"
 karakeep_backup_encryption_passphrase: "{{ backup_passphrase }}"
 karakeep_backup_healthcheck_url: ""
+
+# Trois liens parmi les plus anciens non archivés, sur ntfy le dimanche soir
+# (tasks/reread.yml). Heure locale de l'hôte (Europe/Paris). La clé est celle
+# du widget de Homepage (homepage_karakeep_api_key, même compte) : Karakeep n'a
+# pas de clé en lecture seule. Clé ou jeton absent, ou copie d'exercice de la
+# VM (drill_mode) : rien n'est installé.
+karakeep_reread_api_key: "{{ homepage_karakeep_api_key | default('') }}"
+karakeep_reread_ntfy_url: https://ntfy.sylvain.cloud
+karakeep_reread_ntfy_topic: scripts
+karakeep_reread_ntfy_token: "{{ ntfy_scripts_token | default('') }}"
+karakeep_reread_schedule: "Sun *-*-* 18:30:00"
+karakeep_reread_enabled: "{{ karakeep_reread_api_key | length > 0 and karakeep_reread_ntfy_token | length > 0 and not (drill_mode | default(false) | bool) }}"

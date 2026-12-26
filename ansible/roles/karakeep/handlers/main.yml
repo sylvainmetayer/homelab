@@ -4,3 +4,11 @@
     name: dc@karakeep
     scope: user
     state: restarted
+
+- name: Restart karakeep-reread timer
+  become: true
+  when: not (ansible_check_mode and karakeep_reread_units is changed)
+  ansible.builtin.systemd:
+    name: karakeep-reread.timer
+    state: restarted
+    daemon_reload: true

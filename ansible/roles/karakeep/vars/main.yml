@@ -1,0 +1,3 @@
+---
+karakeep_reread_script: /usr/local/libexec/karakeep_reread.py
+karakeep_reread_env_file: /etc/karakeep-reread.env

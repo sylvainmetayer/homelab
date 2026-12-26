@@ -1,0 +1,11 @@
+# {{ ansible_managed }}
+[Unit]
+Description=Weekly reading of three forgotten Karakeep links
+
+[Timer]
+OnCalendar={{ karakeep_reread_schedule }}
+# Hôte éteint le dimanche soir : le message part au démarrage suivant.
+Persistent=true
+
+[Install]
+WantedBy=timers.target
