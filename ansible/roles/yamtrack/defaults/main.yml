@@ -29,6 +29,18 @@ yamtrack_oidc_client_secret: "{{ terraform_outputs.pocket_id_yamtrack_client_sec
 yamtrack_oidc_issuer: "{{ terraform_outputs.pocket_id_issuer.value | default('') }}"
 yamtrack_oidc_enabled: "{{ yamtrack_oidc_client_id | length > 0 and yamtrack_oidc_client_secret | length > 0 and yamtrack_oidc_issuer | length > 0 }}"
 
+# Webhook de Jellyfin (NAS) : un nginx de plus, qui publie sur l'IP LAN de la VM
+# le seul chemin /webhook/jellyfin/<jeton>, en POST, et seulement pour l'IP du
+# NAS. Rien de public : pas de ressource ni de règle Pangolin (README.md,
+# « Connexion à Jellyfin »). Docker contourne ufw pour un port publié : le
+# filtre est celui de nginx. Faux par défaut ; vrai sur la VM docker
+# (host_vars/docker), jamais sur la copie drill.
+yamtrack_webhook_enabled: false
+yamtrack_webhook_port: 8787
+yamtrack_webhook_bind_address: "{{ ansible_facts['default_ipv4']['address'] }}"
+# IP LAN du NAS, d'où part le POST du greffon (comme jellystat_jellyfin_url).
+yamtrack_webhook_allowed_ip: 192.168.1.137 # NOSONAR (LAN)
+
 # Borgmatic backup configuration
 yamtrack_backup_enabled: true
 yamtrack_backup_borgmatic_target: "{{ backup_storage_box_url }}/yamtrack"

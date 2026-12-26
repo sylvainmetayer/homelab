@@ -31,21 +31,69 @@ celles que l'image fournit par défaut, partagées : elles ont des limites de
 débit basses (IGDB surtout). Aucune n'est posée ici ; en cas de refus, créer sa
 clé chez la source et l'ajouter comme clé SOPS lue par `env.j2`.
 
-## Connexion à Jellyfin (facultative, non faite)
+## Connexion à Jellyfin (privée, LAN seulement)
 
-Yamtrack peut marquer comme vu ce que Jellyfin lit, par le plugin Webhook de
-Jellyfin (catalogue « Jellyfin Stable »; Jellyfin avec TMDB et TVDB comme
-sources de métadonnées) : une destination générique qui poste sur
-`https://yamtrack.sylvain.cloud/webhook/jellyfin/<jeton>` à chaque début et fin
-de lecture, `<jeton>` étant celui du compte, affiché dans les réglages
-d'intégrations de Yamtrack (modèle JSON donné par la même page). **Elle n'est
-pas configurée** et ne marche pas en l'état : le POST vient du serveur Jellyfin
-(le NAS), sans session, et se heurterait au SSO de Pangolin comme à la règle
-pays. L'ouvrir demande une exception de chemin ciblée
-(`/webhook/jellyfin/*` dans `local.path_bypasses`, `rules.tf`, avec une entrée
-de `path_bypass_images.json`), à décider à part : le jeton dans l'URL serait
-alors la seule barrière du chemin. L'import ponctuel depuis Trakt, Simkl,
-MyAnimeList, AniList ou Kitsu et l'export CSV ne demandent rien de tel.
+Yamtrack marque comme vu ce que Jellyfin lit : le greffon Webhook de Jellyfin
+poste à chaque début et fin de lecture sur `/webhook/jellyfin/<jeton>`
+(`jeton` : celui du compte, `users_user.token`). Le POST part du NAS, sans
+session : il ne passe donc **pas** par Pangolin (ni SSO ni règle pays) et
+**aucun chemin public n'est ouvert**.
+
+Le chemin : un second conteneur du projet, `yamtrack-webhook` (nginx, activé
+par `yamtrack_webhook_enabled`, vrai dans `host_vars/docker`), publie
+`<IP LAN de la VM>:8787` et ne relaie que `POST /webhook/jellyfin/<jeton>`
+vers l'appli (le reste : 404, 403 hors POST), pour la seule IP du NAS
+(`yamtrack_webhook_allowed_ip`, 403 pour toute autre). Docker contourne ufw
+pour un port publié : le filtre est celui de nginx, pas de ufw. Pas de journal
+d'accès (l'URL porte le jeton). En clair sur le LAN, comme Jellystat vers
+Jellyfin. Risque restant : une machine du LAN qui usurpe l'IP du NAS et
+devine un jeton (24 octets aléatoires) pourrait marquer des titres comme vus ;
+rien d'autre n'est joignable par là.
+
+Ce que l'appli attend (code de la 0.26.3, `integrations/webhooks/`) :
+`Event` (`Play` ou `Stop` toujours traités ; `MarkPlayed` et `MarkUnplayed`
+seulement si cochés dans Réglages, Intégrations, et `MarkUnplayed` **supprime**
+le titre de Yamtrack), `Item.Type` (`Movie` ou `Episode`),
+`Item.ProviderIds` (`Tmdb`, `Imdb`, `Tvdb` : un film passe par Tmdb ou Imdb, un
+épisode par l'identifiant d'épisode Tvdb, sinon Imdb), `Item.UserData.Played`
+et, pour un épisode, `SeriesName`, `ParentIndexNumber`, `IndexNumber`. Le compte
+est celui du jeton : **un jeton par personne**, donc une destination du greffon
+par personne, filtrée sur son utilisateur Jellyfin.
+
+Le greffon (« Webhook », catalogue officiel, 22.0.0.0 pour Jellyfin 12) et ses
+destinations se règlent dans Jellyfin, pas par le rôle jellyfin : chaque
+destination porte le jeton de quelqu'un et le filtre de l'identifiant interne
+de son utilisateur Jellyfin, deux données qui n'existent ni dans le dépôt ni
+avant la première connexion. Jeton compris, la configuration vit dans
+`config/plugins/configurations/` de Jellyfin, sauvegardé par Borg. Étapes :
+
+1. Jellyfin : Tableau de bord, Greffons, Catalogue, « Webhook » (Administration),
+   installer, redémarrer Jellyfin. Vérifier que les bibliothèques utilisent
+   TMDb et TheTVDB comme sources de métadonnées (sinon les identifiants
+   manquent dans la charge).
+2. Yamtrack, avec le compte de la personne : Réglages, Intégrations. Copier le
+   jeton (laisser « MarkUnplayed » décoché : il supprime des titres).
+3. Jellyfin : Greffons, Webhook, « Add Generic Destination » :
+   - Webhook Name : `Yamtrack <prénom>` ;
+   - Webhook Url : `http://<IP LAN de la VM>:8787/webhook/jellyfin/<jeton>`
+     (pas l'adresse https affichée par Yamtrack : elle est publique) ;
+   - Notification Type : Playback Start et Playback Stop seulement ;
+   - User Filter : l'utilisateur Jellyfin de cette personne seulement ;
+   - Item Type : Movies, Episodes ;
+   - Template : le modèle JSON de la page Intégrations de Yamtrack (onglet
+     Jellyfin, « Official Webhook Plugin »), tel quel.
+4. Recommencer 2 et 3 pour chaque personne du foyer (jeton et filtre distincts).
+5. Essai : lire un film jusqu'au bout avec ce compte, puis le voir « Completed »
+   dans Yamtrack. Un POST refusé laisse une ligne dans le journal de Jellyfin.
+
+Le modèle fourni par Yamtrack ne rend que `Play` et `Stop` : « marqué comme vu à
+la main dans Jellyfin » n'arrive pas par ce modèle (la case MarkPlayed ne sert
+que le greffon non officiel). Un titre est vu dès que la lecture va au bout
+(`PlayedToCompletion`).
+
+Rien d'autre n'est ouvert : l'import ponctuel depuis Trakt, Simkl, MyAnimeList,
+AniList ou Kitsu et l'export CSV n'ont pas besoin de ce chemin. Sans
+`yamtrack_webhook_enabled`, ni conteneur ni port.
 
 ## Sauvegarde
 
@@ -85,6 +133,12 @@ comportement derrière Pangolin (`URLS` règle CSRF et `ALLOWED_HOSTS`), la copi
 SQLite par borgmatic sur le Storage Box, l'écriture de la base par `abc`
 (uid de l'hôte) sur le bind mount `db/` de la VM (essayé seulement en espace
 de noms utilisateur de podman).
+
+Le webhook : la conf nginx est essayée en local (podman : POST relayé avec le
+Host public, GET 403, autre chemin 404, autre IP source 403), pas le trajet réel
+NAS vers VM : IP source vue par nginx derrière le NAT de Docker, installation
+et réglage du greffon sous Jellyfin 12.4, identifiants TMDb/TVDB réellement
+présents dans la charge.
 
 ## Connexion par Pocket ID
 

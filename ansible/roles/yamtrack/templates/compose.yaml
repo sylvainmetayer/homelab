@@ -73,6 +73,42 @@ services:
       - yamtrack
       - newt
 
+{% if yamtrack_webhook_enabled | bool %}
+  # Entrée LAN du webhook de Jellyfin (webhook.conf) : un réseau à lui, non
+  # interne, parce que Docker ne publie aucun port d'un réseau interne ; il
+  # joint l'appli par `yamtrack`. Aucune sortie utile : il ne fait que relayer.
+  yamtrack-webhook:
+    # nginx de l'image, ~5 Mio au repos ; relaie des POST de quelques Ko.
+    mem_limit: 64m
+    image: nginx:1.31.11-alpine@sha256:25a0ee122bb000ec1286aa01f6dd34c8e01fb1a2c730e723398c513093cdc2c8
+    container_name: yamtrack-webhook
+    # Le maître nginx reste root : CHOWN (ses dossiers de cache), SETUID et
+    # SETGID (workers), KILL (arrêt), comme l'nginx de flip_planning.
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - KILL
+      - SETGID
+      - SETUID
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+    tmpfs:
+      - /var/cache/nginx
+      - /run
+    volumes:
+      - ./webhook.conf:/etc/nginx/conf.d/default.conf:ro
+    ports:
+      - "{{ yamtrack_webhook_bind_address }}:{{ yamtrack_webhook_port }}:8080"
+    restart: unless-stopped
+    depends_on:
+      - app
+    networks:
+      - yamtrack
+      - webhook
+
+{% endif %}
 networks:
   # Interne : Redis n'a pas besoin d'Internet. L'appli garde le sien par newt
   # (TMDB, MyAnimeList, IGDB... : ses sources de métadonnées).
@@ -80,3 +116,6 @@ networks:
     internal: true
   newt:
     external: true
+{% if yamtrack_webhook_enabled | bool %}
+  webhook:
+{% endif %}
