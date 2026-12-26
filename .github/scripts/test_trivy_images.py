@@ -161,6 +161,10 @@ class Names(unittest.TestCase):
         paused = scan({**files, path: apps % "true"})
         self.assertEqual([e["name"] for e in running], ["org-b", "org-shared", "redis-a", "redis-b"])
         self.assertEqual([e["name"] for e in paused], ["org-shared", "redis-a"])
+        # Another app still runs role b: nothing of it is skipped.
+        shared = apps % "true"
+        shared = shared[:-1] + ', "b-other": {"role": "b"}}'
+        self.assertEqual(scan({**files, path: shared}), running)
 
     def test_registry_with_port_is_dropped(self):
         self.assertEqual(ti.split_ref(f"registry:5000/org/app:1@{D1}"), ("org-app", "1", D1))

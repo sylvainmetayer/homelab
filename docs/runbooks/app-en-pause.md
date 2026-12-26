@@ -25,7 +25,7 @@ flowchart TD
    - La liste est écrite en toutes lettres : une pause est une décision.
 4. `.github/restore-test/apps.json` : `"paused": true`.
    - Le test de restauration du 1er et du 15 saute l'app ; un run manuel qui la nomme restaure sa dernière archive sans en exiger l'âge.
-   - Le scan Trivy saute les images que seule cette app utilise (`trivy_images.py`). GitHub laisse ouvertes leurs alertes déjà connues : les fermer à la main (motif « won't fix »). À la reprise, une alerte ainsi fermée le reste : rouvrir celles qui comptent encore.
+   - Le scan Trivy saute les images épinglées dans le rôle de l'app et que rien d'autre n'utilise (`trivy_images.py`) ; une image épinglée dans un playbook reste analysée. GitHub laisse ouvertes leurs alertes déjà connues : les fermer à la main (motif « won't fix »). À la reprise, une alerte ainsi fermée le reste : rouvrir celles qui comptent encore.
 
 Hors de ces quatre endroits, `renovate.json` porte une règle « Paused apps » :
 

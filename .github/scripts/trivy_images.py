@@ -91,11 +91,16 @@ def split_ref(ref):
 
 
 def paused_roles(root):
-    """Roles of the paused apps (docs/runbooks/app-en-pause.md): nothing runs their images."""
+    """Roles whose every app is paused (docs/runbooks/app-en-pause.md): nothing runs their images.
+
+    An image pinned in a playbook belongs to no role here: it stays scanned.
+    """
     path = root / ".github/restore-test/apps.json"
     if not path.exists():
         return set()
-    return {app["role"] for app in json.loads(path.read_text()).values() if app.get("paused")}
+    apps = json.loads(path.read_text()).values()
+    # Two apps can share a role (jellyfin and media).
+    return {app["role"] for app in apps} - {app["role"] for app in apps if not app.get("paused")}
 
 
 def images(root=ROOT):
