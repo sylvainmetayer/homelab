@@ -109,7 +109,7 @@
     - role: andrewrothstein.starship
       tags: setup,starship
     # Alerte Telegram (Uptime Kuma) aux connexions SSH, clé comprise ; une clé
-    # connue laisse une trace basse priorité sur ntfy (topic scripts).
+    # connue ne laisse qu'une ligne de journal.
     - role: ssh_login_notify
       become: true
       tags: ssh_login_notify,security
