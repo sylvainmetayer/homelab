@@ -1,6 +1,6 @@
 # Copie froide des films et séries (OVH Cold Archive)
 
-Proposée, non déployée ([ADR 0043](../adr/0043-copie-froide-des-films.md)). Le rôle `media_cold` envoie les nouveaux fichiers de `films` et `series` vers `media-froid-sylvain`, chiffrés par rclone (`crypt`). Il faut, pour récupérer : le mot de passe et le sel du crypt (SOPS, et KeePass) et la clé d'administration S3 du projet OVH.
+([ADR 0043](../adr/0043-copie-froide-des-films.md)). Le rôle `media_cold` envoie les nouveaux fichiers de `films` et `series` vers `media-froid-sylvain`, chiffrés par rclone (`crypt`). Il faut, pour récupérer : le mot de passe et le sel du crypt (SOPS, et KeePass) et la clé d'administration S3 du projet OVH.
 
 **Premier envoi** (519 Go, plusieurs jours, timer coupé) : sur le NAS, `sudo systemd-run --unit=media-cold-premier -p Nice=19 -p IOSchedulingClass=idle -p EnvironmentFile=/volume1/docker/media_cold/media_cold.env /bin/sh /volume1/docker/media_cold/media-cold-run.sh /volume1/docker/uptime-push /volume1/docker/media_cold/compose.yaml`. Fini : appliquer le moniteur (`tofu/pangolin_config`), `media_cold_timer_enabled: true` dans `host_vars/nas`, redéployer.
 
@@ -9,5 +9,7 @@ Proposée, non déployée ([ADR 0043](../adr/0043-copie-froide-des-films.md)). L
 **Un fichier** : `rclone cryptdecode --reverse crypt: films/Film.mkv` donne le nom chiffré ; `aws s3api restore-object --endpoint-url https://s3.eu-west-par.io.cloud.ovh.net --bucket media-froid-sylvain --key <nom chiffré> --restore-request '{"Days":3}'` (clé d'administration) ; attendre jusqu'à 48 h (`head-object` : `ongoing-request="false"`) ; `rclone copy crypt:films/Film.mkv /destination -P`.
 
 **Tout** (~8,50 €) : `aws s3api list-objects-v2 … --query 'Contents[].Key' --output text | tr '\t' '\n' | while read -r k; do aws s3api restore-object … --key "$k" --restore-request '{"Days":7}'; done`, attendre, `rclone copy crypt: /destination -P`, puis `rclone check /destination crypt: --size-only --one-way`.
+
+Autre copie des films : kDrive, `Videos/` (502 Go sur 519, faite une fois, pas tenue à jour).
 
 Non vérifié sur OVH : la restauration elle-même.
