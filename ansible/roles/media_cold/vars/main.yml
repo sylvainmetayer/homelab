@@ -1,0 +1,30 @@
+---
+# Dérivé, pas un réglage. Ce que lance le conteneur rclone : `copy`, jamais
+# `sync` ni `move`, aucun --delete*, et --immutable : un fichier dont la taille
+# a changé à la source est une erreur (le passage échoue, le moniteur passe au
+# rouge), jamais un écrasement. Le scénario Molecule le vérifie.
+# --size-only : la date d'un fichier qui change seule (Jellyfin, un touch) ne
+# compte pas, et rclone ne réécrit donc pas l'objet (un objet DEEP_ARCHIVE ne
+# se met pas à jour en place : rclone le renverrait en entier, 180 jours de
+# plus). Revers : un fichier changé sans changer de taille n'est pas vu.
+media_cold_rclone_args: >-
+  {{ ['copy', '/media', 'crypt:',
+      '--immutable', '--size-only',
+      '--transfers', '1', '--checkers', '4',
+      '--retries', '3', '--low-level-retries', '10',
+      '--timeout', '5m', '--contimeout', '1m',
+      '--stats', '24h', '--stats-log-level', 'NOTICE']
+     + (['--bwlimit', media_cold_bwlimit] if media_cold_bwlimit | length > 0 else [])
+     + media_cold_folders | map('regex_replace', '^(.*)$', '--include=/\1/**') | list }}
+
+# Les deux mots de passe arrivent en clair dans l'environnement du conteneur ;
+# rclone n'accepte qu'un mot de passe « obscurci » (rclone obscure, par
+# l'entrée standard : jamais sur une ligne de commande que ps montrerait).
+# $$ : échappement de l'interpolation de Compose.
+media_cold_entrypoint_script: |-
+  set -eu
+  pass="$$(printf '%s' "$$MEDIA_COLD_CRYPT_PASSWORD" | rclone obscure -)"
+  salt="$$(printf '%s' "$$MEDIA_COLD_CRYPT_SALT" | rclone obscure -)"
+  unset MEDIA_COLD_CRYPT_PASSWORD MEDIA_COLD_CRYPT_SALT
+  export RCLONE_CONFIG_CRYPT_PASSWORD="$$pass" RCLONE_CONFIG_CRYPT_PASSWORD2="$$salt"
+  exec rclone {{ media_cold_rclone_args | map('replace', '$', '$$') | map('quote') | join(' ') }}

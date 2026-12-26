@@ -1,0 +1,69 @@
+---
+# Copie chiffrée, hors de la maison, des films et séries du NAS (nas.yml),
+# chaque nuit : rclone copy vers OVH Object Storage, classe Cold Archive
+# (DEEP_ARCHIVE), à travers un remote crypt (contenus et noms chiffrés ici,
+# OVH ne voit que des octets). ADR 0043, docs/runbooks/restaurer-films-froids.md.
+#
+# Jamais de suppression ni d'écrasement côté OVH : `copy` (pas sync), --immutable
+# (un fichier changé à la source fait échouer le passage au lieu d'écraser) et
+# une clé S3 qui ne peut rien supprimer (tofu/media_cold_storage). Chaque objet
+# est facturé 180 jours au moins, supprimé ou écrasé compris.
+#
+# Pas de dc@ : un job ponctuel, comme kdrive_sync. media-cold.service (oneshot,
+# lancé par media-cold.timer) lance files/media-cold-run.sh, qui fait un
+# `docker compose run --rm` de l'image rclone puis pousse le résultat au
+# moniteur « Films et séries vers OVH ».
+media_cold_service: media_cold
+media_cold_base_path: "{{ docker_base_path }}/{{ media_cold_service }}"
+
+# Dossier partagé UGOS des médias (celui de Jellyfin), monté en lecture seule,
+# et les deux dossiers copiés (le reste, MediaManager compris, ne l'est pas).
+media_cold_source_path: /volume1/media
+media_cold_folders:
+  - films
+  - series
+# Compte de l'hôte sous lequel tourne rclone (uid et gid lus au déploiement),
+# qui lit les médias comme Jellyfin. Jamais root.
+media_cold_user: "{{ ansible_user }}"
+
+# --- OVH Object Storage (tofu/media_cold_storage) ---
+# Clés SOPS media_cold_*, jamais le nom d'une variable du rôle.
+media_cold_s3_bucket: media-froid-sylvain
+media_cold_s3_endpoint: https://s3.eu-west-par.io.cloud.ovh.net
+media_cold_s3_region: eu-west-par
+media_cold_s3_access_key: "{{ media_cold_bucket_access_key_id }}"
+media_cold_s3_secret_key: "{{ media_cold_bucket_secret_access_key }}"
+# Mot de passe et sel du crypt : à garder AUSSI hors du NAS et de SOPS (KeePass).
+# Perdus, la copie est illisible. Obscurcis dans le conteneur.
+media_cold_crypt_password: "{{ media_cold_crypt_password_key }}"
+media_cold_crypt_salt: "{{ media_cold_crypt_salt_key }}"
+
+# --- Débit ---
+# Le plus gros fichier fait 7,5 Gio : à 32 Mio par morceau, 240 morceaux (le
+# plafond S3 est 10 000, que rclone respecte seul en grossissant les morceaux).
+# Mémoire : transfers x concurrence x morceau = 128 Mio.
+media_cold_chunk_size: 32M
+media_cold_upload_concurrency: 4
+# Limite de débit rclone (--bwlimit), par exemple "10M" ou
+# "08:00,2M 23:00,off" ; vide : aucune. À poser pour le premier envoi si la
+# ligne de la maison en a besoin.
+media_cold_bwlimit: ""
+
+# Après la sauvegarde du NAS (02:30) et la copie de kDrive (04:00), avant la
+# vérification des certificats (07:00). Un envoi interrompu reprend au passage
+# suivant (les fichiers finis sont sautés ; un morceau en cours est refait).
+media_cold_schedule: "*-*-* 05:00:00"
+# Timer coupé jusqu'au premier envoi, fait à la main (host_vars/nas) : les
+# premiers 519 Gio prennent des jours, et un passage automatique en plein
+# milieu ne ferait que le couper.
+media_cold_timer_enabled: false
+# Une nuit ordinaire envoie quelques fichiers ; borné pour que le timer du
+# lendemain reparte.
+media_cold_timeout: 12h
+# Job par lots (docs/conventions/resource-limits.md) : cpus 2.00, cpu_shares 512.
+media_cold_mem_limit: 512m
+
+# URL push du moniteur « Films et séries vers OVH » (nas.yml, sortie
+# uptime_cron_media_cold_url de tofu/pangolin_config) ; vide, la copie
+# tourne sans rien pousser.
+media_cold_healthcheck_url: ""

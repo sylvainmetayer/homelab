@@ -261,6 +261,7 @@ jobs:
             tofu/s3_state
             tofu/keepass_backup
             tofu/guestroll_storage
+            tofu/media_cold_storage
             tofu/site
             tofu/1y
             tofu/keycloak_planning

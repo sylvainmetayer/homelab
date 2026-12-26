@@ -14,11 +14,11 @@ Rules first:
 
 All backends are S3-compatible object storage (`homelab-tf-state-sylvain` bucket at `https://s3.eu-west-par.io.cloud.ovh.net`), not native AWS: `backend "s3" { endpoints = { s3 = ... } }`. The state keys in the bucket are `homelab/<module>.tfstate` for thirteen modules; `tofu/dns` alone is under `dns/terraform.tfstate`, left as it is (it would matter only if a per-prefix S3 policy were ever introduced).
 
-**State and KeePass buckets**: `tofu/s3_state`'s bucket holds every state, its own included, and `tofu/keepass_backup`'s bucket the KeePass backups; both carry `lifecycle { prevent_destroy = true }`, and so does `tofu/guestroll_storage`'s (Guestroll's files, their only copy).
+**State and KeePass buckets**: `tofu/s3_state`'s bucket holds every state, its own included, and `tofu/keepass_backup`'s bucket the KeePass backups; both carry `lifecycle { prevent_destroy = true }`, and so do `tofu/guestroll_storage`'s (Guestroll's files, their only copy) and `tofu/media_cold_storage`'s (the cold copy of the films, 180 days billed per object).
 
 ## State encryption
 
-Every state is encrypted by OpenTofu (`encryption.tf`: AES-GCM, PBKDF2 key from `var.state_encryption_passphrase`, i.e. `TF_VAR_state_encryption_passphrase` from the root `secrets/secrets.sops.yaml` that mise loads). The modules: `pangolin`, `github`, `s3_state`, `keepass_backup`, `guestroll_storage`, `docs`, `proxmox`, `site`, `ref`, `1y`, `planning`, `ardoise`, `dns`, `keycloak_planning` (renamed from `keycloak_demo_planning_kc` on 2026-11-25, new state key) and `pangolin_config`.
+Every state is encrypted by OpenTofu (`encryption.tf`: AES-GCM, PBKDF2 key from `var.state_encryption_passphrase`, i.e. `TF_VAR_state_encryption_passphrase` from the root `secrets/secrets.sops.yaml` that mise loads). The modules: `pangolin`, `github`, `s3_state`, `keepass_backup`, `guestroll_storage`, `media_cold_storage`, `docs`, `proxmox`, `site`, `ref`, `1y`, `planning`, `ardoise`, `dns`, `keycloak_planning` (renamed from `keycloak_demo_planning_kc` on 2026-11-25, new state key) and `pangolin_config`.
 
 ```mermaid
 flowchart LR

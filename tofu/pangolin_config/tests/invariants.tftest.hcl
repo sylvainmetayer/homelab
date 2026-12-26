@@ -921,6 +921,11 @@ override_resource {
 }
 
 override_resource {
+  target = uptimekuma_monitor_push.cron_media_cold
+  values = { push_token = "push-cron-media-cold" }
+}
+
+override_resource {
   target = uptimekuma_monitor_push.cron_git_mirror
   values = { push_token = "push-cron-git-mirror" }
 }
@@ -2697,6 +2702,7 @@ run "outputs_read_by_ansible_point_at_their_own_push_monitor" {
         uptime_backup_media_url      = output.uptime_backup_media_url
         uptime_cron_nas_cert_url     = output.uptime_cron_nas_cert_url
         uptime_cron_kdrive_sync_url  = output.uptime_cron_kdrive_sync_url
+        uptime_cron_media_cold_url   = output.uptime_cron_media_cold_url
         uptime_cron_git_mirror_url   = output.uptime_cron_git_mirror_url
         uptime_backup_git_mirror_url = output.uptime_backup_git_mirror_url
         uptime_health_nas_url        = output.uptime_health_nas_url
@@ -3355,6 +3361,26 @@ run "monitors_are_filed_and_alert" {
       && toset(uptimekuma_monitor_push.cron_kdrive_sync.notification_ids) == toset(local.alert_notification_ids)
     )
     error_message = "kDrive vers NAS : timer quotidien entre 03:00 et 07:00, copie bornée sous 24 h, intervalle de deux à trois jours, rangé avec les healthchecks et notifié sur Telegram et ntfy."
+  }
+
+  # La copie froide (media-cold.timer, rôle media_cold) : une fois par nuit,
+  # entre 05:00 et 06:59, après les sauvegardes borg (02:30 sur le NAS), le
+  # miroir GitHub (01:30) et la copie de kDrive (04:00), avant le test de
+  # restauration ; bornée sous la journée pour que le timer du lendemain
+  # reparte, intervalle de deux à trois jours (une nuit manquée passe, pas
+  # deux), timer coupé tant que le premier envoi n'est pas fait à la main.
+  assert {
+    condition = (
+      can(regex("^\\*-\\*-\\* 0[5-6]:[0-9]{2}:[0-9]{2}$", yamldecode(file("${path.module}/../../ansible/roles/media_cold/defaults/main.yml")).media_cold_schedule))
+      && can(regex("^([1-9]|1[0-9]|2[0-3])h$", yamldecode(file("${path.module}/../../ansible/roles/media_cold/defaults/main.yml")).media_cold_timeout))
+      && yamldecode(file("${path.module}/../../ansible/roles/media_cold/defaults/main.yml")).media_cold_timer_enabled == false
+      && uptimekuma_monitor_push.cron_media_cold.interval > 60 * 60 * 24 * 2
+      && uptimekuma_monitor_push.cron_media_cold.interval < 60 * 60 * 24 * 3
+      && uptimekuma_monitor_push.cron_media_cold.max_retries == local.push_down_max_retries
+      && uptimekuma_monitor_push.cron_media_cold.parent == uptimekuma_monitor_group.self_hosted.id
+      && toset(uptimekuma_monitor_push.cron_media_cold.notification_ids) == toset(local.alert_notification_ids)
+    )
+    error_message = "Films et séries vers OVH : timer quotidien entre 05:00 et 06:59 (coupé par défaut), envoi borné sous 24 h, intervalle de deux à trois jours, down poussé avec sa raison (max_retries), rangé avec les healthchecks et notifié."
   }
 
   # Santé des applis du NAS (nas-health-check.timer, rôle nas_proxy) : UN
