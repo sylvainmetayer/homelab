@@ -250,7 +250,6 @@ locals {
     "HealthLog"     = merge(local.healthlog_withings_webhook_paths, local.healthlog_android_sync_paths, local.healthlog_mcp_public_paths)
     "Karakeep"      = local.karakeep_public_paths
     "Monica"        = local.monica_crm_mcp_public_paths
-    "Monica CRM"    = local.monica_dav_paths
     "nextcloud"     = merge(local.nextcloud_client_paths, local.nextcloud_share_paths)
     "ntfy"          = local.ntfy_client_paths
     "Open WebUI"    = local.openwebui_share_paths
@@ -266,7 +265,7 @@ locals {
         resource_id = local.managed_resources[name]
         path        = path
         priority    = priority
-        enabled     = !contains(local.php_lockdown_path_bypasses, name)
+        enabled     = true
       }
     }
   ]...)

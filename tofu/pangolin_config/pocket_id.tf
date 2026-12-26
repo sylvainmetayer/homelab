@@ -378,8 +378,7 @@ resource "pocketid_client" "openpost" {
   is_public           = false
 }
 
-# Monica (crm.sylvain.cloud, rôle monica_crm ; la 3.7 de crm.sylvain.dev n'a
-# pas d'OIDC) : OIDC_* du rôle, son fournisseur OpenID Connect générique.
+# Monica (crm.sylvain.cloud, rôle monica_crm) : OIDC_* du rôle, son fournisseur OpenID Connect générique.
 # Rappel /sso/openidconnect/callback (config/services.php), PKCE S256 envoyé
 # (socialiteproviders/openidconnect). Monica ne lit aucun groupe et ne relie
 # jamais par e-mail : un compte existant relie Pocket ID depuis ses réglages

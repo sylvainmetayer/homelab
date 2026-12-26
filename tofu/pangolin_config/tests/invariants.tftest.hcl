@@ -350,7 +350,6 @@ override_data {
         {"resourceId": 80, "niceId": "flip-planning", "name": "Flip Planning", "fullDomain": "flip-planning.sylvain.cloud", "sso": true, "passwordId": null, "pincodeId": null, "headerAuthId": null, "enabled": true},
         {"resourceId": 10, "niceId": "immich", "name": "Immich", "fullDomain": "photos.sylvain.cloud", "sso": true, "passwordId": null, "pincodeId": 7, "headerAuthId": null, "enabled": true},
         {"resourceId": 62, "niceId": "karakeep", "name": "Karakeep", "fullDomain": "keep.sylvain.cloud", "sso": true, "passwordId": null, "pincodeId": null, "headerAuthId": null, "enabled": true},
-        {"resourceId": 31, "niceId": "monica", "name": "Monica CRM", "fullDomain": "crm.sylvain.dev", "sso": true, "passwordId": null, "pincodeId": null, "headerAuthId": null, "enabled": true},
         {"resourceId": 11, "niceId": "nextcloud", "name": "nextcloud", "fullDomain": "sylvain.cloud", "sso": true, "passwordId": null, "pincodeId": null, "headerAuthId": null, "enabled": true},
         {"resourceId": 83, "niceId": "promptoramix", "name": "Promptoramix", "fullDomain": "promptoramix.sylvain.cloud", "sso": false, "passwordId": null, "pincodeId": null, "headerAuthId": null, "enabled": true},
         {"resourceId": 32, "niceId": "rss", "name": "RSS", "fullDomain": "rss.sylvain.cloud", "sso": true, "passwordId": null, "pincodeId": null, "headerAuthId": null, "enabled": true},
@@ -358,7 +357,7 @@ override_data {
         {"resourceId": 33, "niceId": "wiki", "name": "Wiki (Bookstack)", "fullDomain": "wiki.sylvain.cloud", "sso": true, "passwordId": null, "pincodeId": null, "headerAuthId": null, "enabled": true},
         {"resourceId": 63, "niceId": "wishlist", "name": "Wishlist", "fullDomain": "cadeaux.sylvain.cloud", "sso": true, "passwordId": null, "pincodeId": null, "headerAuthId": null, "enabled": true},
         {"resourceId": 90, "niceId": "test-manuel", "name": "Test manuel", "fullDomain": "test.sylvain.cloud", "sso": true, "passwordId": null, "pincodeId": null, "headerAuthId": null, "enabled": false}
-      ], "pagination": {"total": 15, "pageSize": 1000, "page": 1}},
+      ], "pagination": {"total": 14, "pageSize": 1000, "page": 1}},
       "success": true, "error": false, "message": "Resources retrieved successfully", "status": 200}
     EOT
   }
@@ -663,11 +662,6 @@ override_resource {
 }
 
 override_resource {
-  target = pangolin_resource.website["monica"]
-  values = { id = 31 }
-}
-
-override_resource {
   target = pangolin_resource.website["monica_crm"]
   values = { id = 39, full_domain = "crm.sylvain.cloud" }
 }
@@ -857,18 +851,8 @@ override_resource {
 }
 
 override_resource {
-  target = uptimekuma_monitor_push.backup["monica"]
-  values = { push_token = "push-monica" }
-}
-
-override_resource {
   target = uptimekuma_monitor_push.backup["monica_crm"]
   values = { push_token = "push-monica-crm" }
-}
-
-override_resource {
-  target = uptimekuma_monitor_push.cron_monica
-  values = { push_token = "push-cron-monica" }
 }
 
 override_resource {
@@ -1852,9 +1836,6 @@ run "path_bypasses_open_exactly_the_reviewed_paths" {
       "Monica /.well-known/oauth-authorization-server/mcp",
       "Monica /oauth/register",
       "Monica /oauth/token",
-      "Monica CRM /dav/*",
-      "Monica CRM /.well-known/carddav",
-      "Monica CRM /.well-known/caldav",
       "nextcloud /status.php",
       "nextcloud /index.php/204",
       "nextcloud /remote.php/*",
@@ -1970,7 +1951,7 @@ run "path_bypasses_open_exactly_the_reviewed_paths" {
     condition = alltrue([
       for key, rule in pangolin_resource_rule.path_bypass :
       rule.action == "ACCEPT" && rule.match == "PATH"
-      && rule.enabled == !anytrue([for name in local.php_lockdown_path_bypasses : startswith(key, "${name} ")])
+      && rule.enabled
       && rule.priority >= 2 && rule.priority < 10
     ])
     error_message = "Les ouvertures par chemin sont des ACCEPT PATH dans la bande 2 à 9 : derrière le DROP antislash (1), devant les règles pays (10)."
@@ -2262,50 +2243,6 @@ run "path_bypasses_follow_their_image" {
   }
 }
 
-# Verrouillage temporaire des applications PHP (php_lockdown.tf), le temps
-# qu'une faille critique de PHP soit corrigée dans leurs images : aucune ne
-# doit répondre sans le SSO, ni par sa ressource, ni par une ouverture par
-# chemin active. À supprimer avec php_lockdown.tf quand le verrouillage est
-# levé. Betisier et nextcloud n'y sont plus : leurs images sont corrigées.
-run "php_lockdown_closes_every_public_php_path" {
-  command = plan
-
-  # Une faute de frappe dans les ensembles ne verrouillerait rien, sans un mot.
-  assert {
-    condition = (
-      length(setsubtract(local.php_lockdown_sso, keys(local.websites))) == 0
-      && length(setsubtract(local.php_lockdown_path_bypasses, keys(local.path_bypasses))) == 0
-    )
-    error_message = "php_lockdown.tf nomme une entrée absente de local.websites ou de local.path_bypasses."
-  }
-
-  # Ni l'inverse : les autres tests lisent l'état attendu dans ces mêmes
-  # ensembles, une application qui n'est pas en PHP ajoutée par erreur y
-  # perdrait son SSO-libre ou ses ouvertures par chemin sans qu'aucun ne
-  # bronche. Tient aussi une fois les ensembles vidés.
-  assert {
-    condition = (
-      length(setsubtract(local.php_lockdown_sso, ["betisier", "monica", "nextcloud", "rss", "wiki"])) == 0
-      && length(setsubtract(local.php_lockdown_path_bypasses, ["Betisier", "Monica CRM", "nextcloud", "RSS", "Wiki (Bookstack)"])) == 0
-    )
-    error_message = "php_lockdown.tf nomme une application qui n'est pas en PHP."
-  }
-
-  # Monica, FreshRSS (rss) et BookStack (wiki). Leur SSO, lui, est tenu par
-  # every_public_resource_applies_its_rules (seules Betisier et Promptoramix
-  # s'en passent).
-  assert {
-    condition = length([
-      for key, rule in pangolin_resource_rule.path_bypass : key
-      if rule.enabled && anytrue([
-        for name in ["Monica CRM", "RSS", "Wiki (Bookstack)"] :
-        startswith(key, "${name} ")
-      ])
-    ]) == 0
-    error_message = "Une ouverture par chemin active mène encore à une application PHP."
-  }
-}
-
 # apply_rules = false laisse les règles pays en place mais Pangolin ne les
 # évalue pas : NAS et Proxmox ont ainsi répondu de partout, derrière le seul
 # SSO, pendant que rules.tf affichait leurs règles. Toute ressource publique
@@ -2327,11 +2264,8 @@ run "every_public_resource_applies_its_rules" {
   # navigateur, elle ne peut pas passer de SSO et vérifie la signature HMAC de
   # chaque requête (website_promptoramix.tf).
   assert {
-    condition = toset([for r in pangolin_resource.website : r.name if r.sso == false]) == setsubtract(
-      toset(["Betisier", "Demo Ardoise", "Demo Planning", "Promptoramix"]),
-      [for key in local.php_lockdown_sso : local.websites[key].name],
-    )
-    error_message = "Les ressources sans SSO doivent être exactement Betisier, Demo Ardoise et Demo Planning (démos publiques) et Promptoramix, moins celles que php_lockdown.tf remet derrière le SSO."
+    condition     = toset([for r in pangolin_resource.website : r.name if r.sso == false]) == toset(["Betisier", "Demo Ardoise", "Demo Planning", "Promptoramix"])
+    error_message = "Les ressources sans SSO doivent être exactement Betisier, Demo Ardoise et Demo Planning (démos publiques) et Promptoramix."
   }
 
   # Toutes les ressources publiques sont des instances de
@@ -2450,7 +2384,7 @@ run "every_resource_declares_the_pinned_attributes" {
   # Les apps en pause, en toutes lettres (docs/runbooks/app-en-pause.md) : en
   # mettre une en pause ou la reprendre est une décision, pas un effet de bord.
   assert {
-    condition     = [for key, r in pangolin_resource.website : key if !r.enabled] == ["monica"]
+    condition     = length([for key, r in pangolin_resource.website : key if !r.enabled]) == 0
     error_message = "Les apps en pause (enabled = false) ont changé : relire docs/runbooks/app-en-pause.md, puis cette liste."
   }
 
@@ -2459,18 +2393,6 @@ run "every_resource_declares_the_pinned_attributes" {
   assert {
     condition     = lookup(yamldecode(file("${path.module}/../../ansible/host_vars/flip/variables.yaml")), "openpost_enabled", true) == pangolin_resource.website["openpost"].enabled
     error_message = "openpost_enabled (ansible/host_vars/flip/variables.yaml) et enabled de l'entrée openpost (website_openpost.tf) doivent être égaux."
-  }
-
-  # Monica 3.7 : son interrupteur est dans host_vars/docker.
-  assert {
-    condition     = lookup(yamldecode(file("${path.module}/../../ansible/host_vars/docker/variables.yaml")), "monica_v4_enabled", true) == pangolin_resource.website["monica"].enabled
-    error_message = "monica_v4_enabled (ansible/host_vars/docker/variables.yaml) et enabled de l'entrée monica (website_monica.tf) doivent être égaux."
-  }
-
-  # Son moniteur de cron suit la pause : le timer est arrêté avec l'appli.
-  assert {
-    condition     = uptimekuma_monitor_push.cron_monica.active == pangolin_resource.website["monica"].enabled
-    error_message = "Le moniteur « Cron Monica CRM » doit être en pause exactement quand Monica 3.7 l'est."
   }
 }
 
@@ -2725,8 +2647,6 @@ run "outputs_read_by_ansible_point_at_their_own_push_monitor" {
         uptime_backup_nextcloud_url         = output.uptime_backup_nextcloud_url
         uptime_backup_wiki_url              = output.uptime_backup_wiki_url
         uptime_backup_rss_url               = output.uptime_backup_rss_url
-        uptime_backup_monica_url            = output.uptime_backup_monica_url
-        uptime_cron_monica_url              = output.uptime_cron_monica_url
         uptime_backup_monica_crm_url        = output.uptime_backup_monica_crm_url
         uptime_backup_betisier_url          = output.uptime_backup_betisier_url
         uptime_cron_betisier_reset_url      = output.uptime_cron_betisier_reset_url
@@ -3367,18 +3287,8 @@ run "monitors_are_filed_and_alert" {
       && uptimekuma_monitor_push.cron_geoip.interval > 60 * 60 * 24 * 7
       && uptimekuma_monitor_push.cron_nas_cert.parent == uptimekuma_monitor_group.self_hosted.id
       && toset(uptimekuma_monitor_push.cron_nas_cert.notification_ids) == toset(local.alert_notification_ids)
-      && uptimekuma_monitor_push.cron_monica.parent == uptimekuma_monitor_group.self_hosted.id
-      && toset(uptimekuma_monitor_push.cron_monica.notification_ids) == toset(local.alert_notification_ids)
     )
-    error_message = "Le cron de Monica n'est pas une sauvegarde : il est rangé avec les healthchecks et notifié sur Telegram et ntfy."
-  }
-
-  # Le cron de Monica (monica_v4.cron.timer, toutes les N minutes) : trois
-  # périodes, donc deux passages manqués (redémarrage de la VM, redéploiement)
-  # sans fausse alerte, comme les abonnés ntfy plus haut.
-  assert {
-    condition     = uptimekuma_monitor_push.cron_monica.interval == 3 * 60 * tonumber(regex("(?m)^OnCalendar=\\*:0/([0-9]+)$", file("${path.module}/../../ansible/roles/monica_v4/templates/monica_v4.cron.timer.j2"))[0])
-    error_message = "Cron Monica : l'intervalle doit valoir trois périodes du timer (OnCalendar=*:0/N de monica_v4.cron.timer.j2)."
+    error_message = "Les crons GeoIP et du certificat du NAS ne sont pas des sauvegardes : ils sont rangés avec les healthchecks et notifiés sur Telegram et ntfy."
   }
 
   # Le reset du bêtisier tourne une fois par jour (betisier-reset.timer) : une

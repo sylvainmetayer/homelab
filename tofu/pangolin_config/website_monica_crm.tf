@@ -1,8 +1,4 @@
 # Resource, target and monitors: local.websites (websites.tf).
-#
-# The current Monica (6.x, role monica_crm), next to the frozen 3.7 of
-# website_monica.tf (« Monica CRM », crm.sylvain.dev) until its contacts are
-# taken over.
 locals {
   monica_crm_website = {
     name      = "Monica"

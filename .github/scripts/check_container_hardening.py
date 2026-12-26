@@ -38,7 +38,6 @@ OPTION = re.compile(
 # Owner (role, or compose/ directory) -> why it is left
 # out, and its services. The reasons are detailed in the doctrine.
 EXCEPTIONS = {
-    "monica_v4": ("gelée jusqu'à fin mars 2027, puis réévaluée", ["crm", "monica_v4_db"]),
     "pangolin": (
         "chemin d'accès à tout le reste, non analysé",
         ["pangolin", "gerbil", "traefik", "crowdsec"],

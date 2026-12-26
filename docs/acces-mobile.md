@@ -56,7 +56,6 @@ partage, mot de passe, clé d'API, signature), jamais Pangolin.
 | Ardoise (`ardoise.sylvain.cloud`), MoneyBuster | `/status.php`, `/ocs/v2.php/cloud/capabilities`, `/ocs/v2.php/apps/cospend/*`, `/index.php/apps/cospend/api/ping`, `/index.php/avatar/*` (Ardoise répond 404 : sans ce chemin, MoneyBuster reçoit la page de connexion et plante); pour un projet rejoint par QR code, `/index.php/apps/cospend/api/projects/*`, `/index.php/apps/cospend/apiv2/projects/*/bills` (`local.ardoise_client_paths`) | appli Android MoneyBuster | HTTP Basic : identifiant et mot de passe d'appli créé sur `/compte` (stocké haché), 10 essais faux bloquent l'adresse dix minutes ; par QR code, le jeton du lien d'invité, pour saisir des dépenses au plus |
 | Ardoise, son appli Android | `/api/v1/*` (`local.ardoise_api_paths`) | l'appli Android d'Ardoise (à venir), qui n'a pas de session Pangolin | jeton `Bearer` sur chaque route : mot de passe d'appli (stocké haché) ou jeton d'un lien d'invité sans mot de passe (saisie au plus), essais faux limités par adresse. Deux routes sans jeton : `GET /api/v1/auth` (nom de l'émetteur et du client OIDC) et `POST /api/v1/auth/oidc`, qui échange chez Pocket ID un code PKCE du client `ardoise-android` (groupe `ardoise`) contre un mot de passe d'appli |
 | Ardoise, invités | `/i/*`, `/static/*` (`local.ardoise_guest_paths`) | la personne qui reçoit son lien d'invité : lecture, ou saisie de dépenses | jeton du lien (128 bits), un par personne, retirable dans les réglages du projet ; jetons inconnus limités par adresse |
-| Monica (`crm.sylvain.dev`) | `/dav/*`, `/.well-known/carddav`, `/.well-known/caldav` | contacts et agenda du téléphone (CardDAV, CalDAV) | HTTP Basic avec un jeton d'accès personnel de Monica (pas le mot de passe du compte). **Désactivés** aujourd'hui, voir « Verrouillage PHP » |
 | Monica 6 (`crm.sylvain.cloud`), OAuth du MCP | `/.well-known/oauth-protected-resource/mcp`, `/.well-known/oauth-protected-resource`, `/.well-known/oauth-authorization-server`, `/.well-known/oauth-authorization-server/mcp`, `/oauth/register`, `/oauth/token` | serveurs des assistants (Claude.ai…) | documents de découverte statiques ; `/oauth/register` n'écrit qu'une fiche de client (Monica n'a pas d'écran pour la créer avant), sans effet tant qu'une personne connectée ne l'a pas acceptée ; `/oauth/token` exige le code PKCE ou le jeton de rafraîchissement ; débits limités par Monica. Restent derrière le SSO : `/oauth/authorize` (page d'accord), `/oauth/revoke`, `/api/v1`, `/dav` |
 | Nextcloud (`sylvain.cloud`, l'apex), clients | `/status.php`, `/index.php/204`, `/remote.php/*`, `/ocs/v1.php/*`, `/ocs/v2.php/*`, `/index.php/login/v2` (exact), `/login/v2/poll`, `/index.php/login/v2/poll`, `/index.php/core/wipe/*`, `/index.php/core/preview`, `/index.php/core/preview.png`, `/index.php/apps/files_trashbin/preview`, `/index.php/apps/files_versions/preview`, `/index.php/apps/files/api/v1/thumbnail/*`, `/index.php/apps/cospend/api-priv/*`, `/index.php/apps/cospend/api/ping` (exact), `/.well-known/caldav`, `/.well-known/carddav` (`local.nextcloud_client_paths`) | clients de synchronisation (bureau, Android, iOS), DAVx5, Thunderbird, appli Android Cospend | mot de passe d'application seulement sur DAV, OCS et les routes de Cospend (`token_auth_enforced`, rôle `nextcloud`) ; la moitié navigateur du login flow v2, le formulaire de connexion et les réglages restent derrière le SSO. Tout OCS est ouvert : un mot de passe d'application administrateur y atteint aussi l'API de provisioning |
 | Nextcloud, partages | `/s/*`, `/public.php/*`, l'API et les aperçus de `files_sharing`, theming, `/dist/*`, les dossiers statiques de `/core`, les fichiers statiques des applis (`/apps/*/js/*`… et `/custom_apps`), `/csrftoken`, la visionneuse PDF, les points publics de Text (`local.nextcloud_share_paths`, liste complète dans le test) | visiteur d'un lien de partage public | jeton aléatoire du partage, mot de passe et expiration facultatifs, vérifiés par `files_sharing` (note) |
@@ -231,21 +230,6 @@ après la date. Aucun pays de voyage ouvert aujourd'hui.
 
 Les `ACCEPT` de chemin n'en ont pas besoin, ils répondent déjà de partout.
 
-## Verrouillage PHP (temporaire)
-
-`tofu/pangolin_config/php_lockdown.tf`, en attendant qu'une faille critique
-de PHP (publiée le 2026-10-21) soit corrigée dans les images :
-
-- `php_lockdown_sso` force le SSO sur les ressources qu'il nomme. Vide
-  aujourd'hui : Betisier et Nextcloud en sont sortis, leurs images sont
-  corrigées ;
-- `php_lockdown_path_bypasses` **désactive** (sans les supprimer) les
-  `ACCEPT` de chemin des ressources qu'il nomme : Monica. La synchronisation
-  CardDAV/CalDAV du téléphone avec Monica est coupée jusqu'à la levée.
-
-Lever : vider les deux ensembles une fois les images corrigées déployées,
-puis `tofu apply`.
-
 ## Avec le client Pangolin
 
 Hors de ces règles publiques, le client Pangolin (appli mobile ou de bureau)
@@ -305,8 +289,7 @@ jamais une appli entière.
    image à nous (planning-equipes, promptoramix) n'y va pas : elle s'ajoute
    aux exemptions du test `path_bypasses_follow_their_image`.
 4. **Mettre à jour les tests** : la liste de
-   `path_bypasses_open_exactly_the_reviewed_paths`, et, pour une appli PHP,
-   l'état attendu de `php_lockdown_closes_every_public_php_path`. Puis
+   `path_bypasses_open_exactly_the_reviewed_paths`. Puis
    `mise run tofu-test` (ou `tofu test` dans `tofu/pangolin_config`).
 5. **PR**, puis `mise run tofu pangolin_config plan` et `apply` (pas
    `mise run plan-pangolin`, qui vise `tofu/pangolin`) : c'est Sylvain qui applique.

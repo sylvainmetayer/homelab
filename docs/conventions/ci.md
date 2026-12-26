@@ -247,7 +247,7 @@ Scans every pinned image, except those only a paused app uses (`.github/scripts/
 - the fixable CRITICAL ones, per image with the fixed version;
 - plus one information line per image whose distribution is end of life (`Metadata.OS.EOSL` of the report, which `--ignore-unfixed` leaves untouched, from the table built into the Trivy binary).
 
-End of life alone goes out at low priority and does not fail the run (a failed publication does); neither, no message. There is no exception list: an accepted image (`monica:3.7.0-apache`, until the end of March 2027) stays listed, once a week.
+End of life alone goes out at low priority and does not fail the run (a failed publication does); neither, no message. There is no exception list: an accepted image stays listed, once a week.
 
 ## Docs site
 

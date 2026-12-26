@@ -18,7 +18,7 @@
         path: "{{ uptime_push_test_bin }}"
       register: uptime_push_test_stat
 
-    # 0755 : betisier et monica_v4 poussent depuis des unités de sylvain.
+    # 0755 : betisier pousse depuis une unité de sylvain.
     - name: Assert the helper is root's and executable by everyone
       ansible.builtin.assert:
         that:
@@ -26,7 +26,7 @@
           - uptime_push_test_stat.stat.pw_name == 'root'
           - uptime_push_test_stat.stat.mode == '0755'
 
-    # Comme betisier et monica_v4 : un fichier de configuration curl 0600 de
+    # Comme betisier : un fichier de configuration curl 0600 de
     # l'utilisateur qui pousse.
     - name: Write a curl config file holding the push URL
       ansible.builtin.copy:

@@ -1,6 +1,6 @@
 # Role `uptime_push`
 
-Installs `uptime-push` (`files/uptime-push`, POSIX sh), the one place that sets the curl options of every Uptime Kuma push made from a shell script or a systemd unit. Installed at `uptime_push_bin` (`/usr/local/bin/uptime-push`; on the NAS `{{ docker_base_path }}/uptime-push`, `host_vars/nas`, since UGOS's root is an overlay on the eMMC and the borgmatic container sees `docker_base_path` at the same path), `0755 root`: user units (betisier, monica_v4, flip_planning) run it too.
+Installs `uptime-push` (`files/uptime-push`, POSIX sh), the one place that sets the curl options of every Uptime Kuma push made from a shell script or a systemd unit. Installed at `uptime_push_bin` (`/usr/local/bin/uptime-push`; on the NAS `{{ docker_base_path }}/uptime-push`, `host_vars/nas`, since UGOS's root is an overlay on the eMMC and the borgmatic container sees `docker_base_path` at the same path), `0755 root`: user units (betisier, flip_planning) run it too.
 
 ```
 uptime-push [--strict] [--agent NAME] <curl-config-file|-> <up|down> [message]
@@ -21,7 +21,6 @@ Each role below lists `uptime_push` in its `meta/main.yml` `dependencies`, so th
 | `betisier` | `ExecStartPost` of `betisier-reset.service` | `--strict` (the unit fails) |
 | `ardoise` | `ExecStartPost` of `ardoise-demo-reset.service` (public demonstration only) | `--strict` (the unit fails) |
 | `pangolin` | `ExecStartPost` of `geoipupdate.service` | `--strict` |
-| `monica_v4` | `ExecStartPost` of `monica_v4_cron.service` | `--strict` |
 | `blocky` | `blocky-check.sh`, config on stdin | default (the check's own exit code) |
 | `ntfy` | `ntfy-subscribers-check.sh`, config on stdin | default |
 | `nas_proxy` | `health_check.sh` (`nas-health-check.service`, NAS), one `nas.curl` for all apps | default (the check's own exit code) |

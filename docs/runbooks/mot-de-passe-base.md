@@ -37,12 +37,11 @@ Aucun autre rôle ne lance de Postgres ni de MariaDB.
 | Flip Planning, production (`flip_planning`) | flip, `flip.yml`, `flip_planning` | `flip-planning-db` (`postgres:19.0`) | `festival`, `festival` | SOPS `prod_planning_db_password` (`vars:` de l'entrée de `flip.yml`) ; propriétaire du schéma (`DB_OWNER_*`) depuis la 7.0, où l'appli se connecte avec `planning_app`, mot de passe **dérivé** `sha256(app_secrets_seed ~ '-flip_planning-app-db')`, posé par le service `db-roles` du compose |
 | Flip Planning, Keycloak de production | flip, `flip.yml`, `flip_planning` | `flip-planning-keycloak-db` | `keycloak`, `keycloak` | SOPS `prod_planning_keycloak_db_password` |
 | Betisier (`betisier`) | docker, `docker.yml`, `betisier` | `betisier_db` (`lscr.io/linuxserver/mariadb:11.8.10`) | `betisier` ; root a le même mot de passe | SOPS `betisier_db_password` |
-| Monica (`monica_v4`) | docker, `docker.yml`, **`monica`** | `monica_v4_db` (linuxserver 11.8.10) | `monica` ; root a le même mot de passe | SOPS `monica_v4_db_password` |
 | Monica 6 (`monica_crm`) | docker, `docker.yml`, `monica_crm` | `monica_crm_db` (`mariadb:12.3.3`, image officielle) | `monica` ; root a le même mot de passe | **dérivé** : `sha256(app_secrets_seed ~ '-monica-crm-db')` (`defaults/main.yml`) |
 | Nextcloud (`nextcloud`) | docker, `docker.yml`, `nextcloud` | `nextcloud_db` (`mariadb:12.3.3`, image officielle) | `nextcloud` ; root a le même mot de passe | SOPS `nextcloud_db_password` |
 | BookStack (`wiki`) | docker, `docker.yml`, `wiki` | `bookstack_db` (linuxserver 11.8.10) | `bookstack` ; root a le même mot de passe | SOPS `wiki_db_password` (le défaut du rôle, `wiki`, n'est jamais utilisé) |
 
-Autres lecteurs du mot de passe, à changer aussi (les fichiers des applis elles-mêmes, `config.php` de Nextcloud, `.env` de BookStack et Monica, `config.inc.php` de Betisier, n'ont jamais été essayés en conteneur : leurs noms de variables sont lus dans leurs sources ou leurs images) :
+Autres lecteurs du mot de passe, à changer aussi (les fichiers des applis elles-mêmes, `config.php` de Nextcloud, `.env` de BookStack, `config.inc.php` de Betisier, n'ont jamais été essayés en conteneur : leurs noms de variables sont lus dans leurs sources ou leurs images) :
 
 - Immich : `.env` (`DB_PASSWORD`, templaté) ; le worker distant du poste, `compose/immich/.env` (à la main, hors dépôt) : Postgres n'est publié en 5432 sur le LAN que le temps du worker (`immich_remote_worker`, rôle `immich`).
 - Dawarich : `.env` (`DATABASE_PASSWORD`, templaté).
@@ -52,7 +51,6 @@ Autres lecteurs du mot de passe, à changer aussi (les fichiers des applis elles
 - Flip Planning production : `.env` (`DB_OWNER_PASSWORD`, templaté ; `DB_PASSWORD` est le mot de passe dérivé de `planning_app`, à ne pas toucher) ; compose (`PGPASSWORD` du service `db-roles`, templaté ; `POSTGRES_PASSWORD`, lu à l'initdb seulement).
 - Keycloak de production : `compose.yaml` (`KC_DB_PASSWORD`, `POSTGRES_PASSWORD`, templaté).
 - Betisier : `/opt/apps/betisier/config/config.inc.php` (`DBPASSWD`, à la main).
-- Monica : `.env` (`DB_PASSWORD`, templaté).
 - Monica 6 : `.env` (`DB_PASSWORD`, templaté) ; compose (`MARIADB_ROOT_PASSWORD`, `MARIADB_PASSWORD`, lus à l'initdb seulement).
 - Nextcloud : `config.php` de Nextcloud (`dbpassword`) ; le conteneur `nextcloud` ne reçoit aucune variable de base.
 - BookStack : `/opt/apps/wiki/config/www/.env` (`DB_PASSWORD`). Le `DB_PASS` du compose est ignoré : l'image actuelle ne lit que `DB_PASSWORD`, dans ce `.env`.
@@ -60,7 +58,7 @@ Autres lecteurs du mot de passe, à changer aussi (les fichiers des applis elles
 Sur les MariaDB, root et l'utilisateur de l'appli partagent la même clé SOPS (`MYSQL_ROOT_PASSWORD` et `MYSQL_PASSWORD` du compose) : on change les deux, sinon le SOPS ment sur root. Les comptes root diffèrent selon l'image :
 
 - **image officielle** (`mariadb:*`, Nextcloud, Monica 6) : `root@localhost` et `root@%` ont le mot de passe. On se connecte en root avec `MYSQL_ROOT_PASSWORD` (Nextcloud) ou `MARIADB_ROOT_PASSWORD` (Monica 6), lu dans l'environnement du conteneur.
-- **linuxserver** (`lscr.io/linuxserver/mariadb`, Betisier, Monica, BookStack) : seul `root@%` a un mot de passe. `root@localhost` (socket du conteneur) n'en a **pas**, l'image le crée ainsi (`/etc/s6-overlay/s6-rc.d/init-mariadb-initdb/run`). On s'y connecte sans mot de passe et on ne touche pas à ce compte.
+- **linuxserver** (`lscr.io/linuxserver/mariadb`, Betisier, BookStack) : seul `root@%` a un mot de passe. `root@localhost` (socket du conteneur) n'en a **pas**, l'image le crée ainsi (`/etc/s6-overlay/s6-rc.d/init-mariadb-initdb/run`). On s'y connecte sans mot de passe et on ne touche pas à ce compte.
 
 ## Avant de commencer
 
@@ -72,8 +70,8 @@ Tout se lance **depuis `ansible/`**, mise actif. Le nouveau mot de passe naît s
 
 ```bash
 cd ansible
-appli=monica_v4                 # rôle, cf. tableau
-cle=monica_v4_db_password       # clé SOPS, cf. tableau
+appli=wiki                      # rôle, cf. tableau
+cle=wiki_db_password            # clé SOPS, cf. tableau
 umask 077
 r=/dev/shm/rotation-$appli; mkdir -p "$r"
 sops decrypt --extract "[\"$cle\"]" ../secrets/ansible.sops.yaml > "$r/ancien"   # pour le retour arrière
@@ -113,11 +111,11 @@ Réponse attendue : `ALTER ROLE`. `psql` passe par la socket du conteneur (`trus
 
 ### 1 bis. MariaDB : `ALTER USER` dans le conteneur
 
-Monica, Nextcloud, BookStack. Exemple Monica :
+Monica 6, Nextcloud, BookStack. Exemple BookStack :
 
 ```bash
-hote=docker ctr=monica_v4_db user=monica
-# linuxserver (monica_v4, wiki) : root@localhost sans mot de passe
+hote=docker ctr=bookstack_db user=bookstack
+# linuxserver (wiki) : root@localhost sans mot de passe
 racine='exec mariadb -u root'
 # image officielle (nextcloud) : mot de passe de root lu dans l'environnement
 # racine='MYSQL_PWD="$MYSQL_ROOT_PASSWORD" exec mariadb -u root'
@@ -127,7 +125,7 @@ racine='exec mariadb -u root'
 # Les comptes à changer : l'appli et root, là où ils ont un mot de passe.
 echo "SELECT CONCAT(QUOTE(user), '@', QUOTE(host)) FROM mysql.user WHERE user IN ('$user', 'root') AND authentication_string <> '';" \
   | ssh_hote "$hote" "docker exec -i $ctr sh -c '$racine -N'" > "$r/comptes"
-cat "$r/comptes"      # Monica : 'root'@'%' et 'monica'@'%' ; Nextcloud : root@localhost en plus
+cat "$r/comptes"      # BookStack : 'root'@'%' et 'bookstack'@'%' ; Nextcloud : root@localhost en plus
 while read -r compte; do
   printf "ALTER USER %s IDENTIFIED BY '%s';\n" "$compte" "$(cat "$r/nouveau")"
 done < "$r/comptes" > "$r/alter.sql"
@@ -169,7 +167,7 @@ Aucune sortie : réussi. `MYSQL_PWD` reste dans l'environnement du conteneur, ja
 ### 3. Redéployer l'appli
 
 ```bash
-ansible-playbook docker.yml --tags monica --check --diff   # puis sans --check
+ansible-playbook docker.yml --tags wiki --check --diff   # puis sans --check
 ```
 
 Playbook et tag : colonne « Hôte » du tableau (`pi.yml --tags immich`, `flip.yml --tags flip_planning`…). Le rôle réécrit compose et `.env` (`diff: false` : le `--diff` ne montre que « changed ») et la configuration borgmatic (`/etc/borgmatic.d/<appli>.yaml`). Son handler redémarre `dc@<appli>`, ce qui recrée les conteneurs dont l'environnement a changé.
@@ -190,7 +188,7 @@ Playbook et tag : colonne « Hôte » du tableau (`pi.yml --tags immich`, `flip.
    ```bash
    sudo /root/.local/bin/borgmatic --config /etc/borgmatic.d/<appli>.yaml create --verbosity 1
    ```
-   Elle crée une vraie archive et pousse vers `Backup <appli>`, c'est voulu. `--dry-run` ne prouverait rien : borgmatic n'y lance aucun dump. Le nom du fichier est celui de `borgmatic_app_name` (`immich`, `monica_v4`, `flip_planning`…), `ls /etc/borgmatic.d` au besoin.
+   Elle crée une vraie archive et pousse vers `Backup <appli>`, c'est voulu. `--dry-run` ne prouverait rien : borgmatic n'y lance aucun dump. Le nom du fichier est celui de `borgmatic_app_name` (`immich`, `wiki`, `flip_planning`…), `ls /etc/borgmatic.d` au besoin.
 3. Le test de restauration (le 1er et le 15, `.github/restore-test/`) n'est pas concerné : il rejoue le dump dans un conteneur jetable, et un dump ne contient pas le mot de passe de l'utilisateur (`pg_dump` d'une base, comme `mariadb-dump`, n'emporte pas les comptes).
 
 ## Retour arrière
