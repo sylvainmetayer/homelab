@@ -27,7 +27,12 @@ Steps, on the latest archive:
   5. check the content of each database of steps 3 and 4: every table of the
      entry's expected_tables exists and holds a row, and some table holds one
      (unless the database is listed in the entry's allow_empty_databases). A
-     database of expected_tables that the archive does not hold fails.
+     database of expected_tables that the archive does not hold fails;
+  6. if the entry has a "start": run the app from the archive (its image, read
+     in the archived compose.yaml, and its .env) against the restored
+     PostgreSQL, on an internal Docker network, and wait for its probe to
+     answer. HealthLog's boot check opens an encrypted value with the key of
+     the archived .env: a lost key or a dump the app cannot read fails here.
 Exits non-zero on any failure; the workflow's last job pushes the overall
 result to the "Restore test" monitor.
 """
@@ -47,6 +52,7 @@ MANIFEST = pathlib.Path(".github/restore-test/apps.json")
 SAMPLE_FILES = 20
 SAMPLE_MAX_BYTES = 5 * 1024 * 1024
 DB_READY_TIMEOUT = 180
+APP_READY_TIMEOUT = 300
 # Backups start every night at 01:00 Europe/Paris (borgmatic_timer_schedule,
 # 23:00 or 00:00 UTC; 02:30 on the NAS), the test at 10:00 UTC: the last
 # archive is ~10 h old (~8 h for the NAS), the one before ~34 h. 28 h makes
@@ -59,6 +65,9 @@ DUMP_RE = re.compile(r"(?:^|/)(postgresql|mysql)_databases/[^/]+/([^/]+)$")
 SQLITE_STAGING = "var/lib/borgmatic-sqlite/"
 # Database names end up in SQL: nothing but identifiers.
 SAFE_NAME = re.compile(r"[A-Za-z0-9_-]+")
+# Name of the restored database on the app's network (not "db": Prisma's CLI
+# rewrites that host to localhost when /.dockerenv is missing).
+DB_ALIAS = "restore-db"
 # Kinds an entry's "databases" may list: the engines of DUMP_RE and the
 # SQLite copies of the borgmatic role's staging directory.
 DATABASE_KINDS = {"postgresql", "mysql", "sqlite"}
@@ -138,15 +147,15 @@ def role_image(role, engine):
     return images.pop()
 
 
-def wait_until(container, *probe, ready=lambda stdout: True):
-    deadline = time.monotonic() + DB_READY_TIMEOUT
+def wait_until(container, *probe, ready=lambda stdout: True, timeout=DB_READY_TIMEOUT):
+    deadline = time.monotonic() + timeout
     while time.monotonic() < deadline:
         result = run("docker", "exec", container, *probe, check=False)
         if result.returncode == 0 and ready(result.stdout):
             return
         time.sleep(3)
     # Not its logs: they are not shown in a public log.
-    raise RestoreError(f"{container} pas prêt en {DB_READY_TIMEOUT} s")
+    raise RestoreError(f"{container} pas prêt en {timeout} s")
 
 
 def quoted(name, quote='"'):
@@ -167,9 +176,45 @@ def tables_with_rows(query, tables):
     return {name: index in filled for index, name in enumerate(names)}
 
 
-def restore_postgresql(image, name, dump):
+def service_image(compose, service):
+    """Image of one service of a rendered compose.yaml (the archived one)."""
+    current = None
+    for line in pathlib.Path(compose).read_text().splitlines():
+        if match := re.match(r"^  ([\w-]+):\s*$", line):
+            current = match.group(1)
+        elif current == service and (match := re.match(r"^\s+image:\s*\"?([^\s\"]+)\"?\s*$", line)):
+            return match.group(1)
+    raise RestoreError(f"image du service {service} introuvable dans compose.yaml")
+
+
+def start_app(start, location, workdir, network, name):
+    """Run the app of the archive on the restored database and wait for its
+    probe. The network is internal (no way out, so no sync, mail or push) and
+    "env" of the entry overrides the archived .env (no worker, no SMTP). The
+    app's output is never shown: it holds data and secrets."""
+    folder = start["dir"].rstrip("/")
+    borg("extract", location, f"{folder}/compose.yaml", f"{folder}/.env", cwd=workdir, quiet=True)
+    image = service_image(workdir / folder / "compose.yaml", start["service"])
+    container = f"restore-app-{secrets.token_hex(4)}"
+    env = [arg for key, value in start.get("env", {}).items()
+           for arg in ("-e", f"{key}={value.format(db=DB_ALIAS, name=name)}")]
+    run("docker", "run", "-d", "--name", container, "--network", network,
+        "--env-file", str(workdir / folder / ".env"), *env, image)
+    try:
+        wait_until(container, *start["probe"], timeout=APP_READY_TIMEOUT)
+    finally:
+        run("docker", "rm", "-f", container, check=False)
+    return "appli démarrée, sonde ok"
+
+
+def restore_postgresql(image, name, dump, app=None):
+    """app: callable(network) run while the database is up, that starts the app."""
     container = f"restore-pg-{secrets.token_hex(4)}"
-    run("docker", "run", "-d", "--name", container, "-e", "POSTGRES_PASSWORD=restore-test", image)
+    network = f"restore-net-{secrets.token_hex(4)}" if app else None
+    if network:
+        run("docker", "network", "create", "--internal", network)
+    run("docker", "run", "-d", "--name", container, "-e", "POSTGRES_PASSWORD=restore-test",
+        *(["--network", network, "--network-alias", DB_ALIAS] if network else []), image)
     try:
         # The entrypoint first runs a temporary server (initdb, init scripts:
         # postgis takes seconds) listening on the Unix socket only, then stops
@@ -198,9 +243,14 @@ def restore_postgresql(image, name, dump):
         for line in filter(None, listing.splitlines()):
             schema, table = line.split("\t")
             tables[table if schema == "public" else f"{schema}.{table}"] = f"{quoted(schema)}.{quoted(table)}"
-        return tables_with_rows(query, tables)
+        content = tables_with_rows(query, tables)
+        if app:
+            app(network)
+        return content
     finally:
         run("docker", "rm", "-f", container, check=False)
+        if network:
+            run("docker", "network", "rm", network, check=False)
 
 
 def restore_mysql(image, name, dump):
@@ -393,12 +443,19 @@ def restore(entry, workdir):
         report.append(check_content(entry, name, f"postgresql {name}",
                                     restore_postgresql(image, name, workdir / dump_file["path"])))
 
+    start = entry.get("start")
+    if start and [engine for engine, _, _ in dumps] != ["postgresql"]:
+        raise RestoreError("start suppose un seul dump, PostgreSQL")
     for engine, name, path in dumps:
         if not SAFE_NAME.fullmatch(name):
             raise RestoreError(f"nom de base inattendu : {name!r}")
         image = role_image(entry["role"], engine)
-        restorer = restore_postgresql if engine == "postgresql" else restore_mysql
-        report.append(check_content(entry, name, f"{engine} {name}", restorer(image, name, workdir / path)))
+        if engine == "postgresql":
+            app = start and (lambda network: report.append(start_app(start, location, workdir, network, name)))
+            content = restore_postgresql(image, name, workdir / path, app or None)
+        else:
+            content = restore_mysql(image, name, workdir / path)
+        report.append(check_content(entry, name, f"{engine} {name}", content))
 
     for index, path in enumerate(sqlite, 1):
         label = f"sqlite n°{index}"

@@ -328,13 +328,15 @@ des deux conteneurs, de l'ordre de la minute.
 ## Restauration
 
 Le test de restauration (`.github/restore-test/apps.json`, `postgresql`)
-rejoue le dump dans un `postgres:19.0-alpine` jetable. Restauration réelle :
-`pg_restore` du dump borgmatic dans `healthlog-db`, appli arrêtée, avec le
-`.env` de la même archive (commandes : `docs/runbooks/healthlog.md`,
-« Restauration depuis Borg »). Le test de la CI ne démarre pas l'appli :
-seule la restauration d'essai de ce runbook (appli jetable sur un réseau
-interne, faite le 02/11/2026) prouve que la clé du `.env` ouvre les
-colonnes chiffrées du dump. Les dumps d'avant migration de HealthLog
+rejoue le dump dans un `postgres:19.0-alpine` jetable, puis démarre l'appli de
+l'archive dessus (champ `start`, réseau interne, `HEALTHLOG_PROCESS_TYPE=web`,
+aucun Withings) : son contrôle de démarrage rouvre une valeur chiffrée avec la
+clé du `.env` archivé, `/api/health` répond 503 `encryption_key_mismatch`
+sinon. Restauration réelle : `pg_restore` du dump borgmatic dans
+`healthlog-db`, appli arrêtée, avec le `.env` de la même archive (commandes :
+`docs/runbooks/healthlog.md`, « Restauration depuis Borg »). La restauration
+d'essai à la main de ce runbook (02/11/2026) reste la preuve avec de vraies
+données. Les dumps d'avant migration de HealthLog
 (`healthlog_backups`) se rejouent avec son service `db-restore` (profil
 `restore` du compose amont, `docs/ops/disaster-recovery.md`).
 

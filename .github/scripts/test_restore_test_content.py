@@ -243,3 +243,44 @@ class Manifest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ServiceImage(unittest.TestCase):
+    COMPOSE = """services:
+  healthlog-db:
+    image: postgres:19.0-alpine@sha256:aaa
+  app:
+    image: "ghcr.io/x/app:v1@sha256:bbb"
+    networks:
+      - healthlog
+networks:
+  healthlog:
+    internal: true
+"""
+
+    def image(self, service):
+        with tempfile.NamedTemporaryFile("w", suffix=".yaml") as compose:
+            compose.write(self.COMPOSE)
+            compose.flush()
+            return rt.service_image(compose.name, service)
+
+    def test_image_of_each_service(self):
+        self.assertEqual(self.image("app"), "ghcr.io/x/app:v1@sha256:bbb")
+        self.assertEqual(self.image("healthlog-db"), "postgres:19.0-alpine@sha256:aaa")
+
+    def test_unknown_service_fails(self):
+        with self.assertRaisesRegex(rt.RestoreError, "introuvable"):
+            self.image("healthlog")
+
+
+class StartEntries(unittest.TestCase):
+    def test_start_is_complete_and_never_disabled_by_a_typo(self):
+        for app, entry in MANIFEST.items():
+            start = entry.get("start")
+            if start is None:
+                continue
+            self.assertEqual(set(start) - {"env"}, {"dir", "service", "probe"}, app)
+            self.assertTrue(all(isinstance(arg, str) for arg in start["probe"]), app)
+            # The role's compose.yaml names the service whose image the archive carries.
+            compose = pathlib.Path(__file__).parents[2] / "ansible/roles" / entry["role"] / "templates/compose.yaml"
+            self.assertIn(f"\n  {start['service']}:", compose.read_text(), app)

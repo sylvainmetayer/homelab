@@ -54,8 +54,8 @@ pas le temps de se procurer du matériel.
 runner GitHub : dernière archive de moins de 28 h, dumps rejoués dans un
 conteneur jetable, copies SQLite vérifiées (`integrity_check`), tables
 attendues non vides, échantillon de 20 fichiers de 5 Mio au plus
-([restore-test/README.md](../.github/restore-test/README.md)). Il ne démarre pas
-l'appli et ne compare rien au vivant. Pas de vérification de tous les blocs
+([restore-test/README.md](../.github/restore-test/README.md)). Il ne démarre que
+HealthLog (sur réseau interne, sans worker) et ne compare rien au vivant. Pas de vérification de tous les blocs
 ([ADR 0017](adr/0017-pas-de-verification-complete-des-donnees.md)).
 
 ## Machine par machine
@@ -72,7 +72,7 @@ dans la maison. Toutes les applis de ce tableau y sont, sauf mention.
 | **Configuration de l'hôte Proxmox** (`/etc/pve`, réseau : note) | 2 | Borg `pve_config` à 01:00 (sous-compte `pve`, rôle `pve_config_backup`, copie `VACUUM INTO`) ; reproductibles par le dépôt : invités (`tofu/proxmox`), pare-feu et SSH (`pve_hardening`), `vzdump.conf` (`pve.yml`) | oui (Borg) | < 1 h après l'installation (est.), [hote-proxmox-mort.md](runbooks/hote-proxmox-mort.md) « A bis » : jouée le 25/12/2026 sur un hôte jetable, 6 s | CI (copie SQLite, table `tree`) | installation de l'hôte « à la main » ; `fstab`, LVM, clés d'hôte SSH exprès hors archive |
 | Nextcloud | 1 (note) | Borg : `compose`, `config`, `data`, `redis` + dump MariaDB | oui | quelques heures (est.), plus long si `data` est gros (taille non relevée) | CI | rien hors du dernier jour ; la copie `dav_copy` n'est pas une sauvegarde (note) |
 | Dawarich (historique de position) | 1 | Borg : `storage`, `public`, `watched`, `redis` + dump PostgreSQL | oui | ~1 h (est.) | CI | clés dérivées de `backup_passphrase` (voir « Secrets ») |
-| HealthLog (poids, tension, sommeil, analyses) | 1 | Borg : dump PostgreSQL + `compose.yaml` + `.env` | oui | ~1 h (est.) | CI ; la clé de chiffrement de l'appli n'y est pas éprouvée | dump interne de l'appli coupé ; `healthlog_backups` hors Borg ; `ENCRYPTION_KEY` dérivée de `backup_passphrase` |
+| HealthLog (poids, tension, sommeil, analyses) | 1 | Borg : dump PostgreSQL + `compose.yaml` + `.env` | oui | ~1 h (est.) | CI, appli démarrée sur la copie : la clé de l'`.env` archivé est éprouvée (jamais lancé sur les vraies données) | dump interne de l'appli coupé ; `healthlog_backups` hors Borg ; `ENCRYPTION_KEY` dérivée de `backup_passphrase` |
 | Papra (documents scannés) | 1 | Borg : `app-data` (SQLite + originaux), `.env` | oui | ~10 min pour 795 Mo (mesuré le 02/11 : extraction 21 s) | CI | a remplacé Paperless-ngx (retiré le 07/11/2026, dépôt Borg détruit) |
 | Monica 3.7 (supprimée le 26/12/2026, reprise dans Monica 6) | 3 | Borg `monica_v4`, seule copie, figée : `data`, `.env`, `compose.yaml` + dump MariaDB | oui | ~30 min (est.) | restaurée et comparée le 26/12/2026, plus testée depuis | archives gardées sans date de fin |
 | Monica 6 (`crm.sylvain.cloud`, rôle `monica_crm`) | 2 | Borg `monica_crm` : `storage` (fichiers joints, clés OAuth), `compose.yaml`, `.env` + dump MariaDB | oui | ~30 min (est.) | CI | `APP_KEY` dérivée de `backup_passphrase` (voir « Secrets ») |
@@ -212,7 +212,7 @@ Ce que la matrice montre et qui n'est ni décidé ni couvert. Aucun achat propos
 | 5 | **Rangement des clés** : les clés age `pro` et `secours` sont rangées ([perte-cle-ou-poste.md](runbooks/perte-cle-ou-poste.md) ; `secours` a une copie dans KeePass, hors de la maison). Restent sans lieu écrit : la copie hors ligne de `secours` (voulu, le dépôt est public), le mot de passe papier des KeePass et `backup_passphrase` hors SOPS. S'ils sont dans la maison, ils partent avec elle. |
 | 6 | **`backup_passphrase` unique** : sa perte ferme tous les dépôts Borg et les colonnes chiffrées de HealthLog et Dawarich. |
 | 7 | **Données sans sauvegarde** : démo publique de Flip Planning (remise au dump de référence, ADR 0038), journal de Promptoramix, miroir kDrive (hors Borg), fichiers de Guestroll (bucket OVH versionné, une seule copie, ADR 0039). |
-| 8 | **Le test de restauration ne prouve pas l'appli** : pas de démarrage, pas de comparaison au vivant, échantillon de 20 fichiers de 5 Mio au plus, aucun contrôle de tous les blocs ; la clé de chiffrement de HealthLog n'est pas éprouvée. |
+| 8 | **Le test de restauration ne prouve pas l'appli** (sauf HealthLog) : seule HealthLog est démarrée, avec la clé de son `.env` archivé, que son contrôle de démarrage éprouve sur une valeur chiffrée ; les autres, Nextcloud comprise (démarrage écarté, [README](../.github/restore-test/README.md)), ne sont pas démarrées. Pas de comparaison au vivant, échantillon de 20 fichiers de 5 Mio au plus, aucun contrôle de tous les blocs. Le démarrage n'a été joué que sur un dump factice : seul un vrai lancement du workflow dit s'il passe sur les vraies données. |
 | 9 | **Temps de reprise** : quatre mesurés, la VM docker depuis son archive vzdump (20 min, 25/12/2026, sans la remise en service), Pangolin (45 min), flip (9 min sur un serveur jetable, sans sa remise en service derrière Pangolin, [runbook](runbooks/reconstruction-flip.md#exercice-copie-jetable)) et la VM docker reconstruite depuis Borg sur un serveur jetable (novembre 2026, environ 40 min, [runbook](runbooks/reconstruction-vm-docker.md)). Non mesurée : la réinstallation du Pi. |
 | 10 | **Autres que Sylvain** : aucun document du dépôt ne s'adresse au foyer ou à la famille pour reprendre quoi que ce soit. Non vérifié ligne à ligne. |
 | 11 | **Jours sans nuit réussie** : un dépôt dont le dump échoue chaque nuit garde une vieille archive qui se restaure (cas de Nextcloud en octobre 2026) ; seuls le contrôle d'âge du test (28 h) et le moniteur le voient. |

@@ -32,6 +32,11 @@ dépôt (`.github/scripts/restore_test.py`) :
   `expected_tables` peuvent la repérer, si elles ne se remplissent pas seules
   au démarrage.
 
+- si l'entrée a un `start` (HealthLog), l'appli de l'archive démarre sur la
+  base rejouée et sa sonde doit répondre (voir `start` plus bas). Seule
+  HealthLog le fait : le démarrage de Nextcloud n'est pas fait, voir
+  « Pourquoi pas Nextcloud ».
+
 Les journaux d'un dépôt public sont publics : les commandes qui portent des
 chemins de l'archive (`borg list`, `borg extract`) ou des lignes d'un dump
 (`pg_restore`, `mariadb`) n'y montrent pas leurs arguments, les requêtes sur le
@@ -139,6 +144,49 @@ passée à `true`, elle le redevient.
   complet la saute ; un run manuel qui la nomme restaure sa dernière archive
   sans en exiger l'âge. Le `tofu test` de `pangolin_config` exige `paused`
   exactement sur les apps dont le moniteur de sauvegarde est en pause.
+
+- `start` (facultatif, `{dir, service, probe, env}`) : démarre l'appli de
+  l'archive sur la base PostgreSQL rejouée (un seul dump PostgreSQL). `dir` :
+  dossier de l'appli dans l'archive (`opt/apps/healthlog`), dont le script
+  extrait `compose.yaml` (l'image exacte du service `service`, digest compris)
+  et `.env` (clés de chiffrement comprises, celles de la sauvegarde et non une
+  graine : le test ne dérive aucun secret). `probe` : commande lancée dans le
+  conteneur, qui doit sortir en 0 en moins de 300 s. `env` : réglages qui
+  remplacent ceux du `.env`, `{db}` et `{name}` étant l'hôte et le nom de la
+  base rejouée. Ajouter une appli PostgreSQL : un `start` dans son entrée, sans
+  code. Garanties, toutes tenues par le script et non par `env` :
+  - l'appli et la base sont sur un réseau Docker `--internal`, sans sortie :
+    aucun envoi, aucune synchronisation, aucun push, même si un réglage oublié
+    en demandait ;
+  - rien de la sortie de l'appli n'est affiché (données et secrets) : le
+    journal ne porte que la ligne de commande, publique, et le verdict ;
+  - HealthLog : `HEALTHLOG_PROCESS_TYPE=web` (aucun worker, donc aucune
+    synchronisation Withings, dont les jetons de la base ne servent jamais
+    depuis une copie), SMTP et OIDC vidés.
+
+  Ce que prouve la sonde HealthLog (`/api/health`) : au démarrage l'appli
+  rouvre une valeur scellée dans `encryption_key_canaries` avec la clé du
+  `.env` de l'archive ; clé perdue ou autre, elle répond 503
+  `encryption_key_mismatch` et le test échoue au bout de 300 s. D'où la
+  table dans `expected_tables` : sans ligne de contrôle, l'appli en écrirait
+  une neuve et la sonde passerait sans rien prouver. Elle prouve aussi que
+  l'appli, à l'image de l'archive, lit le schéma du dump (migrations à jour).
+  Elle ne lit ni mesure ni jeton Withings.
+  Coût : ~25 s mesurées sur un poste avec l'image déjà là ; sur un runner, le
+  téléchargement d'une image de 1,6 Go (estimé 1 à 2 min, non mesuré) s'y ajoute
+  pour HealthLog seule.
+
+### Pourquoi pas Nextcloud
+
+Le démarrer demanderait de la logique propre à Nextcloud, hors d'un champ
+d'`apps.json` : surcharge de `config.php` (hôte et compte de la base, Redis),
+conteneur Redis, `occ` pour lire quelque chose, dossier `data` (monté vide
+puisque son extraction coûterait des dizaines de Gio), et le script d'init de
+l'image qui peut lancer une mise à jour. Pour ce que ça apporterait en plus du dump rejoué et des tables lues, c'est
+trop : à ne pas faire. Reste non couvert : un `config.php` perdu ou illisible
+(`secret`, `passwordsalt`), que le test ne regarde pas ; un contrôle de présence
+du dossier `config` coûterait un second `expected_path`, à ajouter si Nextcloud
+y pose un jour problème.
 
 ## Lancer à la main
 
