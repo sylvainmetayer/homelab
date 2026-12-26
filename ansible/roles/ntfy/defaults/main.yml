@@ -101,6 +101,14 @@ ntfy_publishers:
   - name: ardoise
     topic: ardoise
     token: "{{ ntfy_ardoise_token | default('') }}"
+  # Notifications de Homebox (docker : entretiens prévus le jour même, vers
+  # 8 h ; ni garanties ni autre chose, README du rôle ntfy). Le notifier se
+  # crée dans l'interface de Homebox, URL ntfy://ntfy.sylvain.cloud/homebox?token=…
+  # : le jeton y est stocké (base de Homebox, sauvegardée par Borg) ; écriture
+  # seule sur ce topic. Clé SOPS ntfy_homebox_token.
+  - name: homebox
+    topic: homebox
+    token: "{{ ntfy_homebox_token | default('') }}"
 
 # --- Alerte « aucun abonné » (ntfy-subscribers-check.timer) ------------------
 # Détail dans README.md (« Alerte : aucun abonné »). Toutes les

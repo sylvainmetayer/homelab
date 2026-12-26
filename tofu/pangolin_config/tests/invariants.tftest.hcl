@@ -1894,6 +1894,7 @@ run "path_bypasses_open_exactly_the_reviewed_paths" {
       "ntfy /mediamanager",
       "ntfy /guestroll",
       "ntfy /ardoise",
+      "ntfy /homebox",
       "Open WebUI /s/*-*",
       "Open WebUI /_app/*",
       "Open WebUI /static/*",
