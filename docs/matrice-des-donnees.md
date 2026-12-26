@@ -77,12 +77,12 @@ dans la maison. Toutes les applis de ce tableau y sont, sauf mention.
 | Monica 3.7 (supprimée le 26/12/2026, reprise dans Monica 6) | 3 | Borg `monica_v4`, seule copie, figée : `data`, `.env`, `compose.yaml` + dump MariaDB | oui | ~30 min (est.) | restaurée et comparée le 26/12/2026, plus testée depuis | archives gardées sans date de fin |
 | Monica 6 (`crm.sylvain.cloud`, rôle `monica_crm`) | 2 | Borg `monica_crm` : `storage` (fichiers joints, clés OAuth), `compose.yaml`, `.env` + dump MariaDB | oui | ~30 min (est.) | CI | `APP_KEY` dérivée de `backup_passphrase` (voir « Secrets ») |
 | Karakeep (marque-pages) | 2 | Borg : `data` + copies SQLite | oui | ~30 min (est.) | CI | `queue.db` (file de jobs) copiée aussi, vide par nature ; jobs en cours perdus avec le dernier jour |
-| Homebox (inventaire, factures, garanties) | 2 | Borg : `data` + copie SQLite | oui | ~30 min (est.) | CI | en pause depuis le 26/12/2026 : dépôt figé, plus de sauvegarde nocturne |
-| Jellystat (historique de lecture de Jellyfin) | 2 | Borg : dump PostgreSQL + `compose.yaml` + `.env` | oui | ~30 min (est.) | CI | en pause depuis le 26/12/2026 : dépôt figé, plus de sauvegarde nocturne ; `backup-data/` (sauvegardes JSON à la demande) hors Borg |
-| Yamtrack (suivi de médias) | 2 | Borg : copie SQLite (`.backup`) + `compose.yaml` + `.env` | oui | ~30 min (est.) | CI | en pause depuis le 26/12/2026 : dépôt figé, plus de sauvegarde nocturne ; Redis (cache et file) hors Borg |
+| Homebox (inventaire, factures, garanties) | 2 | Borg : `data` + copie SQLite | oui | ~30 min (est.) | CI, sautée pendant la pause | en pause depuis le 26/12/2026 : dépôt figé, plus de sauvegarde nocturne |
+| Jellystat (historique de lecture de Jellyfin) | 2 | Borg : dump PostgreSQL + `compose.yaml` + `.env` | oui | ~30 min (est.) | CI, sautée pendant la pause | en pause depuis le 26/12/2026 : dépôt figé, plus de sauvegarde nocturne ; `backup-data/` (sauvegardes JSON à la demande) hors Borg |
+| Yamtrack (suivi de médias) | 2 | Borg : copie SQLite (`.backup`) + `compose.yaml` + `.env` | oui | ~30 min (est.) | CI, sautée pendant la pause | en pause depuis le 26/12/2026 : dépôt figé, plus de sauvegarde nocturne ; Redis (cache et file) hors Borg |
 | Open WebUI (chat, conversations) | 2 | Borg : `data` (uploads) + copie SQLite (`VACUUM INTO`) + `compose.yaml` + `.env` | oui | ~30 min (est.) | CI | `data/cache` exclu (se retélécharge) ; aucune donnée ailleurs, les modèles sont chez Anthropic par la passerelle |
 | Ardoise (dépenses partagées du foyer) | 2 | Borg : `data` + copie SQLite | oui | ~30 min (est.) | CI | — |
-| Grocy | 2 | Borg : `config` + copie SQLite | oui | ~30 min (est.) | CI | en pause depuis le 26/12/2026 : dépôt figé, plus de sauvegarde nocturne ; `log` et `viewcache` exclus (jetables) |
+| Grocy | 2 | Borg : `config` + copie SQLite | oui | ~30 min (est.) | CI, sautée pendant la pause | en pause depuis le 26/12/2026 : dépôt figé, plus de sauvegarde nocturne ; `log` et `viewcache` exclus (jetables) |
 | TREK (voyages) | 2 | Borg : `data`, `uploads` + copie SQLite | oui | ~30 min (est.) | CI | — |
 | BookStack (wiki) | 2 | Borg : `config` + dump MariaDB | oui | ~30 min (est.) | CI | — |
 | Wishlist (listes de cadeaux de la famille) | 2 | Borg : `data`, `uploads` + copie SQLite | oui | ~30 min (est.) | CI | — |

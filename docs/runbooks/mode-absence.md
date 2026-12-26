@@ -23,6 +23,7 @@ Le calendrier du dépôt, pour savoir quoi couper et quoi laisser. Ce qui expire
 | Borgmatic | 01:00 (NAS 02:30) | [sauvegarde-et-restauration.md](sauvegarde-et-restauration.md) |
 | Miroir des dépôts GitHub (NAS) | 01:30 | [README du rôle](../../ansible/roles/git_mirror/README.md) |
 | Copie kDrive vers le NAS | 04:00 | [kdrive-nas.md](kdrive-nas.md) |
+| Copie froide des films vers OVH (NAS), une fois son timer activé | 05:00, jusqu'à 12 h | [restaurer-films-froids.md](restaurer-films-froids.md) |
 | Avis de mises à jour des hôtes | chaque lundi matin | [mises-a-jour-hotes.md](mises-a-jour-hotes.md) |
 | Test de restauration Borg | 1er et 15 du mois | [../conventions/ci.md](../conventions/ci.md) |
 | Test de restauration vzdump | 2 et 16 du mois | [test-restauration-vm.md](test-restauration-vm.md) |
