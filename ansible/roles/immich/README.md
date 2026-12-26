@@ -107,8 +107,14 @@ dimanche à 18 h. La page n'appelle jamais Famileo : ses conditions réservent
 l'envoi à son site et à son appli.
 
 - **Clé** : SOPS `immich_gazette_photos_key`, une clé d'API du compte Immich de
-  Sylvain limitée à `asset.read`, `asset.view` et `asset.download`. Absente, le
-  conteneur n'est pas rendu.
+  Sylvain limitée à `asset.read`, `asset.view`, `asset.download`, `album.read` et
+  `album.create`. Absente, le conteneur n'est pas rendu.
+- **Voyages** : pour un voyage terminé dans TREK, les photos et vidéos de ces
+  dates, cochées si elles sont à moins de 30 km d'un lieu ou d'un hébergement du
+  voyage ; celles prises plus loin et celles sans position sont à part,
+  décochées. L'album n'est créé qu'à l'appui sur le bouton. Rappel ntfy à 18 h le
+  lendemain du retour. Clé SOPS `gazette_trek_key`, clé d'API de TREK (portées
+  `trips`, `places`, `accommodations`) ; absente, pas d'onglet.
 - **Qui la voit** : SSO, rôle `gazette` créé sans membre (s'ajouter au groupe
   Pocket ID `gazette`, puis se reconnecter), et la page ne répond qu'au
   `Remote-User` `immich_gazette_user` : le compte local de Pangolin, admin, reçoit

@@ -258,8 +258,14 @@ services:
       IMMICH_API_KEY: {{ immich_gazette_api_key | replace('$', '$$') | to_json }}
       GAZETTE_USER: "{{ immich_gazette_user }}"
       GAZETTE_SKIP_NAMES: "{{ immich_gazette_skip_names }}"
+{% if immich_gazette_trek_api_key | length > 0 %}
+      # Onglet Voyages.
+      IMMICH_PUBLIC_URL: https://{{ immich_domain }}
+      TREK_URL: "{{ immich_gazette_trek_url }}"
+      TREK_API_KEY: {{ immich_gazette_trek_api_key | replace('$', '$$') | to_json }}
+{% endif %}
 {% if immich_gazette_ntfy_token | length > 0 %}
-      # Rappel du dimanche, 18 h.
+      # Rappels de 18 h : le dimanche, et le lendemain du retour d'un voyage.
       GAZETTE_URL: https://{{ immich_gazette_domain }}
       NTFY_URL: "{{ immich_gazette_ntfy_url }}"
       NTFY_TOPIC: "{{ immich_gazette_ntfy_topic }}"

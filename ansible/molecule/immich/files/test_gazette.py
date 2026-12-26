@@ -13,6 +13,7 @@ import threading
 import unittest
 import urllib.error
 import urllib.request
+from unittest import mock
 
 import gazette
 
@@ -35,8 +36,34 @@ ASSETS = [
 ]
 
 
+def placed(n, when, lat, lng, **more):
+    item = asset(n, when, **more)
+    item["exifInfo"] |= {"latitude": lat, "longitude": lng}
+    return item
+
+
+TRIP_PAGES = {
+    1: [placed(21, "2026-06-14T10:00:00.000Z", 43.77, 11.25), placed(22, "2026-06-15T10:00:00.000Z", 48.85, 2.35),
+        asset(23, "2026-06-16T10:00:00.000Z")],
+    # 24 : veille du départ, rendue par la marge d'un jour ; 25 : dernier soir, près de l'hôtel.
+    2: [placed(24, "2026-06-13T23:00:00.000Z", 43.77, 11.25), placed(25, "2026-06-16T23:30:00.000Z", 43.0, 11.0, type="VIDEO")],
+}
+TRIPS = [
+    {"id": 3, "title": "Noël <2026>", "start_date": "2999-12-20", "end_date": "2999-12-27"},
+    {"id": 12, "title": "Toscane & co", "start_date": "2026-06-14", "end_date": "2026-06-16"},
+    {"id": 7, "title": "Idée sans dates", "start_date": None, "end_date": None},
+]
+TRIP = TRIPS[1] | {"days": [{"places": [{"lat": 43.76, "lng": 11.25}, {"lat": None, "lng": None}]}],
+                   "accommodations": [{"lat": 43.01, "lng": 11.01}]}
+
+
+class FakeTrek:
+    def get(self, path):
+        return {"trips": TRIPS} if not path else TRIP
+
+
 class FakeImmich(http.server.BaseHTTPRequestHandler):
-    seen, fail = [], False
+    seen, fail, albums = [], False, []
 
     def log_message(self, *args):
         pass
@@ -53,10 +80,16 @@ class FakeImmich(http.server.BaseHTTPRequestHandler):
         self.seen.append((self.path, self.headers["x-api-key"], body))
         if self.fail:
             return self.answer(500)
-        self.answer(200, json.dumps({"assets": {"items": ASSETS}}).encode(), Content_Type="application/json")
+        if self.path == "/api/albums":
+            return self.answer(201, json.dumps({"id": UUID % 50}).encode(), Content_Type="application/json")
+        # Les voyages lisent page par page, la gazette une seule.
+        items = {"items": ASSETS} if "page" not in body else {"items": TRIP_PAGES[body["page"]], "nextPage": "2" if body["page"] == 1 else None}
+        self.answer(200, json.dumps({"assets": items}).encode(), Content_Type="application/json")
 
     def do_GET(self):
         self.seen.append((self.path, self.headers["x-api-key"], None))
+        if self.path.startswith("/api/albums?"):
+            return self.answer(200, json.dumps(self.albums).encode(), Content_Type="application/json")
         if self.path.endswith("size=fullsize"):  # comme Immich pour un JPEG : renvoi vers l'original
             return self.answer(302, Location=self.path.replace("/thumbnail?size=fullsize", "/original"))
         self.answer(200, b"JPEG", Content_Type="text/html" if UUID % 9 in self.path else "image/jpeg")
@@ -93,13 +126,26 @@ class Choice(unittest.TestCase):
         for now, want in ((at(2026, 12, 26, 23, 0), at(2026, 12, 27, 18, 0)), (at(2026, 12, 27, 17, 59), at(2026, 12, 27, 18, 0)),
                           (at(2026, 12, 27, 18, 0), at(2027, 1, 3, 18, 0)), (at(2026, 12, 28, 8, 0), at(2027, 1, 3, 18, 0))):
             self.assertEqual(gazette.next_reminder(now, 18), want)
+        self.assertEqual(gazette.next_reminder(at(2026, 12, 28, 8, 0), 18, daily=True), at(2026, 12, 28, 18, 0))
+        self.assertEqual(gazette.next_reminder(at(2026, 12, 28, 18, 0), 18, daily=True), at(2026, 12, 29, 18, 0))
+
+    def test_distance(self):
+        self.assertAlmostEqual(gazette.distance_km((48.8566, 2.3522), (44.8378, -0.5792)), 499, delta=2)
+
+    def test_trip_reminder_the_day_after_the_return(self):
+        sent = []
+        with mock.patch.object(gazette, "notify", lambda env, *args: sent.append(args)):
+            for day in (16, 17, 18):
+                gazette.remind_trips(FakeTrek(), {}, datetime.date(2026, 6, day))
+        self.assertEqual([args[2] for args in sent], ["/voyage/12"])
 
 
 class Site(unittest.TestCase):
     def setUp(self):
-        FakeImmich.seen, FakeImmich.fail = [], False
+        FakeImmich.seen, FakeImmich.fail, FakeImmich.albums = [], False, []
         immich = self.enterContext(serve(FakeImmich))
-        self.site = self.enterContext(serve(gazette.make_handler(gazette.Immich(immich, "cle"), "alice", frozenset({"moi"}))))
+        self.site = self.enterContext(serve(gazette.make_handler(gazette.Immich(immich, "cle"), "alice", frozenset({"moi"}),
+                                                                         FakeTrek(), "https://photos.test")))
 
     def get(self, path, user="alice"):
         request = urllib.request.Request(self.site + path, headers={"Remote-User": user} if user else {})
@@ -129,6 +175,54 @@ class Site(unittest.TestCase):
         self.assertIn('/preview?edited"', gazette.page([ASSETS[0] | {"isEdited": True}], 7, frozenset()))
         self.assertEqual(self.get("/?jours=9999")[0], 200)
         self.assertIn('aria-current=page>7 jours', self.get("/?jours=x")[2])
+
+    def post(self, path, fields, **headers):
+        body = urllib.parse.urlencode(fields, doseq=True).encode()
+        request = urllib.request.Request(self.site + path, body, {"Remote-User": "alice", "Sec-Fetch-Site": "same-origin"} | headers)
+        try:
+            with urllib.request.urlopen(request) as answer:
+                return answer.status, answer.read().decode()
+        except urllib.error.HTTPError as error:
+            with error:
+                return error.code, error.read().decode()
+
+    def test_trips(self):
+        status, _, body = self.get("/voyages")
+        self.assertEqual(status, 200)
+        self.assertEqual(body.count("<li>"), 1)
+        self.assertIn('<a href="/voyage/12">Toscane &amp; co</a>, du 14 juin 2026 au 16 juin 2026', body)
+        self.assertIn('href="/voyages"', self.get("/")[2])
+        self.assertEqual(self.get("/voyages", "zoe")[0], 403)
+
+    def test_trip(self):
+        body = self.get("/voyage/12")[2]
+        self.assertEqual([n for n in range(21, 26) if f'value="{UUID % n}" checked' in body], [21, 25])
+        self.assertEqual([n for n in range(21, 26) if f'value="{UUID % n}">' in body], [22, 23])
+        for title in ("Près des lieux du voyage (2)", "Loin des lieux notés (1)", "Sans position (1)"):
+            self.assertIn(title, body)
+        self.assertNotIn("porte déjà ce nom", body)
+        FakeImmich.albums = [{"id": UUID % 60}]
+        self.assertIn(f"https://photos.test/albums/{UUID % 60}", self.get("/voyage/12")[2])
+        for unknown in (3, 7, 99):  # à venir, sans dates, inexistant
+            self.assertEqual(self.get(f"/voyage/{unknown}")[0], 404)
+
+    def test_album_is_created_only_on_demand(self):
+        self.get("/voyage/12")
+        self.assertFalse([p for p, _, body in FakeImmich.seen if p == "/api/albums"])
+        fields = {"nom": " Toscane ", "id": [UUID % 21, UUID % 21, "../users", UUID % 25]}
+        for headers in ({"Remote-User": "zoe"}, {"Sec-Fetch-Site": "cross-site"}, {"Sec-Fetch-Site": ""}):
+            self.assertEqual(self.post("/voyage/12", fields, **headers)[0], 403)
+        self.assertEqual(self.post("/voyage/12", {"nom": "x"})[0], 400)
+        self.assertEqual(self.post("/voyages", fields)[0], 404)
+        self.assertFalse([p for p, _, body in FakeImmich.seen if p == "/api/albums"])
+        status, body = self.post("/voyage/12", fields)
+        self.assertEqual(status, 200)
+        self.assertIn(f"https://photos.test/albums/{UUID % 50}", body)
+        self.assertEqual(FakeImmich.seen[-1], ("/api/albums", "cle", {"albumName": "Toscane", "assetIds": [UUID % 21, UUID % 25]}))
+
+    def test_no_trips_without_a_trek_key(self):
+        with serve(gazette.make_handler(gazette.Immich("http://127.0.0.1:9", "cle"), "alice", frozenset())) as self.site:
+            self.assertEqual([self.get("/voyages")[0], self.get("/voyage/12")[0], self.post("/voyage/12", {})[0]], [404] * 3)
 
     def test_photo(self):
         self.assertEqual(self.get(f"/photo/{UUID % 1}/fullsize"), (200, "image/jpeg", "JPEG"))
