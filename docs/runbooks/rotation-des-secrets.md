@@ -861,7 +861,10 @@ ntfy relit à chaque démarrage : aucune commande dans l'appli.
   1er échoue (HTTP 401, `journalctl -u cost-report`), et au contrôle de la clé
   de CI (rôle `ci_key_audit`) : `ansible-playbook docker.yml --tags ci_key_audit`,
   sans quoi ses alertes ntfy échouent en 401 sans que rien ne le montre avant la
-  première (reste le moniteur, donc Telegram).
+  première (reste le moniteur, donc Telegram). Aux trois liens Karakeep du
+  dimanche (`/etc/karakeep-reread.env`) aussi :
+  `ansible-playbook docker.yml --tags karakeep`, sans quoi l'envoi échoue en
+  401 (`journalctl -u karakeep-reread`).
 - `ntfy_scripts_token` est aussi copié sur le PC de Sylvain
   (`~/.config/scan-secrets/ntfy-token`, 0600, posé à la main, rôle `scan_secrets`
   des dotfiles) : après sa rotation, y remettre le nouveau, sans quoi les alertes

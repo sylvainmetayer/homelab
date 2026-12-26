@@ -70,7 +70,7 @@ def describe(bookmark):
     title = " ".join((bookmark.get("title") or content.get("title") or site or "Sans titre").split())
     if len(title) > 90:
         title = title[:89].rstrip() + "…"
-    added = datetime.datetime.fromisoformat(bookmark["createdAt"]).strftime("%d/%m/%Y")
+    added = datetime.datetime.fromisoformat(bookmark["createdAt"]).astimezone().strftime("%d/%m/%Y")
     return title, f"{site}, gardé le {added}" if site else f"gardé le {added}"
 
 

@@ -3,9 +3,15 @@
 Description=Three forgotten Karakeep links, to ntfy
 Wants=network-online.target
 After=network-online.target docker.service
+# Rattrapage au boot (Persistent=true) : Karakeep (dc@, unité user) n'est pas
+# forcément levé. Cinq essais à deux minutes, sinon la semaine saute.
+StartLimitIntervalSec=1h
+StartLimitBurst=5
 
 [Service]
 Type=oneshot
+Restart=on-failure
+RestartSec=2min
 User={{ ansible_user }}
 # docker inspect : l'IP de Karakeep sur le réseau newt (aucun port publié).
 SupplementaryGroups=docker

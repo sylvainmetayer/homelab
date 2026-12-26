@@ -54,7 +54,7 @@ il est tenu :
   - Garde : sous-compte **restore-test** (lecture seule côté Storage Box) ; `borg-readonly` refuse `create`, `prune`, `compact`, `delete`…, `repo-create` jamais joué ; `borgmatic.timer` et `.service` masqués.
   - Preuve : `tofu/pangolin/storage_box.tf`, rôles `borgmatic`, `docker_drill` ; `systemctl is-enabled borgmatic.timer` donne `masked`.
 - **Rapports vers la production (Uptime Kuma, ntfy, VictoriaLogs, Telegram, Beszel, alertes)**
-  - Garde : `terraform_outputs = {}` (toutes les URL push, tous les clients OIDC, toutes les clés IA tombent à vide) ; rôles de rapport exclus ; `00-setup.yaml` (`ssh_login_notify`, `canary`) ne tourne pas sur le groupe `drill`.
+  - Garde : `terraform_outputs = {}` (toutes les URL push, tous les clients OIDC, toutes les clés IA tombent à vide) ; rôles de rapport exclus ; `karakeep-reread.timer` (rôle `karakeep`) pas installé en `drill_mode` ; `00-setup.yaml` (`ssh_login_notify`, `canary`) ne tourne pas sur le groupe `drill`.
   - Preuve : [README du rôle](../../ansible/roles/docker_drill/README.md), table par rôle.
 - **Jetons qui tournent à l'usage (Withings de HealthLog)**
   - Garde : HealthLog exclu.
