@@ -4,7 +4,7 @@
 # Un moniteur push par hôte. Le rôle Ansible ssh_login_notify (appliqué par
 # 00-setup.yaml, et par pve.yml pour l'hôte Proxmox, que 00-setup exclut) pose un hook pam_exec dans /etc/pam.d/sshd qui pousse
 # `status=up&msg=<utilisateur, IP, clé>` à chaque ouverture de session, sauf
-# clé connue du rôle (trace ntfy, pas de push, le moniteur reste UP).
+# clé connue du rôle (ligne de journal, pas de push, le moniteur reste UP).
 #
 # Les moniteurs sont inversés (upside_down) : un push les fait passer DOWN, ce
 # qui envoie la notification avec le message ; sans push pendant `interval`

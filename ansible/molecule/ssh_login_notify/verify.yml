@@ -4,7 +4,6 @@
   gather_facts: false
   vars:
     ssh_login_notify_test_log: /var/lib/molecule-push/requests.jsonl
-    ssh_login_notify_test_ntfy_log: /var/lib/molecule-push/ntfy.jsonl
     ssh_login_notify_test_ssh: >-
       ssh -o BatchMode=yes -o StrictHostKeyChecking=no
       -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR
@@ -84,7 +83,7 @@
       register: ssh_login_notify_test_fp
       changed_when: false
 
-    - name: Reset the push and ntfy logs
+    - name: Reset the push log
       ansible.builtin.import_tasks: tasks/reset_logs.yml
 
     - name: Log in over SSH with the notifying key
@@ -131,9 +130,8 @@
       retries: 15
       delay: 1
 
-    # --- une empreinte de ssh_login_notify_known_fingerprints : trace sur ntfy
-    # et journal, sans push ; une autre clé au même commentaire : push, sans
-    # trace ---
+    # --- une empreinte de ssh_login_notify_known_fingerprints : une ligne de
+    # journal, sans push ; une autre clé au même commentaire : push ---
 
     - name: Compute the fingerprints of the known and impostor keys
       ansible.builtin.command: ssh-keygen -l -E sha256 -f /home/sylvain/.ssh/{{ item }}.pub
@@ -143,24 +141,17 @@
         - molecule-known
         - molecule-impostor
 
-    - name: Assert nothing went to ntfy so far
-      become: true
-      ansible.builtin.command: cat {{ ssh_login_notify_test_ntfy_log }}
-      register: ssh_login_notify_ntfy
-      changed_when: false
-      failed_when: ssh_login_notify_ntfy.stdout | length > 0
-
     - name: Log in over SSH with the known key
       ansible.builtin.command: >-
         {{ ssh_login_notify_test_ssh }} -i /home/sylvain/.ssh/molecule-known sylvain@127.0.0.1 true
       changed_when: false
 
-    - name: Wait for the ntfy trace
+    - name: Wait for the journal line
       become: true
-      ansible.builtin.command: cat {{ ssh_login_notify_test_ntfy_log }}
-      register: ssh_login_notify_ntfy
+      ansible.builtin.command: journalctl -t ssh-login-notify -o cat --no-pager
+      register: ssh_login_notify_journal
       changed_when: false
-      until: ssh_login_notify_ntfy.stdout_lines | length >= 1
+      until: "'clé connue : ' in ssh_login_notify_journal.stdout"
       retries: 15
       delay: 1
 
@@ -168,34 +159,25 @@
       ansible.builtin.pause:
         seconds: 3
 
-    - name: Read the pushes and the journal after the known key
+    - name: Read the pushes after the known key
       become: true
-      ansible.builtin.command: "{{ item }}"
-      register: ssh_login_notify_known_reads
+      ansible.builtin.command: cat {{ ssh_login_notify_test_log }}
+      register: ssh_login_notify_pushes
       changed_when: false
-      loop:
-        - cat {{ ssh_login_notify_test_log }}
-        - journalctl -t ssh-login-notify -o cat --no-pager
 
-    - name: Assert the known key left a low priority trace, a journal line and no push
+    - name: Assert the known key left a journal line and no push
       vars:
         known_fp: "{{ ssh_login_notify_test_fps.results[0].stdout.split()[1] }}"
-        trace: "{{ ssh_login_notify_ntfy.stdout_lines[0] | from_json }}"
+        lines: "{{ ssh_login_notify_journal.stdout_lines | select('match', 'clé connue : ') | list }}"
       ansible.builtin.assert:
         that:
-          - ssh_login_notify_ntfy.stdout_lines | length == 1
-          - trace.path == '/scripts'
-          - trace.priority == 'low'
-          - trace.authorization == 'Bearer ' ~ ntfy_scripts_token
-          - trace.title is search('^SSH \\S+$')
-          - trace.body is search('^sylvain@\\S+ depuis 127\\.0\\.0\\.1, clé molecule-known \\(ssh-ed25519 ')
-          - known_fp in trace.body
-          - ssh_login_notify_known_reads.results[0].stdout_lines | length == 2
-          - known_fp not in ssh_login_notify_known_reads.results[0].stdout
+          - lines | length == 1
           - >-
-            'clé connue : sylvain@' in ssh_login_notify_known_reads.results[1].stdout
-          - known_fp in ssh_login_notify_known_reads.results[1].stdout
-        fail_msg: "{{ ssh_login_notify_ntfy.stdout_lines }} / {{ ssh_login_notify_known_reads.results | map(attribute='stdout_lines') | list }}"
+            lines[0] is search('^clé connue : sylvain@\\S+ depuis 127\\.0\\.0\\.1, clé molecule-known \\(ssh-ed25519 ')
+          - known_fp in lines[0]
+          - ssh_login_notify_pushes.stdout_lines | length == 2
+          - known_fp not in ssh_login_notify_pushes.stdout
+        fail_msg: "{{ ssh_login_notify_journal.stdout_lines }} / {{ ssh_login_notify_pushes.stdout_lines }}"
 
     # Même commentaire « molecule-known » dans authorized_keys, autre clé :
     # renommer sa clé ne fait pas taire l'alerte.
@@ -213,13 +195,7 @@
       retries: 15
       delay: 1
 
-    - name: Read the ntfy log after the impostor key
-      become: true
-      ansible.builtin.command: cat {{ ssh_login_notify_test_ntfy_log }}
-      register: ssh_login_notify_ntfy
-      changed_when: false
-
-    - name: Assert the impostor key pushed and left no trace
+    - name: Assert the impostor key pushed
       vars:
         impostor_fp: "{{ ssh_login_notify_test_fps.results[1].stdout.split()[1] }}"
         push: "{{ ssh_login_notify_pushes.stdout_lines[2] | from_json }}"
@@ -228,15 +204,13 @@
           - ssh_login_notify_pushes.stdout_lines | length == 3
           - push.msg is search('clé molecule-known \\(ssh-ed25519 ')
           - impostor_fp in push.msg
-          - ssh_login_notify_ntfy.stdout_lines | length == 1
-          - impostor_fp not in ssh_login_notify_ntfy.stdout
-        fail_msg: "{{ ssh_login_notify_pushes.stdout_lines }} / {{ ssh_login_notify_ntfy.stdout_lines }}"
+        fail_msg: "{{ ssh_login_notify_pushes.stdout_lines }}"
 
     # --- le trou DOWN→DOWN : un moniteur déjà DOWN ne renotifie pas, et seul un
     # push le fait passer DOWN. Une clé connue ne poussant pas, la clé inconnue
     # qui la suit de quelques secondes est le premier push de la fenêtre ---
 
-    - name: Reset the push and ntfy logs before the window test
+    - name: Reset the push log before the window test
       ansible.builtin.import_tasks: tasks/reset_logs.yml
 
     - name: Log in with the known key, then with an unknown one right after
@@ -248,12 +222,12 @@
         - molecule-known
         - molecule-login
 
-    - name: Wait for the trace of the known key and the push of the unknown one
+    - name: Wait for the push of the unknown key
       become: true
-      ansible.builtin.shell: cat {{ ssh_login_notify_test_ntfy_log }}; cat {{ ssh_login_notify_test_log }}
+      ansible.builtin.command: cat {{ ssh_login_notify_test_log }}
       register: ssh_login_notify_window
       changed_when: false
-      until: ssh_login_notify_window.stdout_lines | length >= 3
+      until: ssh_login_notify_window.stdout_lines | length >= 1
       retries: 15
       delay: 1
 
@@ -279,7 +253,7 @@
     # --- une connexion multiplexée n'ouvre qu'une session PAM, quel que soit le
     # nombre de commandes : un seul push ---
 
-    - name: Reset the push and ntfy logs before the multiplexed connection
+    - name: Reset the push log before the multiplexed connection
       ansible.builtin.import_tasks: tasks/reset_logs.yml
 
     # Le maître par -fN, flux fermés : un maître qui hérite de stderr ferait
@@ -330,7 +304,7 @@
       register: ssh_login_notify_test_known_pub
       changed_when: false
 
-    - name: Reset the push and ntfy logs before the doubtful sessions
+    - name: Reset the push log before the doubtful sessions
       ansible.builtin.import_tasks: tasks/reset_logs.yml
 
     - name: Call the hook with doubtful authentication info
@@ -359,13 +333,7 @@
       retries: 15
       delay: 1
 
-    - name: Read the ntfy log after the doubtful sessions
-      become: true
-      ansible.builtin.command: cat {{ ssh_login_notify_test_ntfy_log }}
-      register: ssh_login_notify_ntfy
-      changed_when: false
-
-    - name: Assert every doubtful session pushed and left no trace
+    - name: Assert every doubtful session pushed
       vars:
         pushes: "{{ ssh_login_notify_pushes.stdout }}"
       ansible.builtin.assert:
@@ -377,8 +345,7 @@
             pushes is search('192\\.0\\.2\\.2, sans clé publique \\(méthode : inconnue\\)')
           - pushes is search('192\\.0\\.2\\.3, clé inconnue \\(ssh-ed25519 \\?\\)')
           - pushes is search('192\\.0\\.2\\.4, clé ')
-          - ssh_login_notify_ntfy.stdout | length == 0
-        fail_msg: "{{ ssh_login_notify_pushes.stdout_lines }} / {{ ssh_login_notify_ntfy.stdout_lines }}"
+        fail_msg: "{{ ssh_login_notify_pushes.stdout_lines }}"
 
     # --- la liste de newt-lxc, vide, déployée par le rôle : la clé connue ailleurs
     # redevient inconnue ---
@@ -397,7 +364,6 @@
               become: true
           vars:
             ssh_login_notify_push_url: http://127.0.0.1:18080/api/push/molecule-ssh-login
-            ssh_login_notify_ntfy_url: http://127.0.0.1:18082
             ssh_login_notify_known_fingerprints: >-
               {{ (lookup('ansible.builtin.file', playbook_dir ~ '/../../host_vars/newt-lxc/variables.yaml')
                   | from_yaml).ssh_login_notify_known_fingerprints }}
@@ -406,7 +372,7 @@
           ansible.builtin.command: grep -c "^KNOWN_FINGERPRINTS=''$" /etc/ssh-login-notify.conf
           changed_when: false
 
-        - name: Reset the push and ntfy logs before the empty list case
+        - name: Reset the push log before the empty list case
           ansible.builtin.import_tasks: tasks/reset_logs.yml
 
         - name: Log in with the known key and an empty list
@@ -423,75 +389,17 @@
           retries: 15
           delay: 1
 
-        - name: Read the ntfy log after the empty list case
-          ansible.builtin.command: cat {{ ssh_login_notify_test_ntfy_log }}
-          register: ssh_login_notify_ntfy
-          changed_when: false
-
-        - name: Assert an empty list pushes and leaves no trace
+        - name: Assert an empty list pushes
           ansible.builtin.assert:
             that:
               - ssh_login_notify_pushes.stdout is search('clé molecule-known')
-              - ssh_login_notify_ntfy.stdout | length == 0
-            fail_msg: "{{ ssh_login_notify_pushes.stdout_lines }} / {{ ssh_login_notify_ntfy.stdout_lines }}"
+            fail_msg: "{{ ssh_login_notify_pushes.stdout_lines }}"
 
       always:
         - name: Restore the hook configuration
           ansible.builtin.command: mv /etc/ssh-login-notify.conf.orig /etc/ssh-login-notify.conf
           args:
             removes: /etc/ssh-login-notify.conf.orig
-
-    # --- ntfy en panne ou sans jeton : le login passe en moins de 5 s, l'échec au
-    # journal, et toujours pas de push pour une clé connue ---
-
-    - name: Reset the push and ntfy logs before the ntfy failures
-      ansible.builtin.import_tasks: tasks/reset_logs.yml
-
-    - name: Run the ntfy failure cases
-      become: true
-      block:
-        - name: Keep the hook configuration
-          ansible.builtin.command: cp -p /etc/ssh-login-notify.conf /etc/ssh-login-notify.conf.orig
-          changed_when: true
-
-        - name: Log in with each ntfy failure
-          ansible.builtin.include_tasks: tasks/ntfy_failure.yml
-          loop:
-            - {name: refuses, url: "http://127.0.0.1:18082", topic: refused}
-            - {name: closed port, url: "http://127.0.0.1:9", topic: scripts}
-            - {name: never answers, url: "http://127.0.0.1:18081", topic: scripts}
-            # Le dernier : l'assertion finale relit son journal.
-            - {name: no token, url: "http://127.0.0.1:18082", topic: scripts, token: ""}
-          loop_control:
-            loop_var: ntfy_failure
-            label: "{{ ntfy_failure.name }}"
-
-      always:
-        - name: Restore the hook configuration
-          ansible.builtin.command: mv /etc/ssh-login-notify.conf.orig /etc/ssh-login-notify.conf
-          args:
-            removes: /etc/ssh-login-notify.conf.orig
-
-    - name: Read the pushes after the ntfy failures
-      become: true
-      ansible.builtin.command: cat {{ ssh_login_notify_test_log }}
-      register: ssh_login_notify_pushes
-      changed_when: false
-
-    - name: Read the ntfy log after the ntfy failures
-      become: true
-      ansible.builtin.command: cat {{ ssh_login_notify_test_ntfy_log }}
-      register: ssh_login_notify_ntfy
-      changed_when: false
-
-    # Une seule requête reçue, celle du topic refusé : sans jeton, pas de curl.
-    - name: Assert a known key does not fall back to a push, and sends nothing without a token
-      ansible.builtin.assert:
-        that:
-          - ssh_login_notify_pushes.stdout | length == 0
-          - ssh_login_notify_ntfy.stdout_lines | length == 1
-          - ssh_login_notify_journal_after.stdout is search('échec de la trace ntfy, pas de jeton')
-        fail_msg: "{{ ssh_login_notify_pushes.stdout_lines }} / {{ ssh_login_notify_ntfy.stdout_lines }}"
 
     # --- anti-lockout : rien côté notification ne bloque ni ne retarde ---
 

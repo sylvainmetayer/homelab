@@ -1,6 +1,6 @@
 # Rôle `ci_key_audit`
 
-Depuis [l'ADR 0027](../../../docs/adr/0027-connexions-ssh-cles-connues.md), une connexion avec la clé de CI (`keys/github-actions.pub`) ne fait plus sonner le téléphone : le hook `ssh_login_notify` laisse une trace basse priorité. Ce rôle rend à cette clé une alerte, après coup : toutes les 10 minutes, la VM docker (`docker.yml`, tag `ci_key_audit`) compare ses connexions aux runs réels du déploiement.
+Depuis [l'ADR 0027](../../../docs/adr/0027-connexions-ssh-cles-connues.md), une connexion avec la clé de CI (`keys/github-actions.pub`) ne fait plus sonner le téléphone : le hook `ssh_login_notify` ne laisse qu'une ligne de journal. Ce rôle rend à cette clé une alerte, après coup : toutes les 10 minutes, la VM docker (`docker.yml`, tag `ci_key_audit`) compare ses connexions aux runs réels du déploiement.
 
 `ci-key-audit.timer` lance `files/ci_key_audit.py` : bibliothèque standard seule, compte éphémère (`DynamicUser`), n'écrit que `/var/lib/ci-key-audit/state.json`.
 

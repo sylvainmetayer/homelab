@@ -1,7 +1,6 @@
 ---
 # Comme 00-setup.yaml : rôle appliqué avec become, l'URL push venant du state
-# de pangolin_config (ici le faux Uptime Kuma local de prepare.yml), le jeton
-# ntfy de la fausse clé SOPS ntfy_scripts_token.
+# de pangolin_config (ici le faux Uptime Kuma local de prepare.yml).
 - name: Converge
   hosts: all
   vars_files:
@@ -21,7 +20,6 @@
       become: true
       vars:
         ssh_login_notify_push_url: http://127.0.0.1:18080/api/push/molecule-ssh-login
-        ssh_login_notify_ntfy_url: http://127.0.0.1:18082
         # Deux entrées : la vraie valeur a plusieurs lignes dans la configuration.
         ssh_login_notify_known_fingerprints:
           - SHA256:molecule-other-known-key

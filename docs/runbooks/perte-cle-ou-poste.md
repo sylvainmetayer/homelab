@@ -142,7 +142,7 @@ sonne que sur newt-lxc.
    plus le contrôle `ci_key_audit` : une connexion hors de tout run de
    déploiement alerte en quelques minutes (ntfy urgent et moniteur « Clé de CI :
    contrôle » ; une connexion pendant un vrai run passe). Chercher ses
-   connexions dans le topic ntfy `scripts` et dans
+   connexions dans
    `journalctl -t ssh-login-notify --grep 'clé connue'` (aussi dans
    VictoriaLogs). **Volée : faire cette étape dès le début** : retirer
    l'ancienne empreinte des défauts du rôle, ajouter la nouvelle

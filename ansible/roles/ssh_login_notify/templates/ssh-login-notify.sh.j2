@@ -2,7 +2,7 @@
 # {{ ansible_managed }}
 #
 # Alerte Uptime Kuma à chaque ouverture de session SSH (issue #451), sauf clé
-# connue par son empreinte : trace basse priorité sur ntfy, et jamais de push.
+# connue par son empreinte : une ligne de journal, et jamais de push.
 # Tout le reste, doute compris (empreinte illisible, liste vide, autre méthode),
 # sonne. Appelé par pam_exec depuis /etc/pam.d/sshd (`session optional`), en root.
 #
@@ -18,21 +18,6 @@ CONFIG={{ ssh_login_notify_config | quote }}
 # shellcheck source=/dev/null
 . "$CONFIG"
 [ -n "${PUSH_URL:-}" ] || exit 0
-
-# Clé connue : le journal d'abord, quoi qu'il arrive à ntfy. Le jeton passe par
-# l'entrée standard (--config -, printf intégré au shell), pas par une ligne de
-# commande, que ps montre. 22 s au pire, en arrière-plan.
-trace() {
-    logger -t ssh-login-notify "clé connue : $1"
-    if [ -z "${NTFY_TOKEN:-}" ]; then
-        logger -t ssh-login-notify -p auth.warning "échec de la trace ntfy, pas de jeton : $1"
-    elif ! printf 'header = "Authorization: Bearer %s"\n' "$NTFY_TOKEN" \
-        | curl --silent --fail --output /dev/null --max-time 10 --retry 1 --retry-delay 2 \
-            --config - --header 'Priority: low' --header "Title: SSH $(hostname)" \
-            --data-raw "$1" "${NTFY_URL%/}/$NTFY_TOPIC" 2>/dev/null; then
-        logger -t ssh-login-notify -p auth.warning "échec de la trace ntfy : $1"
-    fi
-}
 
 notify() {
     # sshd expose dans l'environnement PAM la méthode et la clé qui ont réussi
@@ -81,7 +66,8 @@ notify() {
     fi
 
     if [ -n "$known" ]; then
-        trace "$msg"
+        # Ligne relue par ci_key_audit dans VictoriaLogs : ni son texte ni son empreinte ne changent.
+        logger -t ssh-login-notify "clé connue : $msg"
         return 0
     fi
 
