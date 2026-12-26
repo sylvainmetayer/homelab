@@ -1,5 +1,8 @@
 # 0027. Connexions SSH : clés connues tracées, tout le reste sonne
 
+> État au 2026-12-26 : une clé connue ne laisse plus qu'une ligne de journal,
+> sans message ntfy (amendement du 2026-12-26).
+
 - **Statut** : acceptée
 - **Date** : 2026-11-03
 
@@ -47,7 +50,8 @@ La trace ntfy d'une clé connue disparaît : 3 992 des 4 349 messages reçus en
 30 jours. Une connexion connue ne laisse plus que sa ligne de journal
 (`journalctl -t ssh-login-notify`, VictoriaLogs pendant 30 jours), que
 `ci_key_audit` relit toujours. Une clé inconnue sonne comme avant. Risque
-accepté : une clé `perso` volée ne se voit plus qu'en lisant les journaux.
+accepté : hors newt-lxc, une clé `perso` volée ne se voit plus qu'en lisant
+les journaux.
 
 ## Liens
 
