@@ -68,6 +68,7 @@ locals {
     demo_planning           = local.demo_planning_website
     enclosed                = local.enclosed_website
     flip_planning           = local.flip_planning_website
+    foyer                   = local.foyer_website
     grocy                   = local.grocy_website
     guestroll               = local.guestroll_website
     healthlog               = local.healthlog_website

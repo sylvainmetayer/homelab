@@ -16,6 +16,8 @@
         pocket_id_backup_healthcheck_url: "{{ terraform_outputs.uptime_backup_pocket_id_url.value | default('') }}"
         ntfy_backup_healthcheck_url: "{{ terraform_outputs.uptime_backup_ntfy_url.value | default('') }}"
         ntfy_subscribers_check_push_url: "{{ terraform_outputs.uptime_cron_ntfy_subscribers_url.value | default('') }}"
+        # /metrics d'Uptime Kuma, que la page de la maison (rôle foyer) lit avec la clé de Homepage.
+        foyer_kuma_url: "{{ terraform_outputs.homepage_uptimekuma_url.value | default('') }}"
         update_notify_healthcheck_url: "{{ terraform_outputs.uptime_cron_pangolin_updates_url.value | default('') }}"
         # Jeton d'accès Pangolin de l'agent Beszel (en-têtes HUB_HEADERS).
         beszel_agent_hub_headers: "{{ terraform_outputs.beszel_agent_hub_headers.value[inventory_hostname] | default('') }}"
@@ -63,6 +65,12 @@
     # tofu/pangolin_config/website_ntfy.tf). Base SQLite sauvegardée.
     - role: ntfy
       tags: ntfy,app
+    # Page de la maison (maison.sylvain.cloud) pour le foyer : l'état des
+    # applis, que faire si, et un formulaire vers ntfy (topic foyer). Ici et
+    # pas à la maison : elle doit répondre quand la maison est coupée. Après
+    # pangolin (réseau de la pile), même modèle que ntfy. Rien à sauvegarder.
+    - role: foyer
+      tags: foyer,app
     # Agent de supervision, vers le hub par sa ressource publique (PASS sur
     # /api/beszel/agent-connect, jeton d'accès Pangolin en en-têtes). Mode
     # compose : Pangolin n'a pas docker_service (ni dc@ ni lingering), la

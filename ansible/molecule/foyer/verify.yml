@@ -1,0 +1,103 @@
+---
+- name: Verify
+  hosts: all
+  vars_files:
+    - ../../group_vars/all/variables.yml
+    - ../../host_vars/pangolin/variables.yaml
+    - ../_shared/vars/fake_secrets.yml
+  tasks:
+    - name: Stat the foyer files and folders
+      become: true
+      ansible.builtin.stat:
+        path: "{{ item }}"
+      loop:
+        - /opt/foyer/compose.yaml
+        - /opt/foyer/foyer.py
+        - /opt/foyer/kuma_summary.py
+        - /opt/foyer/data
+      register: foyer_stats
+
+    # Le compose porte la clé d'API d'Uptime Kuma et le jeton ntfy : 0600. Les
+    # scripts n'ont rien de secret. data/ est privé.
+    - name: Assert the files are private where they hold a secret
+      ansible.builtin.assert:
+        that:
+          - foyer_stats.results[0].stat.mode == '0600'
+          - foyer_stats.results[1].stat.mode == '0644'
+          - foyer_stats.results[2].stat.mode == '0644'
+          - foyer_stats.results[3].stat.mode == '0700'
+
+    - name: Validate the foyer compose file
+      become: true
+      ansible.builtin.command: docker compose config --format json
+      args:
+        chdir: /opt/foyer
+      register: foyer_compose_raw
+      changed_when: false
+
+    - name: Assert the foyer service is hardened, on the pangolin network only
+      vars:
+        foyer_compose: "{{ foyer_compose_raw.stdout | from_json }}"
+        foyer_service: "{{ foyer_compose.services.foyer }}"
+        foyer_env: "{{ foyer_service.environment }}"
+      ansible.builtin.assert:
+        that:
+          # Le nom du conteneur est la cible de la ressource Pangolin
+          # (website_foyer.tf, vérifié par tofu test).
+          - foyer_service.container_name == 'foyer'
+          - foyer_service.networks.keys() | list == [foyer_network]
+          - foyer_compose.networks[foyer_network].external
+          - foyer_service.ports is not defined
+          - foyer_service.read_only
+          - foyer_service.cap_drop == ['ALL']
+          - foyer_service.security_opt == ['no-new-privileges:true']
+          - foyer_service.mem_limit | int > 0
+          - foyer_service.user == ansible_facts['user_uid'] ~ ':' ~ ansible_facts['user_gid']
+          - foyer_service.image is match('^python:[0-9.]+-alpine[0-9.]+@sha256:[0-9a-f]{64}$')
+          - foyer_service.volumes | selectattr('read_only', 'defined') | selectattr('read_only') | list | length == 3
+          - foyer_service.volumes | selectattr('target', 'equalto', '/data') | map(attribute='type') | list == ['bind']
+          # Les huit fenêtres, avec leur sonde.
+          - (foyer_env.FOYER_SERVICES | from_json) | length == 8
+          - (foyer_env.FOYER_SERVICES | from_json) | map(attribute='moniteur') | select('equalto', '') | list | length == 0
+          - foyer_env.FOYER_ORIGIN == 'https://' ~ foyer_domain
+          - foyer_env.FOYER_PORT == foyer_port | string
+          # Aucun secret de plus : la clé d'Uptime Kuma est celle de Homepage.
+          - foyer_env.KUMA_API_KEY == homepage_uptimekuma_api_key
+          - foyer_env.KUMA_METRICS_URL == 'https://uptime.example.invalid/metrics'
+          - foyer_env.FOYER_NTFY_TOKEN == ntfy_foyer_token
+          - foyer_env.FOYER_NTFY_URL.startswith('http://ntfy:')
+        fail_msg: "Service foyer inattendu : contenu masqué, il porte la clé d'API et le jeton."
+      no_log: true
+
+    - name: Create a scratch directory for the script tests
+      ansible.builtin.tempfile:
+        state: directory
+        suffix: foyer
+      register: foyer_test_dir
+
+    - name: Copy the scripts and their tests
+      loop:
+        - src: "{{ playbook_dir }}/../../roles/foyer/files/foyer.py"
+          dest: foyer.py
+        - src: "{{ playbook_dir }}/../../roles/homepage/files/kuma_summary.py"
+          dest: kuma_summary.py
+        - src: "{{ playbook_dir }}/files/test_foyer.py"
+          dest: test_foyer.py
+      ansible.builtin.copy:
+        src: "{{ item.src }}"
+        dest: "{{ foyer_test_dir.path }}/{{ item.dest }}"
+        mode: "0600"
+
+    # Molecule ne lance aucun conteneur (_shared/prepare.yml) : le serveur est
+    # testé avec le python3 de l'hôte de test (états, panne, Uptime Kuma muet,
+    # formulaire, échappement).
+    - name: Run the script tests
+      ansible.builtin.command: python3 -I -m unittest discover -s . -p 'test_*.py'
+      args:
+        chdir: "{{ foyer_test_dir.path }}"
+      changed_when: false
+
+    - name: Remove the script tests
+      ansible.builtin.file:
+        path: "{{ foyer_test_dir.path }}"
+        state: absent

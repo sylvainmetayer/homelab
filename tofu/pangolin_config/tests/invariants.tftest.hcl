@@ -652,6 +652,11 @@ override_resource {
 }
 
 override_resource {
+  target = pangolin_resource.website["foyer"]
+  values = { id = 197 }
+}
+
+override_resource {
   target = pangolin_resource.website["victoria_logs"]
   values = { id = 72, full_domain = "logs.sylvain.cloud" }
 }
@@ -1377,17 +1382,21 @@ run "probes_are_sparse_and_paused_apps_are_not_probed" {
   }
 
   # ntfy tourne sur le serveur Pangolin (ADR 0037) : sa cible est sur le site
-  # local, et c'est la seule. Une autre cible posée là par mégarde perdrait sa
+  # local, et ntfy et foyer sont les seules. Une autre cible posée là par mégarde perdrait sa
   # sonde sans le dire.
   assert {
     condition = (
-      [for key, target in local.website_targets : key if target.site_id == pangolin_site.pangolin.id] == ["ntfy"]
+      [for key, target in local.website_targets : key if target.site_id == pangolin_site.pangolin.id] == ["foyer", "ntfy"]
       && pangolin_target.website["ntfy"].ip == "ntfy"
       && pangolin_target.website["ntfy"].port == yamldecode(file("${path.module}/../../ansible/roles/ntfy/defaults/main.yml")).ntfy_port
+      && pangolin_target.website["foyer"].ip == "foyer"
+      && pangolin_target.website["foyer"].port == yamldecode(file("${path.module}/../../ansible/roles/foyer/defaults/main.yml")).foyer_port
+      && yamldecode(file("${path.module}/../../ansible/roles/foyer/defaults/main.yml")).foyer_network == "pangolin"
+      && "${pangolin_resource.website["foyer"].subdomain}.sylvain.cloud" == yamldecode(file("${path.module}/../../ansible/roles/foyer/defaults/main.yml")).foyer_domain
       && yamldecode(file("${path.module}/../../ansible/roles/ntfy/defaults/main.yml")).ntfy_network == "pangolin"
       && strcontains(file("${path.module}/../../ansible/roles/pangolin/templates/compose.yaml"), "\n    name: pangolin\n")
     )
-    error_message = "ntfy, et lui seul, a sa cible sur le site local : conteneur « ntfy », port ntfy_port, sur le réseau Docker « pangolin » de la pile (ntfy_network, compose du rôle pangolin)."
+    error_message = "ntfy et foyer, et eux seuls, ont leur cible sur le site local : conteneur « ntfy » (port ntfy_port) et conteneur « foyer » (port foyer_port, nom foyer_domain), sur le réseau Docker « pangolin » de la pile (compose du rôle pangolin)."
   }
 }
 
@@ -1894,6 +1903,7 @@ run "path_bypasses_open_exactly_the_reviewed_paths" {
       "ntfy /mediamanager",
       "ntfy /guestroll",
       "ntfy /ardoise",
+      "ntfy /foyer",
       "Open WebUI /s/*-*",
       "Open WebUI /_app/*",
       "Open WebUI /static/*",

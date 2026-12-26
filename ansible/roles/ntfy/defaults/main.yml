@@ -101,6 +101,12 @@ ntfy_publishers:
   - name: ardoise
     topic: ardoise
     token: "{{ ntfy_ardoise_token | default('') }}"
+  # Formulaire « Prévenir Sylvain » de la page de la maison (rôle foyer, même
+  # VM, par le réseau de la pile : le jeton ne quitte pas la VM). Écriture
+  # seule sur ce topic. Clé SOPS ntfy_foyer_token, lue aussi par le rôle foyer.
+  - name: foyer
+    topic: foyer
+    token: "{{ ntfy_foyer_token | default('') }}"
 
 # --- Alerte « aucun abonné » (ntfy-subscribers-check.timer) ------------------
 # Détail dans README.md (« Alerte : aucun abonné »). Toutes les

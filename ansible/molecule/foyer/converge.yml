@@ -1,0 +1,21 @@
+---
+# Le rôle foyer de pangolin.yaml, avec les variables de l'hôte pangolin.
+- name: Converge
+  hosts: all
+  vars_files:
+    - ../../group_vars/all/variables.yml
+    - ../../host_vars/pangolin/variables.yaml
+  pre_tasks:
+    - name: Load the fake secrets as the playbooks load secrets/ansible.sops.yaml
+      ansible.builtin.import_tasks: ../_shared/tasks/load_fake_secrets.yml
+
+    # pangolin.yaml le lit dans le state de tofu/pangolin_config (set_fact).
+    - name: Load a fake Uptime Kuma URL in place of the Terraform state output
+      ansible.builtin.set_fact:
+        foyer_kuma_url: "https://uptime.example.invalid/"
+
+  roles:
+    # Pas de `docker compose up` : ni image tirée, ni réseau « pangolin ».
+    - role: foyer
+      vars:
+        foyer_compose_up: false

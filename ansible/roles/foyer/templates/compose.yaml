@@ -1,0 +1,49 @@
+---
+services:
+  foyer:
+    mem_limit: {{ foyer_mem_limit }}
+    image: python:3.15.3-alpine3.24@sha256:8dd93c7c85ffa0a934cdbc771f47a0ed90866abb0a0a06ecc3a158764db1d9f1
+    container_name: foyer
+    command: ["python", "/app/foyer.py"]
+    # Sous l'utilisateur de déploiement, sans capacité : il écoute sur
+    # {{ foyer_port }} et n'écrit que dans /data, qui est à lui.
+    user: "{{ ansible_facts['user_uid'] }}:{{ ansible_facts['user_gid'] }}"
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    environment:
+      PYTHONDONTWRITEBYTECODE: "1"
+      TZ: Europe/Paris
+      FOYER_PORT: "{{ foyer_port }}"
+      FOYER_ORIGIN: {{ ('https://' ~ foyer_domain) | to_json }}
+      FOYER_STATE: /data/etat.json
+      FOYER_SERVICES: {{ foyer_services | to_json(ensure_ascii=False) | replace('$', '$$') | to_json(ensure_ascii=False) }}
+      KUMA_METRICS_URL: {{ ((foyer_kuma_url | regex_replace('/+$', '') ~ '/metrics') if foyer_kuma_url | length > 0 else '') | replace('$', '$$') | to_json }}
+      KUMA_API_KEY: {{ foyer_kuma_api_key | replace('$', '$$') | to_json }}
+      FOYER_NTFY_URL: {{ foyer_ntfy_url | to_json }}
+      FOYER_NTFY_TOKEN: {{ foyer_ntfy_token | replace('$', '$$') | to_json }}
+    volumes:
+      - ./foyer.py:/app/foyer.py:ro
+      - ./kuma_summary.py:/app/kuma_summary.py:ro
+      - ./data:/data
+      # L'image alpine n'a pas les fuseaux horaires : ceux de l'hôte, pour
+      # écrire l'heure de Paris (zoneinfo).
+      - /usr/share/zoneinfo:/usr/share/zoneinfo:ro
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:{{ foyer_port }}/healthz', timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    # Le réseau de la pile Pangolin : le Traefik de Pangolin y joint
+    # « foyer:{{ foyer_port }} », cible de la ressource sur le site local.
+    # Aucun port publié sur l'hôte. Sort vers Uptime Kuma par là aussi.
+    networks:
+      - {{ foyer_network }}
+
+networks:
+  {{ foyer_network }}:
+    external: true

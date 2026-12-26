@@ -1,0 +1,6 @@
+---
+# Configuration commune : .config/molecule/config.yml (racine du dépôt).
+# Aucune image n'est tirée : foyer_compose_up est à false (converge.yml), le
+# verify regarde le modèle compose et lance les tests du serveur.
+scenario:
+  name: foyer

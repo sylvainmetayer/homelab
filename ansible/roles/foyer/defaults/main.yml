@@ -1,0 +1,78 @@
+---
+# La page de la maison (maison.sylvain.cloud) tourne sur la VM Pangolin, hors
+# de la maison : elle doit répondre quand la maison est coupée. Même modèle
+# que ntfy (pangolin.yaml, après lui) : /opt/foyer, docker compose simple, sur
+# le réseau « pangolin » où le Traefik de Pangolin l'atteint par son nom (cible
+# de la ressource sur le site local, tofu/pangolin_config/website_foyer.tf).
+foyer_base_path: /opt/foyer
+# Le nom de la page : seul endroit à changer (avec subdomain de website_foyer.tf).
+foyer_domain: maison.sylvain.cloud
+# Port d'écoute dans le conteneur : la cible Pangolin (website_foyer.tf).
+foyer_port: 8080
+# Réseau Docker externe de la pile Pangolin (templates/compose.yaml du rôle pangolin).
+foyer_network: pangolin
+
+# false : écrit les fichiers sans lancer `docker compose up` (Molecule : pas
+# d'image tirée, pas de réseau « pangolin »).
+foyer_compose_up: true
+
+# L'état vient de /metrics d'Uptime Kuma, avec la clé du rôle homepage (aucun
+# secret de plus). URL : sortie homepage_uptimekuma_url de pangolin_config, lue
+# par pangolin.yaml. L'une des deux vide : la page dit « état inconnu ».
+foyer_kuma_url: ""
+foyer_kuma_api_key: "{{ homepage_uptimekuma_api_key | default('') }}"
+
+# Formulaire « Prévenir Sylvain » : le jeton du producteur `foyer` de ntfy
+# (écriture seule sur le topic foyer, ntfy_publishers du rôle ntfy), clé SOPS
+# ntfy_foyer_token. Vide : la page marche, le formulaire se dit indisponible.
+# Sur le réseau de la pile, sans passer par Pangolin.
+foyer_ntfy_url: http://ntfy:8080 # NOSONAR (réseau privé de la pile)
+foyer_ntfy_token: "{{ ntfy_foyer_token | default('') }}"
+
+# Les huit fenêtres, dans l'ordre de la page. moniteur : le nom exact de la
+# sonde dans Uptime Kuma (les « Healthcheck <appli> » de websites.tf) ; dehors :
+# l'appli n'est pas à la maison (si tout le reste tombe ensemble, c'est « la
+# maison ne répond plus » et elle reste allumée) ; panne et note : titre et
+# phrase de la page quand elle seule tombe.
+# Films : « Healthcheck NAS » couvre Jellyfin et MediaManager (health_nas.tf).
+foyer_services:
+  - nom: Photos
+    phrase: Toutes nos photos
+    url: https://photos.sylvain.cloud
+    moniteur: Healthcheck Immich
+    panne: Les photos sont en panne
+    note: Vos photos ne sont pas perdues.
+  - nom: Films et séries
+    phrase: À la télé ou ailleurs
+    url: https://media.sylvain.cloud
+    moniteur: Healthcheck NAS
+  - nom: Dépenses
+    phrase: Qui a payé quoi
+    url: https://ardoise.sylvain.cloud
+    moniteur: Healthcheck Ardoise
+  - nom: Papiers
+    phrase: Factures, contrats, garanties
+    url: https://papra.sylvain.cloud
+    moniteur: Healthcheck Papra
+  - nom: Voyages
+    phrase: Programmes et réservations
+    url: https://travels.sylvain.cloud
+    moniteur: Healthcheck TREK
+  - nom: Cadeaux
+    phrase: Les listes de chacun
+    url: https://cadeaux.sylvain.cloud
+    moniteur: Healthcheck Wishlist
+  - nom: Assistant
+    phrase: Poser une question
+    url: https://openwebui.sylvain.cloud
+    moniteur: Healthcheck Open WebUI
+  - nom: Budget
+    phrase: Les comptes du mois
+    url: https://budget.sylvain.cloud
+    moniteur: ActualBudget
+    dehors: true
+
+# Pas encore mesuré : un fil, quelques réponses, une liste de sondes. À recaler
+# sur memory.peak après quelques jours, lu à la main dans le cgroup du
+# conteneur (mem_report ne tourne pas sur Pangolin) ; la VM (4 Gio) est serrée.
+foyer_mem_limit: 64m
