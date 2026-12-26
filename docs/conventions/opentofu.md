@@ -12,7 +12,7 @@ Rules first:
 
 ## Backends
 
-All backends are S3-compatible object storage (`homelab-tf-state-sylvain` bucket at `https://s3.eu-west-par.io.cloud.ovh.net`), not native AWS: `backend "s3" { endpoints = { s3 = ... } }`. The state keys in the bucket are `homelab/<module>.tfstate` for thirteen modules; `tofu/dns` alone is under `dns/terraform.tfstate`, left as it is (it would matter only if a per-prefix S3 policy were ever introduced).
+All backends are S3-compatible object storage (`homelab-tf-state-sylvain` bucket at `https://s3.eu-west-par.io.cloud.ovh.net`), not native AWS: `backend "s3" { endpoints = { s3 = ... } }`. The state keys in the bucket are `homelab/<module>.tfstate`; `tofu/dns` alone is under `dns/terraform.tfstate`, left as it is (it would matter only if a per-prefix S3 policy were ever introduced).
 
 **State and KeePass buckets**: `tofu/s3_state`'s bucket holds every state, its own included, and `tofu/keepass_backup`'s bucket the KeePass backups; both carry `lifecycle { prevent_destroy = true }`, and so do `tofu/guestroll_storage`'s (Guestroll's files, their only copy) and `tofu/media_cold_storage`'s (the cold copy of the films, 180 days billed per object).
 

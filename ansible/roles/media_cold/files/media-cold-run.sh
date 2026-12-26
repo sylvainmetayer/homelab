@@ -16,7 +16,7 @@ cat "$log"
 if [ "$rc" -eq 0 ]; then
 	status=up msg="envoi terminé"
 else
-	# La dernière ligne d'erreur de rclone (par exemple « immutable file modified »).
+	# La dernière ligne d'erreur de rclone.
 	err=$(grep -E 'ERROR|Failed' "$log" | tail -n 1 | cut -c1-200)
 	status=down msg="rclone code $rc : ${err:-voir journalctl -u media-cold}"
 fi

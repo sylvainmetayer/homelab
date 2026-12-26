@@ -12,10 +12,10 @@ Les films et séries du NAS (`media/films` et `media/series`, 928 fichiers, 519 
 Une copie chiffrée dans **OVH Object Storage, classe Cold Archive** (classe S3 `DEEP_ARCHIVE`, EU-WEST-PAR, la seule région qui l'offre), envoyée chaque nuit à 05:00 par le rôle `media_cold` (`nas.yml`).
 
 - **Chiffrée avant de partir** : un remote rclone `crypt` (contenus et noms de fichiers) au-dessus du S3. OVH ne voit que des octets ; le mot de passe et le sel sont dans SOPS, et doivent aussi être dans KeePass.
-- **Jamais de suppression ni d'écrasement** : `rclone copy --immutable --size-only`. Un fichier dont la taille change à la source fait échouer le passage (moniteur « Films et séries vers OVH » au rouge) au lieu d'écraser l'objet. La clé S3 ne peut de toute façon rien supprimer (`tofu/media_cold_storage`). Un objet est facturé 180 jours au moins, supprimé ou écrasé compris : une suppression ne rend rien.
+- **Jamais de suppression** : `rclone copy --size-only`. Un film remplacé (taille différente) est renvoyé et l'ancien reste comme ancienne version ; `--immutable`, écarté, aurait mis le moniteur au rouge chaque nuit jusqu'à une action à la main. La clé S3 ne peut de toute façon rien supprimer (`tofu/media_cold_storage`). Un objet est facturé 180 jours au moins, supprimé ou écrasé compris : une suppression ne rend rien.
 - **Bucket versionné, sans cycle de vie** : le versioning garde l'original si une clé volée en écrasait un (elle ne peut supprimer aucune version) ; la ressource de cycle de vie obligerait à renouveler le jeton OVH de Tofu et n'est pas nécessaire, les objets partant directement dans la classe.
 - **Restauration demandée à OVH** (console ou `aws s3api restore-object` avec la clé d'administration du projet), jusqu'à 48 h d'attente, puis `rclone copy` dans l'autre sens. La clé de rclone n'a pas `s3:RestoreObject` : l'API de policy d'OVH refuse toute policy contenant une action qu'elle ne liste pas, et celle-ci n'y est pas.
-- **Timer coupé** tant que le premier envoi (519 Go, plusieurs jours) n'est pas fait à la main.
+- **Timer coupé** tant que le premier envoi (519 Go) n'est pas fait à la main.
 
 ## Alternatives écartées
 

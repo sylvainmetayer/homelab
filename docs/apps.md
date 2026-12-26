@@ -74,7 +74,7 @@ Each app is an Ansible role (`ansible/roles/<role>`) deployed by the playbook of
 |---|---|---|
 | [Jellyfin](https://jellyfin.org/) | `jellyfin` | Media server (films, series, music, books, audiobooks), **private**: `https://media.sylvain.cloud`, at home and through the Pangolin client. [Detail](#jellyfin-detail). |
 | [MediaManager](https://github.com/maxdorninger/MediaManager) | `mediamanager` | **On trial**: films and series requested, searched, downloaded behind a VPN and imported into their own folder of `media`; private, like Jellyfin. [Detail](#mediamanager-detail). |
-| [rclone](https://rclone.org/) | `kdrive_sync`, `media_cold` | Not an app: nightly one-way copy of kDrive (WebDAV) into the `kdrive` shared folder. [Detail](#rclone-detail). |
+| [rclone](https://rclone.org/) | `kdrive_sync`, `media_cold` | Not an app: nightly one-way copy of kDrive (WebDAV) into the `kdrive` shared folder, and nightly encrypted copy of the films and series to OVH Cold Archive. [Detail](#rclone-detail). |
 | [git](https://git-scm.com/) | `git_mirror` | Not an app: nightly mirror (`git clone --mirror`, every branch) of Sylvain's GitHub repositories, then in Borg. Nothing is ever deleted on the NAS. [Role README](../ansible/roles/git_mirror/README.md). |
 
 ## Cloudflare Pages (`tofu/docs`)
@@ -213,7 +213,9 @@ Household budget on `budget.sylvain.cloud`, a pod hosted by PikaPods; the DNS CN
 
 ### rclone detail
 
-Not an app: a nightly one-way copy of kDrive (WebDAV) into the `kdrive` shared folder, minus the films and digiKam trash excluded in `host_vars/nas`, `rclone copy` only (nothing is ever deleted on the NAS; a file replaced in kDrive keeps its previous version under `versions/`), `kdrive-sync.timer` at 04:00, monitor « kDrive vers NAS ». Not in borg (decision of 07/11: too big for the Storage Box); protected by this mirror plus UGOS Btrfs snapshots set by hand. Setup and recovery: [runbooks/kdrive-nas.md](runbooks/kdrive-nas.md)
+`media_cold`: `films` and `series` to OVH Cold Archive, encrypted, at 05:00, never deleting ([ADR 0043](adr/0043-copie-froide-des-films.md), [runbook](runbooks/restaurer-films-froids.md)).
+
+`kdrive_sync`, not an app: a nightly one-way copy of kDrive (WebDAV) into the `kdrive` shared folder, minus the films and digiKam trash excluded in `host_vars/nas`, `rclone copy` only (nothing is ever deleted on the NAS; a file replaced in kDrive keeps its previous version under `versions/`), `kdrive-sync.timer` at 04:00, monitor « kDrive vers NAS ». Not in borg (decision of 07/11: too big for the Storage Box); protected by this mirror plus UGOS Btrfs snapshots set by hand. Setup and recovery: [runbooks/kdrive-nas.md](runbooks/kdrive-nas.md)
 
 The NAS admin page and Proxmox are not public: they are Pangolin private resources (`nas.sylvain.cloud`, `pve.internal`, `tofu/pangolin_config/private_resources.tf`), served by the Newt LXC. The NAS admin page (UGOS) is **`https://nas.sylvain.cloud`** (or `:8443`), at home and through the Pangolin client, via the same NAS Traefik (public A record to the NAS's LAN IP, `tofu/dns/nas.tf`); fallback `http://192.168.1.137:9999`.
 

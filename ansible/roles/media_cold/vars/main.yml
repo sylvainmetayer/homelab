@@ -1,15 +1,15 @@
 ---
 # Dérivé, pas un réglage. Ce que lance le conteneur rclone : `copy`, jamais
-# `sync` ni `move`, aucun --delete*, et --immutable : un fichier dont la taille
-# a changé à la source est une erreur (le passage échoue, le moniteur passe au
-# rouge), jamais un écrasement. Le scénario Molecule le vérifie.
+# `sync` ni `move`, aucun --delete*. Un fichier dont la taille a changé (un film
+# remplacé) est renvoyé ; le bucket, versionné, garde l'ancien. Le scénario
+# Molecule le vérifie.
 # --size-only : la date d'un fichier qui change seule (Jellyfin, un touch) ne
 # compte pas, et rclone ne réécrit donc pas l'objet (un objet DEEP_ARCHIVE ne
 # se met pas à jour en place : rclone le renverrait en entier, 180 jours de
 # plus). Revers : un fichier changé sans changer de taille n'est pas vu.
 media_cold_rclone_args: >-
   {{ ['copy', '/media', 'crypt:',
-      '--immutable', '--size-only',
+      '--size-only',
       '--transfers', '1', '--checkers', '4',
       '--retries', '3', '--low-level-retries', '10',
       '--timeout', '5m', '--contimeout', '1m',

@@ -24,9 +24,9 @@
       register: media_cold_verify_compose
       changed_when: false
 
-    # Copie qui ne supprime ni n'écrase jamais : `rclone copy` --immutable,
-    # aucun --delete*, classe DEEP_ARCHIVE, médias en lecture seule, crypt
-    # devant S3, secrets arrivés intacts (un $ dans le sel factice).
+    # Copie qui ne supprime jamais : `rclone copy`, aucun --delete*, classe
+    # DEEP_ARCHIVE, médias en lecture seule, crypt devant S3, secrets arrivés
+    # intacts (un $ dans le sel factice).
     - name: Assert rclone only ever adds, hardened, read-only on the media
       vars:
         media_cold_verify_model: "{{ media_cold_verify_compose.stdout | from_json }}"
@@ -38,7 +38,7 @@
         that:
           - media_cold_verify_rclone.image is match('docker.io/rclone/rclone:1\.[0-9.]+@sha256:[0-9a-f]{64}$')
           - media_cold_verify_rclone.entrypoint[:2] == ['/bin/sh', '-c']
-          - "media_cold_verify_script is search('\\nexec rclone copy /media crypt: --immutable --size-only ')"
+          - "media_cold_verify_script is search('\\nexec rclone copy /media crypt: --size-only ')"
           - "'--include=/films/**' in media_cold_verify_script"
           - "'--include=/series/**' in media_cold_verify_script"
           - media_cold_verify_script is not search('\\b(sync|move|moveto|bisync|purge|delete|deletefile|rmdirs?)\\b')

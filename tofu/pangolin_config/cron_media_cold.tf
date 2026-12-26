@@ -1,8 +1,7 @@
 # Copie chiffrée des films et séries du NAS vers OVH Cold Archive
 # (media-cold.timer, rôle media_cold, nas.yml), chaque nuit : le NAS pousse up
 # quand l'envoi est fini, ou down avec le code de sortie de rclone et sa
-# dernière erreur (dont « immutable file modified » : un fichier changé à la
-# source n'est jamais écrasé chez OVH, voir ADR 0043). Pas une sauvegarde borg
+# dernière erreur (ADR 0043). Pas une sauvegarde borg
 # (aucun dépôt, rien dans .github/restore-test/apps.json) : rangé avec les
 # healthchecks, comme « kDrive vers NAS ». Deux jours et une heure : une nuit
 # manquée (NAS éteint) passe, pas deux.

@@ -4,8 +4,8 @@
 # (DEEP_ARCHIVE), à travers un remote crypt (contenus et noms chiffrés ici,
 # OVH ne voit que des octets). ADR 0043, docs/runbooks/restaurer-films-froids.md.
 #
-# Jamais de suppression ni d'écrasement côté OVH : `copy` (pas sync), --immutable
-# (un fichier changé à la source fait échouer le passage au lieu d'écraser) et
+# Jamais de perte côté OVH : `copy` (pas sync), un bucket versionné (un fichier
+# remplacé à la source y ajoute une version, l'ancienne reste) et
 # une clé S3 qui ne peut rien supprimer (tofu/media_cold_storage). Chaque objet
 # est facturé 180 jours au moins, supprimé ou écrasé compris.
 #
@@ -54,7 +54,7 @@ media_cold_bwlimit: ""
 # suivant (les fichiers finis sont sautés ; un morceau en cours est refait).
 media_cold_schedule: "*-*-* 05:00:00"
 # Timer coupé jusqu'au premier envoi, fait à la main (host_vars/nas) : les
-# premiers 519 Gio prennent des jours, et un passage automatique en plein
+# premiers 519 Go prennent des heures, et un passage automatique en plein
 # milieu ne ferait que le couper.
 media_cold_timer_enabled: false
 # Une nuit ordinaire envoie quelques fichiers ; borné pour que le timer du

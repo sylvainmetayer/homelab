@@ -114,7 +114,7 @@
     mode: "0644" # NOSONAR
 
 # Le timer seul : le service, oneshot, n'est jamais démarré par Ansible (le
-# premier envoi dure des jours ; docs/runbooks/restaurer-films-froids.md).
+# premier envoi dure des heures ; docs/runbooks/restaurer-films-froids.md).
 - name: Enable or disable the nightly cold copy
   become: true
   ansible.builtin.systemd:
