@@ -22,13 +22,13 @@ Pour la carte du réseau : [architecture.md](architecture.md#ou-tourne-quoi). Po
 | Serveur d'exercice `drill` (Hetzner) | copie jetable de la VM docker, **éteint par défaut** | `cx53` : 16 vCPU, 32 Gio, 320 Go ; un `cpx42` (8 vCPU, 16 Gio, 320 Go, 0,13 € l'heure TTC) a suffi | à la demande : moins de 1 € l'exercice, plus l'IPv4 à 0,50 € par mois au prorata ([reconstruction-vm-docker.md](runbooks/reconstruction-vm-docker.md)) | aucune | `tofu/pangolin/drill.tf` |
 | Serveurs de mesure `bench` (Hetzner) | mesures du solveur de Flip Planning sur une copie de la base de production, **éteints par défaut** | un serveur par type demandé, `ccx13` par défaut : 2 vCPU dédiés, 8 Go, 80 Go | facturé à l'heure tant qu'il existe ; à détruire une fois mesuré | aucune | `tofu/pangolin/bench.tf` |
 
-Autour des hôtes, les abonnements fixes que le rapport des coûts compte (`ansible/roles/cost_report/defaults/main/abonnements.yml`, montants d'octobre 2026) : PikaPods (Uptime Kuma, Actual Budget) 62 € par an, kDrive 130 € par an, mail 22,80 € par an, stockage S3 6 € par an, domaines 100,83 € par an.
+Autour des hôtes, les abonnements fixes que le rapport des coûts compte (`ansible/roles/cost_report/defaults/main/abonnements.yml`, montants d'octobre 2026) : PikaPods (Uptime Kuma, Actual Budget) 62 € par an, kDrive 130 € par an, mail 22,80 € par an, stockage S3 6 € par an, domaines 100,83 € par an, netcup 5,90 € par mois.
 
 ### Où lire le coût réel
 
 - `cost-report.timer` publie le 1er du mois sur ntfy (topic `scripts`) le total du mois dernier et le détail par source ; la carte Coûts de Homepage le montre ([README du rôle](../ansible/roles/cost_report/README.md), [supervision.md](supervision.md#alertes-et-sondes)).
 - Il lit Hetzner (serveurs Cloud, leurs sauvegardes, IP payantes, volumes, Storage Box) au **tarif courant** de l'API, sans facture ni liste par serveur dans le dépôt : les montants Hetzner du tableau viennent de celui de novembre 2026 (Hetzner : 18,93 € ; total du mois : 45,74 €, le reste étant PikaPods, kDrive, mail, S3 et domaines ; netcup et électricité non compris).
-- netcup n'a pas d'API lue : son 5,90 € n'est pas dans `abonnements.yml` (liste ci-dessus), donc pas dans le rapport. À vérifier si c'est voulu.
+- netcup n'a pas d'API lue : ses 5,90 € par mois sont un montant fixe d'`abonnements.yml`, compté depuis le 26/12/2026.
 - Le rapport des coûts ne compte ni l'électricité de la maison ni le matériel ; le tableau ci-dessus ne donne qu'une estimation de l'électricité.
 
 ## Où ça coince
