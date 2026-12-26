@@ -57,7 +57,7 @@ Le `check "target_health"` du plan signale la cible de l'app en échec tant que 
    - `enabled = false` retiré de `website_<app>.tf` ;
    - l'appli retirée de la liste des apps en pause dans `invariants.tftest.hcl` (liste vide : `length(…) == 0`) ;
    - `"paused": true` retiré d'`apps.json` ;
-   - les deux règles « Paused apps » de `renovate.json` retirées (ou `<app>` et son image retirés de leurs listes).
+   - la règle « Paused apps » de `renovate.json` retirée, et sa seconde règle s'il y en a une (ou `<app>` et son image retirés de leurs listes).
 2. `tofu apply` dans `tofu/pangolin_config` **avant** le merge : ressource réactivée, moniteurs repris, sonde de la cible rallumée. L'URL de push n'a pas changé.
 3. Merge : `deploy-docker-app` rejoue `docker.yml` en entier (changement de `host_vars/docker`). Le rôle redémarre `dc@<app>` et repose la configuration borgmatic (`repo-create` trouve le dépôt existant et passe).
 4. Vérifier : `systemctl --user status dc@<app>`, la page de l'app, puis son moniteur « Backup » le lendemain.
