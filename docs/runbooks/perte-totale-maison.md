@@ -78,6 +78,10 @@ dans un clone.
 
 **Perdu sans recours** (rien de plus ancien à restaurer) :
 
+- **Une partie des médias du NAS** : le dossier de MediaManager
+  (`media/mediamanager`, ni Borg ni OVH) et, tant que le premier envoi vers OVH
+  n'est pas fait, les films et séries absents de la copie kDrive (17 Go au
+  26/12/2026, plus les ajouts depuis).
 - **Les archives vzdump** (images de la VM docker et du LXC) : seule copie sur
   le NAS ([ADR 0026](../adr/0026-vzdump-sur-le-nas-seul.md)). La VM se
   reconstruit **depuis Borg appli par appli**, pas depuis une image.
@@ -334,7 +338,8 @@ de la matrice) :
 - Rejouer la feuille ci-dessous une fois, puis chaque année.
 - Mesurer, une fois, la durée d'extraction d'Immich et de restauration de la
   VM : la matrice n'a que des estimations.
-- Décider du sort des médias (copie hors site, ou assumer la perte).
+- Finir le premier envoi des films et séries vers OVH
+  ([restaurer-films-froids.md](restaurer-films-froids.md)).
 
 ---
 
