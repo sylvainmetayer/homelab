@@ -166,6 +166,13 @@ locals {
     # every request).
     "/uploads/covers/*" = 4
     "/uploads/places/*" = 4
+
+    # All-trips calendar feed, subscribed to by the Infomaniak calendar from its
+    # own servers (Sylvain's choice, 2026-12-26). The token in the URL, a random
+    # UUID revocable in TREK, is its only key: whoever holds it reads every trip,
+    # bookings included (feeds.controller.ts, 5.3.0). `.ics` leaves out
+    # /api/feed/user/token, which manages the token; the per-trip feeds stay shut.
+    "/api/feed/user/*.ics" = 4
   }
 }
 
