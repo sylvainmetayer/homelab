@@ -2,7 +2,7 @@ name: Trivy
 
 # Analyse hebdomadaire Trivy, en rapport seulement : les vulnérabilités HIGH
 # et CRITICAL qui ont un correctif publié, dans les images épinglées des rôles
-# (et compose/), et les mauvaises configurations de tofu/, ansible/ et du
+# (et compose/ ; sauf celles que seule une appli en pause utilise), et les mauvaises configurations de tofu/, ansible/ et du
 # Dockerfile Molecule. Les résultats vont dans l'onglet Security (code
 # scanning, SARIF), une catégorie par image : une trouvaille ne fait jamais
 # échouer le run, une erreur de l'outil (image introuvable, base absente,
@@ -34,6 +34,7 @@ on:
       - .github/actions/install-trivy/**
       - .github/scripts/trivy_images.py
       - .github/scripts/trivy_critical.py
+      - .github/restore-test/apps.json
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
