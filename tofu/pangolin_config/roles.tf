@@ -13,7 +13,6 @@ locals {
     "immich-selfie-timelapse",
     "immich-power-tools",
     "nextcloud",
-    "monica",
     "monica-crm",
     "homepage",
     "rss",

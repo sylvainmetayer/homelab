@@ -4,8 +4,11 @@ Monica (https://www.monicahq.com/), le CRM personnel, sur `crm.sylvain.cloud` :
 la version en cours (6.x, image `ghcr.io/monicahq/monica:main-apache`),
 installée d'après
 <https://my.monicahq.com/docs/en/run-your-own-instance>. Elle a repris tous les
-contacts de la Monica 3.7 (`monica_v4`, `crm.sylvain.dev`), en pause depuis le
-08/12/2026 (`docs/runbooks/app-en-pause.md`).
+contacts de la Monica 3.7 (`crm.sylvain.dev`), supprimée le 26/12/2026. Il en
+reste le dépôt Borg `monica_v4` du sous-compte docker de la Storage Box (même
+`backup_passphrase`), que plus rien n'alimente ni n'élague : dernière archive
+`monica-v4-2026-12-26T07:41:47` (`data`, `.env`, `compose.yaml` et dump
+MariaDB), restaurée et comparée à l'original avant la suppression.
 
 ## Ce qui tourne
 

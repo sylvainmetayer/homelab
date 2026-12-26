@@ -74,7 +74,7 @@ dans la maison. Toutes les applis de ce tableau y sont, sauf mention.
 | Dawarich (historique de position) | 1 | Borg : `storage`, `public`, `watched`, `redis` + dump PostgreSQL | oui | ~1 h (est.) | CI | clés dérivées de `backup_passphrase` (voir « Secrets ») |
 | HealthLog (poids, tension, sommeil, analyses) | 1 | Borg : dump PostgreSQL + `compose.yaml` + `.env` | oui | ~1 h (est.) | CI ; la clé de chiffrement de l'appli n'y est pas éprouvée | dump interne de l'appli coupé ; `healthlog_backups` hors Borg ; `ENCRYPTION_KEY` dérivée de `backup_passphrase` |
 | Papra (documents scannés) | 1 | Borg : `app-data` (SQLite + originaux), `.env` | oui | ~10 min pour 795 Mo (mesuré le 02/11 : extraction 21 s) | CI | a remplacé Paperless-ngx (retiré le 07/11/2026, dépôt Borg détruit) |
-| Monica | 2 | Borg : `data` + dump MariaDB | oui | ~30 min (est.) | CI | — |
+| Monica 3.7 (supprimée le 26/12/2026, reprise dans Monica 6) | 3 | Borg `monica_v4`, seule copie, figée : `data`, `.env`, `compose.yaml` + dump MariaDB | oui | ~30 min (est.) | restaurée et comparée le 26/12/2026, plus testée depuis | archives gardées sans date de fin |
 | Monica 6 (`crm.sylvain.cloud`, rôle `monica_crm`) | 2 | Borg `monica_crm` : `storage` (fichiers joints, clés OAuth), `compose.yaml`, `.env` + dump MariaDB | oui | ~30 min (est.) | CI | `APP_KEY` dérivée de `backup_passphrase` (voir « Secrets ») |
 | Karakeep (marque-pages) | 2 | Borg : `data` + copies SQLite | oui | ~30 min (est.) | CI | `queue.db` (file de jobs) copiée aussi, vide par nature ; jobs en cours perdus avec le dernier jour |
 | Homebox (inventaire, factures, garanties) | 2 | Borg : `data` + copie SQLite | oui | ~30 min (est.) | CI | — |

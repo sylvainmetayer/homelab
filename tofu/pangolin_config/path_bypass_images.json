@@ -47,14 +47,6 @@
     "reread": "routes/ai.php (the MCP route's middleware: still auth:sanctum,api and EnsureMcpConnectionIsAccepted; no new route), config/passport.php, app/Providers/AppServiceProvider.php (configureRateLimiting), and laravel/mcp at the version of composer.lock: src/Server/Registrar.php (oauthRoutes: what /oauth/register and the two .well-known routes answer). main-apache is a moving tag: only the digest changes in the compose, so this entry never moves by itself, re-read at every digest bump",
     "releases": "https://github.com/monicahq/monica/commits/main"
   },
-  "Monica CRM": {
-    "image": "monica",
-    "version": "3.7.0-apache",
-    "compose": "ansible/roles/monica_v4/templates/compose.yaml",
-    "paths": "tofu/pangolin_config/website_monica.tf (monica_dav_paths)",
-    "reread": "config/laravelsabre.php, AuthenticateWithTokenOnBasicAuth, routes/web.php (.well-known)",
-    "releases": "https://github.com/monicahq/monica/releases"
-  },
   "nextcloud": {
     "image": "ghcr.io/linuxserver/nextcloud",
     "version": "35.0.4",

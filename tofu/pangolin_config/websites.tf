@@ -25,8 +25,7 @@
 # Entry fields - only name, subdomain, domain_id and homepage are required:
 #
 #   sso          default true. false only for Betisier, Promptoramix, Demo Planning and Demo Ardoise, pinned by the
-#                `every_public_resource_applies_its_rules` test. Overridden to
-#                true by local.php_lockdown_sso (php_lockdown.tf).
+#                `every_public_resource_applies_its_rules` test.
 #   enabled      default local.resource_pins.enabled. false pauses the app
 #                (docs/runbooks/app-en-pause.md): it also pauses the
 #                healthcheck and backup monitors, since the role then stops
@@ -79,7 +78,6 @@ locals {
     immich_selfie_timelapse = local.immich_selfie_timelapse_website
     jellystat               = local.jellystat_website
     karakeep                = local.karakeep_website
-    monica                  = local.monica_website
     monica_crm              = local.monica_crm_website
     neonova                 = local.neonova_website
     neonova_apercu          = local.neonova_apercu_website
@@ -134,7 +132,7 @@ resource "pangolin_resource" "website" {
   name        = each.value.name
   subdomain   = each.value.subdomain
   domain_id   = each.value.domain_id
-  sso         = contains(local.php_lockdown_sso, each.key) || lookup(each.value, "sso", true)
+  sso         = lookup(each.value, "sso", true)
   apply_rules = true
 
   # Optional+computed: pinned so a plan can disagree with the API. See
@@ -152,7 +150,7 @@ resource "pangolin_resource" "website" {
   # dashboard's own login page keeps the local form (internal owner account),
   # and its session also opens the resources. Public resources (sso = false)
   # have no login page: null, left computed (it cannot be pinned to null).
-  skip_to_idp_id = (contains(local.php_lockdown_sso, each.key) || lookup(each.value, "sso", true)) ? pangolin_idp.pocket_id.id : null
+  skip_to_idp_id = lookup(each.value, "sso", true) ? pangolin_idp.pocket_id.id : null
 
   # Maintenance screen served automatically while no target is healthy.
   # See maintenance.tf.

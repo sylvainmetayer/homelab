@@ -263,8 +263,7 @@ accès au mur Pangolin (étape 5).
   rappel `/api/v1/auth/oidc/instance/callback`). Pas de liaison par
   e-mail : un compte existant lie son identité depuis son profil. Mot de
   passe local gardé (README du rôle).
-- **Monica 6** (`crm.sylvain.cloud`, groupe `monica-crm` ; la 3.7 de
-  `crm.sylvain.dev` n'a pas d'OIDC) : rien à saisir, le rôle `monica_crm`
+- **Monica 6** (`crm.sylvain.cloud`, groupe `monica-crm`) : rien à saisir, le rôle `monica_crm`
   pose `OIDC_*` depuis les sorties Tofu (PKCE, rappel
   `/sso/openidconnect/callback`). Pas de liaison par e-mail : le compte
   créé à la main relie Pocket ID depuis ses réglages de sécurité, puis

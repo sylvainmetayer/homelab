@@ -45,11 +45,10 @@ Les moteurs de ces horaires : les crons de `.github/workflows/`, et les `*_sched
 
 | Date | Quoi | Ce qu'il y a à faire |
 |---|---|---|
-| **Fin décembre 2026 / début janvier 2027** | `dav_copy`, copie Nextcloud vers Infomaniak | Rôle temporaire (« parallèle » avant la bascule des téléphones) : fin prévue, date exacte **à fixer**. Puis `remove-app`, et révoquer les mots de passe d'application. Détail : [hôtes et capacité](hotes-et-capacite.md#essais-et-applis-gelees). |
+| **Fin décembre 2026 / début janvier 2027** | `dav_copy`, copie Nextcloud vers Infomaniak | Rôle temporaire (« parallèle » avant la bascule des téléphones) : fin prévue, date exacte **à fixer**. Puis `remove-app`, et révoquer les mots de passe d'application. Détail : [hôtes et capacité](hotes-et-capacite.md#essais). |
 | Samedi 06/02/2027 | Exercices « jamais joués » | Datés dans [la liste des runbooks](runbooks/README.md#jamais-joues) : perte totale « sur table ». Les autres exercices y sont « non planifié ». |
-| **Début février 2027** | MediaManager (à l'essai depuis le 01/11/2026) | Garder ou retirer l'essai (« Retirer l'essai » dans le [README du rôle](../ansible/roles/mediamanager/README.md)). Voir [hôtes et capacité](hotes-et-capacite.md#essais-et-applis-gelees). |
+| **Début février 2027** | MediaManager (à l'essai depuis le 01/11/2026) | Garder ou retirer l'essai (« Retirer l'essai » dans le [README du rôle](../ansible/roles/mediamanager/README.md)). Voir [hôtes et capacité](hotes-et-capacite.md#essais). |
 | **Mars 2027** | Blocky : bascule du DHCP de la Bbox ? | Décision à prendre vers mars 2027. Aujourd'hui seul le poste de Sylvain utilise Blocky ([ADR 0012](adr/0012-filtrage-dns-blocky.md), [dns-blocky.md](runbooks/dns-blocky.md)). |
-| **Fin mars 2027** | Monica 3.7 (gelée) | Réévaluer : la 3.7 reste en pause jusque-là (ses contacts sont dans Monica 6, `crm.sylvain.cloud`). Voir [hôtes et capacité](hotes-et-capacite.md#essais-et-applis-gelees). |
 | **06/2028** | kDrive (Infomaniak, 3 To, 3 ans) | Échéance du forfait : renouveler ou changer de stockage avant la fin ; le miroir vers le NAS ([kdrive-nas.md](runbooks/kdrive-nas.md)) laisse le temps. |
 
 ## 4. Comptes fournisseurs

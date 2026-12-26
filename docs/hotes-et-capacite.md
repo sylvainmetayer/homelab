@@ -64,10 +64,9 @@ Chaque hôte a un goulot connu ; les outils qui le mesurent sont les mêmes part
 5. **Ce qui sert au foyer au quotidien** (Immich, Nextcloud, Jellyfin, Open WebUI, Wishlist, FreshRSS…) : à ne couper qu'en dernier, et seulement en le disant au foyer.
 6. **Jamais, sans reconstruire autour** : la pile Pangolin, Pocket ID, ntfy (qui portent les accès et les alertes), borgmatic, Newt, Beszel et Uptime Kuma.
 
-Deux limites à garder en tête :
+À garder en tête :
 
 - Une appli en pause **ne libère rien sur la Storage Box** : son dépôt et ses archives restent tels quels, seule la configuration borgmatic part ([app-en-pause.md](runbooks/app-en-pause.md#pourquoi-la-configuration-borgmatic-part)).
-- Monica 3.7 (rôle `monica_v4`) n'est pas proposée : elle est en pause depuis le 08/12/2026 (`apps.md`), ses contacts étant dans Monica 6.
 
 ## Storage Box à 80 %
 
@@ -86,14 +85,13 @@ Ce que le dépôt dit déjà : le contrôle du lundi compte les données et les 
 
 La kDrive miroir n'est pas dans Borg depuis le 07/11 pour cette raison (« ne tient pas sur la Storage Box », matrice des données).
 
-## Essais et applis gelées
+## Essais
 
 Ce qui n'est pas installé pour de bon : chacun a un hôte, un poids mémoire (les `mem_limit` des modèles de rôle, pas des mesures) et une décision à prendre. Les dates sont reprises dans le [calendrier](calendrier.md#3-echeances-datees).
 
 | Quoi | Hôte | Mémoire (`mem_limit`) | Où on en est | À décider, et quand |
 |---|---|---|---|---|
 | MediaManager (essai) : films et séries demandés, cherchés par Prowlarr, téléchargés par qBittorrent derrière gluetun | NAS (`nas.yml`) | 1 Gio MediaManager + 256 Mio PostgreSQL + 1 Gio qBittorrent + 256 Mio Prowlarr + 256 Mio gluetun, soit environ 2,75 Gio de limites (pic mesuré de MediaManager : 463 Mio, le 22/11/2026) | à l'essai depuis le 01/11/2026 (première PR du rôle) ; décision début février 2027 | garder ou retirer (« Retirer l'essai », [README du rôle](../ansible/roles/mediamanager/README.md)) : date de décision : **début février 2027** (un trimestre d'essai, fixée le 08/12/2026) ; la clé WireGuard et son certificat expirent après un an |
-| Monica 3.7 (`monica_v4`, `crm.sylvain.dev`) | VM docker | 1 Gio + 768 Mio quand elle tourne ; en pause depuis le 08/12/2026, donc 0 aujourd'hui | gelée ; ses contacts sont dans Monica 6 (`monica_crm`, `crm.sylvain.cloud`, qui tourne à côté) | réévaluer à la fin de mars 2027 : la supprimer ([skill `remove-app`](../ansible/roles/decommission_app/README.md)) ou la reprendre ([app-en-pause.md](runbooks/app-en-pause.md)) ; pas de pause ni de migration à proposer avant |
 | `dav_copy` : copie à sens unique des agendas, tâches et contacts de Nextcloud vers Infomaniak, avant la bascule des téléphones | VM docker (une unité systemd chaque heure, pas de conteneur) | `MemoryMax=256M` | temporaire (« parallèle » de deux semaines) ; ce n'est pas une sauvegarde | fin prévue fin décembre 2026 ou début janvier 2027 (date exacte **à fixer**) : retirer le rôle, révoquer les mots de passe d'application créés pour lui |
 
 ## Avant d'ajouter une appli

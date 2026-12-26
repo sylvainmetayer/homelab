@@ -39,8 +39,6 @@
         nextcloud_backup_healthcheck_url: "{{ terraform_outputs.uptime_backup_nextcloud_url.value | default('') }}"
         wiki_backup_healthcheck_url: "{{ terraform_outputs.uptime_backup_wiki_url.value | default('') }}"
         rss_backup_healthcheck_url: "{{ terraform_outputs.uptime_backup_rss_url.value | default('') }}"
-        monica_v4_backup_healthcheck_url: "{{ terraform_outputs.uptime_backup_monica_url.value | default('') }}"
-        monica_v4_cron_healthcheck_url: "{{ terraform_outputs.uptime_cron_monica_url.value | default('') }}"
         monica_crm_backup_healthcheck_url: "{{ terraform_outputs.uptime_backup_monica_crm_url.value | default('') }}"
         betisier_backup_healthcheck_url: "{{ terraform_outputs.uptime_backup_betisier_url.value | default('') }}"
         betisier_reset_healthcheck_url: "{{ terraform_outputs.uptime_cron_betisier_reset_url.value | default('') }}"
@@ -117,10 +115,6 @@
       tags: neonova,app
     - role: vitrine_asso
       tags: vitrine_asso,app
-    - role: monica_v4
-      tags: monica,app
-    # La Monica en cours (crm.sylvain.cloud), qui a repris les contacts de la
-    # 3.7 ci-dessus, en pause (monica_v4_enabled, host_vars/docker).
     - role: monica_crm
       tags: monica_crm,app
     - role: wiki

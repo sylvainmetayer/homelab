@@ -50,7 +50,6 @@ HTTP = {
     "jellystat": ("jellystat", 3000, "/auth/isconfigured", None),
     "karakeep": ("karakeep", 3000, HEALTH, None),
     "monica_crm": ("monica_crm", 80, "/up", None),
-    "monica_v4": ("monica_v4", 80, "/", None),
     # Nextcloud répond 400 (« Trusted domain error ») à une IP : « nextcloud »
     # est dans ses trusted_domains (constaté à l'exercice du 09/11/2026).
     "nextcloud": ("nextcloud", 80, "/status.php", "nextcloud"),

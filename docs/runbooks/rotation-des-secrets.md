@@ -30,7 +30,7 @@ sous-module en dernier.
 | Secrets d'appli lus par Ansible (clés MCP, secrets OIDC, comptes d'administration, clé API statique de Pocket ID…) | tous les deux ans (`application`) | nouvelle valeur là où elle est émise, `sops set`, playbook de l'hôte `--tags <rôle>`, vérification, révocation de l'ancienne | l'appli lit l'ancienne valeur jusqu'au playbook ; une clé en deux exemplaires (Pocket ID `static_api_key` dans les deux fichiers SOPS) change des deux côtés ensemble | [Secret d'appli lu par Ansible](#secret-dappli-lu-par-ansible) |
 | Mots de passe de base | sur incident (`database`) | `ALTER USER` dans la base **avant** le déploiement | le mot de passe n'est lu qu'à l'initialisation : un déploiement avant l'`ALTER USER` coupe l'appli de sa base | [mot-de-passe-base.md](mot-de-passe-base.md), [section](#mots-de-passe-de-base-sur-incident) |
 | Secrets d'appli dérivés de la graine `app_secrets_seed` (32 secrets de 16 rôles) | jamais seuls : ils ne changent qu'avec la graine | `app_secrets_master` existe déjà (tourner `backup_passphrase` ne les change donc pas) ; tourner la graine elle-même : figer d'abord dans SOPS les clés qui chiffrent des données (HealthLog, TREK, OpenPost, Monica 6 ; Open WebUI : voir la table), prévoir les `ALTER USER`, puis changer la graine | données illisibles (HealthLog refuse de démarrer), mots de passe de base désaccordés, sessions et jetons d'API invalidés | [Graine des secrets d'appli](#graine-des-secrets-dappli-app_secrets_seed) |
-| Clés de chiffrement d'appli (sessions, secret serveur, `INSTANCE_SECRET_KEY` de Flip Planning, `APP_KEY` de Speedtest Tracker, `monica_v4_app_key`) | sur incident seulement (`encryption`) | sauvegarde Borg verte, procédure de l'appli pour rechiffrer s'il y en a une, `sops set`, playbook du rôle | ce que l'appli a chiffré devient illisible, ou elle refuse de démarrer ; tous les utilisateurs sont déconnectés | [Clés de chiffrement](#cles-de-chiffrement-sur-incident) |
+| Clés de chiffrement d'appli (sessions, secret serveur, `INSTANCE_SECRET_KEY` de Flip Planning, `APP_KEY` de Speedtest Tracker) | sur incident seulement (`encryption`) | sauvegarde Borg verte, procédure de l'appli pour rechiffrer s'il y en a une, `sops set`, playbook du rôle | ce que l'appli a chiffré devient illisible, ou elle refuse de démarrer ; tous les utilisateurs sont déconnectés | [Clés de chiffrement](#cles-de-chiffrement-sur-incident) |
 | `backup_passphrase` (passphrase de tous les dépôts Borg ; une seule valeur, `ansible.sops.yaml`) | sur fuite seulement | (0) comparer sans l'afficher `app_secrets_master` et `backup_passphrase` ; (1) `borg key change-passphrase` sur **chaque** dépôt, avec l'ancienne valeur ; (2) `sops set` de la nouvelle, bump ; (3) `tofu/github apply` (environnement `restore-test`) et, pour chacun des sept hôtes sauvegardés (`docker`, `pangolin`, `flip`, `pi`, `nas`, `pve`, `demo-planning`), son playbook avec `--tags backup` (les rôles d'appli y rendent leur configuration borgmatic) ; `nas.yml`, `pve.yml` et `demo-planning.yml` ne tournent jamais en CI : à la main, sinon leurs sauvegardes échouent | valeur SOPS changée avant les dépôts : sauvegardes en échec, test de restauration rouge. **Si `app_secrets_master` vaut encore `backup_passphrase`** (valeur recopiée à sa création, à vérifier), la fuite expose aussi les 32 secrets dérivés : la rotation utile est alors celle de la graine. Procédure jamais jouée | [Clés de chiffrement](#cles-de-chiffrement-sur-incident), [graine](#graine-des-secrets-dappli-app_secrets_seed) |
 | Clé `ENCRYPTION_KEY` de Pocket ID (`pocket_id_encryption_key`, `encryption`) | sur incident seulement | sauvegarde Borg de la nuit verte, `encryption-key-rotate --new-key "$NEW"` dans le conteneur, **puis** la clé dans SOPS, puis `pangolin.yaml --tags pocket_id` | clé SOPS changée d'abord : les clés de signature de Pocket ID deviennent illisibles ; le rechiffrement ne se défait pas, d'où la sauvegarde avant | [pocket-id.md](pocket-id.md#3-rotations) |
 | Clés age (`perso`, `pro`, `secours`, `github-actions`) | sur perte ou vol ; `secours` testée chaque trimestre | perdue seulement : ouvrir SOPS avec une autre clé, nouvelle clé, remplacer sa ligne dans les **deux** règles de `.sops.yaml`, `updatekeys` puis `rotate` des deux fichiers, commit du sous-module, PR ; volée : tout cela **plus** les secrets que l'ancienne clé ouvrait | sans `rotate`, la nouvelle clé ne protège rien de neuf ; l'historique git reste lisible par l'ancienne clé volée ; `github-actions` : l'apply de `SOPS_AGE_KEY` juste après le merge, sinon le déploiement CI ne déchiffre plus | [Clé age perso perdue](perte-cle-ou-poste.md#cle-age-perso-perdue-pas-volee), [volée](perte-cle-ou-poste.md#cle-age-volee-ou-poste-vole), [CI](perte-cle-ou-poste.md#cle-age-de-la-ci-github-actions-a-changer), [secours](test-cle-secours.md#remplacer-la-cle-secours) |
@@ -923,7 +923,7 @@ depuis `ansible/` :
 - `security` (msmtp) sur chaque hôte : `docker.yml`, `flip.yml`,
   `pangolin.yaml`, `pi.yml` et `lxc.yml` avec `--tags security` ;
 - `pangolin.yaml --tags pangolin,pocket_id` (config de Pangolin, Pocket ID) ;
-- `docker.yml --tags monica,dawarich,healthlog,karakeep,wishlist,papra` ;
+- `docker.yml --tags monica_crm,dawarich,healthlog,karakeep,wishlist,papra` ;
 - `flip.yml --tags openpost` ;
 - `demo-planning.yml --tags guestroll`, à la main.
 
@@ -1259,13 +1259,6 @@ déconnexion, et n'apporte rien sans fuite.
   AES-256). Puis `docker.yml --tags speedtest_tracker`. Les sessions tombent
   et ce que l'appli a chiffré en base devient illisible : se reconnecter,
   revoir les canaux de notification (Settings > Notifications).
-- `monica_v4_app_key`, `monica_v4_hash_salt` : l'`APP_KEY` de Laravel et le
-  sel des identifiants hachés de Monica, copiés le 2026-10-31 de l'ancien
-  `.env` écrit à la main (date estimée : l'installation). Ne pas les tourner
-  sans incident : une nouvelle `APP_KEY` rend illisible ce que Monica a
-  chiffré en base et déconnecte tout le monde ; un nouveau sel change les
-  identifiants publics. Sur fuite : `sops set` (32 caractères pour
-  l'`APP_KEY`), `docker.yml --tags monica`, se reconnecter.
 
 ## Vérification
 
