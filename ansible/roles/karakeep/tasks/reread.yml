@@ -87,3 +87,8 @@
       ansible.builtin.file:
         path: "{{ item }}"
         state: absent
+
+    - name: Forget the Karakeep reading units
+      when: karakeep_reread_timer.stat.exists
+      ansible.builtin.systemd:
+        daemon_reload: true
