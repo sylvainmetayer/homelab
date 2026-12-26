@@ -78,6 +78,10 @@ class Choice(unittest.TestCase):
         self.assertEqual([a["id"] for a in gazette.pick(ASSETS)], [UUID % n for n in (6, 1, 4)])
         self.assertEqual([a["id"] for a in gazette.pick(ASSETS, limit=1)], [UUID % 1])
 
+    def test_burst_is_bounded(self):
+        every_two_minutes = [asset(n, f"2026-12-20T15:{2 * n:02d}:00.000Z") for n in range(6)]
+        self.assertEqual(len(gazette.pick(every_two_minutes)), 3)
+
     def test_caption(self):
         skip = frozenset({"moi"})
         self.assertEqual(gazette.caption(ASSETS[0], skip), "Dimanche 20 décembre, à Bordeaux, avec Alice et Zoé.")
@@ -121,6 +125,8 @@ class Site(unittest.TestCase):
         self.assertNotIn("<b>Marché", body)
         path, key, asked = FakeImmich.seen[0]
         self.assertEqual((path, key, asked["withPeople"]), ("/api/search/metadata", "cle", True))
+        self.assertEqual(asked["visibility"], "timeline")
+        self.assertIn('/preview?edited"', gazette.page([ASSETS[0] | {"isEdited": True}], 7, frozenset()))
         self.assertEqual(self.get("/?jours=9999")[0], 200)
         self.assertIn('aria-current=page>7 jours', self.get("/?jours=x")[2])
 
@@ -128,6 +134,8 @@ class Site(unittest.TestCase):
         self.assertEqual(self.get(f"/photo/{UUID % 1}/fullsize"), (200, "image/jpeg", "JPEG"))
         self.assertEqual(FakeImmich.seen[-1][:2], (f"/api/assets/{UUID % 1}/original", "cle"))
         self.assertEqual(self.get(f"/photo/{UUID % 9}/preview")[0], 502)  # pas une image
+        self.get(f"/photo/{UUID % 1}/preview?edited")
+        self.assertEqual(FakeImmich.seen[-1][0], f"/api/assets/{UUID % 1}/thumbnail?size=preview&edited=true")
         seen = len(FakeImmich.seen)
         for path in ("/photo/../preview", f"/photo/{UUID % 1}/original", "/photo/x/preview", "/api/users"):
             self.assertEqual(self.get(path)[0], 404)

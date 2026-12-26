@@ -64,13 +64,12 @@ def pick(assets, skip=frozenset(), limit=MAX_PHOTOS):
     kept = [a for a in assets if a.get("type") == "IMAGE" and (
         a.get("isFavorite") or first_names(a, skip)
         or any((a.get("exifInfo") or {}).get(k) for k in ("make", "city")))]
-    bursts, last = [], None
+    bursts = []
     for asset in sorted(kept, key=local_time):
-        when = local_time(asset)
-        if last is None or (when - last).total_seconds() > BURST_SECONDS:
+        # Comptée depuis la première photo : enchaînée de proche en proche, une fête entière ne ferait qu'une rafale.
+        if not bursts or (local_time(asset) - local_time(bursts[-1][0])).total_seconds() > BURST_SECONDS:
             bursts.append([])
         bursts[-1].append(asset)
-        last = when
     best = [max(burst, key=lambda a: score(a, skip)) for burst in bursts]
     best.sort(key=lambda a: (score(a, skip), a["localDateTime"]), reverse=True)
     return sorted(best[:limit], key=local_time, reverse=True)
@@ -108,7 +107,8 @@ class Immich:
     def recent(self, days):
         after = datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=days)
         # shortcut: les 1000 plus récentes seulement (une page), à paginer si un mois en compte davantage.
-        body = {"takenAfter": after.isoformat().replace("+00:00", "Z"), "type": "IMAGE",
+        # visibility : sans elle, Immich rend aussi les photos archivées et masquées.
+        body = {"takenAfter": after.isoformat().replace("+00:00", "Z"), "type": "IMAGE", "visibility": "timeline",
                 "withExif": True, "withPeople": True, "size": 1000}
         with self.open("/search/metadata", body) as answer:
             return json.load(answer)["assets"]["items"]
@@ -167,12 +167,13 @@ for (const card of document.querySelectorAll('article')) {
 def page(assets, days, skip):
     links = "".join(f'<a href="/?jours={d}"{" aria-current=page" if d == days else ""}>{d} jours</a>' for d in DAYS)
     cards = "".join(
-        f'<article data-id="{html.escape(a["id"])}" data-photo="/photo/{html.escape(a["id"])}/fullsize">'
-        f'<img src="/photo/{html.escape(a["id"])}/preview" alt="{html.escape(caption(a, skip))}" loading="lazy"'
+        f'<article data-id="{html.escape(a["id"])}" data-photo="/photo/{html.escape(a["id"])}/fullsize{query}">'
+        f'<img src="/photo/{html.escape(a["id"])}/preview{query}" alt="{html.escape(caption(a, skip))}" loading="lazy"'
         + (f' width="{a["width"]}" height="{a["height"]}"' if a.get("width") and a.get("height") else "")
         + f'><textarea aria-label="Texte de la photo" rows="3">{html.escape(caption(a, skip))}</textarea>'
         f'<button type="button" class="go">Partager</button><span class="state" role="status"></span></article>'
-        for a in assets)
+        # Recadrée ou pivotée dans Immich : sans ?edited, il rend la version d'avant.
+        for a in assets for query in ["?edited" if a.get("isEdited") else ""])
     return (f'<h1>Gazette</h1><p>Corrige le texte, puis partage vers Famileo. Le texte est copié : colle-le si l’appli ne le reprend pas.</p>'
             f'<nav aria-label="Période">{links}</nav>{cards or "<p>Aucune photo sur cette période.</p>"}<script src="/gazette.js"></script>')
 
@@ -208,7 +209,8 @@ def make_handler(immich, user, skip):
                 return self.reply(404, "<h1>Introuvable</h1>")
             try:
                 if photo:
-                    with immich.open(f"/assets/{photo[1]}/thumbnail?size={photo[2]}") as answer:
+                    edited = "&edited=true" if url.query == "edited" else ""
+                    with immich.open(f"/assets/{photo[1]}/thumbnail?size={photo[2]}{edited}") as answer:
                         ctype, data = answer.headers.get_content_type(), answer.read(MAX_BYTES + 1)
                     if not ctype.startswith("image/") or ctype == "image/svg+xml" or len(data) > MAX_BYTES:
                         return self.reply(502, "<h1>Photo illisible</h1>")
@@ -226,7 +228,10 @@ def make_handler(immich, user, skip):
 def remind(immich, skip, env):
     hour = int(env.get("GAZETTE_REMINDER_HOUR", "18"))
     while True:
-        time.sleep(max(1, (next_reminder(datetime.datetime.now(), hour) - datetime.datetime.now()).total_seconds()))
+        target = next_reminder(datetime.datetime.now(), hour)
+        # Heure murale relue chaque minute : une attente d'une semaine d'un bloc raterait le changement d'heure.
+        while datetime.datetime.now() < target:
+            time.sleep(60)
         try:
             count = len(pick(immich.recent(DAYS[0]), skip))
             if not count:
@@ -235,7 +240,7 @@ def remind(immich, skip, env):
                     "message": f"{count} photo{'s' if count > 1 else ''} de la semaine à choisir pour Famileo."}
             urllib.request.urlopen(urllib.request.Request(env["NTFY_URL"], json.dumps(body).encode(), {
                 "Authorization": f"Bearer {env['NTFY_TOKEN']}", "Content-Type": "application/json"}), timeout=30).close()
-        except (OSError, ValueError, KeyError) as error:
+        except Exception as error:  # un fil mort (IncompleteRead, réponse inattendue) ne rappellerait plus jamais
             print(f"Rappel non envoyé : {type(error).__name__} {getattr(error, 'code', '')}", flush=True)
 
 
