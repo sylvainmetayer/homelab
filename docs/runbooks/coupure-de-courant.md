@@ -73,4 +73,4 @@ Aucun réglage du dépôt ne rallume une machine éteinte : c'est le BIOS du min
 
 ## Prévention
 
-Pas d'onduleur pour l'instant : on prouve d'abord le retour à froid. Si un onduleur arrive, il faudra une ADR, un rôle NUT et une section ici. Le disque USB `sdc` du NAS ne compte pas : il est défaillant et gardé sans y compter ; il a décroché du bus USB ([relevés](sante-des-disques.md)).
+Pas d'onduleur pour l'instant : on prouve d'abord le retour à froid. D'abord une semaine de mesure à la prise wattmètre (décidé le 26/12/2026), puis le choix ; candidat : Eaton Ellipse PRO 650 FR, environ 170 €, pilote `usbhid-ups` noté 5 dans la [liste de NUT](https://networkupstools.org/stable-hcl.html) (compter les prises secourues : NAS, hôte, Pi, Bbox). Si un onduleur arrive, il faudra une ADR, un rôle NUT et une section ici. Le disque USB `sdc` du NAS ne compte pas : il est défaillant et gardé sans y compter ; il a décroché du bus USB ([relevés](sante-des-disques.md)).
