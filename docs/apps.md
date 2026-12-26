@@ -49,6 +49,7 @@ Each app is an Ansible role (`ansible/roles/<role>`) deployed by the playbook of
 | [Immich](https://immich.app/) | `immich` | Photo library. Machine learning runs first on the NAS (`immich_ml`), the Pi's own as the fallback. [Detail](#immich-detail). |
 | [Immich Power Tools](https://github.com/immich-power-tools/immich-power-tools) | `immich` | Bulk management of Immich on `power-tools.sylvain.cloud`; each person signs in with their own Immich account. [Detail](#immich-power-tools-detail). |
 | [Immich Selfie Timelapse](https://hub.docker.com/r/arnaudcayrol/immich-selfie-timelapse) | `immich` | Selfie timelapse videos from an Immich person's photos, on `timelapse.sylvain.cloud`. [Detail](#immich-selfie-timelapse-detail). |
+| Gazette | `immich` | Own page to pick recent Immich photos and share them to the Famileo app, on `gazette.sylvain.cloud`. [Detail](#gazette-detail) |
 | [Blocky](https://0xerr0r.github.io/blocky/) | `blocky` (also on the newt LXC, `ansible/lxc.yml`) | DNS resolver of the house with ad, tracker and malware blocking, two instances, today the DNS of Sylvain's workstation only (set on the workstation; the Bbox DHCP switch is postponed, to re-evaluate around March 2027). No public resource, no UI. [Detail](#blocky-detail). |
 
 ## flip (`ansible/flip.yml`)
@@ -190,6 +191,10 @@ Bulk management of Immich (people, merge suggestions, missing locations, dates, 
 ### Immich Selfie Timelapse detail
 
 Selfie timelapse videos built from an Immich person's photos, through an Immich API key (SOPS `immich_timelapse_api_key`). No login of its own: `timelapse.sylvain.cloud` behind the SSO, its own role `immich-selfie-timelapse` with no member (Pangolin admins only); no port published on the LAN
+
+### Gazette detail
+
+Own small page (`gazette.py`, Python standard library) on `gazette.sylvain.cloud`: the best Immich photos of the last 7, 14 or 30 days with a drafted text (date, town, first names), shared by hand to the Famileo app through the phone's share sheet, and an ntfy reminder every Sunday at 18:00. Never calls Famileo. Holds an Immich API key (SOPS `immich_gazette_photos_key`, absent: no container); behind the SSO with its own role `gazette` without member, and only for `Remote-User` `sylvain`. Nothing persisted, no backup ([role README](../ansible/roles/immich/README.md))
 
 ### Flip Planning demo detail
 

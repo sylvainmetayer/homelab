@@ -232,6 +232,53 @@ services:
       - db
 
 {% endif %}
+{% if immich_gazette_api_key | length > 0 %}
+  # Page Gazette (files/gazette.py) : propose des photos récentes à partager
+  # vers l'appli Famileo. Elle montre la photothèque du compte de sa clé d'API :
+  # derrière le SSO (rôle gazette, sans membre), et pour immich_gazette_user
+  # seulement (Remote-User). Rien sur le disque.
+  gazette:
+    image: python:3.15.3-alpine3.24@sha256:8dd93c7c85ffa0a934cdbc771f47a0ed90866abb0a0a06ecc3a158764db1d9f1
+    container_name: gazette
+    # Une photo entière (60 Mo au plus) en mémoire par requête. Pas encore
+    # mesuré : à recaler sur memory.peak (mem_report).
+    mem_limit: 256m
+    command: ["python", "/app/gazette.py"]
+    user: "65534:65534"
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    environment:
+      PYTHONDONTWRITEBYTECODE: "1"
+      # Heure de Paris écrite en règle POSIX : l'image n'a pas tzdata.
+      TZ: "CET-1CEST,M3.5.0,M10.5.0/3"
+      IMMICH_URL: http://immich-server:2283
+      IMMICH_API_KEY: {{ immich_gazette_api_key | replace('$', '$$') | to_json }}
+      GAZETTE_USER: "{{ immich_gazette_user }}"
+      GAZETTE_SKIP_NAMES: "{{ immich_gazette_skip_names }}"
+{% if immich_gazette_ntfy_token | length > 0 %}
+      # Rappel du dimanche, 18 h.
+      GAZETTE_URL: https://{{ immich_gazette_domain }}
+      NTFY_URL: "{{ immich_gazette_ntfy_url }}"
+      NTFY_TOPIC: "{{ immich_gazette_ntfy_topic }}"
+      NTFY_TOKEN: {{ immich_gazette_ntfy_token | replace('$', '$$') | to_json }}
+{% endif %}
+    volumes:
+      - ./gazette.py:/app/gazette.py:ro
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/healthz', timeout=5)"]
+      interval: 60s
+      timeout: 10s
+      retries: 3
+      start_period: 15s
+    networks:
+      - newt
+      - immich
+
+{% endif %}
   immich-selfie-timelapse:
     security_opt:
       - no-new-privileges:true

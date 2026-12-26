@@ -98,6 +98,23 @@ Immich et sa base. `mem_limit` :
 512m (~93 Mio mesurés au repos), à remesurer sur le Pi (`mem_report`).
 Pas de volume, pas de port publié, pas de sauvegarde.
 
+## Page Gazette
+
+`files/gazette.py`, sur `gazette.sylvain.cloud` : les meilleures photos des 7, 14
+ou 30 derniers jours (personnes nommées, favoris, une par rafale) avec un début
+de texte, à partager depuis le téléphone vers l'appli Famileo. Rappel ntfy le
+dimanche à 18 h. La page n'appelle jamais Famileo : ses conditions réservent
+l'envoi à son site et à son appli.
+
+- **Clé** : SOPS `immich_gazette_photos_key`, une clé d'API du compte Immich de
+  Sylvain limitée à `asset.read`, `asset.view` et `asset.download`. Absente, le
+  conteneur n'est pas rendu.
+- **Qui la voit** : SSO, rôle `gazette` sans membre (admins de Pangolin), et la
+  page ne répond qu'au `Remote-User` `immich_gazette_user`. Un conteneur du réseau
+  `newt` du Pi peut écrire cet en-tête lui-même, comme pour Grocy et Ardoise.
+- **Rien n'est gardé** : « déjà partagée » est dans le navigateur du téléphone.
+- **Tests** : `ansible/molecule/immich/files/test_gazette.py`, face à un faux Immich.
+
 ## Montée en v4 et PostgreSQL 19 (2026-12-24)
 
 [Guide amont](https://immich.app/blog/v4-migration). L'image
