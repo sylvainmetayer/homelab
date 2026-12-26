@@ -1,0 +1,14 @@
+# {{ ansible_managed }} — rôle ardoise, tasks/actual.yml.
+[Unit]
+Description=Leave the Actual Budget transactions tagged #ardoise to sort in Ardoise
+
+[Service]
+Type=oneshot
+WorkingDirectory={{ ardoise_base_path }}
+ExecStart=/usr/bin/docker compose run --rm --no-deps -T actual
+{% if ardoise_actual_push_url %}
+# Atteint seulement quand le relevé a réussi. --strict : un push raté fait
+# échouer l'unité, systemctl --user --failed le montre aussi.
+ExecStartPost={{ uptime_push_bin }} --strict --agent ardoise-actual {{ ardoise_actual_push_config }} up
+{% endif %}
+TimeoutStartSec=10min

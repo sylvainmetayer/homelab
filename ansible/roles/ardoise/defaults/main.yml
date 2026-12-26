@@ -40,6 +40,26 @@ ardoise_ntfy_token: "{{ '' if (drill_mode | default(false) | bool) or (ardoise_d
 ardoise_oidc_issuer: "{{ terraform_outputs.pocket_id_issuer.value | default('') }}"
 ardoise_oidc_client_id: "{{ terraform_outputs.pocket_id_ardoise_android_client_id.value | default('') }}"
 
+# Relevé d'Actual Budget (tasks/actual.yml) : les opérations marquées #ardoise
+# arrivent « à trier » dans Ardoise, jamais directement en dépenses. Actif quand
+# la clé SOPS actual_budget_api_key existe ; jamais en démonstration, ni sur la
+# copie d'exercice (elle déposerait des opérations dans l'Ardoise de production).
+ardoise_actual_enabled: "{{ ardoise_actual_api_key | length > 0 and not (ardoise_demo | bool) and not (drill_mode | default(false) | bool) }}"
+ardoise_actual_url: https://budget.sylvain.cloud
+ardoise_actual_api_key: "{{ actual_budget_api_key | default('') }}"
+ardoise_actual_sync_id: "{{ actual_budget_sync_id | default('') }}"
+# Vide si le budget n'est pas chiffré de bout en bout.
+ardoise_actual_encryption_password: "{{ actual_budget_encryption_password | default('') }}"
+# Mot de passe d'appli du compte Ardoise qui triera, et le projet visé.
+ardoise_actual_token: "{{ actual_ardoise_token | default('') }}"
+ardoise_actual_project: "{{ actual_ardoise_project | default('') }}"
+ardoise_actual_schedule: "*:20"
+ardoise_actual_env_file: "{{ ardoise_base_path }}/actual.env"
+# URL push du moniteur « Ardoise : relevé d'Actual Budget » (sortie
+# uptime_cron_ardoise_actual_url, donnée par docker.yml) ; vide, rien n'est poussé.
+ardoise_actual_push_url: ""
+ardoise_actual_push_config: "{{ ardoise_base_path }}/actual-push.curl"
+
 # Démonstration publique (demo-planning.yml, ADR 0042) : une instance ouverte à
 # tous, sans SSO devant elle. Tout visiteur y est le compte `ardoise_demo_user`
 # (option -dev-user : aucune authentification), l'option -demo du serveur

@@ -20,6 +20,7 @@ Each role below lists `uptime_push` in its `meta/main.yml` `dependencies`, so th
 | `borgmatic` | `commands:` hooks of every config (`app.yaml.j2`), `<file> up finish` / `down fail` | `\|\| true` (a missing helper never fails a backup) |
 | `betisier` | `ExecStartPost` of `betisier-reset.service` | `--strict` (the unit fails) |
 | `ardoise` | `ExecStartPost` of `ardoise-demo-reset.service` (public demonstration only) | `--strict` (the unit fails) |
+| `ardoise` | `ExecStartPost` of `ardoise-actual.service` | `--strict` (the unit fails) |
 | `pangolin` | `ExecStartPost` of `geoipupdate.service` | `--strict` |
 | `blocky` | `blocky-check.sh`, config on stdin | default (the check's own exit code) |
 | `ntfy` | `ntfy-subscribers-check.sh`, config on stdin | default |

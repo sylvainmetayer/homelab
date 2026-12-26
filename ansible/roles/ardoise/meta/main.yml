@@ -1,7 +1,7 @@
 ---
 # Script de push Uptime Kuma partagé (rôle uptime_push), posé avant ce rôle
 # et sous ses tags ; resolve_docker_tags.py et select_tests.py suivent cette
-# dépendance. Seule la remise à zéro de la démonstration s'en sert.
+# dépendance. La remise à zéro de la démonstration et le relevé d'Actual s'en servent.
 #
 # No galaxy_info block: this role is not published (cf. flip_planning).
 dependencies:

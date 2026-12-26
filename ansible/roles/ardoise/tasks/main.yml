@@ -71,6 +71,9 @@
     borgmatic_app_sqlite_databases:
       - "{{ ardoise_base_path }}/data/ardoise.db"
 
+- name: Set up the reading of Actual Budget
+  ansible.builtin.include_tasks: actual.yml
+
 - name: Set up the public demonstration and its reset
   when: ardoise_demo | bool
   ansible.builtin.include_tasks: demo.yml

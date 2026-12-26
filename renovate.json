@@ -31,7 +31,8 @@
       "matchPackageNames": [
         "!ghcr.io/sylvainmetayer/planning-equipes",
         "!ghcr.io/sylvainmetayer/promptoramix",
-        "!ghcr.io/sylvainmetayer/ardoise"
+        "!ghcr.io/sylvainmetayer/ardoise",
+        "!ghcr.io/sylvainmetayer/ardoise-actual"
       ],
       "groupName": "weekly digest and patch updates",
       "schedule": [
@@ -46,7 +47,8 @@
       "matchPackageNames": [
         "!ghcr.io/sylvainmetayer/planning-equipes",
         "!ghcr.io/sylvainmetayer/promptoramix",
-        "!ghcr.io/sylvainmetayer/ardoise"
+        "!ghcr.io/sylvainmetayer/ardoise",
+        "!ghcr.io/sylvainmetayer/ardoise-actual"
       ],
       "schedule": [
         "before 9am on monday"
@@ -101,7 +103,8 @@
       "matchPackageNames": [
         "!ghcr.io/sylvainmetayer/planning-equipes",
         "!ghcr.io/sylvainmetayer/promptoramix",
-        "!ghcr.io/sylvainmetayer/ardoise"
+        "!ghcr.io/sylvainmetayer/ardoise",
+        "!ghcr.io/sylvainmetayer/ardoise-actual"
       ],
       "dependencyDashboardApproval": true
     },
@@ -391,10 +394,11 @@
         "docker"
       ],
       "matchPackageNames": [
-        "ghcr.io/sylvainmetayer/ardoise"
+        "ghcr.io/sylvainmetayer/ardoise",
+        "ghcr.io/sylvainmetayer/ardoise-actual"
       ],
       "minimumReleaseAge": null,
-      "commitMessageTopic": "ardoise main (docker)",
+      "commitMessageTopic": "{{{replace '^.*/' '' depName}}} main (docker)",
       "automerge": false
     },
     {

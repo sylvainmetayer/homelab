@@ -76,6 +76,25 @@ Modèle borgmatic partagé : `data/` et une copie de `ardoise.db` par
 de restauration attend des lignes dans `projects` et `bills` : il échoue tant
 que les données de Cospend ne sont pas importées.
 
+## Opérations d'Actual Budget, à trier
+
+Une opération d'Actual dont la note contient `#ardoise` attend ensuite dans le
+projet, « N opérations à trier ». Rien n'est ajouté sans case cochée ; décochée,
+elle ne revient pas. `ardoise-actual.timer` lance l'image `ardoise-actual`
+(`outils/actual` du dépôt Ardoise) toutes les heures à la minute 20.
+
+- **Clés SOPS** : `actual_budget_api_key` (clé d'API du budget),
+  `actual_budget_sync_id`, `actual_budget_encryption_password` (seulement si le
+  budget est chiffré), `actual_ardoise_token` (mot de passe d'appli du compte
+  qui trie) et `actual_ardoise_project`. Sans la première, rien n'est installé.
+- **Version** : Actual est chez PikaPods, qui le met à jour seul ; une image plus
+  ancienne que lui refuse d'ouvrir le budget. Renovate suit la bibliothèque dans
+  le dépôt Ardoise, puis l'image ici.
+- **Isolement** : son propre réseau, jamais `newt` ; le budget n'est que dans son
+  `/tmp`, en mémoire.
+- **À la main** : `systemctl --user start ardoise-actual`, puis
+  `journalctl --user -u ardoise-actual -n 20` (des nombres, aucun libellé).
+
 ## Démonstration publique
 
 `demo-ardoise.sylvain.dev`, sur le serveur de démo (`ansible/demo-planning.yml`,

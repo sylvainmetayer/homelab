@@ -1,0 +1,10 @@
+# {{ ansible_managed }} — rôle ardoise, tasks/actual.yml.
+[Unit]
+Description=Read the Actual Budget transactions tagged #ardoise on schedule
+
+[Timer]
+OnCalendar={{ ardoise_actual_schedule }}
+RandomizedDelaySec=60s
+
+[Install]
+WantedBy=timers.target

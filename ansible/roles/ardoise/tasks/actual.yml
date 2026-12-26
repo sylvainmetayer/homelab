@@ -1,0 +1,82 @@
+---
+# Relevé d'Actual Budget (defaults, ardoise_actual_*) : un passage par heure,
+# une unité user comme dc@ (docker_service). Installé ou retiré.
+- name: Refuse an incomplete Actual Budget reading
+  when: ardoise_actual_enabled | bool
+  no_log: true
+  ansible.builtin.assert:
+    that:
+      - ardoise_actual_sync_id | length > 0
+      - ardoise_actual_token | length > 0
+      - ardoise_actual_project | length > 0
+    fail_msg: >-
+      actual_budget_api_key sans actual_budget_sync_id, actual_ardoise_token ou
+      actual_ardoise_project (secrets/ansible.sops.yaml). Voir README.md du rôle.
+
+- name: Template the Actual Budget reading environment
+  when: ardoise_actual_enabled | bool
+  diff: false
+  no_log: true
+  ansible.builtin.template:
+    src: actual.env.j2
+    dest: "{{ ardoise_actual_env_file }}"
+    mode: "0600"
+
+# URL push du moniteur (jeton), lue par curl -K, jamais sur la ligne de commande.
+- name: Write the push URL of the Actual Budget reading
+  when: ardoise_actual_enabled | bool and ardoise_actual_push_url | length > 0
+  diff: false
+  no_log: true
+  ansible.builtin.copy:
+    content: "url = {{ ardoise_actual_push_url | to_json }}\n"
+    dest: "{{ ardoise_actual_push_config }}"
+    mode: "0600"
+
+- name: Write the Actual Budget reading units
+  when: ardoise_actual_enabled | bool
+  ansible.builtin.template:
+    src: "{{ item }}.j2"
+    dest: "~/.config/systemd/user/{{ item }}"
+    mode: "0600"
+  loop:
+    - ardoise-actual.service
+    - ardoise-actual.timer
+  notify: Restart ardoise-actual timer
+  register: ardoise_actual_units
+
+# Le timer seul : le service, oneshot, n'est jamais lancé par Ansible.
+- name: Enable the Actual Budget reading
+  when: ardoise_actual_enabled | bool and not (ansible_check_mode and ardoise_actual_units is changed)
+  ansible.builtin.systemd:
+    name: ardoise-actual.timer
+    scope: user
+    enabled: true
+    state: started
+    daemon_reload: true
+
+- name: Check whether an Actual Budget reading is installed
+  when: not ardoise_actual_enabled | bool
+  ansible.builtin.stat:
+    path: "~/.config/systemd/user/ardoise-actual.timer"
+  register: ardoise_actual_timer
+
+- name: Stop the Actual Budget reading
+  when: not ardoise_actual_enabled | bool and ardoise_actual_timer.stat.exists
+  ansible.builtin.systemd:
+    name: ardoise-actual.timer
+    scope: user
+    enabled: false
+    state: stopped
+
+# Même sans timer (installation interrompue avant lui) : l'environnement porte
+# la clé du budget.
+- name: Delete the Actual Budget reading files
+  when: not ardoise_actual_enabled | bool or (item == ardoise_actual_push_config and ardoise_actual_push_url | length == 0)
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: absent
+  loop:
+    - "~/.config/systemd/user/ardoise-actual.timer"
+    - "~/.config/systemd/user/ardoise-actual.service"
+    - "{{ ardoise_actual_env_file }}"
+    - "{{ ardoise_actual_push_config }}"

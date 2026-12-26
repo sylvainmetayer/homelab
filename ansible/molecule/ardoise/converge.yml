@@ -18,3 +18,5 @@
   roles:
     - role: docker_service
     - role: ardoise
+      vars:
+        ardoise_actual_push_url: http://127.0.0.1:18080/api/push/molecule

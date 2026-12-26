@@ -1011,6 +1011,11 @@ override_resource {
 }
 
 override_resource {
+  target = uptimekuma_monitor_push.cron_ardoise_actual
+  values = { push_token = "push-cron-ardoise-actual" }
+}
+
+override_resource {
   target = uptimekuma_monitor_push.cron_papra_ovh
   values = { push_token = "push-cron-papra-ovh" }
 }
@@ -2681,6 +2686,7 @@ run "outputs_read_by_ansible_point_at_their_own_push_monitor" {
         uptime_backup_yamtrack_url          = output.uptime_backup_yamtrack_url
         uptime_backup_openwebui_url         = output.uptime_backup_openwebui_url
         uptime_cron_ci_key_audit_url        = output.uptime_cron_ci_key_audit_url
+        uptime_cron_ardoise_actual_url      = output.uptime_cron_ardoise_actual_url
         uptime_cron_papra_ovh_url           = output.uptime_cron_papra_ovh_url
         uptime_cron_log_alerts_url          = output.uptime_cron_log_alerts_url
         uptime_cron_dav_copy_url            = output.uptime_cron_dav_copy_url
@@ -3499,6 +3505,21 @@ run "monitors_are_filed_and_alert" {
       && strcontains(file("${path.module}/../../ansible/docker.yml"), "terraform_outputs.uptime_cron_ci_key_audit_url.value")
     )
     error_message = "Clé de CI : rangé avec les healthchecks, Telegram et ntfy, actif, sans PENDING, intervalle de trois périodes de ci_key_audit_schedule (*:0/N), lu par docker.yml."
+  }
+
+  # Relevé d'Actual Budget (rôle ardoise) : un passage par heure, six sans
+  # réussite avant d'alerter. docker.yml lit la sortie dans l'entrée du rôle.
+  assert {
+    condition = (
+      uptimekuma_monitor_push.cron_ardoise_actual.parent == uptimekuma_monitor_group.self_hosted.id
+      && toset(uptimekuma_monitor_push.cron_ardoise_actual.notification_ids) == toset(local.alert_notification_ids)
+      && uptimekuma_monitor_push.cron_ardoise_actual.active == true
+      && uptimekuma_monitor_push.cron_ardoise_actual.max_retries == 0
+      && uptimekuma_monitor_push.cron_ardoise_actual.interval == 6 * 60 * 60
+      && strcontains(file("${path.module}/../../ansible/roles/ardoise/defaults/main.yml"), "ardoise_actual_schedule: \"*:20\"")
+      && strcontains(file("${path.module}/../../ansible/docker.yml"), "terraform_outputs.uptime_cron_ardoise_actual_url.value")
+    )
+    error_message = "Relevé d'Actual Budget : rangé avec les healthchecks, Telegram et ntfy, actif, sans PENDING, 6 h pour un passage par heure, lu par docker.yml."
   }
 
   # Factures OVH (rôle papra) : un passage par jour, up même sans facture ;

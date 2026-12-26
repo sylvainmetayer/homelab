@@ -65,7 +65,34 @@ services:
     # vers Internet par lui).
     networks:
       - newt
+{% if ardoise_actual_enabled | bool %}
+
+  # Relevé d'Actual Budget, lancé par ardoise-actual.timer (`compose run`) : le
+  # profil le tient hors de `up`. Sur son propre réseau, jamais newt : il passe
+  # par l'adresse publique, ses paquets npm n'atteignent aucune autre appli.
+  actual:
+    image: ghcr.io/sylvainmetayer/ardoise-actual:main@sha256:e7f29d89898d0177336a914c4e2ad0d2bbbdc808c75fd0a732fcb87672dc39e6
+    profiles:
+      - actual
+    # Pas encore mesuré : Node et le budget déchiffré dans /tmp.
+    mem_limit: 512m
+    user: "{{ ansible_facts['user_uid'] }}:{{ ansible_facts['user_gid'] }}"
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    tmpfs:
+      - /tmp
+    env_file:
+      - actual.env
+    networks:
+      - actual
+{% endif %}
 
 networks:
+{% if ardoise_actual_enabled | bool %}
+  actual:
+{% endif %}
   newt:
     external: true

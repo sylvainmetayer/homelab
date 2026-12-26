@@ -4,3 +4,10 @@
     name: dc@ardoise
     scope: user
     state: restarted
+
+- name: Restart ardoise-actual timer
+  ansible.builtin.systemd:
+    name: ardoise-actual.timer
+    scope: user
+    state: restarted
+    daemon_reload: true
