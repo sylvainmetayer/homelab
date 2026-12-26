@@ -1,0 +1,25 @@
+# Copie chiffrée des films et séries vers OVH Cold Archive (rôle media_cold) :
+# rclone copy dans son conteneur, jamais de suppression ni d'écrasement,
+# résultat poussé au moniteur « Films et séries vers OVH ». L'URL push (jeton
+# du moniteur) est dans l'EnvironmentFile, 0600 root, jamais sur la ligne de
+# commande.
+[Unit]
+Description=Encrypted copy of the films and series to OVH Cold Archive (never deletes)
+Wants=network-online.target
+After={{ (['network-online.target'] + docker_service_system_after | default([])) | join(' ') }}
+
+[Service]
+Type=oneshot
+User=root
+Group=root
+# Priorité basse : le NAS sert Jellyfin et les sauvegardes avant tout.
+Nice=19
+IOSchedulingClass=idle
+EnvironmentFile={{ media_cold_base_path }}/media_cold.env
+# Comme kdrive-sync.service : attendre que le démon Docker réponde.
+ExecStartPre=/usr/bin/timeout 300 /bin/sh -c 'until /usr/bin/docker info >/dev/null 2>&1; do sleep 2; done'
+ExecStart=/bin/sh {{ media_cold_base_path }}/media-cold-run.sh {{ uptime_push_bin }} {{ media_cold_base_path }}/compose.yaml
+# Le conteneur appartient à dockerd, pas à cette unité : retiré à chaque fin
+# d'unité (rien à retirer après un passage normal, --rm l'a fait).
+ExecStopPost=/bin/sh -c '/usr/bin/docker ps --all --quiet --filter label=com.docker.compose.project={{ media_cold_service }} | xargs -r /usr/bin/docker rm --force'
+TimeoutStartSec={{ media_cold_timeout }}

@@ -1,0 +1,60 @@
+---
+# rclone (rôle media_cold) : jamais démarré par dc@, mais par `docker compose
+# run --rm` (media-cold-run.sh), le temps d'un envoi. Le fichier porte les
+# clés S3 et le mot de passe du crypt : 0600 root.
+services:
+  rclone:
+    # Même image que kdrive_sync (une montée de l'un se fait avec l'autre).
+    image: docker.io/rclone/rclone:1.76.1@sha256:62dae32d3bf7a5d665b6bdb184ae8a154f94a4ef3481de0172d9f25768166134
+    entrypoint: {{ ['/bin/sh', '-c', media_cold_entrypoint_script, 'media-cold'] | to_json }}
+    # Le compte qui lit les médias, jamais root.
+    user: "{{ media_cold_uid }}:{{ media_cold_gid }}"
+    # Pont Docker par défaut : sortie vers OVH seulement, aucun port.
+    network_mode: bridge
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      TZ: Europe/Paris
+      # Aucun fichier de configuration : les remotes viennent de
+      # l'environnement, rclone n'écrit que dans /tmp.
+      HOME: /tmp
+      RCLONE_CONFIG: /tmp/rclone.conf
+      RCLONE_CONFIG_COLD_TYPE: s3
+      RCLONE_CONFIG_COLD_PROVIDER: Other
+      RCLONE_CONFIG_COLD_ENDPOINT: {{ media_cold_s3_endpoint | to_json }}
+      RCLONE_CONFIG_COLD_REGION: {{ media_cold_s3_region | to_json }}
+      RCLONE_CONFIG_COLD_ACCESS_KEY_ID: {{ media_cold_s3_access_key | replace('$', '$$') | to_json }}
+      RCLONE_CONFIG_COLD_SECRET_ACCESS_KEY: {{ media_cold_s3_secret_key | replace('$', '$$') | to_json }}
+      # Chaque objet part directement en Cold Archive.
+      RCLONE_CONFIG_COLD_STORAGE_CLASS: DEEP_ARCHIVE
+      # La clé n'a pas CreateBucket : le bucket existe (tofu).
+      RCLONE_CONFIG_COLD_NO_CHECK_BUCKET: "true"
+      # Sans somme MD5 en métadonnée : le contenu chiffré n'en a pas, et rclone
+      # relirait chaque gros fichier avant de l'envoyer pour la calculer.
+      RCLONE_CONFIG_COLD_DISABLE_CHECKSUM: "true"
+      RCLONE_CONFIG_COLD_CHUNK_SIZE: {{ media_cold_chunk_size | to_json }}
+      RCLONE_CONFIG_COLD_UPLOAD_CONCURRENCY: {{ media_cold_upload_concurrency | string | to_json }}
+      RCLONE_CONFIG_CRYPT_TYPE: crypt
+      RCLONE_CONFIG_CRYPT_REMOTE: {{ ('cold:' ~ media_cold_s3_bucket) | to_json }}
+      RCLONE_CONFIG_CRYPT_FILENAME_ENCRYPTION: standard
+      RCLONE_CONFIG_CRYPT_DIRECTORY_NAME_ENCRYPTION: "true"
+      MEDIA_COLD_CRYPT_PASSWORD: {{ media_cold_crypt_password | replace('$', '$$') | to_json }}
+      MEDIA_COLD_CRYPT_SALT: {{ media_cold_crypt_salt | replace('$', '$$') | to_json }}
+    # Job par lots : seul, il laisse deux des quatre cœurs du NAS aux autres
+    # (docs/conventions/resource-limits.md).
+    mem_limit: {{ media_cold_mem_limit }}
+    cpus: 2.00
+    cpu_shares: 512
+    volumes:
+      # Les médias en lecture seule : la copie ne peut rien y changer.
+      - "{{ media_cold_source_path }}:/media:ro"
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"

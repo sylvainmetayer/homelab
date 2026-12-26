@@ -13,7 +13,7 @@
     # Secrets SOPS (jeton de l'agent Beszel, clé du hub) et sorties du state de
     # tofu/pangolin_config (terraform_outputs : identifiants Newt du site nas,
     # URL push de la sauvegarde de Jellyfin, de l'échéance des certificats, de
-    # la copie de kDrive et de la santé des applis).
+    # la copie de kDrive, la copie froide des films et de la santé des applis).
     # Comme ailleurs, un state illisible (S3, clés) arrête la play quel que
     # soit le tag, --tags beszel_agent compris : l'agent Beszel, lui, parle au
     # hub par le LAN, sans jeton Pangolin.
@@ -50,6 +50,7 @@
         jellyfin_media_backup_healthcheck_url: "{{ terraform_outputs.uptime_backup_media_url.value | default('') }}"
         nas_proxy_cert_healthcheck_url: "{{ terraform_outputs.uptime_cron_nas_cert_url.value | default('') }}"
         kdrive_sync_healthcheck_url: "{{ terraform_outputs.uptime_cron_kdrive_sync_url.value | default('') }}"
+        media_cold_healthcheck_url: "{{ terraform_outputs.uptime_cron_media_cold_url.value | default('') }}"
         git_mirror_healthcheck_url: "{{ terraform_outputs.uptime_cron_git_mirror_url.value | default('') }}"
         git_mirror_backup_healthcheck_url: "{{ terraform_outputs.uptime_backup_git_mirror_url.value | default('') }}"
         smart_check_healthcheck_url: "{{ terraform_outputs.uptime_cron_nas_smart_url.value | default('') }}"
@@ -116,6 +117,14 @@
     # (docs/runbooks/kdrive-nas.md).
     - role: kdrive_sync
       tags: kdrive_sync
+    # Copie chiffrée des films et séries vers OVH Cold Archive (rclone copy,
+    # jamais de suppression ni d'écrasement, media-cold.timer chaque nuit à
+    # 05:00, coupé jusqu'au premier envoi fait à la main). Posée seulement une
+    # fois les clés SOPS media_cold_* créées ; ne lance pas le premier envoi
+    # (ansible/roles/media_cold/README.md).
+    - role: media_cold
+      tags: media_cold
+      when: media_cold_bucket_access_key_id | default('') | length > 0
     # Miroir des dépôts GitHub (git clone --mirror, toutes les branches),
     # chaque nuit avant la sauvegarde (git-mirror.timer), puis dépôt Borg
     # git_mirror. Rien n'est supprimé côté NAS. Posé seulement une fois la clé

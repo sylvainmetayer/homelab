@@ -1,0 +1,124 @@
+---
+# Le NAS seul : unités système, exécutées en root (host_vars/nas).
+- name: Refuse to run outside a system-scope dc@ host
+  ansible.builtin.assert:
+    that:
+      - docker_service_scope | default('user') == 'system'
+    fail_msg: "media_cold ne tourne que sur le NAS (docker_service_scope: system, host_vars/nas)."
+    quiet: true
+
+# Un dossier partagé ou une clé absents donneraient un échec chaque nuit sans
+# dire pourquoi : rien n'est déployé avant.
+- name: Check the media folders
+  become: true
+  ansible.builtin.stat:
+    path: "{{ media_cold_source_path }}/{{ item }}"
+  loop: "{{ media_cold_folders }}"
+  register: media_cold_dirs
+
+- name: Assert the media folders exist
+  ansible.builtin.assert:
+    that:
+      - item.stat.isdir | default(false)
+    fail_msg: "{{ item.item }} absent de {{ media_cold_source_path }} (dossier partagé media d'UGOS, rôle jellyfin)."
+    quiet: true
+  loop: "{{ media_cold_dirs.results }}"
+  loop_control:
+    label: "{{ item.item }}"
+
+- name: Assert the OVH keys and the crypt secrets are set
+  no_log: true
+  ansible.builtin.assert:
+    that:
+      - media_cold_s3_access_key | length > 0
+      - media_cold_s3_secret_key | length > 0
+      - media_cold_crypt_password | length >= 20
+      - media_cold_crypt_salt | length >= 20
+    fail_msg: >-
+      media_cold_bucket_access_key_id, media_cold_bucket_secret_access_key,
+      media_cold_crypt_password_key ou media_cold_crypt_salt_key absents (ou
+      trop courts) dans secrets/ansible.sops.yaml (ansible/roles/media_cold/README.md).
+    quiet: true
+
+# nas.yml ne collecte pas de faits : uid et gid sont lus ici (getent échoue
+# si le compte n'existe pas).
+- name: Read the account rclone runs as
+  ansible.builtin.getent:
+    database: passwd
+    key: "{{ media_cold_user }}"
+
+- name: Remember the ids rclone runs with
+  ansible.builtin.set_fact:
+    media_cold_uid: "{{ ansible_facts['getent_passwd'][media_cold_user][1] }}"
+    media_cold_gid: "{{ ansible_facts['getent_passwd'][media_cold_user][2] }}"
+
+- name: Refuse to run rclone as root
+  ansible.builtin.assert:
+    that:
+      - media_cold_uid | int != 0
+      - media_cold_gid | int != 0
+    fail_msg: "rclone tourne sous un compte ordinaire, jamais root ({{ media_cold_user }})."
+    quiet: true
+
+- name: Ensure the media_cold folder exists
+  become: true
+  ansible.builtin.file:
+    path: "{{ media_cold_base_path }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0700"
+
+# Clés S3 et mot de passe du crypt dans le compose : 0600 root, diff: false.
+- name: Template the rclone compose configuration
+  become: true
+  diff: false
+  ansible.builtin.template:
+    src: compose.yaml
+    dest: "{{ media_cold_base_path }}/compose.yaml"
+    owner: root
+    group: root
+    mode: "0600"
+
+- name: Install the run script
+  become: true
+  ansible.builtin.copy:
+    src: media-cold-run.sh
+    dest: "{{ media_cold_base_path }}/media-cold-run.sh"
+    owner: root
+    group: root
+    mode: "0700"
+
+# L'URL push porte le jeton du moniteur : 0600 et diff: false.
+- name: Write the push URL of the cold copy monitor
+  become: true
+  diff: false
+  no_log: true
+  ansible.builtin.copy:
+    content: "MEDIA_COLD_PUSH_URL={{ media_cold_healthcheck_url }}\n"
+    dest: "{{ media_cold_base_path }}/media_cold.env"
+    owner: root
+    group: root
+    mode: "0600"
+
+- name: Install the cold copy service and timer
+  become: true
+  loop:
+    - media-cold.service
+    - media-cold.timer
+  ansible.builtin.template:
+    src: "{{ item }}.j2"
+    dest: "/etc/systemd/system/{{ item }}"
+    owner: root
+    group: root
+    mode: "0644" # NOSONAR
+
+# Le timer seul : le service, oneshot, n'est jamais démarré par Ansible (le
+# premier envoi dure des jours ; docs/runbooks/restaurer-films-froids.md).
+- name: Enable or disable the nightly cold copy
+  become: true
+  ansible.builtin.systemd:
+    name: media-cold.timer
+    state: "{{ 'started' if media_cold_timer_enabled | bool else 'stopped' }}"
+    enabled: "{{ media_cold_timer_enabled | bool }}"
+    daemon_reload: true

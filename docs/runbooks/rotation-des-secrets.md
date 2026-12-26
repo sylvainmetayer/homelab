@@ -166,7 +166,7 @@ application key / application secret / consumer key :
 
 | Clés (fichier) | Sert à | Après la bascule |
 |---|---|---|
-| `OVH_APPLICATION_KEY`, `OVH_APPLICATION_SECRET`, `OVH_CONSUMER_KEY` (racine) | provider ovh de `tofu/dns`, `tofu/s3_state`, `tofu/keepass_backup`, `tofu/guestroll_storage`, `tofu/pangolin` (déclaré, sans ressource), `tofu/ref`, `tofu/site`, `tofu/1y`, `tofu/planning`, `tofu/ardoise` | un `plan` vide dans chacun de ces modules |
+| `OVH_APPLICATION_KEY`, `OVH_APPLICATION_SECRET`, `OVH_CONSUMER_KEY` (racine) | provider ovh de `tofu/dns`, `tofu/s3_state`, `tofu/keepass_backup`, `tofu/guestroll_storage`, `tofu/media_cold_storage`, `tofu/pangolin` (déclaré, sans ressource), `tofu/ref`, `tofu/site`, `tofu/1y`, `tofu/planning`, `tofu/ardoise` | un `plan` vide dans chacun de ces modules |
 | `nas_ovh_application_key`, `nas_ovh_application_secret`, `nas_ovh_consumer_key` (Ansible) | défi DNS-01 de Let's Encrypt du Traefik du NAS (`nas_proxy`) | `ansible-playbook nas.yml --tags nas_proxy`, puis un renouvellement de certificat réussi dans les logs de `nas-proxy` |
 | `pangolin_ovh_application_key`, `pangolin_ovh_application_secret`, `pangolin_ovh_consumer_key` (Ansible) | défi DNS-01 des jokers `*.sylvain.cloud` et `*.sylvain.dev` du Traefik de Pangolin (ADR 0031) | `ansible-playbook pangolin.yaml --tags pangolin` (redémarre la pile), puis un renouvellement réussi : `docker logs traefik 2>&1 \| grep -i acme` |
 | `papra_ovh_application_key`, `papra_ovh_application_secret`, `papra_ovh_consumer_key` (Ansible) | lecture des factures OVH (`GET /me/bill` et `GET /me/bill/*` seulement), dépôt des PDF dans Papra (`papra-ovh.timer`) | `ansible-playbook docker.yml --tags papra`, puis `sudo systemctl start papra-ovh.service && journalctl -u papra-ovh -n 20` (« Passage terminé », moniteur « Papra : factures OVH » UP) |
@@ -275,7 +275,7 @@ sans modification (`git -C secrets status`) :
    - `mise run plan-ref`, `mise run plan-planning` et `mise run plan-ardoise`, `GITHUB_TOKEN` exporté
      avant (`export GITHUB_TOKEN="$(gh auth token)"`) ;
    - `mise exec -- tofu -chdir=tofu/<module> plan` pour `dns`, `s3_state`,
-     `keepass_backup`, `guestroll_storage`, `site` et `1y`.
+     `keepass_backup`, `guestroll_storage`, `media_cold_storage`, `site` et `1y`.
 5. Prouver les écritures avant de toucher à l'ancien identifiant : un plan ne
    teste que les lectures, pas `PUT`, `DELETE` ni le rafraîchissement de zone.
    Faire un `apply` anodin et réversible dans `tofu/dns` : le `ttl` de

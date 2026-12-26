@@ -1,0 +1,9 @@
+---
+# Configuration commune : .config/molecule/config.yml (racine du dépôt).
+scenario:
+  name: media_cold
+
+# Prepare commun, plus les dossiers partagés docker et media (prepare.yml).
+ansible:
+  playbooks:
+    prepare: prepare.yml

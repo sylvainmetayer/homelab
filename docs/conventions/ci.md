@@ -32,7 +32,7 @@ A new push to a PR cancels its running Lint (`concurrency`); outside a PR each r
 |---|---|---|
 | `Ansible lint` | 15 min | `ansible-lint`, then the checks of the table below: all but the first (SOPS shadowing) run even when an earlier step failed (`!cancelled()`), the secrets checkout included |
 | `Mitogen strategy` | 8 min | see [below](#mitogen-strategy-job) |
-| `OpenTofu lint` | 10 min | `tofu fmt -check -recursive tofu` and `tofu validate`, fork of the Pangolin provider fetched, then `init -backend=false -lockfile=readonly` and `validate` of pangolin, proxmox, pangolin_config, dns, github, ref, s3_state, keepass_backup, guestroll_storage, site, 1y, keycloak_planning, planning, ardoise, docs |
+| `OpenTofu lint` | 10 min | `tofu fmt -check -recursive tofu` and `tofu validate`, fork of the Pangolin provider fetched, then `init -backend=false -lockfile=readonly` and `validate` of pangolin, proxmox, pangolin_config, dns, github, ref, s3_state, keepass_backup, guestroll_storage, media_cold_storage, site, 1y, keycloak_planning, planning, ardoise, docs |
 | `CI lint` | 10 min | zizmor, actionlint, hadolint, `Verify the actions lock` ([tooling](#ci-lint-tooling), [lock](#actions-lock-adr-0036)) |
 
 The OpenTofu version of every job is read from `mise.toml`, and the modules require `~> 1.13`.
@@ -267,7 +267,7 @@ Renovate automerges through GitHub auto-merge once the `main` ruleset's four che
 
 Never in the allowlist:
 
-- rclone (`kdrive_sync`, NAS): `nas.yml` is run by hand, the merge deploys nothing, the bump would arrive unread;
+- rclone (`kdrive_sync` and `media_cold`, NAS): `nas.yml` is run by hand, the merge deploys nothing, the bump would arrive unread;
 - anything in `ansible/roles/flip_planning/**`, whose restart takes the production planning and its Postgres along;
 - the digest updates of GitHub Actions: a new digest under an unchanged tag is a moved tag, and an action runs next to the production secrets;
 - an image of `path_bypass_images.json`: its bump needs a human re-read of the public paths before the merge (the last `packageRules` entry sets `automerge: false` on that file as a guard, plus the PR note listing what to re-read).

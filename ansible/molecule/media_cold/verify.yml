@@ -1,0 +1,138 @@
+---
+- name: Verify
+  hosts: all
+  become: true
+  gather_facts: false
+  vars_files:
+    - ../../group_vars/all/variables.yml
+    - ../../host_vars/nas/variables.yaml
+  vars:
+    media_cold_verify_path: "{{ docker_base_path }}/media_cold"
+  pre_tasks:
+    - name: Load the fake secrets as the playbooks load secrets/ansible.sops.yaml
+      ansible.builtin.import_tasks: ../_shared/tasks/load_fake_secrets.yml
+  tasks:
+    - name: Read the account rclone runs as
+      ansible.builtin.getent:
+        database: passwd
+        key: sylvain
+
+    - name: Render the rclone compose model
+      ansible.builtin.command: docker compose config --format json
+      args:
+        chdir: "{{ media_cold_verify_path }}"
+      register: media_cold_verify_compose
+      changed_when: false
+
+    # Copie qui ne supprime ni n'écrase jamais : `rclone copy` --immutable,
+    # aucun --delete*, classe DEEP_ARCHIVE, médias en lecture seule, crypt
+    # devant S3, secrets arrivés intacts (un $ dans le sel factice).
+    - name: Assert rclone only ever adds, hardened, read-only on the media
+      vars:
+        media_cold_verify_model: "{{ media_cold_verify_compose.stdout | from_json }}"
+        media_cold_verify_rclone: "{{ media_cold_verify_model.services.rclone }}"
+        media_cold_verify_script: "{{ media_cold_verify_rclone.entrypoint[2] }}"
+        media_cold_verify_env: "{{ media_cold_verify_rclone.environment }}"
+        media_cold_verify_ids: "{{ ansible_facts['getent_passwd']['sylvain'][1] }}:{{ ansible_facts['getent_passwd']['sylvain'][2] }}"
+      ansible.builtin.assert:
+        that:
+          - media_cold_verify_rclone.image is match('docker.io/rclone/rclone:1\.[0-9.]+@sha256:[0-9a-f]{64}$')
+          - media_cold_verify_rclone.entrypoint[:2] == ['/bin/sh', '-c']
+          - "media_cold_verify_script is search('\\nexec rclone copy /media crypt: --immutable --size-only ')"
+          - "'--include=/films/**' in media_cold_verify_script"
+          - "'--include=/series/**' in media_cold_verify_script"
+          - media_cold_verify_script is not search('\\b(sync|move|moveto|bisync|purge|delete|deletefile|rmdirs?)\\b')
+          - media_cold_verify_script is not search('--(delete|max-delete|track-renames|update|no-check-dest)')
+          - "'rclone obscure -' in media_cold_verify_script"
+          - "'unset MEDIA_COLD_CRYPT_PASSWORD MEDIA_COLD_CRYPT_SALT' in media_cold_verify_script"
+          - media_cold_verify_env.RCLONE_CONFIG_COLD_STORAGE_CLASS == 'DEEP_ARCHIVE'
+          - media_cold_verify_env.RCLONE_CONFIG_COLD_TYPE == 's3'
+          - media_cold_verify_env.RCLONE_CONFIG_COLD_NO_CHECK_BUCKET == 'true'
+          - media_cold_verify_env.RCLONE_CONFIG_CRYPT_TYPE == 'crypt'
+          - media_cold_verify_env.RCLONE_CONFIG_CRYPT_REMOTE == 'cold:media-froid-sylvain'
+          - media_cold_verify_env.RCLONE_CONFIG_CRYPT_FILENAME_ENCRYPTION == 'standard'
+          - media_cold_verify_env.RCLONE_CONFIG_CRYPT_PASSWORD is not defined
+          # Non échappé, le $HOME du faux sel serait interpolé (vide).
+          - media_cold_verify_env.MEDIA_COLD_CRYPT_SALT in [media_cold_crypt_salt_key, media_cold_crypt_salt_key | replace('$', '$$')]
+          - media_cold_verify_env.RCLONE_CONFIG_COLD_SECRET_ACCESS_KEY == media_cold_bucket_secret_access_key
+          - media_cold_verify_rclone.command is not defined or not media_cold_verify_rclone.command
+          - media_cold_verify_rclone.user == media_cold_verify_ids
+          - media_cold_verify_ids is not match('^0:')
+          - media_cold_verify_rclone.network_mode == 'bridge'
+          - media_cold_verify_rclone.ports is not defined
+          - media_cold_verify_rclone.read_only
+          - media_cold_verify_rclone.cap_drop == ['ALL']
+          - media_cold_verify_rclone.security_opt == ['no-new-privileges:true']
+          - media_cold_verify_rclone.mem_limit is defined
+          - media_cold_verify_rclone.cpus | float == 2.0
+          - media_cold_verify_rclone.volumes | map(attribute='source') | list == ['/volume1/media']
+          - media_cold_verify_rclone.volumes | map(attribute='target') | list == ['/media']
+          - media_cold_verify_rclone.volumes | map(attribute='read_only') | list == [true]
+        fail_msg: "Service rclone inattendu"
+
+    - name: Stat the media_cold files
+      ansible.builtin.stat:
+        path: "{{ item }}"
+      loop:
+        - "{{ media_cold_verify_path }}"
+        - "{{ media_cold_verify_path }}/compose.yaml"
+        - "{{ media_cold_verify_path }}/media-cold-run.sh"
+        - "{{ media_cold_verify_path }}/media_cold.env"
+      register: media_cold_verify_files
+
+    # Le compose porte les clés S3 et le mot de passe du crypt, le fichier
+    # d'environnement l'URL push.
+    - name: Assert the media_cold files are root-owned and closed
+      ansible.builtin.assert:
+        that:
+          - item.stat.exists
+          - item.stat.pw_name == 'root'
+          - item.stat.mode == ('0700' if item.stat.isdir or item.item.endswith('.sh') else '0600')
+        fail_msg: "{{ item.item }} : {{ item.stat.pw_name | default('absent') }} {{ item.stat.mode | default('') }}"
+        quiet: true
+      loop: "{{ media_cold_verify_files.results }}"
+      loop_control:
+        label: "{{ item.item }}"
+
+    - name: Verify the cold copy units
+      ansible.builtin.command: systemd-analyze verify media-cold.service media-cold.timer
+      register: media_cold_verify_analyze
+      changed_when: false
+      failed_when: >-
+        media_cold_verify_analyze.rc != 0
+        or (media_cold_verify_analyze.stderr_lines | select('search', 'media-cold') | list | length > 0)
+
+    - name: Read the cold copy timer
+      ansible.builtin.systemd:
+        name: media-cold.timer
+      register: media_cold_verify_timer
+
+    - name: Read the cold copy service
+      ansible.builtin.systemd:
+        name: media-cold.service
+      register: media_cold_verify_unit
+
+    # Timer coupé tant que le premier envoi n'est pas fait à la main ; le
+    # service n'est jamais lancé par Ansible.
+    - name: Assert the timer is off and the service is low priority
+      ansible.builtin.assert:
+        that:
+          - media_cold_verify_timer.status.UnitFileState == 'disabled'
+          - media_cold_verify_timer.status.ActiveState == 'inactive'
+          - media_cold_verify_unit.status.ActiveState == 'inactive'
+          - media_cold_verify_unit.status.Nice == '19'
+          - media_cold_verify_unit.status.IOSchedulingClass == '3'
+          - "'media-cold-run.sh ' ~ uptime_push_bin ~ ' ' ~ media_cold_verify_path ~ '/compose.yaml' in media_cold_verify_unit.status.ExecStart"
+          - media_cold_verify_unit.status.EnvironmentFiles is search(media_cold_verify_path ~ '/media_cold.env')
+          - media_cold_verify_unit.status.ExecStopPost is search('com.docker.compose.project=media_cold')
+        fail_msg: "{{ media_cold_verify_unit.status.ExecStart }}"
+
+    - name: Read the push URL file
+      ansible.builtin.slurp:
+        path: "{{ media_cold_verify_path }}/media_cold.env"
+      register: media_cold_verify_env_file
+
+    - name: Assert the push URL file holds the monitor URL only
+      ansible.builtin.assert:
+        that:
+          - media_cold_verify_env_file.content | b64decode == "MEDIA_COLD_PUSH_URL=https://uptime.example.invalid/api/push/molecule-media-cold\n"
