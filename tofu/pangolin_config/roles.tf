@@ -12,6 +12,7 @@ locals {
     "vitrine-asso",
     "immich-selfie-timelapse",
     "immich-power-tools",
+    "gazette",
     "nextcloud",
     "monica-crm",
     "homepage",

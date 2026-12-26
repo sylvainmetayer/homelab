@@ -24,6 +24,7 @@
         verify_compose_healthchecks:
           - redis
           - immich-selfie-timelapse
+          - gazette
         verify_compose_healthy_dependencies:
           - { service: immich-server, dependency: redis }
           - { service: immich-server, dependency: database }
@@ -180,6 +181,51 @@
       vars:
         power_tools: "{{ immich_compose.services['immich-power-tools'] }}"
 
+    # La clé montre toute la photothèque : jamais publiée sur le LAN, durcie,
+    # sans volume que son script en lecture seule.
+    - name: Assert the gazette page is rendered, private and hardened
+      no_log: true
+      ansible.builtin.assert:
+        that:
+          - gazette.environment.GAZETTE_USER == 'sylvain'
+          - gazette.environment.IMMICH_API_KEY == 'molecule-immich-gazette-photos-key'
+          - gazette.environment.NTFY_TOKEN is defined
+          - gazette.networks | sort == ['immich', 'newt']
+          - "'ports' not in gazette"
+          - gazette.volumes == ['./gazette.py:/app/gazette.py:ro']
+          - gazette.read_only
+          - gazette.cap_drop == ['ALL']
+      vars:
+        gazette: "{{ immich_compose.services.gazette }}"
+
+    # Molecule ne lance aucun conteneur : le script est testé avec le python3
+    # de l'hôte de test, face à un faux Immich.
+    - name: Create a scratch directory for the gazette tests
+      ansible.builtin.tempfile:
+        state: directory
+        suffix: gazette
+      register: immich_gazette_test_dir
+
+    - name: Copy the gazette script and its tests
+      loop:
+        - "{{ playbook_dir }}/../../roles/immich/files/gazette.py"
+        - "{{ playbook_dir }}/files/test_gazette.py"
+      ansible.builtin.copy:
+        src: "{{ item }}"
+        dest: "{{ immich_gazette_test_dir.path }}/{{ item | basename }}"
+        mode: "0600"
+
+    - name: Run the gazette tests
+      ansible.builtin.command: python3 -I -m unittest discover -s . -p 'test_*.py'
+      args:
+        chdir: "{{ immich_gazette_test_dir.path }}"
+      changed_when: false
+
+    - name: Remove the gazette tests
+      ansible.builtin.file:
+        path: "{{ immich_gazette_test_dir.path }}"
+        state: absent
+
 # Power Tools coupé : pas d'immich-power-tools dans le compose (le
 # redémarrage de dc@immich, en --remove-orphans, retire alors son conteneur).
 # Rendu hors de /opt/apps : le déploiement convergé n'est pas touché.
@@ -202,6 +248,7 @@
       vars:
         immich_timelapse_api_key: ""
         immich_power_tools_enabled: false
+        immich_gazette_api_key: ""
       ansible.builtin.template:
         src: "{{ playbook_dir }}/../../roles/immich/templates/compose.yaml"
         dest: "{{ immich_reduced_scratch.path }}/compose.yaml"
@@ -218,6 +265,7 @@
       ansible.builtin.assert:
         that:
           - "'immich-power-tools' not in immich_reduced.services"
+          - "'gazette' not in immich_reduced.services"
           - "'immich-server' in immich_reduced.services"
         fail_msg: "Services du compose réduit : {{ immich_reduced.services.keys() | list }}"
 

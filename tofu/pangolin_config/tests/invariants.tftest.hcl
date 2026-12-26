@@ -617,6 +617,11 @@ override_resource {
 }
 
 override_resource {
+  target = pangolin_resource.website["gazette"]
+  values = { id = 197 }
+}
+
+override_resource {
   target = pangolin_resource.website["immich_power_tools"]
   values = { id = 193 }
 }
@@ -2570,11 +2575,11 @@ run "one_role_per_app_slug" {
   # jamais celui d'Immich (dont un membre n'y entre donc pas d'office).
   assert {
     condition = alltrue([
-      for key in ["immich_selfie_timelapse", "immich_power_tools"] :
+      for key in ["immich_selfie_timelapse", "immich_power_tools", "gazette"] :
       local.websites[key].role == replace(key, "_", "-")
       && length([for k, w in local.websites : k if lookup(w, "role", null) == local.websites[key].role]) == 1
     ])
-    error_message = "Le timelapse et Power Tools portent chacun un rôle propre, lié à leur seule ressource, jamais celui d'Immich."
+    error_message = "Le timelapse, Power Tools et la page Gazette portent chacun un rôle propre, lié à leur seule ressource, jamais celui d'Immich."
   }
 }
 

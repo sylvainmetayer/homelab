@@ -49,6 +49,17 @@
       dest: ".env"
   notify: Restart immich service
 
+# 0644 : lu par nobody dans le conteneur, dossier parent 0700. Montage d'un
+# fichier : le conteneur ne voit une nouvelle version qu'une fois redémarré.
+- name: Copy the gazette page
+  ansible.builtin.copy:
+    src: gazette.py
+    dest: "{{ immich_base_path }}/gazette.py"
+    owner: "{{ ansible_facts['user_id'] }}"
+    group: "{{ ansible_facts['user_gid'] }}"
+    mode: "0644"
+  notify: Restart immich service
+
 - name: Ensure immich service is running (user systemd)
   ansible.builtin.systemd:
     name: dc@immich
