@@ -209,7 +209,7 @@ def make_handler(immich, user, skip):
                 return self.reply(404, "<h1>Introuvable</h1>")
             try:
                 if photo:
-                    edited = "&edited=true" if url.query == "edited" else ""
+                    edited = "&edited=true" * (url.query == "edited")
                     with immich.open(f"/assets/{photo[1]}/thumbnail?size={photo[2]}{edited}") as answer:
                         ctype, data = answer.headers.get_content_type(), answer.read(MAX_BYTES + 1)
                     if not ctype.startswith("image/") or ctype == "image/svg+xml" or len(data) > MAX_BYTES:
@@ -250,7 +250,7 @@ def main():
     skip = frozenset(n.strip().lower() for n in env.get("GAZETTE_SKIP_NAMES", "").split(",") if n.strip())
     if env.get("NTFY_TOKEN"):
         threading.Thread(target=remind, args=(immich, skip, env), daemon=True).start()
-    http.server.ThreadingHTTPServer(("", int(env.get("GAZETTE_PORT", "8080"))), make_handler(immich, env["GAZETTE_USER"], skip)).serve_forever()
+    http.server.ThreadingHTTPServer(("", int(env.get("GAZETTE_PORT", "8080"))), make_handler(immich, env["GAZETTE_USER"], skip)).serve_forever()  # NOSONAR (S5332 : le TLS est celui de Pangolin)
 
 
 if __name__ == "__main__":
