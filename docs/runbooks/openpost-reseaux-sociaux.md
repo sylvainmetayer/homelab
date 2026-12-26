@@ -475,7 +475,7 @@ le compte X de Sylvain (accord « Developer PPU Pilot Agreement » accepté).
    « Default Project », environnement **Production** (« Development » est
    plein : trois vieilles apps, laissées telles quelles). La console affiche
    alors **une seule fois** la « Clé Consommateur », la « Secret Key » et un
-   Bearer Token (inutile ici).
+   Bearer Token (inutiles ici : voir l'étape 2 pour l'ID et le secret OAuth 2.0).
 2. Sur l'app, **Paramètres d'authentification de l'utilisateur →
    Configurer** : permissions **Lire et écrire** (pas les messages directs),
    type « Application Web », URL de rappel :
@@ -508,7 +508,8 @@ sops unset secrets/ansible.sops.yaml '["openpost_x_api_key_secret"]'
 ```
 
 Dans `secrets/secrets-rotation.yaml`, même commit : renommer les deux entrées
-`openpost_x_api_key*` comme les clés, `last_rotated` au jour même. Pousser
+`openpost_x_api_key*` comme les clés ; `last_rotated` au jour même sur le
+secret seulement (l'ID client est de genre `identifier`, sans date). Pousser
 `secrets/`, bump du sous-module dans une PR, puis `ansible-playbook flip.yml
 --tags openpost` à la main (un bump de `secrets/` ne déploie rien).
 
