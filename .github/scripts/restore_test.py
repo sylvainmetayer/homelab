@@ -198,9 +198,11 @@ def start_app(start, location, workdir, network, name):
     container = f"restore-app-{secrets.token_hex(4)}"
     env = [arg for key, value in start.get("env", {}).items()
            for arg in ("-e", f"{key}={value.format(db=DB_ALIAS, name=name)}")]
-    run("docker", "run", "-d", "--name", container, "--network", network,
-        "--env-file", str(workdir / folder / ".env"), *env, image)
     try:
+        # As in the role's compose.yaml: no capability, no privilege gain.
+        run("docker", "run", "-d", "--name", container, "--network", network,
+            "--cap-drop", "ALL", "--security-opt", "no-new-privileges:true",
+            "--env-file", str(workdir / folder / ".env"), *env, image)
         wait_until(container, *start["probe"], timeout=APP_READY_TIMEOUT)
     finally:
         run("docker", "rm", "-f", container, check=False)
@@ -211,11 +213,12 @@ def restore_postgresql(image, name, dump, app=None):
     """app: callable(network) run while the database is up, that starts the app."""
     container = f"restore-pg-{secrets.token_hex(4)}"
     network = f"restore-net-{secrets.token_hex(4)}" if app else None
-    if network:
-        run("docker", "network", "create", "--internal", network)
-    run("docker", "run", "-d", "--name", container, "-e", "POSTGRES_PASSWORD=restore-test",
-        *(["--network", network, "--network-alias", DB_ALIAS] if network else []), image)
+    # Inside the try: a failed create or run must still remove what exists.
     try:
+        if network:
+            run("docker", "network", "create", "--internal", network)
+        run("docker", "run", "-d", "--name", container, "-e", "POSTGRES_PASSWORD=restore-test",
+            *(["--network", network, "--network-alias", DB_ALIAS] if network else []), image)
         # The entrypoint first runs a temporary server (initdb, init scripts:
         # postgis takes seconds) listening on the Unix socket only, then stops
         # it and starts the real one. A socket probe answers during that first

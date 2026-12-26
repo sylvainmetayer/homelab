@@ -241,9 +241,6 @@ class Manifest(unittest.TestCase):
                     self.assertTrue(all(isinstance(table, str) and table for table in tables))
 
 
-if __name__ == "__main__":
-    unittest.main()
-
 
 class ServiceImage(unittest.TestCase):
     COMPOSE = """services:
@@ -284,3 +281,45 @@ class StartEntries(unittest.TestCase):
             # The role's compose.yaml names the service whose image the archive carries.
             compose = pathlib.Path(__file__).parents[2] / "ansible/roles" / entry["role"] / "templates/compose.yaml"
             self.assertIn(f"\n  {start['service']}:", compose.read_text(), app)
+
+
+class StartApp(unittest.TestCase):
+    """The app of an archive runs on a network with no way out, and nothing is left behind."""
+
+    def run_start(self, fail_probe=False):
+        calls = []
+        start = MANIFEST["healthlog"]["start"]
+
+        def probe(container, *args, **kwargs):
+            if fail_probe and container.startswith("restore-app-"):
+                raise rt.RestoreError("x")
+
+        with tempfile.TemporaryDirectory() as tmp, \
+                mock.patch.object(rt, "run", side_effect=lambda *args, **kwargs: calls.append(args) or mock.Mock(stdout="")), \
+                mock.patch.object(rt, "borg"), \
+                mock.patch.object(rt, "service_image", return_value="ghcr.io/x/app:v1"), \
+                mock.patch.object(rt, "wait_until", side_effect=probe):
+            try:
+                rt.restore_postgresql("postgres:19", "healthlog", pathlib.Path(tmp) / "dump",
+                                      lambda network: rt.start_app(start, "repo::a", pathlib.Path(tmp), network, "healthlog"))
+            except rt.RestoreError:
+                pass
+        return calls
+
+    def test_network_is_internal_and_nothing_is_published(self):
+        calls = [call for call in self.run_start() if call[:2] in (("docker", "network"), ("docker", "run"))]
+        self.assertEqual(calls[0][:3], ("docker", "network", "create"))
+        self.assertIn("--internal", calls[0])
+        network = calls[0][-1]
+        runs = [call for call in calls if call[1] == "run"]
+        self.assertEqual(len(runs), 2)
+        for call in runs:
+            self.assertEqual(call[call.index("--network") + 1], network)
+            for forbidden in ("-p", "-P", "--publish", "--publish-all", "--privileged"):
+                self.assertNotIn(forbidden, call)
+
+    def test_everything_is_removed_when_the_probe_fails(self):
+        calls = self.run_start(fail_probe=True)
+        removed = [call[-1] for call in calls if call[:3] == ("docker", "rm", "-f")]
+        self.assertEqual(len(removed), 2)
+        self.assertIn(("docker", "network", "rm", [c for c in calls if c[:3] == ("docker", "network", "create")][0][-1]), calls)
