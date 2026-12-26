@@ -8,7 +8,8 @@
 #              s'additionnent par devise ;
 #   period   : monthly ou yearly (ramené au mois : montant / 12).
 # Modifier ce fichier redéploie le seul tag cost_report au merge.
-# Montants de la revue d'octobre 2026, à revoir à chaque échéance.
+# Montants de la revue d'octobre 2026 (netcup : décembre 2026), à revoir à chaque
+# échéance.
 cost_report_subscriptions:
   # Actual Budget et Uptime Kuma hébergés chez PikaPods : pas d'API publique.
   - name: PikaPods
@@ -36,7 +37,8 @@ cost_report_subscriptions:
     currency: EUR
     period: yearly
   # VPS de la démo et de Guestroll (ADR 0038) : 5,90 € par mois, payés par
-  # 6 mois ; pas d'API lue.
+  # 6 mois (35,40 €) ; le rapport ne connaît que monthly et yearly, d'où le
+  # montant ramené au mois ; pas d'API lue.
   - name: netcup
     amount: 5.90
     currency: EUR
