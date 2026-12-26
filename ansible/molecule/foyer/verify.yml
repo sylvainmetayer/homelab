@@ -5,6 +5,7 @@
     - ../../group_vars/all/variables.yml
     - ../../host_vars/pangolin/variables.yaml
     - ../_shared/vars/fake_secrets.yml
+    - ../../roles/foyer/defaults/main.yml
   tasks:
     - name: Stat the foyer files and folders
       become: true
