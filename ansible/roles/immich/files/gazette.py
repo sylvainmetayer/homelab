@@ -250,7 +250,8 @@ def main():
     skip = frozenset(n.strip().lower() for n in env.get("GAZETTE_SKIP_NAMES", "").split(",") if n.strip())
     if env.get("NTFY_TOKEN"):
         threading.Thread(target=remind, args=(immich, skip, env), daemon=True).start()
-    http.server.ThreadingHTTPServer(("", int(env.get("GAZETTE_PORT", "8080"))), make_handler(immich, env["GAZETTE_USER"], skip)).serve_forever()  # NOSONAR (S5332 : le TLS est celui de Pangolin)
+    # Le TLS est celui de Pangolin.
+    http.server.ThreadingHTTPServer(("", int(env.get("GAZETTE_PORT", "8080"))), make_handler(immich, env["GAZETTE_USER"], skip)).serve_forever()  # NOSONAR
 
 
 if __name__ == "__main__":
