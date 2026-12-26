@@ -17,8 +17,14 @@ immich_power_tools_ai_base_url: https://ia.sylvain.cloud/v1
 immich_power_tools_ai_model: claude-haiku-5-5
 # Page Gazette (files/gazette.py) : photos récentes à partager vers Famileo.
 # Rendue seulement si la clé SOPS immich_gazette_photos_key existe (clé d'API
-# d'Immich du compte de Sylvain : asset.read, asset.view, asset.download).
+# d'Immich du compte de Sylvain : asset.read, asset.view, asset.download, et
+# album.read, album.create pour l'onglet Voyages).
 immich_gazette_api_key: "{{ immich_gazette_photos_key | default('') }}"
+# Onglet Voyages : clé d'API de TREK en lecture seule (portées trips, places,
+# accommodations), clé SOPS gazette_trek_key. Absente : pas d'onglet. Depuis la
+# maison, Pangolin laisse passer TREK (trek_home_ip, website_trek.tf).
+immich_gazette_trek_api_key: "{{ gazette_trek_key | default('') }}"
+immich_gazette_trek_url: https://travels.sylvain.cloud
 immich_gazette_domain: gazette.sylvain.cloud
 # Seul identifiant (Remote-User) à voir la page : elle montre sa photothèque.
 immich_gazette_user: sylvain

@@ -190,6 +190,8 @@
           - gazette.environment.GAZETTE_USER == 'sylvain'
           - gazette.environment.IMMICH_API_KEY == 'molecule-immich-gazette-photos-key'
           - gazette.environment.NTFY_TOKEN is defined
+          - gazette.environment.TREK_API_KEY == 'molecule-gazette-trek-key'
+          - gazette.environment.IMMICH_PUBLIC_URL is match('^https://')
           - gazette.networks | sort == ['immich', 'newt']
           - "'ports' not in gazette"
           - gazette.volumes == ['./gazette.py:/app/gazette.py:ro']
