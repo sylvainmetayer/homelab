@@ -1930,6 +1930,7 @@ run "path_bypasses_open_exactly_the_reviewed_paths" {
       "TREK /api/public/journey/*",
       "TREK /uploads/covers/*",
       "TREK /uploads/places/*",
+      "TREK /api/feed/user/*.ics",
       "Wishlist /lists/*",
       "Wishlist /_app/*",
       "Wishlist /fonts/*",
