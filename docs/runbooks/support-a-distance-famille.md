@@ -22,7 +22,8 @@ est réglé pour la lui offrir.
 | PC | Bureau | Serveur VNC | Port visé par Newt |
 |---|---|---|---|
 | Debian, GNOME (Wayland) | GNOME | GNOME Remote Desktop + relais `grd-vnc-relay` | 5901 (relais) |
-| Fedora Workstation (PC de papa, partie **F**) | GNOME (Wayland) | GNOME Remote Desktop + relais `grd-vnc-relay` | 5901 (relais) |
+| Fedora, Xfce (PC de papa, partie **F**) | session X11 | x11vnc | 5900 |
+| Fedora Workstation, GNOME (partie **F**, variante de F.6) | GNOME (Wayland) | GNOME Remote Desktop + relais `grd-vnc-relay` | 5901 (relais) |
 | Debian, bureau X11 (Xfce, MATE, Cinnamon, LXQt) | session X11 | x11vnc | 5900 |
 | Windows 10/11 Home | Windows | UltraVNC Server (service) | 5900 |
 
@@ -32,7 +33,7 @@ Quelle section suivre :
 flowchart TD
     A[PC à dépanner] --> B{Système}
     B -->|Windows 10/11 Home| W[0 puis 3 : Newt en service + UltraVNC]
-    B -->|Fedora Workstation, PC de papa| F[0 puis F : Newt + GNOME Remote Desktop + relais]
+    B -->|Fedora Xfce, PC de papa| F[0 puis F : Newt + x11vnc]
     B -->|Debian| D{Bureau}
     D -->|GNOME Wayland| G[0, 1, 2a : Newt + GNOME Remote Desktop + relais]
     D -->|Xfce MATE Cinnamon LXQt, X11| X[0, 1, 2b : Newt + x11vnc]
@@ -559,7 +560,7 @@ répond), et `QueryIfNoLogon=0` pour pouvoir entrer quand la session est
 fermée (sinon personne ne peut accepter). Sans fenêtre : laisser
 *Query* décoché.
 
-## F. Fedora Workstation (PC de papa) : Newt et GNOME Remote Desktop
+## F. Fedora, Xfce (PC de papa) : Newt et x11vnc
 
 > **Rien de cette partie n'a tourné sur un vrai PC Fedora** (écrite d'après les
 > fichiers du dépôt, la politique SELinux de Fedora 44 lue avec `matchpathcon`
@@ -567,9 +568,9 @@ fermée (sinon personne ne peut accepter). Sans fenêtre : laisser
 > être observé, et le POC). Chaque point **non testé** est marqué
 > comme tel ; à corriger ici à la première installation.
 
-Site et ressource de papa : déjà faits (0.1). La cible vise 127.0.0.1:5901
-(VNC de la session par le relais) ; à corriger seulement si son bureau n'est
-pas GNOME (voir F.1).
+Site et ressource de papa : déjà faits (0.1). La cible vise 127.0.0.1:5900
+(x11vnc, son bureau est Xfce) ; à corriger seulement si la session n'est pas
+X11 (voir F.1).
 
 ### F.0 Le jour J, en bref
 
@@ -579,8 +580,7 @@ groupe Pocket ID `support`. Le plan et l'apply de `tofu/pangolin_config` de
 0.1 ne sont plus à faire pour papa.
 
 **Sur le PC** (terminal, compte avec `sudo`) : F.1 contrôles, F.2 binaire et
-somme, F.3 identifiants, F.4 service, F.5 SELinux, F.6 GNOME Remote Desktop et
-relais, F.7 pare-feu.
+somme, F.3 identifiants, F.4 service, F.5 SELinux, F.6 x11vnc, F.7 pare-feu.
 
 **Depuis chez soi** : section 4.
 
@@ -588,19 +588,18 @@ relais, F.7 pare-feu.
 
 ```bash
 cat /etc/fedora-release
-echo "$XDG_CURRENT_DESKTOP / $XDG_SESSION_TYPE"   # attendu « GNOME / wayland »
+echo "$XDG_CURRENT_DESKTOP / $XDG_SESSION_TYPE"   # attendu « XFCE / x11 »
 getenforce                                          # « Enforcing » par défaut
 uname -m                                            # x86_64 (sinon aarch64, voir F.2)
 sudo -v                                             # papa a-t-il sudo ? sinon voir les questions ouvertes
 systemctl is-active firewalld
 ```
 
-- **Wayland seulement.** La session GNOME de Fedora est Wayland (la session X11
-  de GNOME a été retirée de Fedora à partir de la 43) : la section 2b
-  (x11vnc) ne s'applique pas à Fedora Workstation. Si papa a un autre bureau
-  (KDE, Xfce…), cette partie ne vaut que pour Newt (F.2 à F.5, F.7) ; le serveur
-  VNC se choisit comme en 2b ou par KDE (non traité ici), et le port de la cible
-  est à corriger par une PR d'un chiffre.
+- **La session doit être X11** (`x11`) : x11vnc ne voit pas une session
+  Wayland. Si la commande répond `wayland` (session Xfce expérimentale, ou un
+  autre bureau), s'arrêter à Newt (F.2 à F.5) : sous GNOME, suivre la variante
+  de F.6 et faire viser 5901 à la cible par une PR d'un chiffre ; KDE n'est pas
+  traité ici.
 - Pas de `dnf` pour Newt : il n'est pas paqueté, c'est le binaire de la
   release GitHub, comme sur Debian.
 
@@ -705,60 +704,59 @@ cause : `sudo setenforce 0` (permissif jusqu'au redémarrage), relancer
 `sudo systemctl restart newt`, puis **`sudo setenforce 1`** ; ne jamais
 désactiver SELinux ni écrire de module `audit2allow` sans comprendre le refus.
 
-### F.6 GNOME Remote Desktop et relais (Wayland)
+### F.6 x11vnc (Xfce, session X11)
 
-Ce que la méthode de la fiche suppose : le **VNC de la session ouverte** de
-GNOME Remote Desktop (service utilisateur), derrière le relais
-`grd-vnc-relay` (grd n'offre que le TLS anonyme, que le navigateur refuse).
-C'est la méthode du POC sur le poste de Sylvain (Fedora 44, GNOME, Wayland),
-qui a marché : on garde celle-là.
-
-- **RDP** : inutilisable depuis le navigateur sur GNOME (le client RDP du
-  navigateur n'annonce pas RDPGFX, voir `support-a-distance.md`) ; pas de
-  ressource RDP pour papa.
-- Wayland : le partage de session par grd ne demande ni X11 ni portail. Limite
-  déjà notée en 2a.6 : il n'existe que **session ouverte** ; écran verrouillé
-  ou écran de connexion : non testé.
-- Non testé : grd garde le mot de passe VNC dans le trousseau GNOME ; avec la
-  connexion automatique le trousseau reste verrouillé et grd peut ne pas le
-  lire (VNC refusé). Si le contrôle ci-dessous échoue après un redémarrage,
-  c'est la première piste.
-
-Même procédure que 2a, **à faire dans la session de papa, sans sudo** :
+x11vnc partage la session X11 ouverte et parle l'authentification VNC
+classique : pas de relais. **Dans la session de papa**, `sudo` pour le paquet
+seulement :
 
 ```bash
-rpm -q gnome-remote-desktop python3 || sudo dnf install gnome-remote-desktop python3   # présents par défaut
+sudo dnf install x11vnc
 ```
 
-puis **2a.2** (les commandes `grdctl vnc …`, mot de passe de KeePass), **2a.3**
-(relais, somme `7e6dd112…e1867`, unité utilisateur, contrôle `[2]`) et **2a.5**
-(consentement), telles quelles. Le pare-feu de 2a.4 (ufw) est remplacé par F.7.
+puis la section **2b** telle quelle à partir de `x11vnc -storepasswd` (mot de
+passe de KeePass, unité utilisateur `x11vnc.service`, contrôle `ss -ltn`), et
+son consentement (`-accept popup:0`).
+
+- **Non testé** sur Fedora : le paquet `x11vnc` des dépôts, et le démarrage de
+  l'unité avec la session Xfce. Si elle ne voit pas l'écran
+  (`XOpenDisplay failed` dans son journal), la lancer par le démarrage
+  automatique de Xfce (fin de 2b), qui hérite de `DISPLAY` et `XAUTHORITY`.
+- Le partage n'existe que **session ouverte** : à l'écran de connexion,
+  personne n'écoute. Pour un PC joignable sans papa, activer la connexion
+  automatique (non testé : l'écran verrouillé).
+- Pas de RDP : Xfce n'a pas de serveur RDP.
+
+**Variante GNOME (Fedora Workstation, Wayland)** : pas de x11vnc. Paquets
+`gnome-remote-desktop python3` (présents par défaut), puis **2a.2**, **2a.3**
+(relais, somme `7e6dd112…e1867`, contrôle `[2]`) et **2a.5**, dans la session et
+sans sudo ; la cible vise alors 5901. C'est la méthode du POC sur le poste de
+Sylvain (Fedora 44). Non testé : avec la connexion automatique, le trousseau
+GNOME reste verrouillé et grd peut ne pas lire le mot de passe VNC (VNC refusé
+après un redémarrage).
 
 ### F.7 Pare-feu (firewalld)
 
 - **Newt** : uniquement sortant (HTTPS et UDP vers Pangolin). firewalld ne
   filtre que l'entrant : **rien à ouvrir**.
-- **Le VNC de grd écoute sur toutes les interfaces** (`0.0.0.0:5900`) et la
-  zone `FedoraWorkstation` ouvre déjà `1025-65535` au réseau local : le 5900
-  serait joignable depuis le Wi-Fi de la maison. Le relais, lui, n'écoute que
-  sur `127.0.0.1:5901`, et Newt vise la boucle locale, que les zones ne
-  filtrent pas. Même règle que `ansible/pc-support.yml` (rejet du 5900 dans
-  chaque zone active) :
+- **x11vnc** : `-localhost` ne le fait écouter que sur la boucle locale, que
+  les zones ne filtrent pas : **aucune règle à poser**. Le contrôle :
+
+```bash
+ss -ltn | grep -E ':5900\b'    # 127.0.0.1:5900 (et [::1]), jamais 0.0.0.0 ni *
+```
+
+- **Variante GNOME seulement** : grd écoute sur toutes les interfaces
+  (`0.0.0.0:5900`) et la zone `FedoraWorkstation` ouvre `1025-65535` au réseau
+  local. Même règle que `ansible/pc-support.yml` (rejet du 5900 dans chaque
+  zone active, à refaire si le PC change de zone ; firewalld doit tourner) :
 
 ```bash
 for z in $(sudo firewall-cmd --get-active-zones | awk '/^[^ ]/{print $1}'); do
   sudo firewall-cmd --permanent --zone="$z" --add-rich-rule='rule port port="5900" protocol="tcp" reject'
 done
 sudo firewall-cmd --reload
-sudo firewall-cmd --list-rich-rules --zone=FedoraWorkstation
-ss -ltn | grep -E ':(5900|5901)\b'    # 5901 sur 127.0.0.1 ; 5900 sur * est normal, la règle le garde
 ```
-
-Si le PC change de zone (nouveau réseau Wi-Fi classé autrement), refaire la
-boucle. `firewalld` arrêté (`systemctl is-active` ne dit pas `active`) :
-démarrer le service avant, sinon le 5900 reste ouvert. Non testé : la règle
-sur cette version de firewalld (c'est celle du playbook de Sylvain, testé sur
-son poste).
 
 ## 4. Vérification, sur place puis depuis chez soi
 
@@ -774,16 +772,18 @@ son poste).
    refusé (`nc -zv <ip du PC> 5900` depuis un Linux, ou un scanner de ports sur
    téléphone).
 4. Redémarrer le PC : Newt revient seul (`systemctl is-active newt`) ; le VNC revient à l'ouverture de la
-   session (Debian) ou dès le démarrage (Windows, service).
+   session (Debian, Fedora) ou dès le démarrage (Windows, service).
 5. Depuis chez soi, le lendemain : refaire 2.
 
 Pannes : « Connexion fermée avant que l'authentification soit terminée » →
 le serveur n'offre pas le mot de passe VNC (GNOME sans relais, MS Logon coché
 chez UltraVNC, plugin de chiffrement) ; la page tourne sans fin → site hors
 ligne (Newt arrêté, PC éteint) ou mauvais port dans la cible ; refus avant le
-SSO → pays hors FR/DE (règles Pangolin) ; après un redémarrage, la même
-« Connexion fermée… » sur Fedora : trousseau GNOME verrouillé (F.6) ou relais
-arrêté (`systemctl --user status grd-vnc-relay`).
+SSO → pays hors FR/DE (règles Pangolin) ; chez papa, la page qui tourne après
+un redémarrage : x11vnc pas reparti avec la session
+(`systemctl --user status x11vnc`, F.6) ; sous GNOME, la même « Connexion
+fermée… » après un redémarrage : trousseau verrouillé ou relais arrêté
+(`systemctl --user status grd-vnc-relay`).
 
 ## 5. Démontage d'un PC
 
@@ -807,14 +807,15 @@ rm -f ~/.config/systemd/user/x11vnc.service ~/.vnc/passwd
 systemctl --user daemon-reload
 ```
 
-Newt (Debian ; Fedora : mêmes commandes, plus le dossier d'état et la règle de
-pare-feu de F.7) :
+Newt (Debian ; Fedora : mêmes commandes ; chez papa le VNC se démonte comme
+« Debian X11 » ci-dessus, la règle de pare-feu ne vaut que pour la variante
+GNOME de F.7) :
 
 ```bash
 sudo systemctl disable --now newt
 sudo rm -rf /etc/systemd/system/newt.service /etc/systemd/system/newt.service.d /usr/local/bin/newt /etc/newt /var/lib/private/newt
 sudo systemctl daemon-reload
-# Fedora seulement : le VNC de grd et le rejet du 5900
+# Fedora GNOME seulement : le rejet du 5900
 sudo firewall-cmd --permanent --remove-rich-rule='rule port port="5900" protocol="tcp" reject'   # dans chaque zone active (--zone=…)
 sudo firewall-cmd --reload
 ```
