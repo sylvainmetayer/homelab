@@ -41,6 +41,14 @@ ntfy urgent et down du moniteur, donc Telegram. Limites acceptées : c'est aprè
 coup (quelques minutes) ; une connexion pendant un vrai run passe ; hors
 newt-lxc, déjà sonné. La clé d'Ansible reste au premier risque ci-dessus.
 
+## Amendement du 2026-12-26 : plus de message ntfy pour une clé connue
+
+La trace ntfy d'une clé connue disparaît : 3 992 des 4 349 messages reçus en
+30 jours. Une connexion connue ne laisse plus que sa ligne de journal
+(`journalctl -t ssh-login-notify`, VictoriaLogs pendant 30 jours), que
+`ci_key_audit` relit toujours. Une clé inconnue sonne comme avant. Risque
+accepté : une clé `perso` volée ne se voit plus qu'en lisant les journaux.
+
 ## Liens
 
 `ansible/roles/ssh_login_notify/README.md` ; [perte-cle-ou-poste.md](../runbooks/perte-cle-ou-poste.md).
