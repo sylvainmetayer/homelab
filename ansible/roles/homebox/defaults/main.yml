@@ -1,5 +1,10 @@
 ---
 homebox_base_path: "{{ docker_base_path }}/homebox"
+
+# false : appli en pause (docs/runbooks/app-en-pause.md), dc@homebox arrêtée
+# et désactivée, configuration borgmatic retirée, plus aucun redémarrage.
+homebox_enabled: true
+homebox_restart_handlers: "{{ ['Restart homebox'] if homebox_enabled | bool else [] }}"
 homebox_domain: homebox.sylvain.cloud
 # Utilisateur de l'image -rootless (nonroot, Dockerfile.rootless) : l'image
 # ne lit ni PUID ni PGID, data/ lui appartient (tasks/main.yml).

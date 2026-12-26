@@ -1,6 +1,6 @@
 # Mettre une appli en pause, la reprendre
 
-Procédure, pas un incident. Une appli qu'on n'utilise plus pour l'instant, sans vouloir la supprimer (pour la supprimer : skill `remove-app`). En pause, rien n'est détruit : compose, données, volumes, dépôt borg et ses archives, ressource Pangolin, jetons et moniteurs restent ; plus rien ne tourne ni n'alerte. Aucune appli n'est en pause aujourd'hui (la dernière, Monica 3.7, a été supprimée le 26/12/2026).
+Procédure, pas un incident. Une appli qu'on n'utilise plus pour l'instant, sans vouloir la supprimer (pour la supprimer : skill `remove-app`). En pause, rien n'est détruit : compose, données, volumes, dépôt borg et ses archives, ressource Pangolin, jetons et moniteurs restent ; plus rien ne tourne ni n'alerte. En pause depuis le 26/12/2026 : Grocy, Homebox, Jellystat et Yamtrack, qui ne servaient pas.
 
 Les exemples disent `<app>` et supposent la voie `host_vars`. Une instance de `flip_planning` la suit par une variable propre, que son entrée de playbook passe à `flip_planning_enabled`.
 
@@ -21,7 +21,7 @@ flowchart TD
    - Le compose reste templaté.
 2. `tofu/pangolin_config/website_<app>.tf` : `enabled = false` dans l'entrée.
    - Ressource Pangolin désactivée, moniteurs « Healthcheck » et « Backup » en pause, sonde Pangolin de ses cibles coupée (`hc_enabled`, `websites.tf`).
-3. `tofu/pangolin_config/tests/invariants.tftest.hcl` : `"<app>"` dans la liste des apps en pause (vide aujourd'hui : le test compte zéro appli, le remplacer par `== ["<app>"]`).
+3. `tofu/pangolin_config/tests/invariants.tftest.hcl` : `"<app>"` dans la liste des apps en pause (par ordre alphabétique).
    - La liste est écrite en toutes lettres : une pause est une décision.
 4. `.github/restore-test/apps.json` : `"paused": true`.
    - Le test de restauration du 1er et du 15 saute l'app ; un run manuel qui la nomme restaure sa dernière archive sans en exiger l'âge.
@@ -30,7 +30,7 @@ flowchart TD
 Hors de ces quatre endroits, `renovate.json` porte une règle « Paused apps » :
 
 - `enabled: false` sur `ansible/roles/<app>/**`, plus une seconde sur l'image de l'app dans `path_bypass_images.json` si elle y figure (Renovate la monterait sinon seule, PR que le test `path_bypasses_follow_their_image` refuse) ;
-- aucune aujourd'hui : modèle dans l'historique de `renovate.json` (`git log -S'Paused apps' -- renovate.json`) ;
+- la seconde règle n'existe pas aujourd'hui (aucune des quatre n'y figure) : modèle dans l'historique (`git log -S'second rule' -- renovate.json`) ;
 - effet : aucune PR de mise à jour pour une appli qui ne tourne pas ;
 - la reprise retire les règles dans la même PR ; Renovate propose alors les versions parues entre-temps.
 
@@ -55,7 +55,7 @@ Le `check "target_health"` du plan signale la cible de l'app en échec tant que 
 1. PR inverse :
    - `<app>_enabled: true` (ou la ligne retirée, c'est le défaut) ;
    - `enabled = false` retiré de `website_<app>.tf` ;
-   - la liste des apps en pause vidée dans `invariants.tftest.hcl` ;
+   - l'appli retirée de la liste des apps en pause dans `invariants.tftest.hcl` (liste vide : `length(…) == 0`) ;
    - `"paused": true` retiré d'`apps.json` ;
    - les deux règles « Paused apps » de `renovate.json` retirées (ou `<app>` et son image retirés de leurs listes).
 2. `tofu apply` dans `tofu/pangolin_config` **avant** le merge : ressource réactivée, moniteurs repris, sonde de la cible rallumée. L'URL de push n'a pas changé.

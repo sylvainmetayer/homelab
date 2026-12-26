@@ -3,6 +3,11 @@
 # (nginx + gunicorn + celery sous supervisord) et son Redis, base SQLite sous
 # db/. README.md : accès, premier compte, connexion à Jellyfin (facultative).
 yamtrack_base_path: "{{ docker_base_path }}/yamtrack"
+
+# false : appli en pause (docs/runbooks/app-en-pause.md), dc@yamtrack arrêtée
+# et désactivée, configuration borgmatic retirée, plus aucun redémarrage.
+yamtrack_enabled: true
+yamtrack_restart_handlers: "{{ ['Restart yamtrack'] if yamtrack_enabled | bool else [] }}"
 yamtrack_domain: yamtrack.sylvain.cloud
 yamtrack_timezone: Europe/Paris
 

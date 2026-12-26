@@ -10,4 +10,7 @@
 
   roles:
     - role: docker_service
+    # En pause dans host_vars/docker : le scénario la teste en service.
     - role: grocy
+      vars:
+        grocy_enabled: true

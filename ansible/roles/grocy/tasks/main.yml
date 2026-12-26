@@ -14,7 +14,7 @@
 
 - name: Template compose configuration
   diff: false
-  notify: Restart grocy
+  notify: "{{ grocy_restart_handlers }}"
   ansible.builtin.template:
     src: "templates/compose.yaml"
     dest: "{{ grocy_base_path }}/compose.yaml"
@@ -24,7 +24,7 @@
 
 - name: Template environment configuration
   diff: false
-  notify: Restart grocy
+  notify: "{{ grocy_restart_handlers }}"
   ansible.builtin.template:
     src: "templates/env.j2"
     dest: "{{ grocy_base_path }}/.env"
@@ -37,7 +37,7 @@
 # au déploiement suivant) est copiée par « .backup » ; le reste de config/
 # part tel quel, sauf les logs et le cache des vues.
 - name: Configure borgmatic backup for Grocy
-  when: grocy_backup_enabled
+  when: grocy_enabled | bool and grocy_backup_enabled | bool
   tags: backup
   ansible.builtin.include_role:
     name: borgmatic
@@ -60,10 +60,21 @@
     borgmatic_app_sqlite_databases:
       - "{{ grocy_base_path }}/config/data/*.db"
 
-- name: Make sure grocy service is running
+- name: Remove the borgmatic configuration of the paused grocy
+  when: not grocy_enabled | bool
+  tags: backup
+  become: true
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: absent
+  loop:
+    - "{{ borgmatic_config_dir }}/grocy.yaml"
+    - "{{ borgmatic_config_dir }}/uptime-kuma/grocy.curl"
+
+- name: Make sure grocy service is running, or stopped when paused
   ansible.builtin.systemd:
-    state: started
+    state: "{{ 'started' if grocy_enabled | bool else 'stopped' }}"
     daemon_reload: true
     name: dc@grocy
     scope: user
-    enabled: true
+    enabled: "{{ grocy_enabled | bool }}"

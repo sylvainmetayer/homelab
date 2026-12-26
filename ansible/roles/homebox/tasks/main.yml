@@ -20,7 +20,7 @@
 
 - name: Template compose configuration
   diff: false
-  notify: Restart homebox
+  notify: "{{ homebox_restart_handlers }}"
   ansible.builtin.template:
     src: "templates/compose.yaml"
     dest: "{{ homebox_base_path }}/compose.yaml"
@@ -30,7 +30,7 @@
 
 - name: Template environment configuration
   diff: false
-  notify: Restart homebox
+  notify: "{{ homebox_restart_handlers }}"
   ansible.builtin.template:
     src: "templates/env.j2"
     dest: "{{ homebox_base_path }}/.env"
@@ -43,7 +43,7 @@
 # « .backup » ; le reste de data/ (pièces jointes et miniatures, rangées par
 # groupe à côté de la base) part tel quel.
 - name: Configure borgmatic backup for Homebox
-  when: homebox_backup_enabled
+  when: homebox_enabled | bool and homebox_backup_enabled | bool
   tags: backup
   ansible.builtin.include_role:
     name: borgmatic
@@ -63,10 +63,21 @@
     borgmatic_app_sqlite_databases:
       - "{{ homebox_base_path }}/data/*.db"
 
-- name: Make sure homebox service is running
+- name: Remove the borgmatic configuration of the paused homebox
+  when: not homebox_enabled | bool
+  tags: backup
+  become: true
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: absent
+  loop:
+    - "{{ borgmatic_config_dir }}/homebox.yaml"
+    - "{{ borgmatic_config_dir }}/uptime-kuma/homebox.curl"
+
+- name: Make sure homebox service is running, or stopped when paused
   ansible.builtin.systemd:
-    state: started
+    state: "{{ 'started' if homebox_enabled | bool else 'stopped' }}"
     daemon_reload: true
     name: dc@homebox
     scope: user
-    enabled: true
+    enabled: "{{ homebox_enabled | bool }}"

@@ -20,4 +20,7 @@
 
   roles:
     - role: docker_service
+    # En pause dans host_vars/docker : le scénario la teste en service.
     - role: homebox
+      vars:
+        homebox_enabled: true

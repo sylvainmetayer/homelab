@@ -2384,7 +2384,7 @@ run "every_resource_declares_the_pinned_attributes" {
   # Les apps en pause, en toutes lettres (docs/runbooks/app-en-pause.md) : en
   # mettre une en pause ou la reprendre est une décision, pas un effet de bord.
   assert {
-    condition     = length([for key, r in pangolin_resource.website : key if !r.enabled]) == 0
+    condition     = [for key, r in pangolin_resource.website : key if !r.enabled] == ["grocy", "homebox", "jellystat", "yamtrack"]
     error_message = "Les apps en pause (enabled = false) ont changé : relire docs/runbooks/app-en-pause.md, puis cette liste."
   }
 
@@ -2393,6 +2393,15 @@ run "every_resource_declares_the_pinned_attributes" {
   assert {
     condition     = lookup(yamldecode(file("${path.module}/../../ansible/host_vars/flip/variables.yaml")), "openpost_enabled", true) == pangolin_resource.website["openpost"].enabled
     error_message = "openpost_enabled (ansible/host_vars/flip/variables.yaml) et enabled de l'entrée openpost (website_openpost.tf) doivent être égaux."
+  }
+
+  # Les applis de la VM docker qui ont un interrupteur : il est dans host_vars/docker.
+  assert {
+    condition = alltrue([
+      for key in ["grocy", "homebox", "jellystat", "yamtrack"] :
+      lookup(yamldecode(file("${path.module}/../../ansible/host_vars/docker/variables.yaml")), "${key}_enabled", true) == pangolin_resource.website[key].enabled
+    ])
+    error_message = "<app>_enabled (ansible/host_vars/docker/variables.yaml) et enabled de l'entrée (website_<app>.tf) doivent être égaux."
   }
 }
 

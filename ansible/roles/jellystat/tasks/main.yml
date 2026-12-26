@@ -40,7 +40,7 @@
 
     - name: Template compose configuration
       diff: false
-      notify: Restart jellystat
+      notify: "{{ jellystat_restart_handlers }}"
       ansible.builtin.template:
         src: "templates/compose.yaml"
         dest: "{{ jellystat_base_path }}/compose.yaml"
@@ -50,7 +50,7 @@
 
     - name: Template environment configuration
       diff: false
-      notify: Restart jellystat
+      notify: "{{ jellystat_restart_handlers }}"
       ansible.builtin.template:
         src: "templates/env.j2"
         dest: "{{ jellystat_base_path }}/.env"
@@ -60,7 +60,7 @@
 
     # Borgmatic backup configuration (rôle borgmatic, tasks/app.yml)
     - name: Configure borgmatic backup for Jellystat
-      when: jellystat_backup_enabled
+      when: jellystat_enabled | bool and jellystat_backup_enabled | bool
       tags: backup
       ansible.builtin.include_role:
         name: borgmatic
@@ -86,10 +86,21 @@
             username: "{{ jellystat_db_user }}"
             password: "{{ jellystat_db_password }}"
 
-    - name: Make sure jellystat service is running
+    - name: Remove the borgmatic configuration of the paused jellystat
+      when: not jellystat_enabled | bool
+      tags: backup
+      become: true
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: absent
+      loop:
+        - "{{ borgmatic_config_dir }}/jellystat.yaml"
+        - "{{ borgmatic_config_dir }}/uptime-kuma/jellystat.curl"
+
+    - name: Make sure jellystat service is running, or stopped when paused
       ansible.builtin.systemd:
-        state: started
+        state: "{{ 'started' if jellystat_enabled | bool else 'stopped' }}"
         daemon_reload: true
         name: dc@jellystat
         scope: user
-        enabled: true
+        enabled: "{{ jellystat_enabled | bool }}"

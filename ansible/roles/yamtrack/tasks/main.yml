@@ -25,7 +25,7 @@
 # sans DAC_OVERRIDE.
 - name: Template the Jellyfin webhook entry
   when: yamtrack_webhook_enabled | bool
-  notify: Restart yamtrack
+  notify: "{{ yamtrack_restart_handlers }}"
   ansible.builtin.template:
     src: "templates/webhook.conf"
     dest: "{{ yamtrack_base_path }}/webhook.conf"
@@ -35,7 +35,7 @@
 
 - name: Template compose configuration
   diff: false
-  notify: Restart yamtrack
+  notify: "{{ yamtrack_restart_handlers }}"
   ansible.builtin.template:
     src: "templates/compose.yaml"
     dest: "{{ yamtrack_base_path }}/compose.yaml"
@@ -45,7 +45,7 @@
 
 - name: Template environment configuration
   diff: false
-  notify: Restart yamtrack
+  notify: "{{ yamtrack_restart_handlers }}"
   ansible.builtin.template:
     src: "templates/env.j2"
     dest: "{{ yamtrack_base_path }}/.env"
@@ -59,7 +59,7 @@
 # le hook du rôle borgmatic. Redis n'est qu'un cache et une file : hors
 # sauvegarde.
 - name: Configure borgmatic backup for Yamtrack
-  when: yamtrack_backup_enabled
+  when: yamtrack_enabled | bool and yamtrack_backup_enabled | bool
   tags: backup
   ansible.builtin.include_role:
     name: borgmatic
@@ -79,10 +79,21 @@
     borgmatic_app_sqlite_databases:
       - "{{ yamtrack_base_path }}/db/*.sqlite3"
 
-- name: Make sure yamtrack service is running
+- name: Remove the borgmatic configuration of the paused yamtrack
+  when: not yamtrack_enabled | bool
+  tags: backup
+  become: true
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: absent
+  loop:
+    - "{{ borgmatic_config_dir }}/yamtrack.yaml"
+    - "{{ borgmatic_config_dir }}/uptime-kuma/yamtrack.curl"
+
+- name: Make sure yamtrack service is running, or stopped when paused
   ansible.builtin.systemd:
-    state: started
+    state: "{{ 'started' if yamtrack_enabled | bool else 'stopped' }}"
     daemon_reload: true
     name: dc@yamtrack
     scope: user
-    enabled: true
+    enabled: "{{ yamtrack_enabled | bool }}"
