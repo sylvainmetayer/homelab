@@ -119,6 +119,36 @@
           - yamtrack_compose.services.app.mem_limit is defined
           - yamtrack_compose.services['yamtrack-redis'].mem_limit is defined
           - "'ports' not in yamtrack_compose.services.app"
+
+    # Webhook de Jellyfin (host_vars/docker l'active) : un nginx qui publie sur
+    # le LAN seulement le chemin du webhook, pour l'IP du NAS ; l'appli, elle,
+    # ne publie rien.
+    - name: Read the Jellyfin webhook entry
+      become: true
+      ansible.builtin.slurp:
+        src: "{{ yamtrack_path }}/webhook.conf"
+      register: yamtrack_webhook_conf
+
+    - name: Assert the Jellyfin webhook entry is narrow
+      vars:
+        yamtrack_webhook: "{{ yamtrack_compose.services['yamtrack-webhook'] }}"
+        yamtrack_webhook_text: "{{ yamtrack_webhook_conf.content | b64decode }}"
+      ansible.builtin.assert:
+        that:
+          - yamtrack_webhook.ports | length == 1
+          - yamtrack_webhook.ports[0].target == 8080
+          - yamtrack_webhook.ports[0].published == '8787'
+          - yamtrack_webhook.ports[0].host_ip == ansible_facts['default_ipv4']['address']
+          - yamtrack_webhook.cap_drop == ['ALL']
+          - yamtrack_webhook.read_only
+          - yamtrack_webhook.security_opt == ['no-new-privileges:true']
+          - yamtrack_webhook.networks.keys() | sort == ['webhook', 'yamtrack']
+          - "'newt' not in yamtrack_webhook.networks"
+          - "'allow 192.168.1.137;' in yamtrack_webhook_text"
+          - "'deny all;' in yamtrack_webhook_text"
+          - "'access_log off;' in yamtrack_webhook_text"
+          - "'proxy_set_header Host yamtrack.sylvain.cloud;' in yamtrack_webhook_text"
+          - yamtrack_webhook_text | regex_findall('location ') | length == 2
           - "'volumes' not in yamtrack_compose.services['yamtrack-redis']"
 
     # db.sqlite3 (posée par prepare.yml) est copiée par « .backup » dans le

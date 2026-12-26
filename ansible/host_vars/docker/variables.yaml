@@ -70,6 +70,10 @@ beszel_homepage_client_ip: 172.16.97.3
 # homepage_freshrss_api_password ; sans elle, pas de widget et API coupée).
 homepage_freshrss_username: sylvain
 
+# Webhook de Jellyfin vers Yamtrack, sur le LAN et pour le NAS seul (rôle
+# yamtrack, README « Connexion à Jellyfin »). Pas sur la copie drill.
+yamtrack_webhook_enabled: true
+
 # --- VictoriaLogs (rôle victoria_logs) ---
 # vmauth publié aussi sur le LAN, pour les agents du Pi, du NAS et du LXC
 # newt. Publié par Docker, donc avant ufw : tout le LAN l'atteint, et ses

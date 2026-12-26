@@ -141,7 +141,7 @@ Statistics of Jellyfin (watch history, most played, per user and device) on `jel
 
 ### Yamtrack detail
 
-Media tracker (films, series, anime, manga, games, books) on `yamtrack.sylvain.cloud`, behind the SSO with no path opened (its own role `yamtrack`, no member), then Yamtrack's own login; registration closed (`yamtrack_registration_enabled`). One container (nginx, gunicorn, celery) and its Redis (cache and queue, no volume). SQLite under `db/`, backed up by borgmatic (`.backup` copy + compose + `.env`), restore-tested. Connection to Jellyfin optional and not set up (webhook from the NAS would meet the SSO wall) ([role README](../ansible/roles/yamtrack/README.md))
+Media tracker (films, series, anime, manga, games, books) on `yamtrack.sylvain.cloud`, behind the SSO with no path opened (its own role `yamtrack`, no member), then Yamtrack's own login; registration closed (`yamtrack_registration_enabled`). One container (nginx, gunicorn, celery) and its Redis (cache and queue, no volume). SQLite under `db/`, backed up by borgmatic (`.backup` copy + compose + `.env`), restore-tested. Jellyfin watched marks: the Jellyfin Webhook plugin (NAS) posts on the LAN to a small nginx of the project (`yamtrack-webhook`, `<VM LAN IP>:8787`, only `POST /webhook/jellyfin/<token>`, only from the NAS IP), never through Pangolin; one token and one plugin destination per person, set by hand in Jellyfin ([role README](../ansible/roles/yamtrack/README.md))
 
 ### Open WebUI detail
 
