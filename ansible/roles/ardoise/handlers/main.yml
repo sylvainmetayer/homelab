@@ -6,6 +6,8 @@
     state: restarted
 
 - name: Restart ardoise-actual timer
+  # Au premier --check, l'unité n'est pas écrite : systemd ne la trouverait pas.
+  when: not ansible_check_mode
   ansible.builtin.systemd:
     name: ardoise-actual.timer
     scope: user

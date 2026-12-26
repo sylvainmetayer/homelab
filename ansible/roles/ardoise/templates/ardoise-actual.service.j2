@@ -5,7 +5,10 @@ Description=Leave the Actual Budget transactions tagged #ardoise to sort in Ardo
 [Service]
 Type=oneshot
 WorkingDirectory={{ ardoise_base_path }}
-ExecStart=/usr/bin/docker compose run --rm --no-deps -T actual
+ExecStart=/usr/bin/docker compose run --rm --no-deps -T --name ardoise-actual actual
+# Au délai dépassé, seul le client compose est sûr d'être tué : retirer le
+# conteneur, qui resterait sinon à côté de celui de l'heure suivante.
+ExecStopPost=-/usr/bin/docker rm -f ardoise-actual
 {% if ardoise_actual_push_url %}
 # Atteint seulement quand le relevé a réussi. --strict : un push raté fait
 # échouer l'unité, systemctl --user --failed le montre aussi.

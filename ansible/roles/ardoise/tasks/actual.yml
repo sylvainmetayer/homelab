@@ -3,7 +3,6 @@
 # une unité user comme dc@ (docker_service). Installé ou retiré.
 - name: Refuse an incomplete Actual Budget reading
   when: ardoise_actual_enabled | bool
-  no_log: true
   ansible.builtin.assert:
     that:
       - ardoise_actual_sync_id | length > 0
