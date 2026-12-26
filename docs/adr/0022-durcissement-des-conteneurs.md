@@ -1,7 +1,8 @@
 # 0022. Conteneurs : `no-new-privileges` par défaut, contrôlé en CI, `cap_drop` au cas par cas
 
 > État au 2026-12-26 : `EXCEPTIONS` de `check_container_hardening.py` ne garde
-> que `pangolin` (chemin d'accès à tout le reste ; Monica 3.7 a été supprimée), contre 27 services le 2026-11-03. `flip_planning` a
+> que `pangolin` (chemin d'accès à tout le reste ; Monica 3.7 a été
+> supprimée), contre 27 services le 2026-11-03. `flip_planning` a
 > `no-new-privileges` depuis le 2026-11-10 ; Paperless, cité dans les
 > Conséquences, a été retiré le 2026-11-07
 > ([container-hardening.md](../conventions/container-hardening.md)).
