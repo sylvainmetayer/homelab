@@ -1,6 +1,6 @@
 # 0043. Copie froide des films et séries chez OVH Cold Archive, chiffrée côté NAS
 
-- **Statut** : proposée (le 26/12/2026, 502 des 519 Go sont déjà dans kDrive, `Videos/`, mêmes tailles : mise en service à rechoisir)
+- **Statut** : acceptée (Sylvain garde les deux copies, kDrive et OVH, le 26/12/2026)
 - **Date** : 2026-12-26
 
 ## Contexte
@@ -19,7 +19,7 @@ Une copie chiffrée dans **OVH Object Storage, classe Cold Archive** (classe S3 
 
 ## Alternatives écartées
 
-- **kDrive** : plein à 86 %.
+- **kDrive seul** : `Videos/` en garde déjà 502 Go sur 519 (mêmes tailles, relevé du 26/12/2026), mais copie faite une fois et pas tenue à jour, et kDrive est plein à 86 % ; gardée en plus, pas à la place.
 - **Storage Box (Borg)** : ne tient pas à côté du reste.
 - **Une classe S3 moins froide** (Standard ou Active Archive) : dix à cinquante fois plus chère pour une copie qu'on ne lira qu'après un sinistre.
 - **`rclone sync` ou suppression des fichiers retirés de la source** : une suppression par erreur ou par un rançongiciel sur le NAS se propagerait ; et 180 jours restent facturés de toute façon.
