@@ -691,6 +691,8 @@ Entre parenthèses, le `kind` de l'entrée.
   cours. Jellyfin, Tableau de bord → Avancé → Clés API (clé d'administration :
   risque accepté, `docs/supervision.md`).
 - `homepage_karakeep_api_key` (`application`) : favoris, listes, étiquettes.
+  Sert aussi aux trois liens du dimanche (`karakeep-reread.timer`) : après
+  rotation, déployer aussi `docker.yml --tags karakeep`.
   Karakeep, compte dont on veut les compteurs, User Settings → API Keys (tous
   ses droits : risque accepté).
 - `homepage_calendar_ics_url`, `homepage_calendar_top_nous_ics_url`

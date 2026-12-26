@@ -125,6 +125,55 @@
           - "'internal' not in karakeep_compose.services.chrome.networks"
         fail_msg: "Réseaux de karakeep inattendus : {{ karakeep_compose.services | dict2items | map(attribute='key') | list }}"
 
+    # --- Trois liens le dimanche soir (tasks/reread.yml) ---
+    - name: Stat the karakeep reading files
+      become: true
+      loop:
+        - /usr/local/libexec/karakeep_reread.py
+        - /etc/karakeep-reread.env
+        - /etc/systemd/system/karakeep-reread.service
+        - /etc/systemd/system/karakeep-reread.timer
+      ansible.builtin.stat:
+        path: "{{ item }}"
+      register: karakeep_reread_files
+
+    - name: Assert the karakeep reading keys are private
+      loop: "{{ karakeep_reread_files.results }}"
+      loop_control:
+        label: "{{ item.item }}"
+      ansible.builtin.assert:
+        that:
+          - item.stat.exists
+          - item.stat.pw_name == 'root'
+          - item.stat.mode == ('0600' if item.item is search('env$') else '0644')
+
+    - name: Verify the karakeep reading units
+      become: true
+      ansible.builtin.command: systemd-analyze verify karakeep-reread.service karakeep-reread.timer
+      register: karakeep_reread_analyze
+      changed_when: false
+      failed_when: >-
+        karakeep_reread_analyze.rc != 0
+        or (karakeep_reread_analyze.stderr_lines | select('search', 'karakeep-reread') | list | length > 0)
+
+    - name: Read the karakeep reading units
+      become: true
+      loop:
+        - karakeep-reread.timer
+        - karakeep-reread.service
+      ansible.builtin.systemd:
+        name: "{{ item }}"
+      register: karakeep_reread_state
+
+    - name: Assert the karakeep reading is scheduled, unprivileged and shows no key
+      ansible.builtin.assert:
+        that:
+          - karakeep_reread_state.results[0].status.ActiveState == 'active'
+          - karakeep_reread_state.results[0].status.UnitFileState == 'enabled'
+          - karakeep_reread_state.results[1].status.User not in ['', 'root']
+          - homepage_karakeep_api_key not in karakeep_reread_state.results[1].status.ExecStart
+          - ntfy_scripts_token not in karakeep_reread_state.results[1].status.ExecStart
+
     - name: Assert the karakeep backup covers its data and pushes to Uptime Kuma
       ansible.builtin.assert:
         that:

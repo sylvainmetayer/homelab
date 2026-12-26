@@ -63,3 +63,6 @@
     name: dc@karakeep
     scope: user
     enabled: true
+
+- name: Configure the Karakeep weekly reading
+  ansible.builtin.import_tasks: reread.yml

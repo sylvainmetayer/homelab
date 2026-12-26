@@ -1,0 +1,89 @@
+---
+# Trois liens anciens sur ntfy le dimanche soir (defaults, karakeep_reread_*).
+- name: Install the Karakeep weekly reading
+  when: karakeep_reread_enabled | bool
+  block:
+    # /usr/local/libexec n'existe pas partout (rôle mem_report).
+    - name: Ensure the Karakeep reading script folder exists
+      become: true
+      ansible.builtin.file:
+        path: "{{ karakeep_reread_script | dirname }}"
+        state: directory
+        owner: root
+        group: root
+        # Dossier système standard, traversé par le compte de l'unité.
+        mode: "0755" # NOSONAR
+
+    - name: Install the Karakeep reading script
+      become: true
+      ansible.builtin.copy:
+        src: karakeep_reread.py
+        dest: "{{ karakeep_reread_script }}"
+        owner: root
+        group: root
+        # Lu par le compte de l'unité ; rien de secret.
+        mode: "0644" # NOSONAR
+
+    - name: Write the Karakeep reading keys
+      become: true
+      diff: false
+      ansible.builtin.copy:
+        content: |
+          KARAKEEP_API_KEY={{ karakeep_reread_api_key }}
+          NTFY_TOKEN={{ karakeep_reread_ntfy_token }}
+        dest: "{{ karakeep_reread_env_file }}"
+        owner: root
+        group: root
+        mode: "0600"
+
+    - name: Install the Karakeep reading service and timer
+      become: true
+      loop:
+        - karakeep-reread.service
+        - karakeep-reread.timer
+      ansible.builtin.template:
+        src: "{{ item }}.j2"
+        dest: "/etc/systemd/system/{{ item }}"
+        owner: root
+        group: root
+        mode: "0644" # NOSONAR
+      notify: Restart karakeep-reread timer
+      register: karakeep_reread_units
+
+    # Le timer seul : le service, oneshot, n'est jamais lancé par Ansible.
+    - name: Enable the Karakeep weekly reading
+      become: true
+      when: not (ansible_check_mode and karakeep_reread_units is changed)
+      ansible.builtin.systemd:
+        name: karakeep-reread.timer
+        state: started
+        enabled: true
+        daemon_reload: true
+
+- name: Check whether a Karakeep reading timer is installed
+  when: not karakeep_reread_enabled | bool
+  ansible.builtin.stat:
+    path: /etc/systemd/system/karakeep-reread.timer
+  register: karakeep_reread_timer
+
+- name: Remove the Karakeep weekly reading
+  when: not karakeep_reread_enabled | bool
+  become: true
+  block:
+    - name: Stop the Karakeep weekly reading
+      when: karakeep_reread_timer.stat.exists
+      ansible.builtin.systemd:
+        name: karakeep-reread.timer
+        state: stopped
+        enabled: false
+
+    # Même sans timer (installation interrompue) : le fichier de clés part.
+    - name: Delete the Karakeep reading files
+      loop:
+        - /etc/systemd/system/karakeep-reread.timer
+        - /etc/systemd/system/karakeep-reread.service
+        - "{{ karakeep_reread_script }}"
+        - "{{ karakeep_reread_env_file }}"
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: absent
