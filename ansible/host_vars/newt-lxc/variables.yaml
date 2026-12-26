@@ -30,3 +30,11 @@ security_mta_enabled: true
 # ne déploie jamais sur ce LXC : lxc.yml et 00-setup.yaml, à la main) ni le poste.
 # Toute connexion y sonne sur Telegram, seul hôte où une clé perso volée se voit.
 ssh_login_notify_known_fingerprints: []
+
+# Montages refusés au conteneur (nesting = false) : systemd les retentait à
+# chaque service en PrivateTmp, 290 erreurs par jour au journal. /tmp reste
+# sur le disque, comme avant.
+security_masked_services:
+  - tmp.mount
+  - run-lock.mount
+  - dev-mqueue.mount
