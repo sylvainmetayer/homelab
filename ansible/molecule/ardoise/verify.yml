@@ -82,7 +82,7 @@
         that: ardoise_actual_files.results | map(attribute='stat.mode') | unique == ['0600']
 
     - name: Check the Actual Budget timer
-      ansible.builtin.command: systemctl --user is-active ardoise-actual.timer
+      ansible.builtin.command: systemctl --user is-active ardoise-actual.timer # noqa: command-instead-of-module
       changed_when: false
 
     - name: Read the ardoise borgmatic configuration
