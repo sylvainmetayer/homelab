@@ -4,10 +4,10 @@
 # sous ./data.
 services:
   openpost:
-    # Pas encore mesuré : un binaire Go, le PostgreSQL embarqué (shared_buffers
-    # de 128 Mo, bundledpg.go) et ffmpeg quand il traite une vidéo. 768m avant
-    # la v8, sans PostgreSQL. À recaler sur memory.peak (mem_report).
-    mem_limit: 1280m
+    # Mesuré le 26/12/2026 : 390 Mo au plus sur un mois (Beszel), PostgreSQL
+    # embarqué compris. Au-delà du double : ffmpeg sur une vidéo, pas mesuré,
+    # et un OOM toucherait aussi la base.
+    mem_limit: 1024m
     # Le conteneur porte sa base : son cache de pages est protégé.
     mem_reservation: 384m
     # Digest : l'image amont n'est ni signée ni attestée, un tag republié ne

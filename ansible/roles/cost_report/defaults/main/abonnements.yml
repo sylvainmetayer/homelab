@@ -35,3 +35,9 @@ cost_report_subscriptions:
     amount: 100.83
     currency: EUR
     period: yearly
+  # VPS de la démo et de Guestroll (ADR 0038) : 5,90 € par mois, payés par
+  # 6 mois ; pas d'API lue.
+  - name: netcup
+    amount: 5.90
+    currency: EUR
+    period: monthly

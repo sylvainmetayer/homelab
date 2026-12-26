@@ -199,9 +199,8 @@ propre PostgreSQL 17 (`./data/postgres`, processus fils d'OpenPost,
 Passage de la v7 (SQLite) à la v9 le 2026-12-03 : au premier démarrage,
 OpenPost a importé `data/db/openpost.db` dans PostgreSQL, en a gardé une copie
 (`openpost.db.pre-v8-backup`) et l'a renommé `openpost.db.migrated-to-postgres`.
-Ces deux fichiers sont le retour arrière vers la v7.45.0 (guide amont
-« Upgrade to v8 », « Roll back » : ce qui a été créé depuis n'y est pas, et la
-v7 republie les posts échus entre-temps) ; à supprimer une fois la v9 éprouvée.
+Ces deux fichiers ne sont plus sur flip (constaté le 26/12/2026) : plus de
+retour à la v7 que par une sauvegarde Borg antérieure à leur suppression.
 
 ## Sauvegarde
 
@@ -225,6 +224,6 @@ et exige `users` et `schema_versions` non vides.
 
 ## Mémoire
 
-Plafond de 1280 Mio, **non mesuré** (à recaler sur `mem_report`) : 768 Mio
-avant la v8, relevé pour le PostgreSQL embarqué. ffmpeg tourne dans le
-conteneur pour les vidéos.
+Plafond de 1024 Mio : 390 Mo au plus relevés sur un mois (Beszel, 26/12/2026),
+PostgreSQL embarqué compris. La marge au-delà du double est pour ffmpeg, qui
+tourne dans le conteneur pour les vidéos et n'a pas été mesuré.
