@@ -1,6 +1,11 @@
 ---
 jellystat_base_path: "{{ docker_base_path }}/jellystat"
 
+# false : appli en pause (docs/runbooks/app-en-pause.md), dc@jellystat arrêtée
+# et désactivée, configuration borgmatic retirée, plus aucun redémarrage.
+jellystat_enabled: true
+jellystat_restart_handlers: "{{ ['Restart jellystat'] if jellystat_enabled | bool else [] }}"
+
 # Jellyfin est sur le NAS, privé : la VM docker le joint par son port publié
 # sur le LAN, comme le widget de Homepage (homepage_jellyfin_url), sans passer
 # par Traefik ni Pangolin. HTTP : le trafic reste sur le LAN.

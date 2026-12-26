@@ -12,6 +12,10 @@ locals {
     domain_id = local.domain_ids["sylvain.cloud"]
     role      = "grocy"
     backup    = true
+
+    # En pause depuis le 26/12/2026 (docs/runbooks/app-en-pause.md). Égal à
+    # grocy_enabled (ansible/host_vars/docker/variables.yaml).
+    enabled = false
     # Grocy trusts Pangolin's Remote-User header (ansible/roles/grocy): every
     # PHP page needs it, and a probe carries none. robots.txt is served by
     # nginx without session: it proves the container answers, not PHP.

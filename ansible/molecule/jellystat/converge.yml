@@ -56,4 +56,7 @@
         jellystat_backup_healthcheck_url: https://uptime.example.invalid/api/push/molecule-jellystat
   roles:
     - role: docker_service
+    # En pause dans host_vars/docker : le scénario la teste en service.
     - role: jellystat
+      vars:
+        jellystat_enabled: true

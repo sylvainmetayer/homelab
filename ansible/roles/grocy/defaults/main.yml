@@ -1,6 +1,11 @@
 ---
 grocy_base_path: "{{ docker_base_path }}/grocy"
 
+# false : appli en pause (docs/runbooks/app-en-pause.md), dc@grocy arrêtée
+# et désactivée, configuration borgmatic retirée, plus aucun redémarrage.
+grocy_enabled: true
+grocy_restart_handlers: "{{ ['Restart grocy'] if grocy_enabled | bool else [] }}"
+
 # Réglages de config.php passés en GROCY_<RÉGLAGE> (Setting(),
 # helpers/extensions.php de Grocy : un fichier
 # data/settingoverrides/<RÉGLAGE>.txt passerait devant, l'environnement

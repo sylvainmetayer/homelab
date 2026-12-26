@@ -50,7 +50,7 @@ Nothing is shared:
 
 ## Pausing an app
 
-An app kept but unused is paused, not removed: `docs/runbooks/app-en-pause.md`. None is today: Monica 3.7, Flip Planning's Keycloak demo and its public showcase were paused until their removal. Four switches move together:
+An app kept but unused is paused, not removed: `docs/runbooks/app-en-pause.md`. Grocy, Homebox, Jellystat and Yamtrack are since 2026-12-26; Monica 3.7, Flip Planning's Keycloak demo and its public showcase were paused until their removal. Four switches move together:
 
 | Switch | Where | Effect |
 |---|---|---|
@@ -61,7 +61,7 @@ An app kept but unused is paused, not removed: `docs/runbooks/app-en-pause.md`. 
 
 Renovate's « Paused apps » rules also disable the role's files and its `path_bypass_images.json` entry (`enabled: false`, no update PR) while it is paused.
 
-- `flip_planning` and `openpost` have the switch so far; the Molecule `side_effect.yml` of `flip_planning` goes through both states.
+- `flip_planning`, `openpost`, `grocy`, `homebox`, `jellystat` and `yamtrack` have the switch so far; the Molecule `side_effect.yml` of `flip_planning` goes through both states.
 - For a role applied more than once (`flip_planning`), the switch is a role parameter of the instance's `roles:` entry (`flip_planning_enabled: false`, as the former demo of `flip.yml` had), never `host_vars`. The restart is withheld at notify time (`flip_planning_restart_handlers`), not by a handler `when`: handlers run with the parameters of the role's last application in the play.
 
 ## Removing an app role

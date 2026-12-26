@@ -101,3 +101,11 @@ papra_intake_allowed_senders:
 # Newt rejoint aussi : il ne voit plus Grocy ni Homepage sur `newt`. Lu par les
 # rôles newt et betisier ; jamais sur le drill (host_vars/docker ne s'y applique pas).
 newt_public_network_enabled: true
+
+# En pause depuis le 26/12/2026 : pas ouvertes depuis des semaines.
+# docs/runbooks/app-en-pause.md ; égal à `enabled` de leur website_<app>.tf
+# (tofu test de pangolin_config).
+grocy_enabled: false
+homebox_enabled: false
+jellystat_enabled: false
+yamtrack_enabled: false

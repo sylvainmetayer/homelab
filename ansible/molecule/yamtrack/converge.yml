@@ -23,4 +23,7 @@
         yamtrack_backup_healthcheck_url: https://uptime.example.invalid/api/push/molecule-yamtrack
   roles:
     - role: docker_service
+    # En pause dans host_vars/docker : le scénario la teste en service.
     - role: yamtrack
+      vars:
+        yamtrack_enabled: true

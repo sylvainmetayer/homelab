@@ -12,6 +12,10 @@ locals {
     role      = "jellystat"
     backup    = true
 
+    # En pause depuis le 26/12/2026 (docs/runbooks/app-en-pause.md). Égal à
+    # jellystat_enabled (ansible/host_vars/docker/variables.yaml).
+    enabled = false
+
     # Its link on Homepage (homepage_links output, website_homepage.tf).
     homepage = {
       group       = "Photos et médias"

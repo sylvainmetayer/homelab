@@ -502,6 +502,16 @@
       ]
     },
     {
+      "description": "Paused apps (docs/runbooks/app-en-pause.md): no update PR for an app that does not run. Grocy, Homebox, Jellystat and Yamtrack, paused on 2026-12-26. Resuming an app removes it from this rule in the same PR",
+      "matchFileNames": [
+        "ansible/roles/grocy/**",
+        "ansible/roles/homebox/**",
+        "ansible/roles/jellystat/**",
+        "ansible/roles/yamtrack/**"
+      ],
+      "enabled": false
+    },
+    {
       "description": "Guard, kept last: an update of path_bypass_images.json never automerges, and its PR says what to re-read before the manual merge. Renovate automerges a branch only if every update in it does, so an image added there later blocks its whole group (compose and json share the depName, hence the group) instead of skipping the re-read",
       "matchFileNames": [
         "tofu/pangolin_config/path_bypass_images.json"
