@@ -109,8 +109,10 @@ l'envoi à son site et à son appli.
 - **Clé** : SOPS `immich_gazette_photos_key`, une clé d'API du compte Immich de
   Sylvain limitée à `asset.read`, `asset.view` et `asset.download`. Absente, le
   conteneur n'est pas rendu.
-- **Qui la voit** : SSO, rôle `gazette` sans membre (admins de Pangolin), et la
-  page ne répond qu'au `Remote-User` `immich_gazette_user`. Un conteneur du réseau
+- **Qui la voit** : SSO, rôle `gazette` créé sans membre (s'ajouter au groupe
+  Pocket ID `gazette`, puis se reconnecter), et la page ne répond qu'au
+  `Remote-User` `immich_gazette_user` : le compte local de Pangolin, admin, reçoit
+  un 403. Un conteneur du réseau
   `newt` du Pi peut écrire cet en-tête lui-même, comme pour Grocy et Ardoise.
 - **Rien n'est gardé** : « déjà partagée » est dans le navigateur du téléphone.
 - **Tests** : `ansible/molecule/immich/files/test_gazette.py`, face à un faux Immich.
