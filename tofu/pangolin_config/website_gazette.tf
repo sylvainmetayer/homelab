@@ -1,10 +1,10 @@
 # Resource, target and monitors: local.websites (websites.tf). No backup
 # monitor (nothing persisted).
 #
-# Gazette (immich role, files/gazette.py): recent Immich photos to share to the
+# Gazette (immich role, our own image): Immich photos to share to the
 # Famileo app from the phone. It holds an Immich API key and has no login: its
 # own role, created with no member (join the Pocket ID group `gazette`), and the
-# page itself answers to one Remote-User only, so the healthcheck token sees no
+# page itself answers to its configured Remote-Users only, so the healthcheck token sees no
 # photo (the monitor probes /healthz: `/` answers it 403).
 # No path bypass, no home-IP rule (it would carry no Remote-User).
 #
@@ -23,7 +23,7 @@ locals {
     # Its link on Homepage (homepage_links output, website_homepage.tf).
     homepage = {
       group       = "Photos et médias"
-      description = "Photos récentes à partager sur Famileo"
+      description = "Photos à partager sur Famileo"
       icon        = "mdi-newspaper-variant-outline"
     }
 

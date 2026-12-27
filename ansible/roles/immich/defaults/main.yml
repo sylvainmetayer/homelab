@@ -15,10 +15,9 @@ immich_power_tools_domain: power-tools.sylvain.cloud
 immich_power_tools_ai_api_key: ""
 immich_power_tools_ai_base_url: https://ia.sylvain.cloud/v1
 immich_power_tools_ai_model: claude-haiku-5-5
-# Page Gazette (files/gazette.py) : photos récentes à partager vers Famileo.
+# Gazette (image à part) : choisir des photos à partager vers Famileo.
 # Rendue seulement si la clé SOPS immich_gazette_photos_key existe (clé d'API
-# d'Immich du compte de Sylvain : asset.read, asset.view, asset.download, et
-# album.read, album.create pour l'onglet Voyages).
+# d'Immich du compte de Sylvain, droits dans le README).
 immich_gazette_api_key: "{{ immich_gazette_photos_key | default('') }}"
 # Onglet Voyages : clé d'API de TREK en lecture seule (portées trips, places,
 # accommodations), clé SOPS gazette_trek_key. Absente : pas d'onglet.
@@ -32,7 +31,7 @@ immich_gazette_domain: gazette.sylvain.cloud
 # Seul identifiant (Remote-User) à voir la page : elle montre sa photothèque.
 immich_gazette_user: sylvain
 # Prénoms à ne pas écrire dans le texte proposé (celui de l'auteur).
-immich_gazette_skip_names: Sylvain
+immich_gazette_skip_names: [Sylvain]
 # Rappel du dimanche sur ntfy, jamais depuis la copie jetable (drill_mode).
 immich_gazette_ntfy_url: https://ntfy.sylvain.cloud
 immich_gazette_ntfy_topic: scripts

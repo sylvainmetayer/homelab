@@ -194,7 +194,7 @@ Selfie timelapse videos built from an Immich person's photos, through an Immich 
 
 ### Gazette detail
 
-Own small page (`gazette.py`, Python standard library) on `gazette.sylvain.cloud`: the best Immich photos of the last 7, 14 or 30 days with a drafted text (date, town, first names), shared by hand to the Famileo app through the phone's share sheet, and an ntfy reminder every Sunday at 18:00. Never calls Famileo. A « Voyages » tab picks the photos of a finished TREK trip (by dates, ticked when taken near its places) and creates the Immich album on a click only; ntfy reminder the day after the return. Holds an Immich API key (SOPS `immich_gazette_photos_key`, absent: no container) and a read-only TREK key (`gazette_trek_key`, absent: no tab); behind the SSO with its own role `gazette` without member, and only for `Remote-User` `sylvain`. Nothing persisted, no backup ([role README](../ansible/roles/immich/README.md))
+Our own small Go server ([README of the role](../ansible/roles/immich/README.md#gazette), private repository, public image) on `gazette.sylvain.cloud`: a grid of Immich photos filtered by person, period, town, album or description, 1 to 4 photos per message with a text assembled from three fields, shared by hand to the Famileo app through the phone's share sheet. Photos already sent go to an Immich album. Never calls Famileo. A « Voyages » tab makes an Immich album of a finished TREK trip, on a click only; ntfy reminders on Sunday at 18:00 and the day after a return. Behind the SSO with its own role `gazette` without member. Nothing persisted, no backup
 
 ### Flip Planning demo detail
 

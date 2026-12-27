@@ -31,7 +31,8 @@
       "matchPackageNames": [
         "!ghcr.io/sylvainmetayer/planning-equipes",
         "!ghcr.io/sylvainmetayer/promptoramix",
-        "!ghcr.io/sylvainmetayer/ardoise"
+        "!ghcr.io/sylvainmetayer/ardoise",
+        "!ghcr.io/sylvainmetayer/gazette"
       ],
       "groupName": "weekly digest and patch updates",
       "schedule": [
@@ -46,7 +47,8 @@
       "matchPackageNames": [
         "!ghcr.io/sylvainmetayer/planning-equipes",
         "!ghcr.io/sylvainmetayer/promptoramix",
-        "!ghcr.io/sylvainmetayer/ardoise"
+        "!ghcr.io/sylvainmetayer/ardoise",
+        "!ghcr.io/sylvainmetayer/gazette"
       ],
       "schedule": [
         "before 9am on monday"
@@ -101,7 +103,8 @@
       "matchPackageNames": [
         "!ghcr.io/sylvainmetayer/planning-equipes",
         "!ghcr.io/sylvainmetayer/promptoramix",
-        "!ghcr.io/sylvainmetayer/ardoise"
+        "!ghcr.io/sylvainmetayer/ardoise",
+        "!ghcr.io/sylvainmetayer/gazette"
       ],
       "dependencyDashboardApproval": true
     },
@@ -396,6 +399,22 @@
       "minimumReleaseAge": null,
       "commitMessageTopic": "ardoise main (docker)",
       "automerge": false
+    },
+    {
+      "description": "gazette is our own image (Immich photos to share to Famileo, ansible/roles/immich), published by its CI on every push to main and followed through the main tag: no 3 days cooldown. It keeps nothing on disk, so its digest automerges",
+      "matchDatasources": [
+        "docker"
+      ],
+      "matchPackageNames": [
+        "ghcr.io/sylvainmetayer/gazette"
+      ],
+      "matchUpdateTypes": [
+        "pinDigest",
+        "digest"
+      ],
+      "minimumReleaseAge": null,
+      "commitMessageTopic": "gazette main (docker)",
+      "automerge": true
     },
     {
       "description": "neonova-site is our own image (static demo of the Neonova site, ansible/roles/neonova): it follows the main tag on purpose, no digest, its build triggers the deploy workflow directly",
