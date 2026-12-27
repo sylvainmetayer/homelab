@@ -139,7 +139,7 @@ resource "uptimekuma_notification_ntfy" "ntfy" {
   # The first line of the message goes in the title, as ntfy shows it in bold.
   use_template   = true
   custom_title   = "{% capture texte %}${local.alert_message.ntfy}{% endcapture %}{{ texte | split: \"\n\" | first }}"
-  custom_message = "{% capture texte %}${local.alert_message.ntfy}{% endcapture %}{% assign lignes = texte | split: \"\n\" %}{% if lignes.size > 1 %}{{ lignes | slice: 1, 9 | join: \"\n\" }}{% else %}{{ texte }}{% endif %}"
+  custom_message = "{% capture texte %}${local.alert_message.ntfy}{% endcapture %}{% assign lignes = texte | split: \"\n\" %}{% if lignes.size > 1 %}{{ lignes | slice: 1, lignes.size | join: \"\n\" }}{% else %}{{ texte }}{% endif %}"
 
   # Optional+computed: pinned, as on uptimekuma_notification_telegram.supervision.
   is_default     = false
