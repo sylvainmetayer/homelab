@@ -276,7 +276,8 @@ class StartEntries(unittest.TestCase):
             start = entry.get("start")
             if start is None:
                 continue
-            self.assertEqual(set(start) - {"env"}, {"dir", "service", "probe"}, app)
+            self.assertEqual(set(start) - {"env", "sqlite"}, {"dir", "service", "probe"}, app)
+            self.assertEqual("sqlite" in start, entry["databases"] == ["sqlite"], app)
             self.assertTrue(all(isinstance(arg, str) for arg in start["probe"]), app)
             # The role's compose.yaml names the service whose image the archive carries.
             compose = pathlib.Path(__file__).parents[2] / "ansible/roles" / entry["role"] / "templates/compose.yaml"
@@ -323,3 +324,38 @@ class StartApp(unittest.TestCase):
         removed = [call[-1] for call in calls if call[:3] == ("docker", "rm", "-f")]
         self.assertEqual(len(removed), 2)
         self.assertIn(("docker", "network", "rm", [c for c in calls if c[:3] == ("docker", "network", "create")][0][-1]), calls)
+
+
+class StartSqliteApp(unittest.TestCase):
+    """The app gets second copies of its SQLite files, on a network with no way out."""
+
+    COPIES = ["staging/opt_pocket-id_data_pocket-id.db", "staging/opt_pocket-id_data_francis.db"]
+
+    def start(self, tmp, copies):
+        calls = []
+        for path in copies:
+            (tmp / path).parent.mkdir(exist_ok=True)
+            (tmp / path).write_text(path)
+        with mock.patch.object(rt, "run", side_effect=lambda *args, **kwargs: calls.append(args)), \
+                mock.patch.object(rt, "borg"), \
+                mock.patch.object(rt, "service_image", return_value="ghcr.io/x/app:v1"), \
+                mock.patch.object(rt, "wait_until"):
+            rt.start_sqlite_app(MANIFEST["pocket_id"]["start"], "repo::a", tmp, copies)
+        return calls
+
+    def test_databases_take_their_own_name_in_the_mounted_folder(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            calls = self.start(pathlib.Path(tmp), self.COPIES)
+            app = next(call for call in calls if call[:2] == ("docker", "run"))
+            folders = dict(reversed(arg.split(":")) for flag, arg in zip(app, app[1:]) if flag == "-v")
+            self.assertEqual((pathlib.Path(folders["/app/data"]) / "pocket-id.db").read_text(), self.COPIES[0])
+            self.assertEqual((pathlib.Path(folders["/app/data"]) / "francis.db").read_text(), self.COPIES[1])
+            self.assertEqual(list(pathlib.Path(folders["/app/cache"]).iterdir()), [])
+        create = next(call for call in calls if call[:3] == ("docker", "network", "create"))
+        self.assertIn("--internal", create)
+        self.assertEqual(app[app.index("--network") + 1], create[-1])
+        self.assertEqual(calls[-1], ("docker", "network", "rm", create[-1]))
+
+    def test_a_missing_copy_fails_instead_of_starting_an_empty_app(self):
+        with tempfile.TemporaryDirectory() as tmp, self.assertRaisesRegex(rt.RestoreError, "0 copie"):
+            self.start(pathlib.Path(tmp), self.COPIES[:1])

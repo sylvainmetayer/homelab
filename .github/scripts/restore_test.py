@@ -30,9 +30,10 @@ Steps, on the latest archive:
      database of expected_tables that the archive does not hold fails;
   6. if the entry has a "start": run the app from the archive (its image, read
      in the archived compose.yaml, and its .env) against the restored
-     PostgreSQL, on an internal Docker network, and wait for its probe to
-     answer. HealthLog's boot check opens an encrypted value with the key of
-     the archived .env: a lost key or a dump the app cannot read fails here.
+     PostgreSQL or copies of its SQLite files, on an internal Docker network,
+     and wait for its probe to answer. HealthLog and Pocket ID open an
+     encrypted value at boot with the key of the archived .env: a lost key or
+     a database the app cannot read fails here.
 Exits non-zero on any failure; the workflow's last job pushes the overall
 result to the "Restore test" monitor.
 """
@@ -43,6 +44,7 @@ import os
 import pathlib
 import re
 import secrets
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -187,7 +189,7 @@ def service_image(compose, service):
     raise RestoreError(f"image du service {service} introuvable dans compose.yaml")
 
 
-def start_app(start, location, workdir, network, name):
+def start_app(start, location, workdir, network, name="", mounts=()):
     """Run the app of the archive on the restored database and wait for its
     probe. The network is internal (no way out, so no sync, mail or push) and
     "env" of the entry overrides the archived .env (no worker, no SMTP). The
@@ -202,11 +204,33 @@ def start_app(start, location, workdir, network, name):
         # As in the role's compose.yaml: no capability, no privilege gain.
         run("docker", "run", "-d", "--name", container, "--network", network,
             "--cap-drop", "ALL", "--security-opt", "no-new-privileges:true",
-            "--env-file", str(workdir / folder / ".env"), *env, image)
+            *mounts, "--env-file", str(workdir / folder / ".env"), *env, image)
         wait_until(container, *start["probe"], timeout=APP_READY_TIMEOUT)
     finally:
         run("docker", "rm", "-f", container, check=False)
     return "appli démarrée, sonde ok"
+
+
+def start_sqlite_app(start, location, workdir, copies):
+    """Same, for an app whose databases are SQLite files: "sqlite" gives, for
+    each folder of the container, the databases to put there ([]: an empty
+    folder the app writes to). The app works on second copies."""
+    mounts = ["--user", f"{os.getuid()}:{os.getgid()}"]
+    for index, (target, names) in enumerate(start["sqlite"].items()):
+        folder = workdir / f"mount-{index}"
+        folder.mkdir()
+        for name in names:
+            found = [path for path in copies if is_database(name, pathlib.PurePosixPath(path).name)]
+            if len(found) != 1:
+                raise RestoreError(f"start : {len(found)} copie(s) de {name} au lieu d'une")
+            shutil.copyfile(workdir / found[0], folder / name)
+        mounts += ["-v", f"{folder}:{target}"]
+    network = f"restore-net-{secrets.token_hex(4)}"
+    try:
+        run("docker", "network", "create", "--internal", network)
+        return start_app(start, location, workdir, network, mounts=mounts)
+    finally:
+        run("docker", "network", "rm", network, check=False)
 
 
 def restore_postgresql(image, name, dump, app=None):
@@ -447,8 +471,8 @@ def restore(entry, workdir):
                                     restore_postgresql(image, name, workdir / dump_file["path"])))
 
     start = entry.get("start")
-    if start and [engine for engine, _, _ in dumps] != ["postgresql"]:
-        raise RestoreError("start suppose un seul dump, PostgreSQL")
+    if start and "sqlite" not in start and [engine for engine, _, _ in dumps] != ["postgresql"]:
+        raise RestoreError("start suppose un seul dump, PostgreSQL, ou des bases SQLite (« sqlite »)")
     for engine, name, path in dumps:
         if not SAFE_NAME.fullmatch(name):
             raise RestoreError(f"nom de base inattendu : {name!r}")
@@ -463,6 +487,8 @@ def restore(entry, workdir):
     for index, path in enumerate(sqlite, 1):
         label = f"sqlite n°{index}"
         report.append(check_content(entry, pathlib.PurePosixPath(path).name, label, check_sqlite(workdir / path, label)))
+    if start and "sqlite" in start:
+        report.append(start_sqlite_app(start, location, workdir, sqlite))
 
     return ", ".join(report)
 
