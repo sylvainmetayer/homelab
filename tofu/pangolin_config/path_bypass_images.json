@@ -43,8 +43,8 @@
     "image": "ghcr.io/monicahq/monica",
     "version": "main-apache",
     "compose": "ansible/roles/monica_crm/templates/compose.yaml",
-    "paths": "tofu/pangolin_config/website_monica_crm.tf (monica_crm_mcp_public_paths)",
-    "reread": "routes/ai.php (the MCP route's middleware: still auth:sanctum,api and EnsureMcpConnectionIsAccepted; no new route), config/passport.php, app/Providers/AppServiceProvider.php (configureRateLimiting), and laravel/mcp at the version of composer.lock: src/Server/Registrar.php (oauthRoutes: what /oauth/register and the two .well-known routes answer). main-apache is a moving tag: only the digest changes in the compose, so this entry never moves by itself, re-read at every digest bump",
+    "paths": "tofu/pangolin_config/website_monica_crm.tf (monica_crm_mcp_public_paths, monica_crm_calendar_paths)",
+    "reread": "routes/ai.php (the MCP route's middleware: still auth:sanctum,api and EnsureMcpConnectionIsAccepted; no new route), config/passport.php, app/Providers/AppServiceProvider.php (configureRateLimiting), and laravel/mcp at the version of composer.lock: src/Server/Registrar.php (oauthRoutes: what /oauth/register and the two .well-known routes answer), and for the calendar app/Providers/DavServiceProvider.php, config/laravelsabre.php (middleware) and app/Http/Dav (still a key on every route, calendars still read-only). main-apache is a moving tag: only the digest changes in the compose, so this entry never moves by itself, re-read at every digest bump",
     "releases": "https://github.com/monicahq/monica/commits/main"
   },
   "nextcloud": {

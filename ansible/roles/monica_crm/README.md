@@ -86,6 +86,19 @@ qui dit lesquels, pourquoi, et ce qui reste fermé.
   (`AppServiceProvider`, limiteur `api`) : un import en masse passe par le MCP
   ou par l'import de fichier (réglages, export et import), pas par l'API.
 
+## Anniversaires dans l'agenda du téléphone
+
+Monica sert un agenda CalDAV par coffre (« Nom du coffre · dates », en lecture
+seule) et une liste de rappels. Dans DAVx5 : ajouter un compte, « Connexion
+avec une URL et un nom d'utilisateur », adresse
+`https://crm.sylvain.cloud/dav/`, identifiant = le mail du compte Monica, mot
+de passe = une clé d'API de Monica (réglages, sécurité, clés d'API ; « Personal
+script », sans les champs sensibles), une clé par appareil. Cocher seulement
+les agendas « · dates » voulus.
+
+Le carnet d'adresses (`/dav/addressbooks`) reste derrière le SSO : il lit et
+écrit les fiches.
+
 ## Sauvegarde
 
 Borgmatic (`monica_crm`) : `./storage` (fichiers joints, clés `oauth-*.key`
