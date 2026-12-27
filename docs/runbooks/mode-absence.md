@@ -105,6 +105,6 @@ Le foyer ne gère pas le homelab. Il est les yeux et les mains sur place, et ne 
 À décider par Sylvain ; rien n'a été ajouté :
 
 - **Pas d'interrupteur unique** pour Renovate ni pour le déploiement : trois gestes à la main (PR ouvertes, application Renovate, workflow). Un interrupteur serait un rôle de `renovate.json` ou un fichier lu par `deploy-docker-app.yaml`, ce que ce dépôt ne fait pas aujourd'hui.
-- **Pas de voyant « tout va bien »** pour le foyer : Uptime Kuma et Beszel sont faits pour Sylvain. Un simple message hebdomadaire de santé (digest ntfy, comme celui de Renovate le lundi) manque ; à vérifier si Homepage répond à ce besoin.
+- **Pas de voyant « tout va bien »** pour le foyer : Uptime Kuma et Beszel sont faits pour Sylvain. Un simple message hebdomadaire de santé (digest ntfy) manque ; à vérifier si Homepage répond à ce besoin.
 - **Pas d'accès de secours** si Pangolin tombe pendant l'absence (choix assumé, [ADR 0015](../adr/0015-acces-de-secours-wireguard.md) rejetée).
 - **Pas de second administrateur** : personne d'autre que Sylvain n'a les clés ni la procédure ([matrice des données](../matrice-des-donnees.md), trou 10).
