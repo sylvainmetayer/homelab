@@ -165,6 +165,8 @@
           - log_agent_sink.inputs | sort == ['docker_fields', 'journald_fields']
           - log_agent_config.transforms.docker_fields.inputs == ['docker_limit']
           - log_agent_config.transforms.docker_limit.type == 'throttle'
+          # Une clé mal échappée ferait un seul quota pour tous les conteneurs.
+          - log_agent_config.transforms.docker_limit.key_field is match('[{]{2} container_name [}]{2}$')
           - >-
             log_agent_config.transforms.journald_fields.source is search('"host": "pi"')
         fail_msg: "Configuration de l'agent inattendue (secrets masqués) : {{ log_agent_config.sinks.victoria_logs.uri }}"

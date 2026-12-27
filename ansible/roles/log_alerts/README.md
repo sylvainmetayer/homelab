@@ -14,6 +14,7 @@ Chaque règle est une requête LogsQL finissant par `stats by (...) count() n`, 
 | `borgmatic-absent` | `unit:"borgmatic.service"`, par `host` ; alerte pour chaque hôte de `log_alerts_borgmatic_hosts` (docker, pangolin, pi, flip, nas) sans aucune ligne | 26 h | absence | 5 | 24 h |
 | `borgmatic-failed` | `_msg:"borgmatic.service: Failed with result"`, par `host` (la ligne vient de systemd : son `unit` vaut `init.scope`, le nom de l'unité n'est que dans le message) | 26 h | >= 1 | 5 | 24 h |
 | `unit-failed` | `_msg:"Failed with result"`, nom de l'unité extrait du message, par `host, u`, hors borgmatic (règle ci-dessus), `log-alerts.service` (push qui expire vers 03:15, son moniteur le couvre), `tmp.mount` (le LXC l'échoue toutes les 5 min), `dc@*.service` (échec à chaque redémarrage de déploiement), le NAS (unités UGOS bruyantes) et `session.scope` | 15 min | >= 1 | 4 | 6 h par unité |
+| `log-flood` | `source:docker`, par `host, container` : un conteneur au plafond de l'agent, qui viderait l'historique | 30 min | >= 30 000 | 3 | 6 h |
 
 - `session.scope` est exclu : les commandes tapées en SSH (une requête comme celle-ci) citent les mots cherchés.
 - `borgmatic-absent` est un filet : le moniteur push de chaque sauvegarde (`uptime_push`) reste la première alerte. Un nouvel hôte sauvegardé s'ajoute à `log_alerts_borgmatic_hosts`.
