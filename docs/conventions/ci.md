@@ -175,7 +175,7 @@ An automatic run (push or `schedule`) that starts between 19:00 and 08:00 Europe
 
 `test.yaml` discovers `ansible/molecule/*/molecule.yml` and `tofu/*/tests/` and runs one matrix job per tested Tofu module (one per test file for `pangolin_config`) and one per **shard** of Molecule scenarios (conventions in [tests.md](tests.md)).
 
-- `discover` splits the selection round-robin into at most 8 shards; a shard installs its environment once then runs its scenarios one after the other; a failing scenario does not stop the others, the failed ones are listed in the job summary and the job fails at the end.
+- `discover` splits the selection into at most 12 shards of about the same length (`shards()` of `select_tests.py`, durations of the long scenarios in `SECONDS`); a shard installs its environment once then runs its scenarios one after the other; a failing scenario does not stop the others, the failed ones are listed in the job summary and the job fails at the end.
 - A new push to a PR cancels its running Tests (`concurrency`). `Tests` stays the one required check, green when the matrices are empty.
 - The Galaxy roles and collections (`ansible/galaxy_roles`, `ansible/collections`) are cached by `actions/cache` under the hash of `requirements.yml` (Tests and Lint's `Ansible lint`; the install step is skipped on a hit, main's weekly run seeds the cache for the PRs). `.venv` is not cached: `uv sync` takes 6 s.
 

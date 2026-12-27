@@ -111,10 +111,9 @@ jobs:
               echo "$module"
             fi
           done | jq -Rnc '[inputs | split(" ") | {module: .[0], file: (.[1] // "")}]')"
-          # Au plus 8 jobs Molecule : les scénarios sont répartis en tourniquet,
-          # chaque job installe son environnement une fois puis les enchaîne.
-          shards="$(jq -c '. as $s | ([($s | length), 8] | min) as $k
-            | [range(0; $k) as $i | {id: ($i + 1), scenarios: [$s | to_entries[] | select(.key % $k == $i) | .value]}]' <<< "$scenarios")"
+          # Au plus 12 jobs Molecule, de durées proches (select_tests.py) : chaque
+          # job installe son environnement une fois puis enchaîne ses scénarios.
+          shards="$(jq -c .shards <<< "$selection")"
           {
             echo "scenarios=$scenarios"
             echo "shards=$shards"
@@ -189,7 +188,7 @@ jobs:
           cache-from: type=gha,scope=molecule-${{ hashFiles('ansible/molecule/_shared/Dockerfile') }}
           cache-to: type=gha,mode=max,scope=molecule-${{ hashFiles('ansible/molecule/_shared/Dockerfile') }}
 
-  # Un job par tranche de scénarios (8 au plus, discover) : environnement
+  # Un job par tranche de scénarios (12 au plus, discover) : environnement
   # installé une fois, scénarios enchaînés. Un échec n'arrête pas la tranche :
   # tous les scénarios tournent, ceux qui ont échoué sont listés dans le
   # résumé et le job échoue à la fin.
