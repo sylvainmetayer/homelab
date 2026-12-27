@@ -55,6 +55,25 @@ Les moteurs de ces horaires : les crons de `.github/workflows/`, et les `*_sched
 | **Mars 2027** | Blocky : bascule du DHCP de la Bbox ? | Décision à prendre vers mars 2027. Aujourd'hui seul le poste de Sylvain utilise Blocky ([ADR 0012](adr/0012-filtrage-dns-blocky.md), [dns-blocky.md](runbooks/dns-blocky.md)). |
 | **06/2028** | kDrive (Infomaniak, 3 To, 3 ans) | Échéance du forfait : renouveler ou changer de stockage avant la fin ; le miroir vers le NAS ([kdrive-nas.md](runbooks/kdrive-nas.md)) laisse le temps. |
 
+### Versions qui ne seront plus corrigées
+
+Versions relevées sur les hôtes et dans les dépôts, dates lues sur [endoflife.date](https://endoflife.date), le 27/12/2026. Renovate propose les nouvelles versions ; ce tableau dit seulement jusqu'à quand on peut attendre.
+
+| Fin des correctifs | Quoi | Où | Ce qu'il y a à faire |
+|---|---|---|---|
+| **Dépassée (19/08/2026)** | Go 1.25 | provider Pangolin du fork (`1.7.0-sylvain.6` est construit avec) | Passer à Go 1.27 dans le skill `provider-fork-release` et au prochain numéro du fork. |
+| **À chaque sortie** (tous les trois mois environ) | Keycloak 26.8 | Flip Planning (flip) | Pas de version longue : prendre la suivante dès sa sortie. |
+| **Courant 2027** (sans date ; 8.8 a tenu huit mois) | Redis 8.12 | Yamtrack (en pause) | Version courte : suivre Renovate, ou revenir à la 8.2 à la reprise. |
+| **30/04/2027** | Node 22 | dans l'image de HealthLog (l'auteur la construit) | Rien chez nous : vérifier en mai que l'image a changé de version. |
+| **01/08/2027** | OpenTofu 1.13 | `mise.toml` | Passer à la version suivante avant l'été, plan vide sur chaque module. |
+| **Vers août 2027** | Go 1.27 (Go corrige ses deux dernières versions, une sort tous les six mois) | Ardoise | Prendre la version suivante à sa sortie. |
+| **30/09/2027** | Nextcloud 35 | VM docker | Une version majeure à la fois, sauvegarde avant. |
+| **30/09/2027** | Quarkus 3.40 (LTS) | Flip Planning | Passer à la LTS suivante. |
+| **30/11/2027** | ansible-core 2.21 | `uv.lock` | Suivre la version d'`ansible`, Molecule complet. |
+| **08/12/2027** | Fedora 45 | PC de Sylvain | Mise à niveau dans l'automne. |
+
+Rien avant 2028 pour le reste : Debian 13 (08/2028, puis LTS jusqu'en 06/2030), MariaDB 11.8 (06/2028) et 12.3 (06/2029), Node 26 (04/2029), PostgreSQL 17 (11/2029) et 19 (11/2031), Redis 8.2 (Dawarich, Nextcloud ; 09/2030), Java 25 (09/2033). Le NAS est sur Debian 12 (LTS jusqu'en 06/2028) : c'est Ugreen qui le met à jour. Sans date annoncée : Proxmox 9, Docker 29, Traefik 3.8.
+
 ## 4. Comptes fournisseurs
 
 Ce qui s'arrête si le compte expire, est suspendu ou n'est plus payé. Les identifiants ne sont pas dans cette page ; les jetons et leur rotation sont dans [rotation-des-secrets.md](runbooks/rotation-des-secrets.md).
