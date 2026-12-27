@@ -186,7 +186,7 @@ flowchart TD
 | Workflow | Quand | Ce qu'il fait |
 |---|---|---|
 | `lint.yaml` | chaque PR | jobs `Ansible lint` (+ `check_sops_shadowing.py`), `OpenTofu lint`, `CI lint` (zizmor, actionlint, hadolint) ; build de `docs-site/` (`npm run build` : un lien ou une ancre cassés de `docs/` échouent la PR) quand la PR touche `docs/` ou `docs-site/` |
-| `test.yaml` | chaque PR (sélection), le lundi et à la main (tout) | un job par scénario Molecule et par module Tofu atteint par la PR (`select_tests.py` ; label `full-tests` : tout), récapitulés dans `Tests` |
+| `test.yaml` | chaque PR (sélection), le lundi et à la main (tout) | un job par scénario Molecule et par module Tofu (par fichier de tests pour `pangolin_config`) atteint par la PR (`select_tests.py` ; label `full-tests` : tout), récapitulés dans `Tests` |
 | `codeql.yaml` | le lundi, à la main, PR et push sur `main` touchant `.github/scripts/**` | analyse CodeQL (`actions`, `python`) vers l'onglet Security ; la configuration par défaut de GitHub reste désactivée |
 | `deploy-docker-app.yaml` | **push sur `main`** touchant `ansible/roles/**`, un des quatre playbooks (`docker.yml`, `pi.yml`, `pangolin.yaml`, `flip.yml`), `host_vars/<hôte>/`, `group_vars/all/**`, `ansible/tasks/**` ou `requirements.yml` ; à la main ; le `schedule` rattrape les runs annulés de nuit | déduit les tags des rôles modifiés (`resolve_docker_tags.py`), monte le tunnel OLM, lance le(s) playbook(s) sur les vrais hôtes |
 | Cloudflare Pages | push touchant `docs/` ou `docs-site/` | construit le site `docs.sylvain.cloud` : `main` en production, un aperçu par branche ([docs-site/README.md](../docs-site/README.md)) |
