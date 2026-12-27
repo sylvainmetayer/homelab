@@ -23,8 +23,22 @@
   "openpost": {"host": "flip", "repo": "openpost", "role": "openpost", "databases": [], "dump_file": {"path": "opt/apps/openpost/data/backup/openpost.dump", "name": "openpost", "image_role": "mediamanager"}, "expected_tables": {"openpost": ["users", "schema_versions"]}, "expected_path": "opt/apps/openpost/data/backup"},
   "openwebui": {"host": "docker", "repo": "openwebui", "role": "openwebui", "databases": ["sqlite"], "expected_tables": {"webui.db": ["user", "auth"]}},
   "pangolin": {"host": "pangolin", "repo": "pangolin", "role": "pangolin", "databases": ["sqlite"], "expected_tables": {"db.sqlite": ["user", "orgs", "sites", "resources"]}, "expected_path": "opt/pangolin/config"},
-  "papra": {"host": "docker", "repo": "papra", "role": "papra", "databases": ["sqlite"], "expected_tables": {"db.sqlite": ["users", "documents"]}, "allow_empty_databases": ["tasks.sqlite"], "expected_path": "opt/apps/papra/app-data"},
-  "pocket_id": {"host": "pangolin", "repo": "pocket_id", "role": "pocket_id", "databases": ["sqlite"], "expected_tables": {"pocket-id.db": ["users", "clients"]}, "allow_empty_databases": ["francis.db"], "expected_path": "opt/pocket-id/data"},
+  "papra": {"host": "docker", "repo": "papra", "role": "papra", "databases": ["sqlite"], "expected_tables": {"db.sqlite": ["users", "documents"]}, "allow_empty_databases": ["tasks.sqlite"], "expected_path": "opt/apps/papra/app-data",
+    "start": {
+      "dir": "opt/apps/papra",
+      "service": "app",
+      "probe": ["node", "-e", "fetch('http://127.0.0.1:1221/api/health').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"],
+      "sqlite": {"/app/app-data/db": ["db.sqlite", "tasks.sqlite"], "/app/app-data/documents": [], "/app/ingestion": []},
+      "env": {"SMTP_HOST": "", "SMTP_USER": "", "SMTP_PASSWORD": "", "EMAILS_DRIVER": "logger", "INGESTION_FOLDER_IS_ENABLED": "false"}
+    }},
+  "pocket_id": {"host": "pangolin", "repo": "pocket_id", "role": "pocket_id", "databases": ["sqlite"], "expected_tables": {"pocket-id.db": ["users", "clients"]}, "allow_empty_databases": ["francis.db"], "expected_path": "opt/pocket-id/data",
+    "start": {
+      "dir": "opt/pocket-id",
+      "service": "pocket-id",
+      "probe": ["/app/pocket-id", "healthcheck"],
+      "sqlite": {"/app/data": ["pocket-id.db", "francis.db"], "/app/cache": []},
+      "env": {"SMTP_ENABLED": "false", "SMTP_HOST": "", "SMTP_USER": "", "SMTP_PASSWORD": ""}
+    }},
   "pve_config": {"host": "pve", "repo": "pve_config", "role": "pve_config_backup", "databases": ["sqlite"], "expected_tables": {"config.db": ["tree"]}, "expected_path": "etc/network/interfaces"},
   "rss": {"host": "docker", "repo": "rss", "role": "rss", "databases": ["sqlite"], "expected_tables": {"db.sqlite": ["category", "feed"]}, "expected_path": "opt/apps/rss/freshrss_data"},
   "speedtest_tracker": {"host": "docker", "repo": "speedtest_tracker", "role": "speedtest_tracker", "databases": ["sqlite"], "expected_tables": {"database.sqlite": ["users", "results"]}, "expected_path": "opt/apps/speedtest_tracker/config"},

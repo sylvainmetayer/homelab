@@ -32,9 +32,9 @@ dépôt (`.github/scripts/restore_test.py`) :
   `expected_tables` peuvent la repérer, si elles ne se remplissent pas seules
   au démarrage.
 
-- si l'entrée a un `start` (HealthLog), l'appli de l'archive démarre sur la
-  base rejouée et sa sonde doit répondre (voir `start` plus bas). Seule
-  HealthLog le fait : le démarrage de Nextcloud n'est pas fait, voir
+- si l'entrée a un `start` (HealthLog, Papra, Pocket ID), l'appli de l'archive
+  démarre sur la base restaurée et sa sonde doit répondre (voir `start` plus
+  bas) : le démarrage de Nextcloud n'est pas fait, voir
   « Pourquoi pas Nextcloud ».
 
 Les journaux d'un dépôt public sont publics : les commandes qui portent des
@@ -153,8 +153,12 @@ passée à `true`, elle le redevient.
   graine : le test ne dérive aucun secret). `probe` : commande lancée dans le
   conteneur, qui doit sortir en 0 en moins de 300 s. `env` : réglages qui
   remplacent ceux du `.env`, `{db}` et `{name}` étant l'hôte et le nom de la
-  base rejouée. Ajouter une appli PostgreSQL : un `start` dans son entrée, sans
-  code. Garanties, toutes tenues par le script et non par `env` :
+  base rejouée. `sqlite` (exigé si l'app n'a que des bases SQLite) : pour
+  chaque dossier du conteneur, les bases à y poser, sous leur nom d'origine ;
+  `[]` donne un dossier vide où l'appli peut écrire. L'appli travaille sur une
+  seconde copie, avec le compte du runner. Ajouter une appli : un `start` dans
+  son entrée, sans code, si son image contient de quoi se sonder (pas Ardoise,
+  distroless). Garanties, toutes tenues par le script et non par `env` :
   - l'appli et la base sont sur un réseau Docker `--internal`, sans sortie :
     aucun envoi, aucune synchronisation, aucun push, même si un réglage oublié
     en demandait ;
@@ -162,7 +166,7 @@ passée à `true`, elle le redevient.
     journal ne porte que la ligne de commande, publique, et le verdict ;
   - HealthLog : `HEALTHLOG_PROCESS_TYPE=web` (aucun worker, donc aucune
     synchronisation Withings, dont les jetons de la base ne servent jamais
-    depuis une copie), SMTP et OIDC vidés.
+    depuis une copie), SMTP et OIDC vidés ; Papra et Pocket ID : SMTP vidé.
 
   Ce que prouve la sonde HealthLog (`/api/health`) : au démarrage l'appli
   rouvre une valeur scellée dans `encryption_key_canaries` avec la clé du
@@ -175,6 +179,12 @@ passée à `true`, elle le redevient.
   Coût : ~25 s mesurées sur un poste avec l'image déjà là ; sur un runner, le
   téléchargement d'une image de 1,6 Go (estimé 1 à 2 min, non mesuré) s'y ajoute
   pour HealthLog seule.
+
+  Pocket ID chiffre ses clés de signature avec `ENCRYPTION_KEY` : essayé le
+  27/12/2026 en local sur une base neuve, il démarre avec sa clé et s'arrête
+  avec une autre. Papra (`/api/health`) prouve seulement que l'appli à l'image
+  de l'archive ouvre sa base et que ses migrations passent ; les documents ne
+  sont pas montés.
 
 ### Pourquoi pas Nextcloud
 
