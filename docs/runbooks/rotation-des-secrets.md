@@ -227,12 +227,16 @@ application de Tofu, elle, se supprime une fois la nouvelle validée.
      (application séparée, droits DNS-01 seulement).
   4. **Renouvellement en échec depuis le 23/12/2026** (« Consumer key is ok »
      puis « invalid domain », certificat valable jusqu'au 21/01/2027) : la clé
-     existe mais, sans doute, ne voit plus aucune zone (droits non relus). Le plugin (acme.sh) cherche la zone
-     par `GET /domain/zone/<zone>` ; une clé limitée à `record` ne suffit donc
-     pas. Droits à donner : `GET /auth/time`, `GET /domain`,
-     `GET /domain/zone/*`, puis sur `/domain/zone/sylvain.cloud` `POST record`,
-     `PUT` et `DELETE record/*`, `POST refresh`. Relancer par Nœud → Système →
-     Certificats → commander ; le journal est dans la tâche `acmerenew`.
+     existe mais, sans doute, ne voit plus aucune zone (droits non relus). Le
+     plugin (acme.sh) cherche la zone par `GET /domain/zone/<zone>` ; une clé
+     limitée à `record` ne suffit donc pas. Les droits d'une consumer key ne se
+     modifient pas : créer une application dédiée (« proxmox-acme ») et sa clé,
+     validité illimitée, par
+     `https://eu.api.ovh.com/createToken/?GET=/auth/time&GET=/domain&GET=/domain/zone/*&POST=/domain/zone/sylvain.cloud/record&DELETE=/domain/zone/sylvain.cloud/record/*&POST=/domain/zone/sylvain.cloud/refresh`,
+     puis reporter `OVH_AK`, `OVH_AS` et `OVH_CK` dans le plugin (Datacenter →
+     ACME → Challenge Plugins). Relancer par Nœud → Système → Certificats →
+     commander ; le journal est dans la tâche `acmenewcert` (`acmerenew` pour le
+     renouvellement automatique).
 - Le rapport des coûts (rôle `cost_report`) n'utilise plus OVH (clés
   `costs_ovh_*` retirées) : rien à y chercher.
 
