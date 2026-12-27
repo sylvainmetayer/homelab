@@ -27,6 +27,7 @@ choix dans [../adr/](../adr/README.md).
 | Disque plein, VM docker lente | [disque-plein-vm-lente.md](disque-plein-vm-lente.md) |
 | Déploiement CI cassé, PR Renovate qui casse une appli | [deploiement-ci-casse.md](deploiement-ci-casse.md) |
 | Perte de la clé age, d'une clé SSH ou d'un poste | [perte-cle-ou-poste.md](perte-cle-ou-poste.md) |
+| Téléphone perdu, volé ou cassé : première heure, se connecter sans lui, remettre en service le suivant | [telephone-perdu.md](telephone-perdu.md) |
 | Reconstruction complète de Pangolin depuis Borg | [reconstruction-pangolin.md](reconstruction-pangolin.md) |
 | Reconstruction de flip (Flip Planning, OpenPost, Promptoramix) depuis Borg, sans image Hetzner : base, applis et données jouées sur une copie jetable le 25/12/2026 (« Exercice »), la bascule derrière Pangolin jamais | [reconstruction-flip.md](reconstruction-flip.md) |
 | Reconstruction de la VM docker depuis Borg, sur un serveur Hetzner Cloud jetable : exercice chronométré, et hébergeur provisoire d'un sinistre | [reconstruction-vm-docker.md](reconstruction-vm-docker.md) |
