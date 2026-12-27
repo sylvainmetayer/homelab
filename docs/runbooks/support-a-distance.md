@@ -95,12 +95,13 @@ plus à rien.
 
 ### 2. Côté Pangolin
 
-Une PR qui revient sur les commits du POC (`feat(support)`, `fix(support)`,
-`docs(support)`), **pas sur le bump du provider** en `1.7.0-sylvain.5` arrivé
-dans la même PR. Après le merge, un plan depuis `main` doit annoncer
-**15 destructions et 6 modifications** (l'alerte « Site hors ligne » revient à
-tous les sites, le `role_mapping` de Pocket ID perd `support`, quatre compteurs
-d'audit), puis l'apply.
+Une PR qui ne retire de `tofu/pangolin_config/remote_support.tf` que ce poste :
+les entrées `pc_sylvain_vnc` et `pc_sylvain_rdp` de `local.remote_desktops`, le
+site `pc_sylvain` et ses deux sorties, plus leurs surcharges dans
+`tests/invariants.tftest.hcl`. **Ne pas revenir sur les commits du
+POC** : le même fichier porte le PC de papa (`pc_papa*`) et le rôle `support`,
+dont il a besoin. Après le merge, le plan depuis `main` ne doit détruire que des
+ressources `pc_sylvain*`, puis l'apply. Le nombre exact n'a pas été relevé.
 
 Ne rien supprimer à la main, ni dans l'interface ni par `tofu destroy -target` :
 le code de `main` le recréerait au plan suivant.

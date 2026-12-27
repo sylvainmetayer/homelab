@@ -137,7 +137,7 @@ curl https://ia.sylvain.cloud/v1/chat/completions -H "Authorization: Bearer $K" 
    Le fichier qui la porte est rendu en `0600` avec `diff: false`, et la config
    IA n'est rendue que si la clé est non vide. Réglée dans l'interface de
    l'appli (Nextcloud, HealthLog) : README du rôle.
-4. Merge (déploiement CI, sauf `nas.yml`, `pve.yml`, `lxc.yml` : à la main),
+4. Merge (déploiement CI, sauf `nas.yml`, `pve.yml`, `lxc.yml`, `demo-planning.yml` : à la main),
    puis un essai dans l'appli elle-même.
 
 La conso par clé se lit dans l'interface de Pangolin (AI Gateway) ou par l'API (voir « Budgets »).

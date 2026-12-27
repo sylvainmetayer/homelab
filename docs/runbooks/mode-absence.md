@@ -82,7 +82,7 @@ Le foyer ne gère pas le homelab. Il est les yeux et les mains sur place, et ne 
 
 **Ne pas faire**
 
-- Éteindre, débrancher ou déplacer le **NAS** ou l'**hôte Proxmox**, et ne jamais les arrêter entre 21:00 et 05:00 (vzdump, sauvegardes, copie kDrive) : une extinction brutale pendant un job abîme une sauvegarde, et le NAS porte la VM docker.
+- Éteindre, débrancher ou déplacer le **NAS** ou l'**hôte Proxmox**, et ne jamais les arrêter entre 21:00 et 05:00 (vzdump, sauvegardes, copie kDrive) : une extinction brutale pendant un job abîme une sauvegarde, et l'hôte Proxmox porte la VM docker, donc presque toutes les applis.
 - Retirer ou remplacer un disque, appuyer sur un bouton « reset », réinitialiser la Bbox, le NAS ou le Pi aux réglages d'usine.
 - Toucher aux câbles réseau ou au branchement d'un hôte (les adresses sont fixes ou réservées par l'adresse MAC).
 - Se connecter aux hôtes, lancer une commande, un playbook ou `tofu`, merger ou approuver une PR, lire ou changer un secret, rouvrir le workflow de déploiement.

@@ -6,8 +6,8 @@ identifiants des réseaux ne sont ni dans SOPS ni dans le dépôt : ils se
 saisissent dans l'interface et sont chiffrés dans la base avec
 `OPENPOST_ENCRYPTION_KEY`. Ce qui suit est donc à refaire à la main après une
 perte de la base sans sauvegarde, ou pour une nouvelle app chez un réseau.
-[LinkedIn](#linkedin) et [X](#x) font exception : leurs identifiants sont dans
-SOPS, posés par le rôle. [Mastodon](#mastodon) n'a pas d'app à créer.
+[LinkedIn](#linkedin) et [X](#x) font exception : leurs identifiants vont dans
+SOPS, posés par le rôle (LinkedIn y est, X pas encore). [Mastodon](#mastodon) n'a pas d'app à créer.
 
 Deux espaces de travail dans OpenPost : **Test** (la page Facebook et le
 compte Instagram de test) et **Personnel** (LinkedIn, Bluesky, dev/null,

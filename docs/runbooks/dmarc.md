@@ -84,14 +84,14 @@ Autorités de chaque zone (`issue`) :
 
 - **sylvainmetayer.fr, metayer.dev** : `letsencrypt.org`, pour :
   - Traefik de Pangolin : DNS-01 pour les jokers, HTTP-01 pour les rares certificats par nom qui restent (apex sylvain.cloud et sylvain.dev, memoire.epsi, et print, bbox-internal, nas-internal dont les routeurs de ressources privées demandent encore le résolveur HTTP-01 ) ;
-  - Traefik du NAS (DNS-01, media et nas.sylvain.cloud) ;
+  - Traefik du NAS (DNS-01, joker `*.sylvain.cloud`) ;
   - PikaPods (budget.sylvain.cloud, CNAME hors Tofu vers `*.pikapod.net`, sans CAA).
 - **sylvain.dev, sylvain.cloud** : `letsencrypt.org`, `pki.goog`, `ssl.com`, pour Pangolin, Traefik du NAS, PikaPods (ci-dessus) et Cloudflare Pages (ref, www, r, planning, ardoise sur sylvain.dev ; docs sur sylvain.cloud).
 
 Les `*.talks.sylvain.dev` (GitHub Pages) n'en dépendent pas : CNAME vers `sylvainmetayer.github.io`, dont le CAA s'applique à leur place.
 
 - Partout `0 iodef "mailto:<dmarc_report_address>"`.
-- `issuewild` (ADR 0031) : `0 issuewild ";"` (aucun joker) sur sylvainmetayer.fr et metayer.dev ; `0 issuewild "letsencrypt.org; validationmethods=dns-01"` sur sylvain.cloud (jokers de Pangolin et du NAS) et sylvain.dev (Pangolin), un par compte ACME avec `; accounturi=<URI>` une fois les comptes créés (`local.caa_issuewild`).
+- `issuewild` (ADR 0031) : `0 issuewild ";"` (aucun joker) sur sylvainmetayer.fr et metayer.dev ; `0 issuewild "letsencrypt.org; validationmethods=dns-01"` sur sylvain.cloud (jokers de Pangolin et du NAS) et sylvain.dev (Pangolin), un par compte ACME, réservé à lui par `; accounturi=<URI>` (`local.caa_issuewild`, `local.acme_accounts`).
 - L'URI d'un compte se lit dans `acme.json` (`jq -r '."letsencrypt-dns".Account.Registration.uri'` sur Pangolin, `.letsencrypt.Account.Registration.uri` au NAS). Un compte recréé (`acme.json` perdu) bloque le joker jusqu'à la mise à jour du CAA.
 
 Pourquoi trois CA sur sylvain.dev et sylvain.cloud (docs) :

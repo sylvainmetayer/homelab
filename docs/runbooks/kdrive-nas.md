@@ -146,5 +146,5 @@ Les menus changent d'une version d'UGOS à l'autre : les noms ci-dessous sont à
 - **Même maison** : le NAS et ses instantanés sont chez Sylvain. Incendie, vol ou surtension perdent le miroir et ses instantanés d'un coup.
 - **Perte simultanée** : si kDrive est perdu (compte fermé, compromis) *et* le NAS en même temps, il ne reste rien. Le cas est peu probable, mais aucune troisième copie n'existe.
 - Les instantanés sont sur les mêmes disques que le miroir : une panne des deux disques emporte les deux ([disque-nas-mort.md](disque-nas-mort.md)).
-- Films et `Videos/` sont hors miroir : kDrive seul les garde.
+- Films et `Videos/` sont hors miroir. `Videos/` est elle-même une copie des films et séries du NAS ([restaurer-films-froids.md](restaurer-films-froids.md)) ; ce qui n'est que dans kDrive n'a pas d'autre copie.
 - Si un jour une troisième copie est voulue : Borg exige de la place sur la Storage Box (`/volume1/kdrive` dans `borgmatic_container_source_paths`, moniteur « Backup », `kdrive_sync_backup_healthcheck_url`), ou un autre stockage distant.
