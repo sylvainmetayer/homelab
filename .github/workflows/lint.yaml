@@ -83,9 +83,19 @@ jobs:
       # --offline : rôles et collections viennent du pas précédent. Sans lui,
       # ansible-lint les redemande à Galaxy malgré le cache, et une panne de
       # Galaxy bloque toutes les PR (26/12/2026, 503 toute la soirée).
+      # En deux moitiés simultanées : les règles ne se jouent que sur un cœur.
+      # Chacune n'écarte que ce que l'autre garde (roles/ ou molecule/) ; le
+      # reste, playbooks et variables, passe dans les deux.
       - name: Run ansible-lint
         working-directory: ansible
-        run: ansible-lint --offline
+        run: |
+          ansible-lint --offline --exclude roles > "$RUNNER_TEMP/molecule.log" 2>&1 &
+          molecule=$!
+          code=0
+          ansible-lint --offline --exclude molecule || code=$?
+          wait "$molecule" || code=$?
+          cat "$RUNNER_TEMP/molecule.log"
+          exit "$code"
 
       # Fichiers SOPS et inventaire de rotation : sous-module secrets/, dépôt
       # privé homelab-secrets (ADR 0018). Les contrôles qui suivent les lisent ;

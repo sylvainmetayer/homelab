@@ -12,7 +12,7 @@ Two rules to keep in mind before the detail:
 | Workflow | Trigger | What it does | Fails or reports when |
 |---|---|---|---|
 | `.github/workflows/lint.yaml` (Lint) | every PR; push to `main` touching `.github/**`, `ansible/**`, `tofu/**`, `docs/**`, `docs-site/**`, `mise.toml`, `pyproject.toml`, `.sops.yaml`, `.gitmodules`, `secrets`, `.hadolint.yaml` or the Molecule Dockerfile; by hand | four jobs: `Ansible lint`, `Mitogen strategy`, `OpenTofu lint`, `CI lint` ([Lint](#lint-lintyaml)) | any check below; `Ansible lint`, `OpenTofu lint` and `CI lint` are required by the `main` ruleset |
-| `.github/workflows/test.yaml` (Tests) | PR, Monday 03:30 UTC, by hand, `full-tests` label | Molecule scenarios (sharded) and `tofu test` per module ([Tests](#tests-testyaml-and-molecule-imageyaml)) | a failing scenario or module; `Tests` is a required check, green when the matrices are empty |
+| `.github/workflows/test.yaml` (Tests) | PR, Monday 03:30 UTC, by hand, `full-tests` label | Molecule scenarios (sharded) and `tofu test` per module, per test file for `pangolin_config` ([Tests](#tests-testyaml-and-molecule-imageyaml)) | a failing scenario or module; `Tests` is a required check, green when the matrices are empty |
 | `molecule-image.yaml` | push to `main` touching the Molecule Dockerfile or the workflow, Monday 03:00 UTC, by hand | publishes the Molecule image on GHCR | build or push failure |
 | `deploy-docker-app.yaml` | push to `main` on deployed paths, `schedule` (daily, morning), by hand | deploys the changed roles to docker, pi, pangolin, flip ([Deploy on merge](#deploy-on-merge-deploy-docker-appyaml)) | a failing `Deploy <host>` step; cancelled inside the quiet window |
 | `codeql.yaml` | Monday 04:30 UTC, by hand, PR and push to `main` touching `.github/scripts/**` or the workflow | CodeQL on `actions` and `python` ([CodeQL](#codeql)) | CodeQL alerts |
@@ -30,7 +30,7 @@ A new push to a PR cancels its running Lint (`concurrency`); outside a PR each r
 
 | Job | Timeout | Content |
 |---|---|---|
-| `Ansible lint` | 15 min | `ansible-lint`, then the checks of the table below: all but the first (SOPS shadowing) run even when an earlier step failed (`!cancelled()`), the secrets checkout included |
+| `Ansible lint` | 15 min | `ansible-lint` in two halves at once (`--exclude roles`, `--exclude molecule`: anything else goes through both), then the checks of the table below: all but the first (SOPS shadowing) run even when an earlier step failed (`!cancelled()`), the secrets checkout included |
 | `Mitogen strategy` | 8 min | see [below](#mitogen-strategy-job) |
 | `OpenTofu lint` | 10 min | `tofu fmt -check -recursive tofu` and `tofu validate`, fork of the Pangolin provider fetched, then `init -backend=false -lockfile=readonly` and `validate` of pangolin, proxmox, pangolin_config, dns, github, ref, s3_state, keepass_backup, guestroll_storage, media_cold_storage, site, 1y, keycloak_planning, planning, ardoise, docs |
 | `CI lint` | 10 min | zizmor, actionlint, hadolint, `Verify the actions lock` ([tooling](#ci-lint-tooling), [lock](#actions-lock-adr-0036)) |
