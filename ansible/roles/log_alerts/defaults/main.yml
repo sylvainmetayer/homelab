@@ -105,6 +105,16 @@ log_alerts_rules:
     window_seconds: 900
     threshold: 1
     repeat_seconds: 21600
+  # Un conteneur qui reste au plafond de l'agent (rôle log_agent, 3 000 lignes par
+  # minute) finit par vider l'historique de tous les hôtes. Le plus bavard (rss) en
+  # écrit 27 000 par jour, avec des pointes de 4 900 sur une minute.
+  - name: log-flood
+    title: "Conteneur trop bavard, l'historique des journaux va s'effacer"
+    priority: 3
+    query: 'source:docker | stats by (host, container) count() n'
+    window_seconds: 1800
+    threshold: 30000
+    repeat_seconds: 21600
 
 log_alerts_script: /usr/local/libexec/log_alerts.py
 log_alerts_config_dir: /etc/log-alerts
