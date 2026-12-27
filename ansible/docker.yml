@@ -220,6 +220,10 @@
       when: not (drill_mode | default(false) | bool)
       vars:
         log_alerts_push_url: "{{ terraform_outputs.uptime_cron_log_alerts_url.value | default('') }}"
+    # Perturbations TBM des lignes suivies, sur ntfy.
+    - role: tbm_alerts
+      tags: tbm_alerts
+      when: not (drill_mode | default(false) | bool)
     # TEMPORAIRE (migration hors de Nextcloud) : copie horaire des agendas et
     # contacts vers Infomaniak, à retirer à la bascule des téléphones. Rendu
     # seulement si les quatre clés SOPS existent ; le timer, seulement si l'état

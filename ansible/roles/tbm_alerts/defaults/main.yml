@@ -1,0 +1,23 @@
+---
+# Flux « messages » de TBM (SIRI Lite, open data de Bordeaux Métropole). La clé
+# est publique, donnée par le portail open data, comme homepage_tbm_account_key.
+tbm_alerts_url: https://bdx.mecatran.com/utw/ws/siri/2.0/bordeaux/general-message.json
+tbm_alerts_account_key: opendata-bordeaux-metropole-flux-gtfs-rt
+# Référence de la ligne dans le flux (lines-discovery.json) -> nom affiché.
+tbm_alerts_lines:
+  "bordeaux:Line:31:LOC": Bus 31
+  "bordeaux:Line:35:LOC": Bus 35
+  "bordeaux:Line:87:LOC": Bus 87
+  "bordeaux:Line:60:LOC": Tram B
+
+# De 7 h à 21 h. Fuseau écrit : la VM est peut-être en UTC.
+tbm_alerts_schedule:
+  - "*-*-* 07..20:00/10:00 Europe/Paris"
+  - "*-*-* 21:00:00 Europe/Paris"
+
+tbm_alerts_ntfy_url: "https://ntfy.sylvain.cloud"
+tbm_alerts_ntfy_topic: scripts
+tbm_alerts_ntfy_token: "{{ ntfy_scripts_token | default('') }}"
+
+tbm_alerts_script: /usr/local/libexec/tbm_alerts.py
+tbm_alerts_config_dir: /etc/tbm-alerts

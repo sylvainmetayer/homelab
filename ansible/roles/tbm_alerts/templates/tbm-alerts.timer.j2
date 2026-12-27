@@ -1,0 +1,13 @@
+# {{ ansible_managed }}
+# Pas de Persistent : un passage manqué se rattrape au suivant.
+[Unit]
+Description=TBM disruptions of the followed lines, during the day
+
+[Timer]
+{% for schedule in tbm_alerts_schedule %}
+OnCalendar={{ schedule }}
+{% endfor %}
+RandomizedDelaySec=60s
+
+[Install]
+WantedBy=timers.target
