@@ -3,6 +3,7 @@
 python -I -m unittest discover -s .github/scripts -p 'test_*.py')."""
 import json
 import pathlib
+import re
 import shutil
 import sqlite3
 import subprocess
@@ -281,6 +282,10 @@ class StartEntries(unittest.TestCase):
             self.assertTrue(all(isinstance(arg, str) for arg in start["probe"]), app)
             # The role's compose.yaml names the service whose image the archive carries.
             compose = pathlib.Path(__file__).parents[2] / "ansible/roles" / entry["role"] / "templates/compose.yaml"
+            # "docker run --env-file" keeps the quotes that compose strips: override those values.
+            for template in compose.parent.glob("*env*"):
+                quoted = set(re.findall(r"^(\w+)=[\"']", template.read_text(), re.MULTILINE))
+                self.assertLessEqual(quoted, set(start.get("env", {})), app)
             self.assertIn(f"\n  {start['service']}:", compose.read_text(), app)
 
 

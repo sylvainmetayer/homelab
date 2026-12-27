@@ -34,7 +34,7 @@ dépôt (`.github/scripts/restore_test.py`) :
 
 - si l'entrée a un `start` (HealthLog, Papra, Pocket ID), l'appli de l'archive
   démarre sur la base restaurée et sa sonde doit répondre (voir `start` plus
-  bas) : le démarrage de Nextcloud n'est pas fait, voir
+  bas). Le démarrage de Nextcloud n'est pas fait, voir
   « Pourquoi pas Nextcloud ».
 
 Les journaux d'un dépôt public sont publics : les commandes qui portent des
@@ -145,8 +145,9 @@ passée à `true`, elle le redevient.
   sans en exiger l'âge. Le `tofu test` de `pangolin_config` exige `paused`
   exactement sur les apps dont le moniteur de sauvegarde est en pause.
 
-- `start` (facultatif, `{dir, service, probe, env}`) : démarre l'appli de
-  l'archive sur la base PostgreSQL rejouée (un seul dump PostgreSQL). `dir` :
+- `start` (facultatif, `{dir, service, probe, env, sqlite}`) : démarre
+  l'appli de l'archive sur la base PostgreSQL rejouée (un seul dump) ou sur
+  des copies de ses bases SQLite. `dir` :
   dossier de l'appli dans l'archive (`opt/apps/healthlog`), dont le script
   extrait `compose.yaml` (l'image exacte du service `service`, digest compris)
   et `.env` (clés de chiffrement comprises, celles de la sauvegarde et non une
@@ -166,7 +167,12 @@ passée à `true`, elle le redevient.
     journal ne porte que la ligne de commande, publique, et le verdict ;
   - HealthLog : `HEALTHLOG_PROCESS_TYPE=web` (aucun worker, donc aucune
     synchronisation Withings, dont les jetons de la base ne servent jamais
-    depuis une copie), SMTP et OIDC vidés ; Papra et Pocket ID : SMTP vidé.
+    depuis une copie), SMTP et OIDC vidés ; Papra : SMTP et OIDC vidés ;
+    Pocket ID : SMTP vidé.
+
+  `docker run --env-file` garde les guillemets d'une valeur, que compose
+  retire : toute variable entre guillemets dans le `.env` d'un rôle doit être
+  redonnée dans `env` (vérifié par `test_restore_test_content.py`).
 
   Ce que prouve la sonde HealthLog (`/api/health`) : au démarrage l'appli
   rouvre une valeur scellée dans `encryption_key_canaries` avec la clé du
