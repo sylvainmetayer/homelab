@@ -11,7 +11,7 @@ services:
     # Image de notre propre dépôt (sylvainmetayer/promptoramix), publiée par sa
     # CI à chaque push sur main. Renovate épingle et met à jour le digest
     # (renovate.json) : dc@ ne retélécharge jamais un tag déjà présent.
-    image: ghcr.io/sylvainmetayer/promptoramix:main@sha256:577ae9cc213b3724d59827a282ec6179ec14532378fc20017a6d8c6eb05d41b1
+    image: ghcr.io/sylvainmetayer/promptoramix:main@sha256:84895d047d82fdce75806e646f9ad159adb58d525aa1b216f85c19ecfdc2c7ac
     container_name: promptoramix
     # L'image tourne déjà en `nobody`, écoute sur 8080 et n'écrit que son
     # journal des coups : aucune capacité, racine en lecture seule.
