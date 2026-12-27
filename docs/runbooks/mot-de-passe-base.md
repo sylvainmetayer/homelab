@@ -25,7 +25,7 @@ flowchart TD
 
 ## D'où vient chaque mot de passe
 
-Aucun autre rôle ne lance de Postgres ni de MariaDB.
+Un seul autre rôle lance un Postgres : OpenPost (flip), dans son propre conteneur, avec un mot de passe qu'il génère lui-même (`/data/postgres/openpost-password`) et que personne d'autre ne lit que son dump.
 
 | Appli (rôle) | Hôte, playbook, tag | Conteneur de la base | Utilisateur (appli et dump), base | Source du mot de passe |
 |---|---|---|---|---|
@@ -47,7 +47,7 @@ Autres lecteurs du mot de passe, à changer aussi (les fichiers des applis elles
 - Dawarich : `.env` (`DATABASE_PASSWORD`, templaté).
 - HealthLog : `.env` (`DATABASE_URL`, templaté) ; compose (`POSTGRES_PASSWORD`, lu à l'initdb seulement).
 - Jellystat : `.env` (`POSTGRES_PASSWORD`, templaté) ; compose (`POSTGRES_PASSWORD`, lu à l'initdb seulement).
-- MediaManager : `config/config.toml` (`[database] password`, templaté) ; compose (`POSTGRES_PASSWORD`, lu à l'initdb seulement). **Pas de dump** : borgmatic en conteneur sur le NAS ([README du rôle](../../ansible/roles/mediamanager/README.md)).
+- MediaManager : `config/config.toml` (`[database] password`, templaté) ; compose (`POSTGRES_PASSWORD`, lu à l'initdb seulement). Le dump est fait par l'hôte juste avant borgmatic (drop-in `mediamanager-pgdump.conf` de `borgmatic.service`), sans mot de passe à y changer ([README du rôle](../../ansible/roles/mediamanager/README.md)).
 - Flip Planning production : `.env` (`DB_OWNER_PASSWORD`, templaté ; `DB_PASSWORD` est le mot de passe dérivé de `planning_app`, à ne pas toucher) ; compose (`PGPASSWORD` du service `db-roles`, templaté ; `POSTGRES_PASSWORD`, lu à l'initdb seulement).
 - Keycloak de production : `compose.yaml` (`KC_DB_PASSWORD`, `POSTGRES_PASSWORD`, templaté).
 - Betisier : `/opt/apps/betisier/config/config.inc.php` (`DBPASSWD`, à la main).

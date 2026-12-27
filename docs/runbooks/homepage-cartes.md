@@ -27,7 +27,7 @@ Chacun garde une copie (300 s, 60 s pour Uptime Kuma et TBM) et la sert tant que
 2. Interroger le service comme Homepage le fait :
    ```bash
    docker exec homepage wget -O- -Y off http://kuma-summary:8080/down.json
-   docker exec homepage wget -O- -Y off http://homepage-apps-summary:8080/grocy.json
+   docker exec homepage wget -O- -Y off http://homepage-apps-summary:8080/papra.json   # Grocy, en pause : 404
    docker exec homepage wget -O- -Y off http://ical-filter:8080/perso.ics | head
    ```
 3. Lire la réponse :

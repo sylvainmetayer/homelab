@@ -605,8 +605,8 @@ systemctl is-active firewalld
 
 ### F.2 Binaire, avec contrôle de la somme
 
-La version et les sommes sont celles du rôle `newt_service`
-(`defaults/main.yml`, version **1.20.0**) et du tableau de 0.4 ; la somme
+La version (**1.20.0**) et les sommes sont celles du tableau de 0.4, pas celles
+du rôle `newt_service`, qui a avancé depuis ; la somme
 se **vérifie** avant l'installation (`&&` : rien n'est installé si elle diffère).
 
 ```bash

@@ -113,7 +113,7 @@ borg info --bypass-lock <dépôt>     # une chute de taille = un effacement
 
 **La limite de temps est de 9 jours** : la Storage Box garde 9 snapshots quotidiens (03:00 UTC, après borgmatic), qu'aucun sous-compte ne peut effacer. Plus ancien, un effacement ne se prouve ni ne se défait.
 
-- Restauration d'un snapshot depuis le compte principal (`ls -a` doit y montrer `.zfs`, épinglé par `zfs_enabled` dans `tofu/pangolin/storage_box.tf`) : procédure en 6 de [sauvegarde-et-restauration.md](sauvegarde-et-restauration.md), jouée à blanc jusqu'à la preuve de la copie (la remise en place n'a pas été jouée).
+- Restauration d'un snapshot depuis le compte principal (`ls -a` doit y montrer `.zfs`, épinglé par `zfs_enabled` dans `tofu/pangolin/storage_box.tf`) : procédure au point 7 de [sauvegarde-et-restauration.md](sauvegarde-et-restauration.md), jouée à blanc jusqu'à la preuve de la copie (la remise en place, sur un dépôt d'essai seulement).
 - **Ne pas « revenir » à un snapshot sur toute la Storage Box** (le « Rollback » de la console) : cela écraserait les sauvegardes plus récentes de tous les hôtes.
 - Lire `.zfs/snapshot/<snapshot>/backup/<hôte>/<app>` en lecture seule et n'en recopier que le dépôt effacé.
 
@@ -124,7 +124,7 @@ Elle donne root (`sudo` sans mot de passe) sur docker, pi, flip, pangolin, newt-
 Si elle est suspecte :
 
 1. Désactiver le workflow `deploy-docker-app.yaml` (onglet Actions de GitHub).
-2. Refaire ses secrets (clé SSH, clé age, identifiants OLM) : « Secrets de la CI à refaire » de [deploiement-ci-casse.md](deploiement-ci-casse.md) et « Clé age de la CI » de [perte-cle-ou-poste.md](perte-cle-ou-poste.md).
+2. Refaire ses secrets (clé SSH, clé age, identifiants OLM) : « Refaire les secrets de la CI » de [deploiement-ci-casse.md](deploiement-ci-casse.md) et « Clé age de la CI » de [perte-cle-ou-poste.md](perte-cle-ou-poste.md).
 3. Rejouer `00-setup.yaml` hôte par hôte (les clés y sont exclusives : l'ancienne part).
 4. Réactiver le workflow.
 

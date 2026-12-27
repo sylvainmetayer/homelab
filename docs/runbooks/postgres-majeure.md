@@ -1,14 +1,19 @@
 # Monter une base PostgreSQL d'une majeure
 
-Procédure, pas un incident : Renovate propose `postgres:19` à une appli qui
-tourne en 18.
+Procédure, pas un incident : Renovate propose `postgres:20` à une appli qui
+tourne en 19.
+
+Elle vaut pour les bases montées sur `/var/lib/postgresql` : Flip Planning (et
+son Keycloak), HealthLog, Jellystat. Dawarich, MediaManager et Immich montent
+`/var/lib/postgresql/data`, que `pg-major.sh` ne met pas de côté : ne pas la
+jouer telle quelle pour eux.
 
 ## Le piège
 
 Depuis la 18, l'image officielle range ses données sous
-`/var/lib/postgresql/<majeure>/docker`, et nos compose montent
+`/var/lib/postgresql/<majeure>/docker`, et ces compose montent
 `/var/lib/postgresql`. Une image d'une autre majeure ne lit pas l'ancienne
-grappe : à l'initialisation de la sienne, elle voit `18/docker` et **refuse de
+grappe : à l'initialisation de la sienne, elle voit `19/docker` et **refuse de
 démarrer** (« there appears to be PostgreSQL data in… », code 1). Merger la PR
 Renovate telle quelle laisse donc la base arrêtée et l'appli en panne, données
 intactes.

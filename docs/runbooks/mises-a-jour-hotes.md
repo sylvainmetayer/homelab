@@ -5,7 +5,7 @@ Procédure, pas un incident. Rien ne met ces hôtes entièrement à jour seul, e
 - Proxmox VE n'a pas de mises à jour automatiques : un paquet `pve-*`, `qemu-server` ou un noyau se met à jour VM arrêtées.
 - La VM docker, le Pi, flip, Pangolin, le LXC newt et demo-planning ont `unattended-upgrades` (rôle `security`). Il n'installe que Debian-Security (plus le noyau et le firmware Raspberry Pi sur le Pi) et redémarre l'hôte la nuit si un noyau le demande.
 - Docker attend, exprès : mettre à jour `docker-ce` ou `containerd.io` redémarre `dockerd`, donc **tous** les conteneurs de l'hôte.
-- Une mise à jour d'UGOS redémarre le NAS, donc la VM docker (NFS), Jellyfin et les sauvegardes vzdump.
+- Une mise à jour d'UGOS redémarre le NAS : Jellyfin, MediaManager, le machine learning d'Immich et les sauvegardes vzdump s'arrêtent le temps du redémarrage. La VM docker n'en dépend pas ([disque-nas-mort.md](disque-nas-mort.md)).
 
 Pour les sept hôtes Debian, le rôle `update_notify` prévient et Sylvain applique. Pour UGOS, rien ne prévient.
 

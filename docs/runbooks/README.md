@@ -141,7 +141,7 @@ playbook en `--check --diff --tags security`.
 L'inventaire vient de `ansible.cfg` (`inventory = ./inventory`, c'est-à-dire
 `proxmox.py`, `hetzner.py` et `hosts` ensemble). Ne pas passer
 `-i inventory/hosts` : ce fichier ne contient que les hôtes statiques (Pi,
-LXC newt, NAS, hôte Proxmox), `docker.yml`, `flip.yml` ou `pangolin.yaml`
+LXC newt, NAS, hôte Proxmox, demo-planning), `docker.yml`, `flip.yml` ou `pangolin.yaml`
 n'y trouveraient aucun hôte.
 
 Un `tofu plan` ou un `tofu output` de `tofu/pangolin_config`, cité dans
