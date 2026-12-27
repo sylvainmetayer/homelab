@@ -57,7 +57,7 @@ moitiés ; il ne supprime rien.
 
    Ne jamais arrêter un conteneur à la main pendant que `dc@<appli>` est
    actif : l'unité voit son `docker compose` s'arrêter et relance toute la
-   pile avec l'ancienne image (la 18, relancée juste après que le script avait
+   pile avec l'ancienne image (l'ancienne majeure, relancée juste après que le script avait
    mis sa grappe de côté, en initialise une vide, et l'appli tourne dessus). Refaire
    l'étape 2 pour un export à jour, l'appli étant coupée, puis
    `docker stop -t 60 <conteneur_db>` et réimporter dans la nouvelle majeure :

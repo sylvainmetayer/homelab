@@ -100,8 +100,11 @@ les entrées `pc_sylvain_vnc` et `pc_sylvain_rdp` de `local.remote_desktops`, le
 site `pc_sylvain` et ses deux sorties, plus leurs surcharges dans
 `tests/invariants.tftest.hcl`. **Ne pas revenir sur les commits du
 POC** : le même fichier porte le PC de papa (`pc_papa*`) et le rôle `support`,
-dont il a besoin. Après le merge, le plan depuis `main` ne doit détruire que des
-ressources `pc_sylvain*`, puis l'apply. Le nombre exact n'a pas été relevé.
+dont il a besoin. Après le merge, le plan depuis `main` ne doit détruire que ce
+qui porte `pc_sylvain` ou « PC Sylvain (…) » dans son nom (les règles de pays
+ont le nom affiché pour clé), puis l'apply. Le nombre exact n'a pas été relevé.
+La même PR retire `ansible/pc-support.yml`, qui lit ces deux sorties et ne
+tourne plus sans elles.
 
 Ne rien supprimer à la main, ni dans l'interface ni par `tofu destroy -target` :
 le code de `main` le recréerait au plan suivant.
