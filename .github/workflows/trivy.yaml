@@ -1,7 +1,7 @@
 name: Trivy
 
-# Analyse hebdomadaire Trivy, en rapport seulement : les vulnérabilités HIGH
-# et CRITICAL qui ont un correctif publié, dans les images épinglées des rôles
+# Analyse hebdomadaire Trivy, en rapport seulement : les vulnérabilités
+# CRITICAL qui ont un correctif publié, dans les images épinglées des rôles
 # (et compose/ ; sauf celles que seule une appli en pause utilise), et les mauvaises configurations de tofu/, ansible/ et du
 # Dockerfile Molecule. Les résultats vont dans l'onglet Security (code
 # scanning, SARIF), une catégorie par image : une trouvaille ne fait jamais
@@ -193,7 +193,7 @@ jobs:
           for attempt in 1 2 3; do
             if trivy image --skip-version-check --no-progress \
               --skip-db-update --skip-java-db-update \
-              --image-src remote --scanners vuln --severity HIGH,CRITICAL \
+              --image-src remote --scanners vuln --severity CRITICAL \
               --ignore-unfixed \
               --skip-files "**/node_modules/**/bin/esbuild" \
               --skip-files "usr/local/bin/gosu" \

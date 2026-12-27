@@ -1,0 +1,5 @@
+# Lu par `trivy config` (.github/workflows/trivy.yaml). Des choix, pas des oublis.
+# Dépôts publics exprès.
+GIT-0001
+# Commits signés non exigés : une seule personne pousse, et Renovate et les agents ne signent pas.
+GIT-0004

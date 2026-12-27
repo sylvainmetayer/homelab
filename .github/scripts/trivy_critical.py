@@ -2,8 +2,8 @@
 
 Lu par le job `notify` de .github/workflows/trivy.yaml : chaque job d'image y
 dépose son rapport JSON (`<nom de l'image>.json`, déjà filtré par
---severity HIGH,CRITICAL --ignore-unfixed). Seules les CRITICAL restent,
-regroupées par image avec la version qui les corrige. S'y ajoutent, pour
+--severity CRITICAL --ignore-unfixed). Les CVE sont regroupées par image
+avec la version qui les corrige. S'y ajoutent, pour
 information, les images dont la distribution est en fin de vie
 (`Metadata.OS.EOSL`, absent sinon, table embarquée dans le binaire Trivy) :
 --ignore-unfixed les fait paraître propres. Seules, elles partent en priorité
