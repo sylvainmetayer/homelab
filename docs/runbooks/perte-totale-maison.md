@@ -136,8 +136,13 @@ circulaires (voir la feuille d'exercice) : chaque accès attend un second
 facteur sur le **téléphone**.
 
 1. Un poste de remplacement, connecté (la maison n'a plus de réseau : partage
-   de connexion du téléphone, ou un autre lieu). Installer mise, puis dans un clone neuf
-   (`git clone` du dépôt public) : `mise install`, `uv sync`.
+   de connexion du téléphone, ou un autre lieu). Installer mise et borg (paquet
+   `borgbackup` : mise ne le fournit pas), puis dans un clone neuf
+   (`git clone` du dépôt public) : `mise trust`, `mise install`, `uv sync`,
+   **avant** de cloner les secrets. Une fois le sous-module `secrets/` présent
+   sans clé age, toute commande `mise` lancée dans le dépôt échoue
+   (« Failed to get the data key ») : `mise.toml` y lit un fichier SOPS. D'ici
+   là, écrire `mise --no-env …` (essayé le 27/12/2026).
 2. Les **comptes** d'abord, avec le téléphone : GitHub, Hetzner (console),
    OVH, Infomaniak (kDrive). Où sont leurs identifiants et leurs seconds
    facteurs : à vérifier. Si les bases KeePass sont nécessaires pour les
@@ -375,9 +380,9 @@ Chaque ligne : ce que je dois faire, ce qu'il me faut, ce que l'exercice révèl
 3. Me connecter à GitHub
    - Il me faut : mot de passe, second facteur du téléphone.
    - Ce que l'exercice révèle : sans lui : ni clone du sous-module secrets, ni CI. Où est le mot de passe sans KeePass ?
-4. Cloner le dépôt public, puis `mise install`, `uv sync`
-   - Il me faut : réseau, GitHub (public : aucun compte).
-   - Ce que l'exercice révèle : l'installation de mise et d'`uv` passe par Internet : vérifier.
+4. Installer mise et borg, cloner le dépôt public, puis `mise trust`, `mise install`, `uv sync`
+   - Il me faut : réseau, GitHub (public : aucun compte), droit d'installer un paquet.
+   - Ce que l'exercice révèle : tout passe par Internet : combien de temps en partage de connexion ? À faire **avant** l'étape 5 (étage 1, point 1).
 5. `git submodule update --init` (dépôt privé `homelab-secrets`)
    - Il me faut : une clé SSH ou un jeton GitHub.
    - Ce que l'exercice révèle : la clé SSH est dans KeePass ; KeePass est sur kDrive ou OVH : **boucle A**.
@@ -390,16 +395,16 @@ Chaque ligne : ce que je dois faire, ce qu'il me faut, ce que l'exercice révèl
 8. Obtenir une clé age (`secours`)
    - Il me faut : la copie dans la base KeePass ouverte à l'étape 6 ou 7, sinon son support hors ligne ([test-cle-secours.md](test-cle-secours.md)).
    - Ce que l'exercice révèle : la copie KeePass est-elle la même que la copie hors ligne (jamais comparées) ? Où est la copie hors ligne ? Si dans la maison et sans copie KeePass lisible : fin de partie, sauf `pro` au travail.
-9. `sops decrypt secrets/secrets.sops.yaml > /dev/null`, idem `ansible.sops.yaml`
-   - Il me faut : 5 et 8.
+9. `mise --no-env x -- sops decrypt secrets/secrets.sops.yaml > /dev/null`, idem `ansible.sops.yaml`
+   - Il me faut : 5 et 8 ; la clé dans `~/.config/sops/age/keys.txt`, ou son chemin dans `SOPS_AGE_KEY_FILE`.
    - Ce que l'exercice révèle : la preuve que les secrets sont atteignables.
-10. Lire le state Tofu (`mise exec -- tofu -chdir=tofu/pangolin output`, en lecture seule)
+10. Lire le state Tofu : `mise run init-pangolin` (dans un clone neuf, rien n'est initialisé), puis `mise exec -- tofu -chdir=tofu/pangolin output`, en lecture seule
    - Il me faut : clés S3 et phrase de chiffrement **dans les SOPS** (9).
    - Ce que l'exercice révèle : le state est la porte de l'inventaire et de la clé `restore-test`.
 11. Ouvrir la console Hetzner et se connecter en SSH à Pangolin (sans rien modifier)
    - Il me faut : compte (3 ou 6), clé SSH (5).
    - Ce que l'exercice révèle : clé SSH sur le poste perdu : boucle A.
-12. Lister un dépôt Borg : `borg list --bypass-lock <dépôt>` (étape 5 de [intrusion-premiere-heure.md](intrusion-premiere-heure.md))
+12. Lister un dépôt Borg : `borg list --bypass-lock <dépôt>` (adresse, clé et phrase de passe : [sauvegarde-et-restauration.md](sauvegarde-et-restauration.md#lire-un-depot-depuis-un-autre-hote-sous-compte-restore-test))
    - Il me faut : `backup_passphrase` (9, ou une copie hors SOPS), clé `restore-test` (10).
    - Ce que l'exercice révèle : la phrase de passe est-elle ailleurs que dans SOPS ?
 13. Lire cette page et les runbooks sans rien de la maison
@@ -409,7 +414,8 @@ Chaque ligne : ce que je dois faire, ce qu'il me faut, ce que l'exercice révèl
    - Il me faut : le téléphone.
    - Ce que l'exercice révèle : personne d'autre que Sylvain n'a la procédure.
 
-**À la fin.** Pour chaque boucle trouvée, une action : un papier imprimé hors
+**À la fin.** Effacer du PC la clé age, la clé SSH, le clone et la base KeePass.
+Pour chaque boucle trouvée, une action : un papier imprimé hors
 de la maison, un code de secours, une copie d'un secret chez une personne de
 confiance ou dans un coffre, un deuxième appareil enrôlé. Noter la date de
 l'exercice ici (PR) pour savoir quand le refaire, et corriger la matrice si un
