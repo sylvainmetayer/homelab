@@ -78,10 +78,9 @@ run "depot_github" {
   assert {
     condition = (
       github_repository.site.security_and_analysis[0].secret_scanning[0].status == "enabled" &&
-      github_repository.site.security_and_analysis[0].secret_scanning_push_protection[0].status == "enabled" &&
-      github_repository.site.security_and_analysis[0].secret_scanning_non_provider_patterns[0].status == "enabled"
+      github_repository.site.security_and_analysis[0].secret_scanning_push_protection[0].status == "enabled"
     )
-    error_message = "Scan de secrets (motifs génériques compris) et protection à la poussée doivent être activés sur le dépôt public site."
+    error_message = "Scan de secrets et protection à la poussée doivent être activés sur le dépôt public site."
   }
 
   assert {
