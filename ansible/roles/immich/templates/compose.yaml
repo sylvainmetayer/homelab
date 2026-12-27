@@ -267,8 +267,13 @@ services:
       NTFY_USER: "{{ immich_gazette_user }}"
 {% endif %}
     restart: unless-stopped
-    # Pas de healthcheck : l'image n'a ni shell ni curl. La sonde de Pangolin
-    # (/healthz) et le moniteur Uptime Kuma disent si elle répond.
+    # L'image n'a ni shell ni curl : le programme s'interroge lui-même.
+    healthcheck:
+      test: ["CMD", "/gazette", "-sante"]
+      interval: 60s
+      timeout: 10s
+      retries: 3
+      start_period: 15s
     networks:
       - newt
       - immich
