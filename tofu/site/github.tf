@@ -31,11 +31,6 @@ resource "github_repository" "site" {
     secret_scanning_push_protection {
       status = "enabled"
     }
-
-    # Mots de passe et clés privées sans format de fournisseur (site#548).
-    secret_scanning_non_provider_patterns {
-      status = "enabled"
-    }
   }
 
   archive_on_destroy = true
