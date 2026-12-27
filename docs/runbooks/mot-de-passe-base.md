@@ -25,7 +25,7 @@ flowchart TD
 
 ## D'où vient chaque mot de passe
 
-Un seul autre rôle lance un Postgres : OpenPost (flip), dans son propre conteneur, avec un mot de passe qu'il génère lui-même (`/data/postgres/openpost-password`) et que personne d'autre ne lit que son dump.
+Un seul autre rôle lance un Postgres : OpenPost (flip), dans son propre conteneur, avec un mot de passe qu'il génère lui-même (`/data/postgres/openpost-password`) et que rien d'autre que son dump ne lit.
 
 | Appli (rôle) | Hôte, playbook, tag | Conteneur de la base | Utilisateur (appli et dump), base | Source du mot de passe |
 |---|---|---|---|---|

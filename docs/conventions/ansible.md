@@ -27,7 +27,7 @@ ansible-playbook backup.yaml     # authorizes each host's borgmatic key on its S
 ansible-playbook test.yaml
 ```
 
-No `-i`: `ansible.cfg` sets `inventory = ./inventory`, i.e. `proxmox.py`, `hetzner.py` and `hosts` together. `-i inventory/hosts` alone would only know the static hosts (Pi, LXC, NAS, Proxmox host).
+No `-i`: `ansible.cfg` sets `inventory = ./inventory`, i.e. `proxmox.py`, `hetzner.py` and `hosts` together. `-i inventory/hosts` alone would only know the static hosts (Pi, LXC, NAS, Proxmox host, demo-planning).
 
 Add `--check` for a dry run, `--tags <tag>` to scope to one role/app (e.g. `--tags betisier`), and `-v`/`-vv`/`-vvv` for verbosity.
 

@@ -44,7 +44,7 @@ Message du moniteur ou de `journalctl -u kdrive-sync` :
   1. Désactiver le timer pour figer la copie : `systemctl disable --now kdrive-sync.timer`.
   2. Passer `kdrive_sync_timer_enabled: false` dans `host_vars/nas` tant qu'elle doit le rester : le prochain `nas.yml` rallumerait le timer, et `Persistent` lancerait aussitôt la copie manquée.
   3. Préférer le retour arrière de kDrive (jusqu'à 3 mois) s'il suffit.
-- **Hors copie** (`Videos/`, `Backups/Synology/tv/` et `movies/`, `.dtrash/`) : rien sur le NAS, ni miroir ni versions. Seul kDrive (corbeille, retour arrière) peut le rendre.
+- **Hors copie** (`Videos/`, `Backups/Synology/tv/` et `movies/`, `.dtrash/`) : rien sur le NAS, ni miroir ni versions. Seul kDrive (corbeille, retour arrière) peut le rendre, sauf ce que `Videos/` a copié du NAS.
 
 ## Mise en place (une fois)
 
@@ -146,5 +146,5 @@ Les menus changent d'une version d'UGOS à l'autre : les noms ci-dessous sont à
 - **Même maison** : le NAS et ses instantanés sont chez Sylvain. Incendie, vol ou surtension perdent le miroir et ses instantanés d'un coup.
 - **Perte simultanée** : si kDrive est perdu (compte fermé, compromis) *et* le NAS en même temps, il ne reste rien. Le cas est peu probable, mais aucune troisième copie n'existe.
 - Les instantanés sont sur les mêmes disques que le miroir : une panne des deux disques emporte les deux ([disque-nas-mort.md](disque-nas-mort.md)).
-- Films et `Videos/` sont hors miroir. `Videos/` est elle-même une copie des films et séries du NAS ([restaurer-films-froids.md](restaurer-films-froids.md)) ; ce qui n'est que dans kDrive n'a pas d'autre copie.
+- Films et `Videos/` sont hors miroir. `Videos/` est elle-même une copie des films et séries du NAS, partielle et faite une seule fois ([restaurer-films-froids.md](restaurer-films-froids.md)) ; ce qui n'est que dans kDrive n'a pas d'autre copie.
 - Si un jour une troisième copie est voulue : Borg exige de la place sur la Storage Box (`/volume1/kdrive` dans `borgmatic_container_source_paths`, moniteur « Backup », `kdrive_sync_backup_healthcheck_url`), ou un autre stockage distant.
