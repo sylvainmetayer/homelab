@@ -37,7 +37,7 @@ jobs:
     outputs:
       scenarios: ${{ steps.discover.outputs.scenarios }}
       shards: ${{ steps.discover.outputs.shards }}
-      modules: ${{ steps.discover.outputs.modules }}
+      suites: ${{ steps.discover.outputs.suites }}
       image_present: ${{ steps.image.outputs.present }}
 
     steps:
@@ -101,6 +101,15 @@ jobs:
 
           scenarios="$(jq -c .scenarios <<< "$selection")"
           modules="$(jq -c .modules <<< "$selection")"
+          # Un job par module ; pangolin_config, de loin le plus long, un par
+          # fichier de tests.
+          suites="$(jq -r '.[]' <<< "$modules" | while read -r module; do
+            if [ "$module" = tofu/pangolin_config ]; then
+              for file in "$module"/tests/*.tftest.hcl; do echo "$module tests/${file##*/}"; done
+            else
+              echo "$module"
+            fi
+          done | jq -Rnc '[inputs | split(" ") | {module: .[0], file: (.[1] // "")}]')"
           # Au plus 8 jobs Molecule : les scénarios sont répartis en tourniquet,
           # chaque job installe son environnement une fois puis les enchaîne.
           shards="$(jq -c '. as $s | ([($s | length), 8] | min) as $k
@@ -108,7 +117,7 @@ jobs:
           {
             echo "scenarios=$scenarios"
             echo "shards=$shards"
-            echo "modules=$modules"
+            echo "suites=$suites"
           } >> "$GITHUB_OUTPUT"
           echo "Molecule: $scenarios"
           echo "Tofu: $modules"
@@ -302,9 +311,9 @@ jobs:
           [ "${#failed[@]}" -eq 0 ]
 
   tofu:
-    name: OpenTofu test (${{ matrix.module }})
+    name: OpenTofu test (${{ matrix.suite.module }}${{ matrix.suite.file && ' ' }}${{ matrix.suite.file }})
     needs: discover
-    if: needs.discover.outputs.modules != '[]'
+    if: needs.discover.outputs.suites != '[]'
     runs-on: ubuntu-26.04
     timeout-minutes: 15
 
@@ -314,7 +323,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        module: ${{ fromJSON(needs.discover.outputs.modules) }}
+        suite: ${{ fromJSON(needs.discover.outputs.suites) }}
 
     steps:
       - name: Checkout
@@ -334,7 +343,7 @@ jobs:
           tofu_wrapper: false
 
       - name: Fetch the fork of the Pangolin provider
-        if: matrix.module == 'tofu/pangolin_config'
+        if: matrix.suite.module == 'tofu/pangolin_config'
         run: .github/scripts/fetch_pangolin_provider.sh
 
       # Providers mockés (mock_provider) et data sources surchargées
@@ -343,7 +352,7 @@ jobs:
       # même temps et une connexion coupée ne doit pas faire échouer le job.
       - name: Init without backend
         env:
-          MODULE: ${{ matrix.module }}
+          MODULE: ${{ matrix.suite.module }}
         run: |
           for attempt in 1 2 3; do
             tofu -chdir="$MODULE" init -backend=false -input=false && exit 0
@@ -354,8 +363,12 @@ jobs:
 
       - name: Run tofu test
         env:
-          MODULE: ${{ matrix.module }}
-        run: tofu -chdir="$MODULE" test -no-color
+          MODULE: ${{ matrix.suite.module }}
+          FILE: ${{ matrix.suite.file }}
+          # Chaque `run` refait un plan complet : moins de passages du
+          # ramasse-miettes de Go, un cinquième de temps en moins (mesuré).
+          GOGC: "400"
+        run: tofu -chdir="$MODULE" test -no-color ${FILE:+-filter="$FILE"}
 
   # Seul check requis par le ruleset de main (tofu/github/ruleset_homelab.tf) :
   # les jobs de la matrice changent de nom à chaque scénario ajouté ou retiré.
