@@ -9,8 +9,9 @@ Pas toi ? ${docs}runbooks/intrusion-premiere-heure/
 {%- elsif prefixe == "SSH " %}${vert}{{ n${esc} }} : plus de nouvelle connexion
 {%- elsif heartbeatJSON.status == 0 %}${rouge}{{ n${esc} }} {% if monitorJSON.type == "push" and prefixe != "Heal" %}: à regarder{% else %}est en panne{% endif %}
 Depuis : {{ heure | date: "%H:%M", "Europe/Paris" }}
-Pourquoi : {% if m contains "but keyword is" %}la page de maintenance s'affiche, l'appli ne répond plus
-{%- elsif m contains "No heartbeat" %}aucun signe de vie dans le délai prévu
+Pourquoi : {% if m contains "No heartbeat" %}aucun signe de vie dans le délai prévu
+{%- elsif monitorJSON.type == "push" %}{{ m | truncate: 1000${esc} }}
+{%- elsif m contains "but keyword is present" %}la page de maintenance s'affiche, l'appli ne répond plus
 {%- elsif m contains "status code" %}erreur {{ m | split: "status code " | last${esc} }}
 {%- elsif m contains "timeout" %}pas de réponse à temps
 {%- else %}{{ m | truncate: 300${esc} }}{% endif %}

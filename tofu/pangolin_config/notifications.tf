@@ -38,11 +38,9 @@ locals {
   # which service, since when, why, which page to open. The Liquid template is
   # rendered by Uptime Kuma at each alert (notification-provider.js). First
   # match on the monitor's name wins; no match links the alert table of
-  # docs/supervision.md. The pages exist: `alert_runbooks_exist` test.
+  # docs/supervision.md. The pages exist: .github/scripts/test_alert_runbooks.py.
   alert_docs_url = "https://docs.sylvain.cloud/"
   alert_runbooks = [
-    ["Healthcheck NAS", "disque-nas-mort"],
-    ["Certificats NAS", "disque-nas-mort"],
     ["Healthcheck Flip Planning", "flip-injoignable"],
     ["Healthcheck OpenPost", "flip-injoignable"],
     ["Healthcheck HealthLog", "healthlog"],
