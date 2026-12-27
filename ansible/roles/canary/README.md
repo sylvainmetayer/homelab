@@ -1,6 +1,6 @@
 # Rôle `canary` (jetons pièges)
 
-Faux identifiants posés sur les hôtes de `00-setup.yaml` (docker, pi, pangolin, flip, newt-lxc) : personne n'a de raison légitime d'y toucher, donc tout usage alerte. Quand l'un sonne : [`docs/runbooks/jeton-piege.md`](../../../docs/runbooks/jeton-piege.md).
+Faux identifiants posés sur les hôtes de `00-setup.yaml` (docker, pi, pangolin, flip, newt-lxc, demo-planning) : personne n'a de raison légitime d'y toucher, donc tout usage alerte. Quand l'un sonne : [`docs/runbooks/jeton-piege.md`](../../../docs/runbooks/jeton-piege.md).
 
 Déployé par `00-setup.yaml` seulement (tags `canary,security`), que la CI ne lance jamais : à la main, `ansible-playbook 00-setup.yaml --tags canary` (newt-lxc compris : il est dans le groupe du play).
 

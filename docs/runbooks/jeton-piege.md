@@ -1,6 +1,6 @@
 # Un jeton piège a sonné
 
-Les jetons pièges (rôle `canary`, détail dans [son README](../../ansible/roles/canary/README.md)) sont de faux identifiants posés sur docker, pi, pangolin, flip et newt-lxc. Personne n'a de raison d'y toucher : une alerte veut dire, jusqu'à preuve du contraire, que quelqu'un fouille un hôte ou a emporté un de ses fichiers.
+Les jetons pièges (rôle `canary`, détail dans [son README](../../ansible/roles/canary/README.md)) sont de faux identifiants posés sur docker, pi, pangolin, flip, newt-lxc et demo-planning. Personne n'a de raison d'y toucher : une alerte veut dire, jusqu'à preuve du contraire, que quelqu'un fouille un hôte ou a emporté un de ses fichiers.
 
 ## Symptôme
 

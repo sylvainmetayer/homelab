@@ -59,13 +59,14 @@ vzdump, pas d'image.
    ansible-playbook 00-setup.yaml --limit pi
    ansible-playbook pi.yml --tags setup    # Docker, security, borgmatic, newt
    ansible-playbook backup.yaml            # autorise la nouvelle clé chez backup-pi
-   ansible-playbook pi.yml --tags backup   # /etc/borgmatic.d/immich.yaml
+   ansible-playbook pi.yml --tags immich   # compose, .env, dc@immich et /etc/borgmatic.d/immich.yaml ; Immich démarre à vide
    ```
 
    (même méthode que [reconstruction-pangolin.md](reconstruction-pangolin.md),
-   étapes 4 et 5. `--tags backup` pose bien la config d'Immich : la tâche
-   « Configure borgmatic backup for immich » porte le tag `backup` et le
-   passe à l'`include_role`, `ansible/roles/immich/tasks/main.yml`.)
+   étapes 4 et 5. `--tags backup` seul ne pose que la configuration de sauvegarde :
+   sans `compose.yaml`, les étapes 5 et 6 échouent.) Ensuite, en root sur le Pi,
+   `systemctl stop borgmatic.timer` : sans cela, une sauvegarde de cet Immich vide
+   devient la dernière archive, celle que restaurent les étapes 5 et 6.
    Le Newt du site `pi` reprend ses identifiants de SOPS
    (`newt_pi_client_id`) : le site Pangolin n'est pas recréé.
 5. **Restaurer avant de lancer Immich**, en root sur le Pi :
@@ -78,7 +79,7 @@ vzdump, pas d'image.
    # à la fois (la forme jouée le 25/12/2026, celle de drill-restore-app).
    mkdir -p /opt/restore
    $borgmatic extract --config $config --archive latest --destination /opt/restore
-   systemctl --user -M sylvain@ stop dc@immich 2>/dev/null   # si Immich a déjà démarré à vide
+   systemctl --user -M sylvain@ stop dc@immich   # démarré à vide à l'étape 4
    for d in library timelapse_output timelapse_config; do
      # Rejouée après une première passe, la boucle ne doit rien déplacer ni effacer :
      # sans cette garde, la photothèque déjà en place passerait en `.vide`, puis serait supprimée.
@@ -104,8 +105,13 @@ vzdump, pas d'image.
    # sur un rôle absent. Créé ici vide, pi.yml lui donne connexion et mot de
    # passe à l'étape 7.
    docker compose exec database sh -c 'until pg_isready -h 127.0.0.1 -U postgres; do sleep 2; done; psql -U postgres -c "CREATE ROLE power_tools"'
+   # Le premier démarrage a déjà créé le schéma : base recréée vide avant le dump.
+   docker compose exec database sh -c 'dropdb -U postgres --force --if-exists immich && createdb -U postgres immich'
    $borgmatic restore --config $config --archive latest
    ```
+
+   L'enchaînement à la main n'a pas été joué : l'exercice est passé par
+   `drill-restore-app`, qui fait les mêmes gestes.
 
    Si le `pg_restore` de l'hôte refuse le dump, rejouer avec celui du
    conteneur, comme pour [healthlog.md](healthlog.md#restauration-depuis-borg).
@@ -116,6 +122,7 @@ vzdump, pas d'image.
    ansible-playbook pi.yml
    ```
 
+   Puis `systemctl start borgmatic.timer` en root sur le Pi, si le playbook ne l'a pas fait.
    Blocky revient avec le rôle (`--tags blocky` seul si on ne veut que lui).
    Un redémarrage du Pi applique le réglage mémoire du noyau
    (`host_vars/pi`).

@@ -4,7 +4,7 @@ flip est un serveur Hetzner **sans IP publique** (10.0.1.10, réseau privé 10.0
 
 ## Symptôme
 
-- Flip Planning (`flip-planning.sylvain.cloud`) et Promptoramix DOWN, les autres applis UP.
+- Flip Planning (`flip-planning.sylvain.cloud`), OpenPost (`posts.sylvain.cloud`) et Promptoramix DOWN, les autres applis UP.
 - Ou : les applis répondent, mais flip ne télécharge plus rien (apt, images, borg vers la Storage Box) : c'est le NAT.
 - Ou : `mise run ssh_flip` échoue.
 

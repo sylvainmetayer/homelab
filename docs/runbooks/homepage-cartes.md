@@ -4,7 +4,7 @@ Homepage (rôle `homepage`, VM docker, `dc@homepage`, dossier `/opt/apps/homepag
 
 - **`ical-filter`** (`homepage-ical-filter`) : cartes agenda (Perso, Top nous), URL vue de Homepage `http://ical-filter:8080/<slug>.ics` (`perso`, `top-nous`), réseau `ical`.
 - **`kuma-summary`** (`homepage-kuma-summary`) : cartes Sondes en panne, Sauvegardes, Maintenance, URL `http://kuma-summary:8080/{down,backups,maintenance}.json`, réseau `kuma`.
-- **`apps-summary`** (`homepage-apps-summary`) : cartes Grocy, Papra, Dawarich, Bus 31, Coûts, URL `http://homepage-apps-summary:8080/<source>.json` (`grocy`, `papra`, `dawarich`, `tbm`, `costs`), réseau `newt`.
+- **`apps-summary`** (`homepage-apps-summary`) : cartes Grocy (en pause : absente), Papra, Dawarich, Bus 31, Coûts, URL `http://homepage-apps-summary:8080/<source>.json` (`grocy`, `papra`, `dawarich`, `tbm`, `costs`), réseau `newt`.
 
 Chacun garde une copie (300 s, 60 s pour Uptime Kuma et TBM) et la sert tant que l'amont échoue ; sans copie, il répond `502`. Une source sans sa clé n'existe pas (`404`), un service sans aucune source n'est pas rendu. Détail : [README du rôle](../../ansible/roles/homepage/README.md).
 

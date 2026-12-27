@@ -78,7 +78,7 @@ Accès en `sylvain` ou en root : **reconstruire** (règle de jeton-piege.md). Le
 - **flip** : `tofu/pangolin` (serveur), `flip.yml`, bases depuis `backup/flip/*`.
 - **demo-planning** : [reconstruction-demo-planning.md](reconstruction-demo-planning.md) (VPS netcup, base de Guestroll depuis `backup/demo-planning/*`, bucket S3 à garder tel quel : versionné).
 - **VM docker** : **pas depuis vzdump** (l'archive peut porter l'intrus). Tofu, `docker.yml`, Borg appli par appli ([hote-proxmox-mort.md](hote-proxmox-mort.md), C).
-- **LXC newt** : recréé par Tofu, puis `lxc.yml` ; rien à restaurer.
+- **LXC newt** : recréé par Tofu, puis `00-setup.yaml --limit newt-lxc -e ansible_user=root`, puis `lxc.yml` ; rien à restaurer.
 - **Pi** : [pi-mort.md](pi-mort.md).
 - **NAS, hôte Proxmox** : à la main ([disque-nas-mort.md](disque-nas-mort.md), [hote-proxmox-mort.md](hote-proxmox-mort.md)).
 
@@ -119,7 +119,7 @@ borg info --bypass-lock <dépôt>     # une chute de taille = un effacement
 
 ### 6. La clé de CI (ADR 0028)
 
-Elle donne root (`sudo` sans mot de passe) sur docker, pi, flip, pangolin et newt-lxc (ni NAS ni hôte Proxmox), et le tunnel OLM ouvre le réseau de la maison. Avec la clé age `github-actions`, elle lit tout **`secrets/ansible.sops.yaml`** (secrets d'appli, `backup_passphrase`), pas le fichier racine. Elle n'est lisible que d'un run sur `main`, mais du code malveillant dans le job ou un push sur `main` suffit ; `ci_key_audit` ne signale qu'après coup.
+Elle donne root (`sudo` sans mot de passe) sur docker, pi, flip, pangolin, newt-lxc et demo-planning (ce dernier par le rebond de Pangolin), ni sur le NAS ni sur l'hôte Proxmox, et le tunnel OLM ouvre le réseau de la maison. Avec la clé age `github-actions`, elle lit tout **`secrets/ansible.sops.yaml`** (secrets d'appli, `backup_passphrase`), pas le fichier racine. Elle n'est lisible que d'un run sur `main`, mais du code malveillant dans le job ou un push sur `main` suffit ; `ci_key_audit` ne signale qu'après coup.
 
 Si elle est suspecte :
 

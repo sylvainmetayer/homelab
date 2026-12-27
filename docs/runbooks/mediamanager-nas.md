@@ -97,7 +97,7 @@ Attendu : `2` et le même inode sur les deux lignes. `1` : copie au lieu d'un li
    ansible-playbook nas.yml --tags mediamanager
    ```
 
-  Même remède quand MediaManager ne se connecte plus à qBittorrent après une rotation de `backup_passphrase` (mot de passe dérivé). La base PostgreSQL, elle, demande un `ALTER USER` d'abord ([mot-de-passe-base.md](mot-de-passe-base.md)).
+  Même remède quand MediaManager ne se connecte plus à qBittorrent après un changement de la graine `app_secrets_seed` (mot de passe dérivé). La base PostgreSQL, elle, demande un `ALTER USER` d'abord ([mot-de-passe-base.md](mot-de-passe-base.md)).
 - **Route, réseau ou certificat** : `ansible-playbook nas.yml --tags nas_proxy,mediamanager` (dans cet ordre dans `nas.yml`). Le 443 repris par UGOS : décocher la redirection dans UGOS, puis `sudo docker restart nas-proxy-443`.
 - **Liens physiques** : ne jamais monter `media/films` ou `media/series` dans MediaManager ; le dossier `/volume1/media/mediamanager` monté une seule fois en `/data` des deux côtés. Relancer le rôle remet le compose du dépôt.
 

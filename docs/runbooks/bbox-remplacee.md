@@ -39,7 +39,7 @@ flowchart TD
 4. **Noms locaux** : Blocky renvoie le domaine `lan` et les noms sans domaine à la box (`pi.lan`, `data.lan`…). Il faut que la box nomme à nouveau les appareils (nom d'hôte du bail). `pve.lan`, `docker.lan`, `nas.lan` et `newt-lxc.lan` sont déclarés dans Blocky et n'en dépendent pas.
 5. **IP publique** : relever la nouvelle (ce que voit un site « quelle est mon IP »). Si elle a changé, c'est `home_ip` :
    1. Remplacer `home_ip` dans les **deux** fichiers SOPS (`secrets/secrets.sops.yaml` pour Tofu, `secrets/ansible.sops.yaml` pour Ansible), méthode dans [rotation-des-secrets.md](rotation-des-secrets.md) (`sops set`, commit dans le sous-module, bump par PR).
-   2. `tofu apply` dans `tofu/pangolin_config` : les règles `ACCEPT` de priorité 9 d'Immich (et de son kiosque), Dawarich et TREK suivent ([acces-mobile.md](../acces-mobile.md)).
+   2. `tofu apply` dans `tofu/pangolin_config` : les règles `ACCEPT` de priorité 9 d'Immich, Dawarich et TREK suivent ([acces-mobile.md](../acces-mobile.md)).
    3. `ansible-playbook pangolin.yaml --check --diff` puis sans `--check` (liste blanche de CrowdSec, [crowdsec.md](crowdsec.md)).
 
    Tant que ce n'est pas fait, l'appli mobile d'Immich à la maison retombe sur le SSO. Pire : **l'ancienne IP, réattribuée, garde l'accès sans SSO**.
