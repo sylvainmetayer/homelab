@@ -8,7 +8,7 @@ Chaque règle est une requête LogsQL finissant par `stats by (...) count() n`, 
 
 | Règle | Requête (extrait) | Fenêtre | Seuil | ntfy | Répétition |
 |---|---|---|---|---|---|
-| `traefik-5xx` | `source:traefik status:in(502,503,504)`, par `router`, hors `api-router@file` (redémarrage de Pangolin chaque mercredi par `geoipupdate` ; le moniteur HTTP du tableau de bord couvre une vraie panne) | 5 min | >= 10 | 3 | 1 h par routeur |
+| `traefik-5xx` | `source:traefik status:in(502,503,504)`, par `router`, hors `api-router@file` (redémarrage de Pangolin chaque mercredi par `geoipupdate` ; le moniteur « API Pangolin (ancien nom) » couvre une vraie panne, à reporter sur le nom courant au retrait de l'ancien) | 5 min | >= 10 | 3 | 1 h par routeur |
 | `oom-kill` | `OOMKilled`, `exited with code 137`, `status=9/KILL` ou la ligne du noyau `out of memory: Killed process` (seule trace sous `compose up -d`, Pangolin ; `unit` vide), hors `session.scope` et `dc@homepage.service`, par `host, unit` | 15 min | >= 1 | 4 | 1 h |
 | `oom-kill-homepage` | idem pour `dc@homepage.service` (sa limite mémoire est déjà un sujet connu : 37 kills en 10 jours) | 1 h | >= 3 | 3 | 6 h |
 | `borgmatic-absent` | `unit:"borgmatic.service"`, par `host` ; alerte pour chaque hôte de `log_alerts_borgmatic_hosts` (docker, pangolin, pi, flip, nas) sans aucune ligne | 26 h | absence | 5 | 24 h |
