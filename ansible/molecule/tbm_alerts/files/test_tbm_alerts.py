@@ -88,8 +88,9 @@ class Tbm(unittest.TestCase):
         self.assertEqual([part.splitlines()[0] for part in long.split("\n\n")], [f"Bus 31 : T{i}" for i in range(5, 8)])
 
     def test_failed_delivery_is_tried_again(self):
+        reply, down = feed(message(1)), OSError("coupé")
         with self.assertRaises(OSError):
-            self.play(feed(message(1)), ntfy=OSError("coupé"))
+            self.play(reply, ntfy=down)
         self.assertEqual(len(self.play(feed(message(1)))[1]), 1)
 
     def test_feed_down_fails_only_after_a_day(self):

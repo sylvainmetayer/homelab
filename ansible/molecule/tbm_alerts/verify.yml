@@ -37,7 +37,7 @@
     - name: Start the fake services
       ansible.builtin.command: >-
         systemd-run --unit=fake-tbm --collect
-        /usr/bin/python3 {{ tbm_alerts_verify_tmp }}/fake_api.py {{ tbm_alerts_verify_tmp }}/ntfy.jsonl
+        /usr/bin/python3 {{ tbm_alerts_verify_tmp }}/fake_api.py
       changed_when: true
 
     - name: Wait for the fake services
