@@ -225,6 +225,14 @@ application de Tofu, elle, se supprime une fois la nouvelle validée.
      **aucun** ancien identifiant tant que celui de Proxmox n'est pas
      identifié et que Proxmox n'est pas passé sur un identifiant dédié
      (application séparée, droits DNS-01 seulement).
+  4. **Renouvellement en échec depuis le 23/12/2026** (« Consumer key is ok »
+     puis « invalid domain », certificat valable jusqu'au 21/01/2027) : la clé
+     existe mais, sans doute, ne voit plus aucune zone (droits non relus). Le plugin (acme.sh) cherche la zone
+     par `GET /domain/zone/<zone>` ; une clé limitée à `record` ne suffit donc
+     pas. Droits à donner : `GET /auth/time`, `GET /domain`,
+     `GET /domain/zone/*`, puis sur `/domain/zone/sylvain.cloud` `POST record`,
+     `PUT` et `DELETE record/*`, `POST refresh`. Relancer par Nœud → Système →
+     Certificats → commander ; le journal est dans la tâche `acmerenew`.
 - Le rapport des coûts (rôle `cost_report`) n'utilise plus OVH (clés
   `costs_ovh_*` retirées) : rien à y chercher.
 
