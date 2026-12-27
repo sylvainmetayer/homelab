@@ -9,6 +9,7 @@ NTFY_TOKEN vient de l'environnement (EnvironmentFile de l'unité, 0600 root).
 
 import datetime
 import hashlib
+import http.client
 import json
 import os
 import sys
@@ -66,7 +67,7 @@ def disruptions(payload, lines, now):
                     or expired(message.get("ValidUntilTime"), now)):
                 continue
             title, detail = text_of(content, "shortMessage"), text_of(content, "longMessage")
-            digest = hashlib.sha256(f"{title}\n{detail}".encode()).hexdigest()[:16]
+            digest = hashlib.sha256("\n".join([*names, title, detail]).encode()).hexdigest()[:16]
             found.append((f"{message['InfoMessageIdentifier']['value']}|{digest}", names, title or "Perturbation", detail))
     return found
 
@@ -78,7 +79,9 @@ def notification(news):
              for _, touched, title, detail in news]
     body = "\n\n".join(parts)
     if len(body) > MAX_BODY_CHARS:
-        body = body[:MAX_BODY_CHARS - 1].rstrip() + "…"
+        # Chacune garde son titre : marquée vue, une perturbation coupée en entier ne sonnerait plus.
+        share = MAX_BODY_CHARS // len(parts) - 2
+        body = "\n\n".join(part if len(part) <= share else part[:share - 1].rstrip() + "…" for part in parts)
     return {"title": f"TBM : {', '.join(names)}", "message": body, "priority": 3, "tags": ["bus"]}
 
 
@@ -102,7 +105,8 @@ def run(config, token, state_path, now):
     try:
         query = urllib.parse.urlencode({"AccountKey": config["account_key"]})
         found = disruptions(call(f"{config['url']}?{query}"), config["lines"], now)
-    except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
+    # HTTPException : une réponse « chunked » coupée (IncompleteRead) n'est pas une OSError.
+    except (OSError, http.client.HTTPException, ValueError, KeyError, TypeError, AttributeError) as error:
         # Le type seul : le texte de l'erreur peut citer l'URL.
         print(f"flux TBM illisible : {type(error).__name__}", file=sys.stderr)
         save_state(state_path, state)

@@ -1,6 +1,7 @@
 """tbm_alerts.py : ce qui sonne, une seule fois, et ce que devient une panne du flux."""
 
 import contextlib
+import http.client
 import io
 import os
 import tempfile
@@ -70,6 +71,10 @@ class Tbm(unittest.TestCase):
         self.play(feed(message(1)))
         self.assertEqual(self.play(feed(message(1, detail="Fin avancée")))[1][0]["message"], "Bus 31 : Travaux\nFin avancée")
 
+    def test_another_followed_line_rings_again(self):
+        self.play(feed(message(1)))
+        self.assertEqual(self.play(feed(message(1, lines=("L31", "L60"))))[1][0]["title"], "TBM : Bus 31, Tram B")
+
     def test_message_back_after_a_gap_stays_quiet(self):
         self.play(feed(message(1)))
         self.play(feed(), NOW + 86400)
@@ -78,7 +83,9 @@ class Tbm(unittest.TestCase):
     def test_many_messages_keep_the_titles_and_fit(self):
         self.assertEqual(self.play(feed(*[message(i, detail="x" * 900) for i in range(4)]))[1][0]["message"],
                          "\n\n".join(["Bus 31 : Travaux"] * 4))
-        self.assertLessEqual(len(self.play(feed(*[message(i, detail="y" * 2000) for i in range(3)]))[1][0]["message"]), 3000)
+        long = self.play(feed(*[message(i, title=f"T{i}", detail="y" * 2000) for i in range(5, 8)]))[1][0]["message"]
+        self.assertLessEqual(len(long), 3000)
+        self.assertEqual([part.splitlines()[0] for part in long.split("\n\n")], [f"Bus 31 : T{i}" for i in range(5, 8)])
 
     def test_failed_delivery_is_tried_again(self):
         with self.assertRaises(OSError):
@@ -87,7 +94,7 @@ class Tbm(unittest.TestCase):
 
     def test_feed_down_fails_only_after_a_day(self):
         self.play(feed(message(1)))
-        for broken in (OSError("coupé"), {"Siri": None}):
+        for broken in (OSError("coupé"), http.client.IncompleteRead(b""), {"Siri": None}):
             self.assertEqual(self.play(broken, NOW + 3600), (0, []))
             self.assertEqual(self.play(broken, NOW + 86401), (1, []))
         self.assertEqual(self.play(feed(message(1)), NOW + 86402), (0, []))
