@@ -78,7 +78,7 @@ Accès en `sylvain` ou en root : **reconstruire** (règle de jeton-piege.md). Le
 - **flip** : `tofu/pangolin` (serveur), `flip.yml`, bases depuis `backup/flip/*`.
 - **demo-planning** : [reconstruction-demo-planning.md](reconstruction-demo-planning.md) (VPS netcup, base de Guestroll depuis `backup/demo-planning/*`, bucket S3 à garder tel quel : versionné).
 - **VM docker** : **pas depuis vzdump** (l'archive peut porter l'intrus). Tofu, `docker.yml`, Borg appli par appli ([hote-proxmox-mort.md](hote-proxmox-mort.md), C).
-- **LXC newt** : recréé par Tofu, puis `00-setup.yaml --limit newt-lxc -e ansible_user=root`, puis `lxc.yml` ; rien à restaurer.
+- **LXC newt** : recréé par Tofu, sa clé d'hôte dans `ansible/known_hosts`, puis `00-setup.yaml --limit newt-lxc -e ansible_user=root`, puis `lxc.yml` ; rien à restaurer.
 - **Pi** : [pi-mort.md](pi-mort.md).
 - **NAS, hôte Proxmox** : à la main ([disque-nas-mort.md](disque-nas-mort.md), [hote-proxmox-mort.md](hote-proxmox-mort.md)).
 

@@ -129,7 +129,7 @@ Pas d'archive : tout est hors site, rien n'est perdu, mais rien n'est rapide. M�
    ```bash
    ansible-playbook 00-setup.yaml --limit docker
    ansible-playbook docker.yml --tags setup
-   ansible-playbook backup.yaml   # NAS ou Pi absents : -e '{"backup_storage_box_hosts": ["docker"]}'
+   ansible-playbook backup.yaml   # NAS, Pi absents ou hôte Proxmox neuf (pas encore de clé Borg) : -e '{"backup_storage_box_hosts": ["docker"]}'
    ansible-playbook docker.yml
    ```
    Les applis démarrent à vide : arrêter `borgmatic.timer`, restaurer chaque appli depuis Borg, une à une (`backup/docker/<app>`), puis le rallumer.
