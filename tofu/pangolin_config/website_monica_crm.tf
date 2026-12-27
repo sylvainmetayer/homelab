@@ -72,11 +72,13 @@ locals {
 
   # Birthdays in the phone's calendar: Monica's CalDAV, which DAVx5 calls with
   # neither SSO session nor extra header. ACCEPT; every route of `/dav` demands
-  # a Monica API key as Basic password (auth:sanctum, DavServiceProvider), and
-  # answers 401 otherwise. `/dav` is the discovery, `principals` names the
-  # account's collections, `calendars` holds the dates and the reminders, both
-  # read-only (ReadOnlyCalendar). `/dav/addressbooks` stays behind the SSO: it
-  # reads and writes the contacts.
+  # a Monica API key as Basic password (AuthenticateWithApiKeyOnBasicAuth, in
+  # config/laravelsabre.php), and answers 401 otherwise. `/dav` is the
+  # discovery, `principals` names the account's collections, `calendars` holds
+  # the dates and the reminders, both read-only (ReadOnlyCalendar). `/dav/addressbooks` is not opened, which does
+  # NOT protect the contacts from a stolen key: sabre resolves the hrefs of a
+  # REPORT multiget and the Destination of a COPY anywhere under `/dav`, and the
+  # events give the card addresses. Read from the sources, not tried live.
   monica_crm_calendar_paths = {
     "/dav"              = 2
     "/dav/principals/*" = 4
