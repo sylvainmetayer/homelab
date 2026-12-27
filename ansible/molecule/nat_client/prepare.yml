@@ -23,6 +23,23 @@
     nat_client_molecule_interface: enp7s0
     nat_client_molecule_address: 10.0.1.3/16
   tasks:
+    # /etc/hosts est monté par Docker : on l'allonge sur place (un module qui
+    # le remplacerait par renommage échouerait sur le point de montage).
+    # La ligne ::1 : sudo cherche aussi l'adresse IPv6 du nom de la machine.
+    # Sans elle, une fois les résolveurs injoignables, chaque tâche become
+    # attendait 20 s (le scénario durait 15 min). Avant l'interface, pour la
+    # même raison.
+    - name: Resolve deb.debian.org and the container's own name locally
+      ansible.builtin.shell: |
+        set -eu
+        if grep -q ' deb\.debian\.org$' /etc/hosts; then
+          echo unchanged
+        else
+          printf '%s\n' '192.0.2.80 deb.debian.org' "::1 $(hostname)" >> /etc/hosts
+        fi
+      register: nat_client_molecule_hosts
+      changed_when: nat_client_molecule_hosts.stdout != 'unchanged'
+
     - name: Check the private network interface
       ansible.builtin.command: ip link show {{ nat_client_molecule_interface }}
       register: nat_client_molecule_link
@@ -37,16 +54,3 @@
         ip link set {{ nat_client_molecule_interface }} up
       when: nat_client_molecule_link.rc != 0
       changed_when: true
-
-    # /etc/hosts est monté par Docker : on l'allonge sur place (un module qui
-    # le remplacerait par renommage échouerait sur le point de montage).
-    - name: Resolve deb.debian.org locally
-      ansible.builtin.shell: |
-        set -eu
-        if grep -q ' deb\.debian\.org$' /etc/hosts; then
-          echo unchanged
-        else
-          echo '192.0.2.80 deb.debian.org' >> /etc/hosts
-        fi
-      register: nat_client_molecule_hosts
-      changed_when: nat_client_molecule_hosts.stdout != 'unchanged'

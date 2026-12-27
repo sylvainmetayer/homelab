@@ -387,7 +387,8 @@ class Main(unittest.TestCase):
 
     def test_all(self):
         result, _ = self.run_main(["--all"])
-        self.assertEqual(result, {"scenarios": REAL.scenarios, "modules": REAL.modules})
+        self.assertEqual((result["scenarios"], result["modules"]), (REAL.scenarios, REAL.modules))
+        self.assertEqual(sorted(s for shard in result["shards"] for s in shard["scenarios"]), REAL.scenarios)
         self.assertGreater(len(result["scenarios"]), 30)
 
     def test_changed_files_from_stdin_with_reasons(self):
@@ -395,6 +396,15 @@ class Main(unittest.TestCase):
         self.assertEqual(result["modules"], [])
         self.assertIn("wiki", result["scenarios"])
         self.assertIn("::notice::ansible/roles/wiki/tasks/main.yml -> scenarios", err)
+
+    def test_shards(self):
+        self.assertEqual(st.shards([]), [])
+        self.assertEqual(st.shards(["b", "a"]), [{"id": 1, "scenarios": ["a"]}, {"id": 2, "scenarios": ["b"]}])
+        self.assertLessEqual(set(st.SECONDS), set(REAL.scenarios))
+        jobs = st.shards(REAL.scenarios)
+        self.assertEqual(len(jobs), st.MAX_SHARDS)
+        load = [sum(st.SECONDS.get(s, st.USUAL_SECONDS) for s in job["scenarios"]) for job in jobs]
+        self.assertLess(max(load) - min(load), 2 * st.USUAL_SECONDS)
 
 
 if __name__ == "__main__":

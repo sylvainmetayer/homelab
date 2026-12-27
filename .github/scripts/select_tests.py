@@ -6,8 +6,9 @@ Usage:
   select_tests.py --all            every scenario and every tested module
   select_tests.py < changed.txt    only what the changed files (one per line) reach
 
-Prints {"scenarios": [...], "modules": [...]} on stdout; why each suite was
-selected goes to stderr as ::notice:: lines.
+Prints {"scenarios": [...], "modules": [...], "shards": [...]} on stdout (shards:
+the scenarios split over the Molecule jobs); why each suite was selected goes to
+stderr as ::notice:: lines.
 
 What a suite depends on is read from the tree, not listed by hand:
 - a scenario: its own directory, the roles it applies (roles:, role:,
@@ -37,6 +38,23 @@ from pathlib import Path
 import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
+
+MAX_SHARDS = 12
+# Molecule seconds on a runner, 27/12/2026: only the scenarios far from the usual,
+# to give every job about the same time. A wrong value only unbalances the jobs.
+USUAL_SECONDS = 70
+SECONDS = {
+    "nat_gateway": 330,
+    "security": 325,
+    "security_flip": 235,
+    "decommission_app": 190,
+    "nas": 160,
+    "nas_proxy": 155,
+    "pangolin": 155,
+    "papra": 165,
+    "flip_planning": 150,
+    "security_lxc": 115,
+}
 
 # Changed, they can change any suite's result.
 EVERYTHING = [
@@ -499,6 +517,17 @@ def git_base(path):
     return subprocess.run(["git", "show", spec], cwd=ROOT, check=True, capture_output=True, text=True).stdout
 
 
+def shards(scenarios):
+    """Répartit les scénarios sur au plus MAX_SHARDS jobs : le plus long d'abord, au job le moins chargé."""
+    jobs = [{"id": i + 1, "scenarios": []} for i in range(min(len(scenarios), MAX_SHARDS))]
+    load = [0] * len(jobs)
+    for scenario in sorted(scenarios, key=lambda name: (-SECONDS.get(name, USUAL_SECONDS), name)):
+        least = load.index(min(load))
+        jobs[least]["scenarios"].append(scenario)
+        load[least] += SECONDS.get(scenario, USUAL_SECONDS)
+    return jobs
+
+
 def main(argv=None, stdin=sys.stdin):
     argv = sys.argv[1:] if argv is None else argv
     tree = Tree()
@@ -511,7 +540,7 @@ def main(argv=None, stdin=sys.stdin):
         sys.exit("usage: select_tests.py [--all] < changed-files.txt")
     for reason in reasons:
         print(f"::notice::{reason}", file=sys.stderr)
-    print(json.dumps({"scenarios": sorted(scenarios), "modules": sorted(modules)}))
+    print(json.dumps({"scenarios": sorted(scenarios), "modules": sorted(modules), "shards": shards(scenarios)}))
 
 
 if __name__ == "__main__":
