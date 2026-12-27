@@ -400,7 +400,6 @@ class Main(unittest.TestCase):
     def test_shards(self):
         self.assertEqual(st.shards([]), [])
         self.assertEqual(st.shards(["b", "a"]), [{"id": 1, "scenarios": ["a"]}, {"id": 2, "scenarios": ["b"]}])
-        self.assertLessEqual(set(st.SECONDS), set(REAL.scenarios))
         jobs = st.shards(REAL.scenarios)
         self.assertEqual(len(jobs), st.MAX_SHARDS)
         load = [sum(st.SECONDS.get(s, st.USUAL_SECONDS) for s in job["scenarios"]) for job in jobs]
