@@ -233,36 +233,28 @@ services:
 
 {% endif %}
 {% if immich_gazette_api_key | length > 0 %}
-  # Page Gazette (files/gazette.py) : propose des photos récentes à partager
-  # vers l'appli Famileo. Elle montre la photothèque du compte de sa clé d'API :
-  # derrière le SSO (rôle gazette, sans membre), et pour immich_gazette_user
-  # seulement (Remote-User). Rien sur le disque.
+  # Gazette (github.com/sylvainmetayer/gazette) : choisir des photos et les
+  # partager vers l'appli Famileo. Elle montre la photothèque du compte de sa
+  # clé d'API : derrière le SSO (rôle gazette, sans membre), et pour les noms de
+  # GAZETTE_USERS seulement (Remote-User). Rien sur le disque.
   gazette:
-    image: python:3.15.3-alpine3.24@sha256:8dd93c7c85ffa0a934cdbc771f47a0ed90866abb0a0a06ecc3a158764db1d9f1
+    image: ghcr.io/sylvainmetayer/gazette:main
     container_name: gazette
-    # Une photo entière (60 Mo au plus) en mémoire par requête. Pas encore
-    # mesuré : à recaler sur memory.peak (mem_report).
-    mem_limit: 256m
-    command: ["python", "/app/gazette.py"]
-    user: "65534:65534"
+    # Les photos passent sans être gardées en mémoire. Pas encore mesuré : à
+    # recaler sur memory.peak (mem_report).
+    mem_limit: 128m
     read_only: true
     security_opt:
       - no-new-privileges:true
     cap_drop:
       - ALL
     environment:
-      PYTHONDONTWRITEBYTECODE: "1"
-      # Heure de Paris écrite en règle POSIX : l'image n'a pas tzdata.
-      TZ: "CET-1CEST,M3.5.0,M10.5.0/3"
       IMMICH_URL: http://immich-server:2283
-      IMMICH_API_KEY: {{ immich_gazette_api_key | replace('$', '$$') | to_json }}
-      GAZETTE_USER: "{{ immich_gazette_user }}"
-      GAZETTE_SKIP_NAMES: "{{ immich_gazette_skip_names }}"
+      IMMICH_PUBLIC_URL: https://{{ immich_domain }}
+      GAZETTE_USERS: {{ {immich_gazette_user: {'cle': immich_gazette_api_key, 'trek': immich_gazette_trek_api_key, 'taire': immich_gazette_skip_names}} | to_json | replace('$', '$$') | to_json }}
 {% if immich_gazette_trek_api_key | length > 0 %}
       # Onglet Voyages.
-      IMMICH_PUBLIC_URL: https://{{ immich_domain }}
       TREK_URL: "{{ immich_gazette_trek_url }}"
-      TREK_API_KEY: {{ immich_gazette_trek_api_key | replace('$', '$$') | to_json }}
       TREK_ACCESS_TOKEN_ID: {{ immich_gazette_trek_pangolin_headers.get('P-Access-Token-Id', '') | to_json }}
       TREK_ACCESS_TOKEN: {{ immich_gazette_trek_pangolin_headers.get('P-Access-Token', '') | replace('$', '$$') | to_json }}
 {% endif %}
@@ -272,16 +264,11 @@ services:
       NTFY_URL: "{{ immich_gazette_ntfy_url }}"
       NTFY_TOPIC: "{{ immich_gazette_ntfy_topic }}"
       NTFY_TOKEN: {{ immich_gazette_ntfy_token | replace('$', '$$') | to_json }}
+      NTFY_USER: "{{ immich_gazette_user }}"
 {% endif %}
-    volumes:
-      - ./gazette.py:/app/gazette.py:ro
     restart: unless-stopped
-    healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/healthz', timeout=5)"]
-      interval: 60s
-      timeout: 10s
-      retries: 3
-      start_period: 15s
+    # Pas de healthcheck : l'image n'a ni shell ni curl. La sonde de Pangolin
+    # (/healthz) et le moniteur Uptime Kuma disent si elle répond.
     networks:
       - newt
       - immich

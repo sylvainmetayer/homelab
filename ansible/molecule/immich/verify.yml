@@ -182,51 +182,25 @@
         power_tools: "{{ immich_compose.services['immich-power-tools'] }}"
 
     # La clé montre toute la photothèque : jamais publiée sur le LAN, durcie,
-    # sans volume que son script en lecture seule.
+    # sans volume.
     - name: Assert the gazette page is rendered, private and hardened
       no_log: true
       ansible.builtin.assert:
         that:
-          - gazette.environment.GAZETTE_USER == 'sylvain'
-          - gazette.environment.IMMICH_API_KEY == 'molecule-immich-gazette-photos-key'
+          - >-
+            gazette.environment.GAZETTE_USERS | from_json == {'sylvain': {'cle': 'molecule-immich-gazette-photos-key',
+            'trek': 'molecule-gazette-trek-key', 'taire': ['Sylvain']}}
+          - gazette.environment.NTFY_USER == 'sylvain'
           - gazette.environment.NTFY_TOKEN is defined
-          - gazette.environment.TREK_API_KEY == 'molecule-gazette-trek-key'
+          - gazette.environment.TREK_URL is match('^https://')
           - gazette.environment.IMMICH_PUBLIC_URL is match('^https://')
           - gazette.networks | sort == ['immich', 'newt']
           - "'ports' not in gazette"
-          - gazette.volumes == ['./gazette.py:/app/gazette.py:ro']
+          - "'volumes' not in gazette"
           - gazette.read_only
           - gazette.cap_drop == ['ALL']
       vars:
         gazette: "{{ immich_compose.services.gazette }}"
-
-    # Molecule ne lance aucun conteneur : le script est testé avec le python3
-    # de l'hôte de test, face à un faux Immich.
-    - name: Create a scratch directory for the gazette tests
-      ansible.builtin.tempfile:
-        state: directory
-        suffix: gazette
-      register: immich_gazette_test_dir
-
-    - name: Copy the gazette script and its tests
-      loop:
-        - "{{ playbook_dir }}/../../roles/immich/files/gazette.py"
-        - "{{ playbook_dir }}/files/test_gazette.py"
-      ansible.builtin.copy:
-        src: "{{ item }}"
-        dest: "{{ immich_gazette_test_dir.path }}/{{ item | basename }}"
-        mode: "0600"
-
-    - name: Run the gazette tests
-      ansible.builtin.command: python3 -I -m unittest discover -s . -p 'test_*.py'
-      args:
-        chdir: "{{ immich_gazette_test_dir.path }}"
-      changed_when: false
-
-    - name: Remove the gazette tests
-      ansible.builtin.file:
-        path: "{{ immich_gazette_test_dir.path }}"
-        state: absent
 
 # Power Tools coupé : pas d'immich-power-tools dans le compose (le
 # redémarrage de dc@immich, en --remove-orphans, retire alors son conteneur).

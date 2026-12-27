@@ -98,35 +98,29 @@ Immich et sa base. `mem_limit` :
 512m (~93 Mio mesurés au repos), à remesurer sur le Pi (`mem_report`).
 Pas de volume, pas de port publié, pas de sauvegarde.
 
-## Page Gazette
+## Gazette
 
-`files/gazette.py`, sur `gazette.sylvain.cloud` : les meilleures photos des 7, 14
-ou 30 derniers jours (personnes nommées, favoris, une par rafale) avec un début
-de texte, à partager depuis le téléphone vers l'appli Famileo. Rappel ntfy le
-dimanche à 18 h. La page n'appelle jamais Famileo : ses conditions réservent
-l'envoi à son site et à son appli.
+`gazette.sylvain.cloud` : choisir des photos d'Immich, écrire leur texte, et les
+partager depuis le téléphone vers l'appli Famileo. Projet à part, dépôt privé
+`sylvainmetayer/gazette`, dont l'image est publique (elle ne contient ni clé ni
+donnée) et suivie par son étiquette `main`. Aucun appel à Famileo : ses conditions
+réservent l'envoi à son site et à son appli.
 
 - **Clé** : SOPS `immich_gazette_photos_key`, une clé d'API du compte Immich de
-  Sylvain limitée à `asset.read`, `asset.view`, `asset.download`, `album.read` et
-  `album.create`. Absente, le conteneur n'est pas rendu.
-- **Voyages** : pour un voyage terminé dans TREK, les photos et vidéos de ces
-  dates, cochées si elles sont à moins de 30 km d'un lieu ou d'un hébergement du
-  voyage ; celles prises plus loin et celles sans position sont à part,
-  décochées. L'album n'est créé qu'à l'appui sur le bouton. Rappel ntfy à 18 h le
-  lendemain du retour. Clé SOPS `gazette_trek_key`, clé d'API de TREK (portées
-  `trips`, `places`, `accommodations`) ; absente, pas d'onglet. Pangolin demande
-  en plus son jeton d'accès (`gazette_trek_access_token`, `website_gazette.tf`) :
+  Sylvain limitée à `asset.read`, `asset.view`, `asset.download`, `person.read`,
+  `album.read`, `album.create` et `albumAsset.create`. Absente, le conteneur n'est
+  pas rendu.
+- **Voyages** : clé SOPS `gazette_trek_key`, clé d'API de TREK (portées `trips`,
+  `places`, `accommodations`) ; absente, pas d'onglet. Pangolin demande en plus
+  son jeton d'accès (`gazette_trek_access_token`, `website_gazette.tf`) :
   appliquer `tofu/pangolin_config` avant de déployer.
 - **Qui la voit** : SSO, rôle `gazette` créé sans membre (s'ajouter au groupe
-  Pocket ID `gazette`, puis se reconnecter), et la page ne répond qu'au
-  `Remote-User` `immich_gazette_user` : le compte local de Pangolin, admin, reçoit
-  un 403. Un conteneur du réseau
-  `newt` du Pi peut écrire cet en-tête lui-même, comme pour Grocy et Ardoise.
-- **Sans le lieu exact** : le téléphone redessine la photo avant de la partager
-  (JPEG, 4096 px au plus), la copie n'a donc plus ni position ni date de prise.
-  L'original dans Immich ne change pas.
-- **Rien n'est gardé** : « déjà partagée » est dans le navigateur du téléphone.
-- **Tests** : `ansible/molecule/immich/files/test_gazette.py`, face à un faux Immich.
+  Pocket ID `gazette`, puis se reconnecter), et la page ne répond qu'aux noms de
+  `GAZETTE_USERS` : le compte local de Pangolin, admin, reçoit un 403. Un conteneur
+  du réseau `newt` du Pi peut écrire cet en-tête lui-même, comme pour Grocy et
+  Ardoise. Une personne de plus : sa clé Immich, une entrée dans `GAZETTE_USERS`.
+- **Rien n'est gardé ici** : les photos envoyées sont dans l'album Immich
+  « Gazette : envoyées ».
 
 ## Montée en v4 et PostgreSQL 19 (2026-12-24)
 
