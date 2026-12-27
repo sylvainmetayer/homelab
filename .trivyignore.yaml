@@ -1,0 +1,15 @@
+# Lu par `trivy config` (--ignorefile, .github/workflows/trivy.yaml). Des choix, pas des oublis.
+misconfigurations:
+  # Fichiers nommés un par un : un dépôt privé rendu public (homelab-secrets) doit encore alerter.
+  - id: GIT-0001
+    paths:
+      - tofu/github/repository_homelab.tf
+      - tofu/github/repository_ardoise.tf
+      - tofu/github/repository_promptoramix.tf
+      - tofu/github/repository_planning_equipes.tf
+      - tofu/site/github.tf
+      - tofu/ref/github.tf
+      - tofu/1y/github.tf
+    statement: Dépôts publics exprès.
+  - id: GIT-0004
+    statement: "Commits signés non exigés : une seule personne pousse, et Renovate et les agents ne signent pas."
