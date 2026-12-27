@@ -61,7 +61,7 @@ ntfy_publishers:
   - name: scripts
     topic: scripts
     token: "{{ ntfy_scripts_token | default('') }}"
-  # Workflows GitHub Actions (renovate-digest.yaml, trivy.yaml) : leur propre
+  # Workflow GitHub Actions trivy.yaml : son propre
   # jeton, posé en secret d'environnement par tofu/github
   # (environnement ntfy-github d'environments.tf), pas celui des hôtes.
   - name: github

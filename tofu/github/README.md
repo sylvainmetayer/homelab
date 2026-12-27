@@ -21,15 +21,9 @@ Ce module porte cinq choses sans rapport entre elles :
   de déploiement en lecture seule et le secret `HOMELAB_SECRETS_SSH_KEY` de
   `homelab` — voir [plus bas](#dépôt-homelab-secrets).
 
-La branche `main` du dépôt `homelab` porte deux rulesets
-(`ruleset_homelab.tf`) : `main` (PR obligatoire, checks requis, ni
-force-push ni suppression, contournable par l'admin) et, si
-`homelab_require_signed_commits` vaut `true`, `main-signed-commits`
-(commits signés, **sans** contournement). Ce second ruleset est incompatible
-avec le « Rebase and merge » de GitHub, qui ne signe pas les commits qu'il
-réécrit : la précondition refuse le plan tant que le rebase est permis. La
-bascule (signature SSH du poste, clé de signature GitHub, passage au squash)
-est dans [docs/runbooks/commits-signes.md](../../docs/runbooks/commits-signes.md).
+La branche `main` du dépôt `homelab` porte un ruleset
+(`ruleset_homelab.tf`), `main` : PR obligatoire, checks requis, ni
+force-push ni suppression, contournable par l'admin.
 
 Les environnements Actions du dépôt (`production`, `restore-test`,
 `storage-box-quota`, `secrets-rotation`, `ntfy-github`) et leurs secrets
@@ -52,8 +46,7 @@ L'environnement **`secrets-rotation`** (workflow `secrets-rotation.yaml`,
 « Rotation des secrets », output `uptime_secrets_rotation_url` de
 `tofu/pangolin_config` : même ordre, `pangolin_config` appliqué d'abord.
 
-L'environnement **`ntfy-github`** (job `notify` de `trivy.yaml` et
-`renovate-digest.yaml`, le bilan Renovate du lundi) ne porte que
+L'environnement **`ntfy-github`** (job `notify` de `trivy.yaml`) ne porte que
 `NTFY_GITHUB_TOKEN`, le jeton du producteur ntfy `github`, clé SOPS
 `ntfy_github_token` de `secrets/ansible.sops.yaml` (écriture seule sur le
 topic `github`, rôle `ntfy`) : tout ce que publie la CI passe par ce
@@ -274,11 +267,6 @@ Ce que le provider ne lit ni ne pose, donc **hors Tofu** :
   renvoie aucun (source « n'importe quelle app »), en déclarer un modifierait
   la règle.
 
-Passer au squash pour les commits signés se fait ici
-(`allow_squash_merge`, `allow_rebase_merge`), avant d'activer
-`homelab_require_signed_commits`
-([runbook](../../docs/runbooks/commits-signes.md)).
-
 ## Dépôt `homelab-secrets`
 
 `repository_homelab_secrets.tf` crée le dépôt **privé** qui porte
@@ -309,4 +297,4 @@ Rotation de la clé : `tofu apply -replace=tls_private_key.homelab_secrets_deplo
 
 ## Summary (moved from `AGENTS.md`)
 
-`tofu/github/` — GitHub-side config: the Actions secrets of this repo (SOPS Age key, CI deploy key, OLM credentials read from `pangolin_config`'s state; the `restore-test` environment's secrets, from `tofu/pangolin`'s and `pangolin_config`'s states and `backup_passphrase`; the `storage-box-quota` environment's, `hcloud_readonly_token` and `pangolin_config`'s `uptime_storage_box_quota_url`; the `secrets-rotation` environment's, `pangolin_config`'s `uptime_secrets_rotation_url` only; the `ntfy-github` environment's (Trivy's `notify` job and the Renovate digest), the ntfy token `ntfy_github_token` only as `NTFY_GITHUB_TOKEN`: every CI publisher uses the `github` producer, never the hosts' `scripts`; every environment, its `main`-only branch policy and its secrets come from one table, `local.environments` in `environments.tf`, through `for_each`) and the `planning-equipes`, `promptoramix` and `ardoise` repositories themselves — creation, visibility, `main` branch protection; plus the private `homelab-secrets` repository (ADR 0018: SOPS files and rotation inventory, submodule `secrets/`), Actions disabled, its read-only deploy key whose private key is the **repository** (not environment) secret `HOMELAB_SECRETS_SSH_KEY`, so PR Lint can clone it. This repo's `main` has two rulesets (`ruleset_homelab.tf`): `main` (PR, required checks, admin bypass) and, once `homelab_require_signed_commits` is true, `main-signed-commits` (signed commits, no bypass). GitHub cannot sign a "Rebase and merge", so that switch needs PRs merged by squash (`gh pr merge --squash`); its precondition refuses the plan while rebase merging is allowed (`docs/runbooks/commits-signes.md`). The settings the provider can't reach (fork PR approval, private vulnerability reporting, GHCR package visibility, Renovate/GitGuardian) are a checklist in `tofu/github/README.md`.
+`tofu/github/` — GitHub-side config: the Actions secrets of this repo (SOPS Age key, CI deploy key, OLM credentials read from `pangolin_config`'s state; the `restore-test` environment's secrets, from `tofu/pangolin`'s and `pangolin_config`'s states and `backup_passphrase`; the `storage-box-quota` environment's, `hcloud_readonly_token` and `pangolin_config`'s `uptime_storage_box_quota_url`; the `secrets-rotation` environment's, `pangolin_config`'s `uptime_secrets_rotation_url` only; the `ntfy-github` environment's (Trivy's `notify` job), the ntfy token `ntfy_github_token` only as `NTFY_GITHUB_TOKEN`: every CI publisher uses the `github` producer, never the hosts' `scripts`; every environment, its `main`-only branch policy and its secrets come from one table, `local.environments` in `environments.tf`, through `for_each`) and the `planning-equipes`, `promptoramix` and `ardoise` repositories themselves — creation, visibility, `main` branch protection; plus the private `homelab-secrets` repository (ADR 0018: SOPS files and rotation inventory, submodule `secrets/`), Actions disabled, its read-only deploy key whose private key is the **repository** (not environment) secret `HOMELAB_SECRETS_SSH_KEY`, so PR Lint can clone it. This repo's `main` has one ruleset (`ruleset_homelab.tf`): PR, required checks, admin bypass. The settings the provider can't reach (fork PR approval, private vulnerability reporting, GHCR package visibility, Renovate/GitGuardian) are a checklist in `tofu/github/README.md`.

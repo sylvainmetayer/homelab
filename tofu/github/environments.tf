@@ -61,13 +61,12 @@ locals {
       SECRETS_ROTATION_PUSH_URL = data.terraform_remote_state.pangolin_config.outputs.uptime_secrets_rotation_url
     }
 
-    # Le job `notify` de trivy.yaml et renovate-digest.yaml : le seul jeton
+    # Le job `notify` de trivy.yaml : le seul jeton
     # du producteur ntfy `github` (clé ntfy_github_token
     # de secrets/ansible.sops.yaml, écriture seule sur le topic github, rôle
     # ntfy), celui de tout ce que publie la CI, jamais le `scripts` des
     # hôtes : un jeton fuité d'ici ne peut publier que sur ce topic, et sa
-    # rotation ne touche ni docker, ni pi, ni flip. renovate-digest.yaml lit
-    # l'API GitHub avec le GITHUB_TOKEN du job.
+    # rotation ne touche ni docker, ni pi, ni flip.
     ntfy-github = {
       NTFY_GITHUB_TOKEN = data.sops_file.secrets.data["ntfy_github_token"]
     }

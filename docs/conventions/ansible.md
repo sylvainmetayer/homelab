@@ -24,7 +24,6 @@ ansible-playbook nas.yml         # Ugreen NAS (Jellyfin, NAS Traefik, kDrive cop
 ansible-playbook pve.yml         # Proxmox VE host (config backup, Beszel agent, vzdump restore test, update notices, hardening); by hand only
 ansible-playbook demo-planning.yml  # netcup VPS: public Flip Planning demo, Guestroll; by hand only
 ansible-playbook backup.yaml     # authorizes each host's borgmatic key on its Storage Box subaccount
-ansible-playbook test.yaml
 ```
 
 No `-i`: `ansible.cfg` sets `inventory = ./inventory`, i.e. `proxmox.py`, `hetzner.py` and `hosts` together. `-i inventory/hosts` alone would only know the static hosts (Pi, LXC, NAS, Proxmox host, demo-planning).

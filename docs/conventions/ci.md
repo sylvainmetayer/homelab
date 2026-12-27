@@ -20,7 +20,6 @@ Two rules to keep in mind before the detail:
 | `.github/workflows/storage-box-quota.yaml` | Monday 06:00 UTC, by hand | Storage Box usage and snapshots | usage at 80 % or more, stale or missing snapshots; `Storage Box` monitor |
 | `secrets-rotation.yaml` | Monday 06:30 UTC, by hand | rotation due dates of the SOPS keys | a secret due within 30 days or overdue; `Rotation des secrets` monitor |
 | `.github/workflows/trivy.yaml` | Monday 05:00 UTC, by hand, PR touching its files | scans every pinned image and the configuration | ntfy alert on fixable CRITICAL findings |
-| `.github/workflows/renovate-digest.yaml` | Monday 13:00 UTC, by hand | weekly Renovate digest to ntfy | API error (still publishes) |
 
 Local equivalents: `mise run lint` (formatting and `validate` of the Tofu modules), `mise run ansible-lint`, `mise run lint-ci` (zizmor, actionlint, hadolint), `mise run molecule [role]`, `mise run tofu-test`, `mise run secrets-scan`.
 
@@ -168,7 +167,7 @@ An automatic run (push or `schedule`) that starts between 19:00 and 08:00 Europe
 - The `schedule` crons (`0 6,7,9 * * *` UTC, i.e. 08:00 Paris in summer and in winter, the 09:00 one a net if GitHub delays or drops one; a schedule is never guaranteed to the minute) run the same catch-up, which does nothing when main is already deployed. The crons are checked against the window every day of 2026-2031 by `test_deploy_window.py`.
 - The window is judged when the run starts, not at the push: a run queued behind a long one and starting at 19:05 is cancelled, one started at 18:59 finishes.
 - `workflow_dispatch` is always immediate: the exception for an urgent fix. Without `tags` it catches main up exactly like a `schedule` run (base = head of the last successful push or schedule run, nothing when main is already deployed; the `playbook` choice still narrows it); with `tags` it forces them and skips the detection.
-- Renovate is unaffected: its PRs merge whenever, the deploy waits for the morning; the weekly digest counts failed runs only, a cancelled one is not.
+- Renovate is unaffected: its PRs merge whenever, the deploy waits for the morning.
 - GitHub disables schedules of a public repository after 60 days without activity: the first push or a manual dispatch brings them back.
 
 ## Tests (`test.yaml` and `molecule-image.yaml`)
@@ -212,7 +211,6 @@ Published on GHCR (`ghcr.io/sylvainmetayer/homelab-molecule:<hash of the Dockerf
 | `.github/workflows/storage-box-quota.yaml` | Monday 06:00 UTC | usage of the backup Storage Box and its snapshots | `Storage Box` monitor (8 days, `tofu/pangolin_config/storage_box_quota_monitor.tf`), up, or down with the reason (also on an API error) | `storage-box-quota` (main only, `tofu/github/environments.tf`): a **read-only** Hetzner project token (SOPS `hcloud_readonly_token` in `secrets/ansible.sops.yaml`, made by hand in the Console), never tofu/pangolin's read-write `HCLOUD_TOKEN`, and the monitor's push URL |
 | `secrets-rotation.yaml` | Monday 06:30 UTC | rotation due dates | `Rotation des secrets` monitor (8 days, `tofu/pangolin_config/secrets_rotation_monitor.tf`), up, or down with the key names | `secrets-rotation` (main only, `tofu/github/environments.tf`): the push URL only, no age key (SOPS key names are plaintext) |
 | `.github/workflows/trivy.yaml` | Monday 05:00 UTC | images and configuration | ntfy topic `github` | `ntfy-github` (job `notify`, main only) |
-| `.github/workflows/renovate-digest.yaml` | Monday 13:00 UTC | Renovate activity over 7 days | ntfy topic `github` | `ntfy-github`: `NTFY_GITHUB_TOKEN` (`ntfy_github_token`: publisher `github` of the ntfy role, its own token, not the hosts' `scripts`) |
 
 ### Restore test
 
@@ -230,19 +228,9 @@ Fails on an archive older than 28 h (one missed night) or missing a dump/SQLite 
 - Both modes also read `dernier_test` in the front matter of `docs/runbooks/test-cle-secours.md`: the quarterly decryption test of the offline `secours` age key, run by hand with `mise run test-cle-secours <keyfile>` (`.github/scripts/secours_key_check.py`, which sets the date when it passes). Lint fails on a missing, invalid or future date; `--due` pushes down past 100 days.
 - sops adds `SOPS_AGE_KEY_FILE` to the other keys it finds (`~/.config/sops/age/keys.txt`…), so testing one key means an isolated `env -i HOME=<empty dir>` run, as the runbook does.
 
-### Renovate digest
-
-`.github/scripts/renovate_digest.py` lists over 7 days:
-
-- the Renovate PRs merged (automerged, i.e. merged by Renovate itself, then by hand; repeated bumps of one package grouped as `xN`);
-- the open Renovate PRs with their age (oldest first, auto-merge pending flagged);
-- the failed `deploy-docker-app.yaml` runs (a failure followed by a successful push run is marked caught up and no longer raises the priority).
-
-It reads them through the job's read-only `GITHUB_TOKEN` (GraphQL search + REST runs; `contents`, `pull-requests`, `actions: read`) and publishes to ntfy's `/` on topic `github`. Full text in the run summary; an API error still publishes a message and fails the run.
-
 ### Trivy
 
-Scans every pinned image, except those only a paused app uses (`.github/scripts/trivy_images.py`, CRITICAL with a fix only, `--ignore-unfixed`: the fix of a third-party image comes with its author's next release, which Renovate follows, and the 3,300 HIGH alerts of December 2026 hid the critical ones; one JSON report per image, converted to SARIF for code scanning) and the configuration (HIGH/CRITICAL, minus the choices listed in `.trivyignore.yaml`, the public repositories named file by file). Build and startup tools whose Go stdlib alerts carry no real risk are skipped for every image (`--skip-files`, one pattern each): the `esbuild` binaries of `node_modules` (`**/node_modules/**/bin/esbuild`, never run in production), `usr/local/bin/gosu` (PostgreSQL images, only switches user at start), the native `tsc` of TypeScript (`**/node_modules/@typescript/typescript-*/lib/tsc`, Karakeep and Papra, build tool), and CrowdSec's `usr/local/bin/yq` (entrypoint tool) and `usr/local/lib/crowdsec/plugins/notification-*` (no notification plugin is configured). The `notify` job (main only, environment `ntfy-github`, shared with the Renovate digest: `tofu/github/environments.tf`, the `github` producer's ntfy token `ntfy_github_token`, like every CI publisher) publishes to the ntfy topic `github` (`.github/scripts/trivy_critical.py`):
+Scans every pinned image, except those only a paused app uses (`.github/scripts/trivy_images.py`, CRITICAL with a fix only, `--ignore-unfixed`: the fix of a third-party image comes with its author's next release, which Renovate follows, and the 3,300 HIGH alerts of December 2026 hid the critical ones; one JSON report per image, converted to SARIF for code scanning) and the configuration (HIGH/CRITICAL, minus the choices listed in `.trivyignore.yaml`, the public repositories named file by file). Build and startup tools whose Go stdlib alerts carry no real risk are skipped for every image (`--skip-files`, one pattern each): the `esbuild` binaries of `node_modules` (`**/node_modules/**/bin/esbuild`, never run in production), `usr/local/bin/gosu` (PostgreSQL images, only switches user at start), the native `tsc` of TypeScript (`**/node_modules/@typescript/typescript-*/lib/tsc`, Karakeep and Papra, build tool), and CrowdSec's `usr/local/bin/yq` (entrypoint tool) and `usr/local/lib/crowdsec/plugins/notification-*` (no notification plugin is configured). The `notify` job (main only, environment `ntfy-github`: `tofu/github/environments.tf`, the `github` producer's ntfy token `ntfy_github_token`, like every CI publisher) publishes to the ntfy topic `github` (`.github/scripts/trivy_critical.py`):
 
 - the fixable CRITICAL ones, per image with the fixed version;
 - plus one information line per image whose distribution is end of life (`Metadata.OS.EOSL` of the report, which `--ignore-unfixed` leaves untouched, from the table built into the Trivy binary).

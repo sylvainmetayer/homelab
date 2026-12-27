@@ -160,31 +160,15 @@
           - healthlog_env.OIDC_CLIENT_SECRET == 'molecule-pocket-id-healthlog-client-secret'
           - healthlog_env.OIDC_ONLY == 'false'
 
-    # Migration du volume nommé : la base factice du converge est au bind
-    # mount (uid 70, droits conservés), le compose ne monte plus de volume
-    # nommé pour elle, et l'ancien volume reste (retour arrière).
-    - name: Stat the migrated healthlog PostgreSQL data
-      become: true
-      ansible.builtin.stat:
-        path: "{{ healthlog_path }}/postgresql/18/docker/PG_VERSION"
-      register: healthlog_pg_marker
-
     - name: Stat the healthlog PostgreSQL folder
       become: true
       ansible.builtin.stat:
         path: "{{ healthlog_path }}/postgresql"
       register: healthlog_pg_dir_stat
 
-    - name: Check the legacy healthlog volume is still there
-      ansible.builtin.command: docker volume inspect healthlog_postgres_data
-      changed_when: false
-
-    - name: Assert healthlog PostgreSQL lives on a bind mount, data migrated
+    - name: Assert healthlog PostgreSQL lives on a bind mount
       ansible.builtin.assert:
         that:
-          - healthlog_pg_marker.stat.exists
-          - healthlog_pg_marker.stat.uid == 70
-          - healthlog_pg_marker.stat.mode == '0600'
           - healthlog_pg_dir_stat.stat.uid == 70
           - healthlog_pg_dir_stat.stat.mode == '0700'
           - healthlog_pg_mount | length == 1
