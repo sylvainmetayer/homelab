@@ -99,7 +99,7 @@ Et l'entrée de `local.remote_desktops` :
       mode      = "vnc"
       subdomain = "d-xxxxxx"   # neutre et aléatoire, voir ci-dessous
       site_id   = pangolin_site.pc_papa.id
-      port      = 5901         # 5901 si GNOME (relais), 5900 sinon (x11vnc, UltraVNC)
+      port      = 5900         # 5901 si GNOME (relais), 5900 sinon (x11vnc, UltraVNC)
     }
 ```
 
@@ -719,8 +719,12 @@ passe de KeePass, unité utilisateur `x11vnc.service`, contrôle `ss -ltn`), et
 son consentement (`-accept popup:0`).
 
 - **Non testé** sur Fedora : le paquet `x11vnc` des dépôts, et le démarrage de
-  l'unité avec la session Xfce. Si elle ne voit pas l'écran
-  (`XOpenDisplay failed` dans son journal), la lancer par le démarrage
+  l'unité avec la session Xfce. `enable --now` la lance tout de suite, ce qui ne
+  prouve pas qu'elle reviendra : Xfce n'active sans doute pas
+  `graphical-session.target`. **Redémarrer avant de partir** ; si l'unité n'est
+  pas repartie (`systemctl --user status x11vnc`), ou ne voit pas l'écran
+  (`XOpenDisplay failed` dans son journal), la désactiver
+  (`systemctl --user disable --now x11vnc`) et lancer x11vnc par le démarrage
   automatique de Xfce (fin de 2b), qui hérite de `DISPLAY` et `XAUTHORITY`.
 - Le partage n'existe que **session ouverte** : à l'écran de connexion,
   personne n'écoute. Pour un PC joignable sans papa, activer la connexion
@@ -730,8 +734,9 @@ son consentement (`-accept popup:0`).
 **Variante GNOME (Fedora Workstation, Wayland)** : pas de x11vnc. Paquets
 `gnome-remote-desktop python3` (présents par défaut), puis **2a.2**, **2a.3**
 (relais, somme `7e6dd112…e1867`, contrôle `[2]`) et **2a.5**, dans la session et
-sans sudo ; la cible vise alors 5901. C'est la méthode du POC sur le poste de
-Sylvain (Fedora 44). Non testé : avec la connexion automatique, le trousseau
+sans sudo ; la cible vise alors 5901. Le pare-feu de 2a.4 (ufw) est remplacé
+par F.7, à faire aussi : grd écoute sur toutes les interfaces. C'est la
+méthode du POC sur le poste de Sylvain (Fedora 44). Non testé : avec la connexion automatique, le trousseau
 GNOME reste verrouillé et grd peut ne pas lire le mot de passe VNC (VNC refusé
 après un redémarrage).
 
@@ -743,7 +748,7 @@ après un redémarrage).
   les zones ne filtrent pas : **aucune règle à poser**. Le contrôle :
 
 ```bash
-ss -ltn | grep -E ':5900\b'    # 127.0.0.1:5900 (et [::1]), jamais 0.0.0.0 ni *
+ss -ltn | grep -E ':5900\b'    # 127.0.0.1:5900 (et [::1]), jamais 0.0.0.0, * ni [::]
 ```
 
 - **Variante GNOME seulement** : grd écoute sur toutes les interfaces
@@ -806,6 +811,9 @@ systemctl --user disable --now x11vnc
 rm -f ~/.config/systemd/user/x11vnc.service ~/.vnc/passwd
 systemctl --user daemon-reload
 ```
+
+Si x11vnc est lancé par le démarrage automatique du bureau (2b, F.6) : retirer
+aussi cette entrée (Paramètres → Session et démarrage) et `pkill x11vnc`.
 
 Newt (Debian ; Fedora : mêmes commandes ; chez papa le VNC se démonte comme
 « Debian X11 » ci-dessus, la règle de pare-feu ne vaut que pour la variante
