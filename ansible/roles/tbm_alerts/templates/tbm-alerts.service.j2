@@ -13,7 +13,7 @@ EnvironmentFile={{ tbm_alerts_config_dir }}/secrets.env
 # Compte éphémère ; n'écrit que son état (StateDirectory).
 DynamicUser=yes
 StateDirectory=tbm-alerts
-ExecStart=/usr/bin/python3 -I {{ tbm_alerts_script }} {{ tbm_alerts_config_dir }}/config.json
+ExecStart=/usr/bin/python3 -I {{ tbm_alerts_script }}
 # Deux appels de 30 s au plus : borné pour que
 # l'unité ne reste pas « activating ».
 TimeoutStartSec=5min

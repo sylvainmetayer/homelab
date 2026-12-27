@@ -1,8 +1,8 @@
-"""Faux flux TBM (GET : une perturbation du bus 31) et faux ntfy (POST : noté dans argv[1])."""
+"""Faux flux TBM (GET : une perturbation du bus 31) et faux ntfy (POST : noté dans ntfy.jsonl, à côté)."""
 
 import http.server
 import json
-import sys
+import os
 
 FEED = {"Siri": {"ServiceDelivery": {"GeneralMessageDelivery": [{"GeneralMessage": [{
     "InfoMessageIdentifier": {"value": "m1"},
@@ -13,6 +13,9 @@ FEED = {"Siri": {"ServiceDelivery": {"GeneralMessageDelivery": [{"GeneralMessage
         "Message": [{"MessageType": "shortMessage", "MessageText": {"value": "Travaux"}}],
     },
 }]}]}}}
+
+
+LOG = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ntfy.jsonl")
 
 
 class Handler(http.server.BaseHTTPRequestHandler):
@@ -28,9 +31,9 @@ class Handler(http.server.BaseHTTPRequestHandler):
 
     def do_POST(self):
         body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
-        with open(sys.argv[1], "a", encoding="utf-8") as file:
+        with open(LOG, "a", encoding="utf-8") as file:
             file.write(json.dumps({"authorization": self.headers["Authorization"], **body}) + "\n")
         self.reply({})
 
 
-http.server.HTTPServer(("127.0.0.1", 18085), Handler).serve_forever()
+http.server.HTTPServer(("127.0.0.1", 18085), Handler).serve_forever()  # NOSONAR

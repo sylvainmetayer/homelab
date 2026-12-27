@@ -20,4 +20,5 @@ tbm_alerts_ntfy_topic: scripts
 tbm_alerts_ntfy_token: "{{ ntfy_scripts_token | default('') }}"
 
 tbm_alerts_script: /usr/local/libexec/tbm_alerts.py
+# Écrit en dur dans tbm_alerts.py (CONFIG_FILE).
 tbm_alerts_config_dir: /etc/tbm-alerts

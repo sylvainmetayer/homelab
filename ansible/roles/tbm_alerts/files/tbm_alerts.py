@@ -17,6 +17,7 @@ import time
 import urllib.parse
 import urllib.request
 
+CONFIG_FILE = "/etc/tbm-alerts/config.json"
 # Un message absent d'une réponse puis revenu ne sonne pas deux fois.
 FORGET_SECONDS = 7 * 86400
 # Le flux tombe parfois quelques minutes : l'unité n'échoue (donc n'alerte) qu'après.
@@ -116,7 +117,7 @@ def run(config, token, state_path, now):
         # Un échec ici arrête tout avant save_state : le message repart au passage suivant.
         call(config["ntfy_url"].rstrip("/") + "/", {"Authorization": f"Bearer {token}"},
              dict(notification(news), topic=config["ntfy_topic"]))
-    state["seen"].update({key: now for key, *_ in found})
+    state["seen"].update(dict.fromkeys((item[0] for item in found), now))
     state["seen"] = {key: moment for key, moment in state["seen"].items() if now - moment < FORGET_SECONDS}
     state["feed_ok"] = now
     save_state(state_path, state)
@@ -125,7 +126,7 @@ def run(config, token, state_path, now):
 
 
 def main():
-    with open(sys.argv[1], encoding="utf-8") as file:
+    with open(CONFIG_FILE, encoding="utf-8") as file:
         config = json.load(file)
     return run(config, os.environ["NTFY_TOKEN"], os.path.join(os.environ["STATE_DIRECTORY"], "state.json"), time.time())
 
