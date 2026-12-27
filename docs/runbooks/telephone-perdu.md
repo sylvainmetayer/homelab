@@ -55,8 +55,14 @@ for h in pangolin docker pi flip newt-lxc demo-planning; do
 done
 ```
 
+La même clé ouvre le compte principal de la Storage Box, où sont les
+sauvegardes : la retirer à la main de son `.ssh/authorized_keys`, Tofu ne la
+suit plus ([perte-cle-ou-poste.md](perte-cle-ou-poste.md)).
+
 Une PR suit pour garder ce retrait, sinon le prochain passage de
-`00-setup.yaml` depuis `main` remet la clé.
+`00-setup.yaml` depuis `main` remet la clé. Elle enlève aussi la ligne
+`android.pub` de `tofu/pangolin/storage_box.tf`, qui lit le fichier ; ou elle y
+met la clé du nouveau téléphone, sans toucher à cette ligne.
 
 ### Jetons des applis
 
