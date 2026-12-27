@@ -103,7 +103,7 @@ vzdump, pas d'image.
    cd /opt/apps/immich && docker compose up -d database
    # Le dump porte les droits du rôle de Power Tools : pg_restore s'arrête
    # sur un rôle absent. Créé ici vide, pi.yml lui donne connexion et mot de
-   # passe à l'étape 7.
+   # passe à l'étape 7. « already exists » : l'étape 4 l'a déjà créé, continuer.
    docker compose exec database sh -c 'until pg_isready -h 127.0.0.1 -U postgres; do sleep 2; done; psql -U postgres -c "CREATE ROLE power_tools"'
    # Le premier démarrage a déjà créé le schéma : base recréée vide avant le dump.
    docker compose exec database sh -c 'dropdb -U postgres --force --if-exists immich && createdb -U postgres immich'

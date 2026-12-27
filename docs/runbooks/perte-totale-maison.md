@@ -222,7 +222,7 @@ par Tofu).
    le plan et n'appliquer que la VM et le LXC (`apply -target` : lire d'abord
    `plan -target`, un apply ciblé applique aussi les dépendances) ; stockage et
    job reviennent avec le NAS (étage 6).
-2. Le LXC newt : Tofu le crée avec root seul. Relever sa clé d'hôte (`pct enter 200`), puis
+2. Le LXC newt : Tofu le crée avec root seul. Relever sa clé d'hôte (`pct enter 200`) et la mettre dans `ansible/known_hosts`, puis
    `ansible-playbook 00-setup.yaml --limit newt-lxc -e ansible_user=root`, puis `lxc.yml` (à la main, jamais en
    CI). Il rend le site `proxmox-lxc` (accès à la maison depuis Internet et
    chemin de la CI) et le deuxième Blocky ; une fois Blocky répondant, le poste de Sylvain
@@ -275,7 +275,7 @@ en **arrêtant l'appli avant** de rejouer son dump. Proposition d'ordre :
    Un Pi neuf a une **nouvelle adresse MAC** : réservation de la box à refaire.
 2. **Nextcloud** (calendriers, fichiers : `compose`, `config`, `data`, `redis`
    et dump MariaDB), puis **HealthLog** (sa clé de chiffrement dérive de
-   `backup_passphrase` : la même phrase de passe, sinon les colonnes
+   la graine `app_secrets_seed` (clé SOPS `app_secrets_master`) : la même valeur, sinon les colonnes
    chiffrées ne s'ouvrent pas), **Dawarich**, **Papra**.
 3. Ni le **site de documentation** (Cloudflare Pages) ni ntfy (VM Pangolin)
    ne sont concernés : ils n'ont pas cessé de répondre.

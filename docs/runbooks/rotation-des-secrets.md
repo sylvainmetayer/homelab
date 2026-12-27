@@ -1137,7 +1137,7 @@ n'existe pas, ou qu'elle égale `backup_passphrase`, aucune valeur ne change.
    ne change sur les hôtes.
 2. *Fait* : `app_secrets_master` créée dans `secrets/ansible.sops.yaml` avec **la même
    valeur** que `backup_passphrase`, et son entrée dans
-   `secrets/secrets-rotation.yaml` (`kind: database`, sans échéance : sur
+   `secrets/secrets-rotation.yaml` (`kind: encryption`, sans échéance : sur
    incident seulement). Contrôle : `--check` de `docker.yml`, `flip.yml`,
    `nas.yml` et `demo-planning.yml` (les quatre qui dérivent ; les deux derniers
    ne passent jamais par la CI) : aucune tâche `changed` sur les `.env`,
@@ -1166,7 +1166,7 @@ demanderait un second fichier SOPS : non fait.
 | dawarich | `dawarich_secret_key_base` | `-dawarich-secret-key-base` | sessions Rails perdues |
 | dawarich | `dawarich_jwt_secret_key` | `-dawarich-jwt-secret` | jetons JWT invalidés (reconnexion) |
 | dawarich | `dawarich_auth_jwt_secret_key` | `-dawarich-auth-jwt-secret` | idem |
-| flip_planning | `flip_planning_app_db_password` | `-flip_planning-app-db` | rien à préparer : le service `db-roles` repose le mot de passe de `planning_app` à chaque démarrage ; redéployer `flip.yml` et `demo-planning.yml` |
+| flip_planning | `flip_planning_app_db_password` | `-flip_planning-app-db` (démo : `-demo_planning-app-db`) | rien à préparer : le service `db-roles` repose le mot de passe de `planning_app` à chaque démarrage ; redéployer `flip.yml` et `demo-planning.yml` |
 | healthlog | `healthlog_db_password` | `-healthlog-db` | `ALTER USER` avant |
 | healthlog | `healthlog_encryption_key` | `-healthlog-encryption` | **données illisibles** (jetons Withings, intégrations, coffre de documents), HealthLog refuse de démarrer : figer d'abord |
 | healthlog | `healthlog_api_token_hmac_key` | `-healthlog-api-token-hmac` | tous les jetons d'API `hlk_…` invalidés |
