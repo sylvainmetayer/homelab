@@ -4506,3 +4506,25 @@ run "karakeep_site_list_id_is_a_plain_identifier" {
 
   expect_failures = [var.karakeep_site_list_id]
 }
+
+# Les messages d'alerte renvoient vers docs.sylvain.cloud : une fiche renommée
+# donnerait un lien mort le jour de la panne.
+run "alert_runbooks_exist" {
+  command = plan
+
+  assert {
+    condition = alltrue([
+      for r in local.alert_runbooks : fileexists("${path.module}/../../docs/runbooks/${r[1]}.md")
+    ])
+    error_message = "Une fiche citée par local.alert_runbooks (notifications.tf) n'existe pas dans docs/runbooks/."
+  }
+
+  # Telegram refuse un message dont le HTML est cassé : chaque valeur est échappée.
+  assert {
+    condition = length([
+      for v in regexall("\\{\\{[^}]*\\}\\}", local.alert_message.telegram) : v
+      if !strcontains(v, "escape") && !strcontains(v, "date:") && !strcontains(v, "duree")
+    ]) == 0
+    error_message = "Une valeur du message Telegram n'est pas échappée (uptime_alert.liquid.tftpl)."
+  }
+}

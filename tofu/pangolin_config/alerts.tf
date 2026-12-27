@@ -29,14 +29,20 @@ locals {
     site_offline = {
       name  = "Site hors ligne"
       field = "siteName"
+      text  = "ne répond plus : ses applis sont coupées."
+      page  = "runbooks/"
     }
     resource_unhealthy = {
       name  = "Ressource en panne"
       field = "resourceName"
+      text  = "ne répond plus."
+      page  = "runbooks/appli-en-panne/"
     }
     health_check_unhealthy = {
       name  = "Sonde en échec"
       field = "healthCheckName"
+      text  = "ne répond plus sur le réseau de la maison."
+      page  = "supervision/#alertes-quoi-faire"
     }
   }
 
@@ -113,7 +119,7 @@ resource "pangolin_alert_rule" "ntfy" {
     body_template = jsonencode({
       topic   = local.alert_ntfy_topic
       title   = "Pangolin : ${each.value.name}"
-      message = "{{${each.value.field}}} ({{timestamp}})"
+      message = "{{${each.value.field}}} ${each.value.text}\nQuoi faire : ${local.alert_docs_url}${each.value.page}"
       tags    = ["warning"]
       # Comme le canal ntfy d'Uptime Kuma (website_ntfy.tf) : un son, sans passer
       # outre le mode Ne pas déranger.
