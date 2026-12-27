@@ -1841,6 +1841,9 @@ run "path_bypasses_open_exactly_the_reviewed_paths" {
       "Monica /.well-known/oauth-authorization-server/mcp",
       "Monica /oauth/register",
       "Monica /oauth/token",
+      "Monica /dav",
+      "Monica /dav/principals/*",
+      "Monica /dav/calendars/*",
       "nextcloud /status.php",
       "nextcloud /index.php/204",
       "nextcloud /remote.php/*",
@@ -1947,6 +1950,7 @@ run "path_bypasses_open_exactly_the_reviewed_paths" {
   assert {
     condition = (
       length(local.path_bypasses["TREK"]) == length(local.trek_mcp_public_paths) + length(local.trek_share_paths)
+      && length(local.path_bypasses["Monica"]) == length(local.monica_crm_mcp_public_paths) + length(local.monica_crm_calendar_paths)
       && length(local.path_bypasses["ntfy"]) == 4 + length(local.ntfy_publish_topics)
       && length(local.path_bypass_rules) == sum([for paths in values(local.path_bypasses) : length(paths)])
     )

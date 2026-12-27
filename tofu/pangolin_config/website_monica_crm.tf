@@ -54,7 +54,7 @@ locals {
 # Deliberately not opened: /oauth/authorize (the consent page, in the person's
 # own browser, which has the SSO session), /oauth/revoke, every other
 # /.well-known/oauth-protected-resource/<path> the catch-all route would
-# answer, and the whole of /api/v1 and /dav. The Monica mobile apps, which
+# answer, and the whole of /api/v1. The Monica mobile apps, which
 # sign in through /api/v1/status and /oauth, are therefore out; a script or
 # Claude Code reaches the API from FR or DE with the access token's headers.
 locals {
@@ -68,6 +68,19 @@ locals {
 
     "/oauth/register" = 2
     "/oauth/token"    = 2
+  }
+
+  # Birthdays in the phone's calendar: Monica's CalDAV, which DAVx5 calls with
+  # neither SSO session nor extra header. ACCEPT; every route of `/dav` demands
+  # a Monica API key as Basic password (auth:sanctum, DavServiceProvider), and
+  # answers 401 otherwise. `/dav` is the discovery, `principals` names the
+  # account's collections, `calendars` holds the dates and the reminders, both
+  # read-only (ReadOnlyCalendar). `/dav/addressbooks` stays behind the SSO: it
+  # reads and writes the contacts.
+  monica_crm_calendar_paths = {
+    "/dav"              = 2
+    "/dav/principals/*" = 4
+    "/dav/calendars/*"  = 4
   }
 }
 

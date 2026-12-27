@@ -249,7 +249,7 @@ locals {
     "Guestroll"     = local.guestroll_guest_paths
     "HealthLog"     = merge(local.healthlog_withings_webhook_paths, local.healthlog_android_sync_paths, local.healthlog_mcp_public_paths)
     "Karakeep"      = local.karakeep_public_paths
-    "Monica"        = local.monica_crm_mcp_public_paths
+    "Monica"        = merge(local.monica_crm_mcp_public_paths, local.monica_crm_calendar_paths)
     "nextcloud"     = merge(local.nextcloud_client_paths, local.nextcloud_share_paths)
     "ntfy"          = local.ntfy_client_paths
     "Open WebUI"    = local.openwebui_share_paths
