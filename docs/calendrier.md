@@ -13,7 +13,7 @@ Rien à faire, sauf quand le moniteur ou l'alerte correspondant sonne ([Alertes 
 | Copie de kDrive vers le NAS | chaque jour, 04:00 | [kdrive-nas.md](runbooks/kdrive-nas.md) |
 | Test de restauration Borg (CI) | le 1er et le 15, 10:00 UTC | [ci.md](conventions/ci.md#scheduled-checks) |
 | Test de restauration vzdump (LXC) | le 2 et le 16, 10:00 ; fraîcheur des archives chaque matin, 07:30 | [test-restauration-vm.md](runbooks/test-restauration-vm.md) |
-| Quota de la Storage Box, rotation des secrets, Trivy, résumé Renovate, tests complets | chaque lundi (03:30 à 13:00 UTC) | [ci.md](conventions/ci.md#scheduled-checks) |
+| Quota de la Storage Box, rotation des secrets, Trivy, tests complets | chaque lundi (03:30 à 06:30 UTC) | [ci.md](conventions/ci.md#scheduled-checks) |
 | Rattrapage du déploiement | 06:00, 07:00, 09:00 UTC chaque jour ; rien de 19:00 à 08:00 Paris | [ci.md](conventions/ci.md), [ADR 0029](adr/0029-fenetre-de-calme-du-deploiement.md) |
 | Mises à jour de sécurité Debian | chaque nuit | [mises-a-jour-hotes.md](runbooks/mises-a-jour-hotes.md) |
 | Avis de mises à jour en attente, alerte S.M.A.R.T. hebdomadaire | chaque lundi matin (08:00, 07:30) | [mises-a-jour-hotes.md](runbooks/mises-a-jour-hotes.md), [sante-des-disques.md](runbooks/sante-des-disques.md) |

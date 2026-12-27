@@ -20,7 +20,7 @@ Uptime Kuma dit si une appli répond et si ses sauvegardes passent ; Beszel dit 
 
 ### Alertes : quoi faire
 
-Une ligne par type de message : d'où il vient, ce qu'il dit, ce qu'il veut dire, le premier geste. Les titres sont ceux écrits dans les scripts des rôles ; un titre ou un canal que le dépôt ne donne pas est marqué **à vérifier**. Topics ntfy cités ici : `uptime-kuma` (moniteurs), `scripts` (hôtes), `canary` (Canarytokens) ; `github` (Renovate, Trivy) et ceux de quelques applis ne sont pas détaillés. Les moniteurs Uptime Kuma sonnent aussi sur Telegram.
+Une ligne par type de message : d'où il vient, ce qu'il dit, ce qu'il veut dire, le premier geste. Les titres sont ceux écrits dans les scripts des rôles ; un titre ou un canal que le dépôt ne donne pas est marqué **à vérifier**. Topics ntfy cités ici : `uptime-kuma` (moniteurs), `scripts` (hôtes), `canary` (Canarytokens) ; `github` (Trivy) et ceux de quelques applis ne sont pas détaillés. Les moniteurs Uptime Kuma sonnent aussi sur Telegram.
 
 | Source et canal | Exemple de message | Sens | Première action | Peut attendre le matin ? |
 |---|---|---|---|---|
