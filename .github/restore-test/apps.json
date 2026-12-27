@@ -37,7 +37,7 @@
       "service": "pocket-id",
       "probe": ["/app/pocket-id", "healthcheck"],
       "sqlite": {"/app/data": ["pocket-id.db", "francis.db"], "/app/cache": []},
-      "env": {"SMTP_ENABLED": "false", "SMTP_HOST": "", "SMTP_USER": "", "SMTP_PASSWORD": ""}
+      "env": {"SMTP_ENABLED": "false", "EMAIL_VERIFICATION": "disabled", "SMTP_HOST": "", "SMTP_USER": "", "SMTP_PASSWORD": ""}
     }},
   "pve_config": {"host": "pve", "repo": "pve_config", "role": "pve_config_backup", "databases": ["sqlite"], "expected_tables": {"config.db": ["tree"]}, "expected_path": "etc/network/interfaces"},
   "rss": {"host": "docker", "repo": "rss", "role": "rss", "databases": ["sqlite"], "expected_tables": {"db.sqlite": ["category", "feed"]}, "expected_path": "opt/apps/rss/freshrss_data"},
