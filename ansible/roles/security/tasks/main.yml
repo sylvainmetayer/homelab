@@ -176,10 +176,11 @@
 # `mask --now` : arrête l'unité et la masque (lien /etc/systemd/system/<unité>
 # vers /dev/null), donc ni l'activation par socket, ni D-Bus, ni un paquet ne la
 # relancent. Masquer une unité qui n'existe pas réussit ; `creates` rend la
-# tâche idempotente (le lien existe déjà une fois masquée).
+# tâche idempotente (le lien existe déjà une fois masquée). Un montage est masqué
+# sans être arrêté : l'arrêter viderait /tmp sous les services en marche.
 - name: Stop and mask the unused services
   # `systemctl mask` accepte une unité absente, ce que le module systemd ne garantit pas.
-  ansible.builtin.command: systemctl mask --now {{ item }}  # noqa: command-instead-of-module
+  ansible.builtin.command: systemctl mask {{ '' if item is search('[.]mount$') else '--now' }} {{ item }}  # noqa: command-instead-of-module
   args:
     creates: /etc/systemd/system/{{ item }}
   loop: "{{ security_masked_services }}"

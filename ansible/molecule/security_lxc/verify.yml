@@ -24,6 +24,12 @@
         - /etc/apt/apt.conf.d/50unattended-upgrades
         - /etc/apt/apt.conf.d/20auto-upgrades
 
+    - name: Read the state of the masked mounts
+      ansible.builtin.command: systemctl is-enabled tmp.mount run-lock.mount dev-mqueue.mount  # noqa: command-instead-of-module
+      register: lxc_mounts
+      changed_when: false
+      failed_when: false
+
     - name: Assert the container profile of the security role
       ansible.builtin.assert:
         that:
@@ -33,6 +39,7 @@
           - "'msmtp-mta' in ansible_facts.packages"
           - "'exim4-daemon-light' not in ansible_facts.packages"
           - lxc_fail2ban.status.ActiveState == 'active'
+          - lxc_mounts.stdout_lines == ['masked', 'masked', 'masked']
           - lxc_sshd.stdout is search('^permitrootlogin no$', multiline=True)
           - lxc_sshd.stdout is search('^allowusers sylvain$', multiline=True)
           - lxc_sshd.stdout is search('^passwordauthentication no$', multiline=True)
