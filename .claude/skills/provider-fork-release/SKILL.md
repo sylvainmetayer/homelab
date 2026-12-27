@@ -27,7 +27,7 @@ state never changes provider.
 gh repo clone sylvainmetayer/terraform-provider-pangolin "$SCRATCH/tfp"   # alone (git clone over SSH fails in a sandbox)
 cd "$SCRATCH/tfp" && git switch -c fix/<topic>
 export GOMODCACHE=$SCRATCH/gomod GOCACHE=$SCRATCH/gocache GOPATH=$SCRATCH/gopath
-mise exec go@1.25.14 -- go test -count=1 ./internal/...
+mise exec go@1.27.5 -- go test -count=1 ./internal/...
 ```
 
 A Go toolchain at least the `go` line of `go.mod`. Each fix brings a test
@@ -44,8 +44,8 @@ then `.N+1`.
 ```bash
 cd "$SCRATCH/tfp" && git fetch origin && git switch --detach origin/main
 V=1.7.0-sylvain.N; R=$SCRATCH/rel; rm -rf $R && mkdir $R
-mise exec go@1.25.14 -- go test -count=1 ./internal/...
-CGO_ENABLED=0 GOOS=linux GOARCH=amd64 mise exec go@1.25.14 -- \
+mise exec go@1.27.5 -- go test -count=1 ./internal/...
+CGO_ENABLED=0 GOOS=linux GOARCH=amd64 mise exec go@1.27.5 -- \
   go build -trimpath -ldflags "-s -w -X main.version=$V" -o $R/terraform-provider-pangolin_v$V .
 cd $R && python3 -I -c "
 import zipfile, sys
