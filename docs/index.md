@@ -23,8 +23,6 @@ publiée depuis son dossier `docs/` à chaque merge sur `main`.
   dans le menu.
 - **Après un merge** : [ce que fait un merge](ce-que-fait-un-merge.md) (ce qui
   se déploie, la fenêtre de calme, Renovate, `actions.lock`).
-- **La doc elle-même** : l'[audit de la doc d'exploitation](audit-doc-exploitation.md)
-  (décembre 2026), ses trous et le plan pour les combler.
 
 Ce site est servi par Cloudflare Pages, hors du homelab : il reste lisible
 quand Pangolin ou la maison sont tombés. Le même contenu se lit aussi sur

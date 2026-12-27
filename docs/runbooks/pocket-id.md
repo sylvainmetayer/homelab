@@ -103,8 +103,8 @@ Depuis le dossier `/opt/pocket-id`, `sudo docker compose exec pocket-id
   migre au démarrage et Pocket ID refuse de repartir en arrière
   (`ALLOW_DOWNGRADE=true` l'impose, à vos risques) : le retour arrière, c'est
   l'archive borg d'avant. Le tag est épinglé sur une version exacte : une
-  montée majeure n'est jamais automatique. Chaque montée passe par l'audit de
-  sécurité plus bas.
+  montée majeure n'est jamais automatique. Des scanners génériques
+  sont plus bas, à la demande.
 - **Montée v2 → v3** (faite le 11/12/2026, [guide](https://pocket-id.org/docs/setup/upgrade-to-v3)) :
   sans retour, hors restauration. Revenir en v2, c'est restaurer l'archive
   borg `pocket-id-2026-12-11T13:22:25` (la dernière de la v2) avec l'image, le
@@ -459,32 +459,9 @@ utilisateur créé par Pangolin lui-même (`auto_provision`). La règle
 Pocket ID nommé `Admin` ou `Member` ne donne rien. Un `groups` absent donne
 une liste vide, donc un refus.
 
-## Audit de sécurité (après chaque montée de version)
+## Scanners de sécurité, à la demande
 
-`mise run audit-pocket-id` (depuis le poste, environnement SOPS de mise) :
-`.github/scripts/pocket_id_audit.py`, environ 2 minutes, code de sortie 1 si
-un contrôle échoue.
-
-- **Passif** : découverte OIDC (S256, pas d'`alg none`, pas d'implicite),
-  JWKS sans partie privée, en-têtes, CORS, chemins exposés, configuration
-  publique (inscription fermée), version comparée aux avis publiés.
-- **Sans compte** : API admin, userinfo (dont un JWT `alg=none` forgé),
-  token, introspection, device flow refusés ; 40 clés API fausses.
-- **Flux complet**, avec un groupe, deux clients et un utilisateur jetables
-  `pid-audit-*` (supprimés à la fin, et les restes d'un passage interrompu au
-  début ; ils passent dans le journal d'audit) : refus hors groupe, PKCE,
-  `redirect_uri` piégées, codes entre clients, rejeu de code, refresh après
-  rotation et après retrait du groupe.
-
-Le script suit l'API de la v3 (`/api/admin/…`), pas encore rejoué contre elle.
-Résultats connus de la v2.19.1 (non rejoués sur les versions suivantes), à ne pas reprendre pour une
-régression : PKCE `plain` accepté (activé en dur), ancien refresh token
-valable une minute après rotation (période de grâce voulue). Les en-têtes
-`nosniff`, `Referrer-Policy`, `Permissions-Policy` et CORP sont posés par le
-middleware `pocket-id-headers` du rôle pangolin (pas de COOP : fenêtre
-surgissante de Beszel).
-
-Scanners génériques, à la demande, images épinglées par digest :
+Images épinglées par digest :
 
 ```bash
 A=$(mktemp -d); chmod 777 "$A"

@@ -83,7 +83,7 @@ Le dépôt fusionne en rebase seulement : pas de commit de merge. Une PR de plus
      git log --format='%h %s' -n "$n" "$tete"
    ```
 2. Lire le résultat : `diff` muet et la liste affichée, les bornes sont bonnes. Il ne compare que les sujets. Un écart interdit de lancer le revert, il se lit dans `git log "$tete"`.
-   - Ce qui le fait échouer : un commit vidé par le rebase, donc absent de `main` (#426, #427, #431, « Initial plan » : recompter à la main) ; une PR fusionnée par un commit de merge (jusqu'à la #416 : `git revert -m 1 "$tete"`) ; après le passage au squash ([commits-signes.md](commits-signes.md)), une PR dont `$tete` est alors le seul commit à annuler (`git revert --no-edit "$tete"`).
+   - Ce qui le fait échouer : un commit vidé par le rebase, donc absent de `main` (#426, #427, #431, « Initial plan » : recompter à la main) ; une PR fusionnée par un commit de merge (jusqu'à la #416 : `git revert -m 1 "$tete"`).
 3. Faire le revert, dans le même shell (il reprend `$tete` et `$n`) et un worktree partant d'`origin/main` :
    ```bash
    git worktree add -b revert/<sujet> ../homelab-revert origin/main
@@ -106,7 +106,7 @@ Le dépôt fusionne en rebase seulement : pas de commit de merge. Une PR de plus
 
 ### Urgence
 
-L'admin peut pousser directement sur `main` (contournement du ruleset) ; le push déclenche le même déploiement. À réserver aux cas où attendre la CI coûte plus que le risque. Si le ruleset `main-signed-commits` est actif, ce contournement ne le couvre pas : le commit doit porter la signature SSH de Sylvain ([commits-signes.md](commits-signes.md)).
+L'admin peut pousser directement sur `main` (contournement du ruleset) ; le push déclenche le même déploiement. À réserver aux cas où attendre la CI coûte plus que le risque.
 
 ### Relancer un déploiement sans nouveau commit
 

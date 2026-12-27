@@ -20,9 +20,7 @@ resource "github_repository" "homelab" {
 
   has_discussions = false
 
-  # Fusion en rebase seulement (squash et merge commit désactivés). La bascule
-  # vers le squash, préalable aux commits signés, passe par ces deux lignes
-  # (docs/runbooks/commits-signes.md).
+  # Fusion en rebase seulement (squash et merge commit désactivés).
   allow_merge_commit     = false
   allow_squash_merge     = false
   allow_rebase_merge     = true
