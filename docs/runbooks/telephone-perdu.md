@@ -23,21 +23,34 @@ Dans cet ordre, depuis le poste ou n'importe quel navigateur.
    SMS. Commander la nouvelle dans le même appel.
 3. **La carte de paiement** du téléphone : la suspendre depuis le site de la
    banque. La carte en plastique peut continuer de marcher, demander.
-4. **Fermer les accès au homelab**, du plus ouvert au moins ouvert :
+4. **Les comptes en ligne ouverts sur le téléphone**, une fois le téléphone
+   effacé ou abandonné (l'en déconnecter le retire de `android.com/find`) :
+   Google (appareils), Infomaniak (mail, et kDrive qui porte la base KeePass :
+   sessions et mots de passe d'application), Telegram (appareils, depuis le
+   poste), Claude (déconnecter tous les appareils : ses connecteurs ouvrent des
+   applis du homelab).
+5. **Fermer les accès au homelab**, la clé SSH d'abord : elle donne root, et
+   Pangolin répond depuis tout Internet.
 
    | Quoi | Où | Effet |
    |---|---|---|
+   | Clé SSH `android` | « [Clé SSH du téléphone](#cle-ssh-du-telephone) » | plus de connexion aux hôtes, qui donne root |
    | Passkey du téléphone | `https://id.sylvain.cloud`, profil, Passkeys : supprimer celui du téléphone | plus de nouvelle connexion ; une session déjà ouverte dans son navigateur dure jusqu'à son expiration |
    | Sessions du mur | `https://hall.sylvain.cloud`, utilisateurs : son compte externe. Le supprimer coupe ses sessions, il est recréé avec ses droits à la connexion suivante ([pocket-id.md](pocket-id.md)) | le navigateur du téléphone repasse par la connexion |
    | Client Pangolin | même tableau de bord, Clients : supprimer celui du téléphone | plus d'accès aux adresses privées : NAS, box, `docker-apps.internal`, `pve.internal` |
-   | Clé SSH `android` | « [Clé SSH du téléphone](#cle-ssh-du-telephone) » | plus de connexion aux hôtes, qui donne root |
-   | Jetons des applis | « [Jetons des applis](#jetons-des-applis) » | Immich, Karakeep, Papra, OpenPost et Open WebUI refusent l'appareil |
+   | Jetons des applis | « [Jetons des applis](#jetons-des-applis) » | Immich, Karakeep, Papra, OpenPost, Open WebUI et Grocy refusent l'appareil |
 
-5. **La base KeePass**, si elle était sur le téléphone : son mot de passe
+   Une session Pocket ID déjà ouverte survit à la suppression du passkey (une
+   heure par défaut, le rôle ne pose pas `SESSION_DURATION` ; à vérifier) :
+   avec elle, le mur recrée le compte sans rien demander. Une heure après,
+   revérifier les Passkeys (cette session peut en ajouter un) et resupprimer
+   le compte externe et le client s'ils sont revenus.
+
+6. **La base KeePass**, si elle était sur le téléphone : son mot de passe
    maître la protège. Un doute sur lui (code vu par-dessus l'épaule, base restée
    ouverte) : le changer, puis traiter la clé age `secours` qu'elle contient
    ([perte-cle-ou-poste.md](perte-cle-ou-poste.md#cle-age-volee-ou-poste-vole)).
-6. **Vol** : plainte avec le numéro IMEI, que l'assurance demande aussi (sur la
+7. **Vol** : plainte avec le numéro IMEI, que l'assurance demande aussi (sur la
    boîte, la facture ou `https://android.com/find`).
 
 ### Clé SSH du téléphone
@@ -50,10 +63,14 @@ connexion faite avec elle sonne sur Telegram.
 ```bash
 git rm keys/android.pub
 cd ansible
-for h in pangolin docker pi flip newt-lxc demo-planning; do
-  ansible-playbook 00-setup.yaml --limit "$h" || break
+for h in pangolin docker pi flip demo-planning newt-lxc; do
+  ansible-playbook 00-setup.yaml --limit "$h" || echo "ÉCHEC : $h garde la clé"
 done
 ```
+
+newt-lxc ne répond qu'à la maison, client Pangolin coupé
+([acces-mobile.md](../acces-mobile.md#ssh-depuis-le-telephone-connectbot)) :
+rejouer là tout hôte en échec.
 
 La même clé ouvre le compte principal de la Storage Box, où sont les
 sauvegardes : la retirer à la main de son `.ssh/authorized_keys`, Tofu ne la
@@ -66,8 +83,9 @@ met la clé du nouveau téléphone, sans toucher à cette ligne.
 
 ### Jetons des applis
 
-Un jeton d'accès Pangolin par appli. `-replace` en fait un autre, l'ancien est
-refusé aussitôt. Dans `tofu/pangolin_config`, lire le plan avant de confirmer :
+Un jeton d'accès Pangolin par appli, et pour Grocy un mot de passe dans l'URL
+du serveur. `-replace` en fait un autre, l'ancien est refusé aussitôt. Dans
+`tofu/pangolin_config`, lire le plan avant de confirmer :
 
 ```bash
 mise exec -- tofu -chdir=tofu/pangolin_config apply \
@@ -75,18 +93,22 @@ mise exec -- tofu -chdir=tofu/pangolin_config apply \
   -replace='pangolin_resource_access_token.karakeep_clients["mobile"]' \
   -replace='pangolin_resource_access_token.papra_clients["mobile"]' \
   -replace='pangolin_resource_access_token.openpost_clients["android"]' \
-  -replace='pangolin_resource_access_token.openwebui_clients["android"]'
+  -replace='pangolin_resource_access_token.openwebui_clients["android"]' \
+  -replace=random_password.grocy_mobile \
+  -replace=pangolin_resource_header_auth.grocy_mobile
 ```
 
-Le jeton passe le mur, le compte de l'appli reste à fermer dans l'appli :
+Cet accès passe le mur, le compte de l'appli reste à fermer dans l'appli :
 
 | Appli | Où couper l'appareil |
 |---|---|
 | Immich | Réglages du compte, appareils autorisés |
 | Karakeep, Papra | Réglages, clés d'API |
+| Grocy | Paramètres, Gérer les clés d'API |
+| Dawarich | réglages du compte : régénérer la clé d'API du traceur |
 | Nextcloud | Paramètres personnels, Sécurité, Appareils et sessions ; « Effacer cet appareil » vide aussi les fichiers de l'appli |
 | HealthLog | page des intégrations, Android : déconnecter, son jeton est révoqué |
-| Ardoise, MoneyBuster | Réglages, mots de passe d'application |
+| Ardoise, MoneyBuster | `/compte`, mots de passe d'application |
 | Open WebUI, OpenPost, Jellyfin | changer le mot de passe du compte ; Jellyfin : aussi Tableau de bord, Appareils |
 | ntfy | le compte `sylvain` lit toutes les alertes : nouvelle valeur de `ntfy_sylvain_password` et de son hash ([rotation-des-secrets.md](rotation-des-secrets.md)), puis `pangolin.yaml --tags ntfy` |
 
@@ -123,14 +145,16 @@ Le jeton passe le mur, le compte de l'appli reste à fermer dans l'appli :
    [acces-mobile.md](../acces-mobile.md). Les photos prises depuis le dernier
    envoi d'Immich sont perdues avec l'ancien appareil.
 7. **SSH** (ConnectBot) : nouvelle clé, sa partie publique dans
-   `keys/android.pub`, puis `00-setup.yaml` hôte par hôte.
+   `keys/android.pub`, puis `00-setup.yaml` hôte par hôte, et dans le
+   `.ssh/authorized_keys` du compte principal de la Storage Box.
 
 ## Vérifier
 
 - `https://hall.sylvain.cloud`, Clients : un seul téléphone, le nouveau.
 - Pocket ID, Passkeys : plus aucun nom de l'ancien appareil, deux au moins.
 - Aucune connexion de l'ancienne clé : le journal `ssh-login-notify` dans
-  VictoriaLogs, depuis l'heure de la perte.
+  VictoriaLogs, depuis l'heure de la perte. S'il y en a une :
+  [intrusion-premiere-heure.md](intrusion-premiere-heure.md).
 
 ## À remplir avant d'en avoir besoin
 
