@@ -231,8 +231,15 @@ for (const card of document.querySelectorAll('article')) {
         state.textContent = 'Chargement de la photo…';
         const answer = await fetch(card.dataset.photo);
         if (!answer.ok) throw new Error('photo');
-        const blob = await answer.blob();
-        file = new File([blob], `gazette-${id.slice(0, 8)}.${blob.type.split('/')[1].replace('jpeg', 'jpg')}`, {type: blob.type});
+        // Redessinée : la copie perd les métadonnées de la photo, dont le lieu exact, et garde le bon sens. 4096 px couvrent une page A4.
+        const image = await createImageBitmap(await answer.blob()), canvas = document.createElement('canvas');
+        const scale = Math.min(1, 4096 / Math.max(image.width, image.height));
+        canvas.width = Math.round(image.width * scale);
+        canvas.height = Math.round(image.height * scale);
+        canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
+        const copy = await new Promise(done => canvas.toBlob(done, 'image/jpeg', 0.92));
+        if (!copy) throw new Error('photo');
+        file = new File([copy], `gazette-${id.slice(0, 8)}.jpg`, {type: 'image/jpeg'});
       }
       if (!navigator.canShare?.({files: [file]})) {
         state.textContent = 'Ce navigateur ne sait pas partager une photo : ouvre la page sur ton téléphone.';

@@ -122,6 +122,9 @@ l'envoi à son site et à son appli.
   `Remote-User` `immich_gazette_user` : le compte local de Pangolin, admin, reçoit
   un 403. Un conteneur du réseau
   `newt` du Pi peut écrire cet en-tête lui-même, comme pour Grocy et Ardoise.
+- **Sans le lieu exact** : le téléphone redessine la photo avant de la partager
+  (JPEG, 4096 px au plus), la copie n'a donc plus ni position ni date de prise.
+  L'original dans Immich ne change pas.
 - **Rien n'est gardé** : « déjà partagée » est dans le navigateur du téléphone.
 - **Tests** : `ansible/molecule/immich/files/test_gazette.py`, face à un faux Immich.
 
