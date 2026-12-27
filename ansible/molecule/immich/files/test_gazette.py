@@ -132,6 +132,16 @@ class Choice(unittest.TestCase):
     def test_distance(self):
         self.assertAlmostEqual(gazette.distance_km((48.8566, 2.3522), (44.8378, -0.5792)), 499, delta=2)
 
+    def test_unplanned_places_count(self):
+        self.assertEqual(gazette.trip_points({"unplanned_places": [{"lat": 1.0, "lng": 2.0}]}), [(1.0, 2.0)])
+
+    def test_trek_sends_the_pangolin_token(self):
+        with mock.patch.object(urllib.request, "urlopen", return_value=io.BytesIO(b"{}")) as opened:
+            gazette.Trek("https://trek.test/", "cle", "id", "jeton").get("/12")
+        request = opened.call_args.args[0]
+        self.assertEqual(request.full_url, "https://trek.test/api/v1/trips/12")
+        self.assertEqual(request.headers, {"Authorization": "Bearer cle", "P-access-token-id": "id", "P-access-token": "jeton"})
+
     def test_trip_reminder_the_day_after_the_return(self):
         sent = []
         with mock.patch.object(gazette, "notify", lambda env, *args: sent.append(args)):

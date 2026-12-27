@@ -35,3 +35,21 @@ locals {
     }
   }
 }
+
+# The « Voyages » tab reads TREK's /api/v1/trips from the house. The PASS rules
+# of those routes (trek_site_trips, trek_site_trip, website_trek.tf) come before
+# trek_home_ip: they want Pangolin's authentication even from home, hence this
+# token. TREK then wants its own API key.
+resource "pangolin_resource_access_token" "gazette_trek" {
+  resource_id = pangolin_resource.website["trek"].id
+  title       = "${pangolin_resource.website["trek"].name} Gazette"
+}
+
+output "gazette_trek_access_token" {
+  description = "Gazette - En-têtes Pangolin de ses lectures de l'API de TREK"
+  value = {
+    "P-Access-Token-Id" = tostring(pangolin_resource_access_token.gazette_trek.id)
+    "P-Access-Token"    = pangolin_resource_access_token.gazette_trek.token
+  }
+  sensitive = true
+}

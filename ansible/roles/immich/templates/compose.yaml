@@ -263,6 +263,8 @@ services:
       IMMICH_PUBLIC_URL: https://{{ immich_domain }}
       TREK_URL: "{{ immich_gazette_trek_url }}"
       TREK_API_KEY: {{ immich_gazette_trek_api_key | replace('$', '$$') | to_json }}
+      TREK_ACCESS_TOKEN_ID: {{ immich_gazette_trek_pangolin_headers.get('P-Access-Token-Id', '') | to_json }}
+      TREK_ACCESS_TOKEN: {{ immich_gazette_trek_pangolin_headers.get('P-Access-Token', '') | replace('$', '$$') | to_json }}
 {% endif %}
 {% if immich_gazette_ntfy_token | length > 0 %}
       # Rappels de 18 h : le dimanche, et le lendemain du retour d'un voyage.

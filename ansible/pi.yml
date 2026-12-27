@@ -37,6 +37,8 @@
         smart_check_healthcheck_url: "{{ terraform_outputs.uptime_cron_pi_smart_url.value | default('') }}"
         # Clé virtuelle de la passerelle IA (tofu/pangolin_config/ai_gateway.tf).
         immich_power_tools_ai_api_key: "{{ (terraform_outputs.ai_gateway_keys.value | default({})).immich_power_tools | default('') }}"
+        # Jeton Pangolin des lectures de TREK par la page Gazette (website_gazette.tf).
+        immich_gazette_trek_pangolin_headers: "{{ terraform_outputs.gazette_trek_access_token.value | default({}) }}"
 
   roles:
     - role: geerlingguy.docker
