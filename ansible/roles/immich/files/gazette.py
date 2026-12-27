@@ -318,6 +318,14 @@ def page(assets, days, skip, trips=False):
             f'<nav aria-label="Période">{links}</nav>{cards or "<p>Aucune photo sur cette période.</p>"}<script src="/gazette.js"></script>')
 
 
+def failure(service, error):
+    """Titre et conseil : une clé refusée ne se règle pas en réessayant."""
+    if getattr(error, "code", None) in (401, 403):
+        return (f"<h1>{service} : clé refusée</h1><p>La clé d'API est fausse, supprimée, ou il lui manque un droit. "
+                "Réessayer n'y changera rien : refais la clé avec les droits demandés.</p>")
+    return f"<h1>{service} ne répond pas</h1><p>Réessaie dans quelques minutes.</p>"
+
+
 def make_handler(immich, user, skip, trek=None, public_url=""):
     class Handler(http.server.BaseHTTPRequestHandler):
         def log_message(self, *args):
@@ -369,7 +377,7 @@ def make_handler(immich, user, skip, trek=None, public_url=""):
                 album = immich.create_album(name, ids)
             except (OSError, ValueError, KeyError) as error:
                 print(f"Album : {type(error).__name__} {getattr(error, 'code', '')}", flush=True)
-                return self.reply(502, "<h1>Album non créé</h1><p>Immich a refusé ou ne répond pas. Vérifie dans Immich avant de recommencer.</p>")
+                return self.reply(502, "<h1>Album non créé</h1><p>Vérifie dans Immich avant de recommencer.</p>" + failure("Immich", error).replace("h1>", "h2>"))
             count = f"{len(ids)} photo{'s' if len(ids) > 1 else ''}"
             self.reply(200, f'<h1>Album créé</h1><p>« {html.escape(name)} », {count}.</p>'
                             f'<nav><a href="{html.escape(public_url)}/albums/{html.escape(album)}">Ouvrir dans Immich</a><a href="/voyages">Voyages</a></nav>')
@@ -403,8 +411,9 @@ def make_handler(immich, user, skip, trek=None, public_url=""):
                 days = int(asked) if asked in map(str, DAYS) else DAYS[0]
                 self.reply(200, page(pick(immich.recent(days), skip), days, skip, bool(trek)))
             except (OSError, ValueError, KeyError) as error:  # URLError est un OSError
-                print(f"{'TREK ou Immich' if url.path.startswith('/voyage') else 'Immich'} : {type(error).__name__} {getattr(error, 'code', '')}", flush=True)
-                self.reply(502, f"<h1>{'TREK ou Immich' if url.path.startswith('/voyage') else 'Immich'} ne répond pas</h1><p>Réessaie dans quelques minutes.</p>")
+                service = "TREK ou Immich" if url.path.startswith("/voyage") else "Immich"
+                print(f"{service} : {type(error).__name__} {getattr(error, 'code', '')}", flush=True)
+                self.reply(502, failure(service, error))
 
     return Handler
 

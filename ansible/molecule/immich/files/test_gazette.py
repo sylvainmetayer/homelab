@@ -63,7 +63,7 @@ class FakeTrek:
 
 
 class FakeImmich(http.server.BaseHTTPRequestHandler):
-    seen, fail, albums = [], False, []
+    seen, fail, albums = [], 0, []
 
     def log_message(self, *args):
         pass
@@ -79,7 +79,7 @@ class FakeImmich(http.server.BaseHTTPRequestHandler):
         body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
         self.seen.append((self.path, self.headers["x-api-key"], body))
         if self.fail:
-            return self.answer(500)
+            return self.answer(self.fail)
         if self.path == "/api/albums":
             return self.answer(201, json.dumps({"id": UUID % 50}).encode(), Content_Type="application/json")
         # Les voyages lisent page par page, la gazette une seule.
@@ -246,10 +246,13 @@ class Site(unittest.TestCase):
         self.assertEqual(len(FakeImmich.seen), seen)
 
     def test_immich_down(self):
-        FakeImmich.fail = True
-        with contextlib.redirect_stdout(io.StringIO()) as log:
-            self.assertEqual(self.get("/")[0], 502)
-        self.assertEqual(log.getvalue(), "Immich : HTTPError 500\n")
+        for status, title in ((500, "Immich ne répond pas"), (401, "Immich : clé refusée"), (403, "Immich : clé refusée")):
+            FakeImmich.fail = status
+            with contextlib.redirect_stdout(io.StringIO()) as log:
+                answer = self.get("/")
+            self.assertEqual(answer[0], 502)
+            self.assertIn(title, answer[2])
+            self.assertEqual(log.getvalue(), f"Immich : HTTPError {status}\n")
 
 
 if __name__ == "__main__":
