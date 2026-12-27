@@ -8,8 +8,9 @@ locals {
 # Prérequis : l'application GitHub « Cloudflare Workers and Pages » a accès au
 # dépôt (installée en mode « All repositories »), sinon la création échoue.
 #
-# Pas de wrangler.toml : la version de Node vient de site/.node-version, les
-# en-têtes de site/src/_headers.
+# site/wrangler.toml fait foi pour le dossier publié, la date de compatibilité
+# et la version de Node ([vars] NODE_VERSION) ; les en-têtes viennent de
+# site/src/_headers.
 resource "cloudflare_pages_project" "kdvc" {
   account_id        = local.cloudflare_account_id
   name              = var.subdomain
@@ -37,6 +38,13 @@ resource "cloudflare_pages_project" "kdvc" {
     build_command   = "npm test"
     destination_dir = "_site"
     root_dir        = "site"
+  }
+
+  # wrangler.toml fait foi pour deployment_configs, et Cloudflare y renvoie
+  # wrangler_config_hash (optionnel, non calculé côté provider) : sans ce
+  # ignore_changes, chaque plan propose de l'effacer, diff permanent (tofu/ref).
+  lifecycle {
+    ignore_changes = [deployment_configs]
   }
 }
 

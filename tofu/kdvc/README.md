@@ -8,7 +8,7 @@ Infra du site de présentation de kdvc, [kdvc.sylvain.dev](https://kdvc.sylvain.
 | `cloudflare_pages_domain.kdvc` | Domaine personnalisé `kdvc.sylvain.dev` |
 | `ovh_domain_zone_record.kdvc` | CNAME `kdvc` → `<projet>.pages.dev` (prime sur le joker `*.sylvain.dev` de `tofu/dns`) |
 
-Pas de Web Analytics : la politique de sécurité du site refuse toute ressource externe. Pas de `wrangler.toml` : la version de Node vient de `site/.node-version`.
+Pas de Web Analytics : la politique de sécurité du site refuse toute ressource externe. `site/wrangler.toml` du dépôt fait foi pour le dossier publié, la date de compatibilité et la version de Node (`[vars] NODE_VERSION`).
 
 Prérequis : ceux de [`tofu/ref`](../ref/README.md#prérequis), déjà en place (jeton Cloudflare dans `secrets/secrets.sops.yaml`, app GitHub de Cloudflare en mode « All repositories »).
 
