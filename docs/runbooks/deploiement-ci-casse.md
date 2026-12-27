@@ -50,7 +50,7 @@ flowchart TD
 - **Tâche d'un rôle, handler `Restart <service>`** : l'appli elle-même ne démarre plus ([appli-en-panne.md](appli-en-panne.md)).
 - **`No matching role changed` (vert)** : rien à déployer.
   - Seuls les commentaires ou la mise en forme d'un playbook ont changé, une entrée de rôle a été retirée, ou seul le `README.md` d'un rôle a changé (jamais lu par Ansible).
-  - Ou le rôle est absent des quatre playbooks de la CI : `nas.yml`, `pve.yml` ou `lxc.yml` (`jellyfin`, `mediamanager`…) s'appliquent **à la main**, le run vert ne les a pas déployés (avis `deployed by hand only` dans `Resolve ansible tags`).
+  - Ou le rôle est absent des quatre playbooks de la CI : `nas.yml`, `pve.yml`, `lxc.yml` ou `demo-planning.yml` (`jellyfin`, `mediamanager`, `guestroll`…) s'appliquent **à la main**, le run vert ne les a pas déployés (avis `deployed by hand only` dans `Resolve ansible tags`).
 - **`Determine changed files` (vert) : « already deployed by a later successful run »** : relance d'un vieux run. Un run plus récent a déjà déployé ce commit, rien n'est rejoué (ce serait un retour en arrière).
 - **`Determine changed files` : avertissement « no usable last successful push run »** : premier run, plus aucun run réussi dans l'API, ou historique réécrit. Seul ce push est déployé, les runs annulés ou rouges d'avant ne sont pas rattrapés : les relancer à la main (`workflow_dispatch` avec `tags`).
 - **Run `cancelled` après le job `window`** : fenêtre de calme (19:00-08:00 Paris, [ADR 0029](../adr/0029-fenetre-de-calme-du-deploiement.md)), normal.
@@ -65,7 +65,7 @@ flowchart TD
 Un revert, par une PR, comme le reste.
 
 - Pousser la branche ne déploie rien. Le revert arrivé sur `main` (merge, ou push direct en urgence) se déploie comme tout push : il redéploie l'ancien état. L'ancienne image est souvent encore là, `dc@` ne la retélécharge pas.
-- Ce que le merge ne déploie pas, le revert non plus, et cela se rejoue à la main : un module Tofu (`tofu apply`), un rôle de `nas.yml`, `pve.yml` ou `lxc.yml`, le sous-module `secrets/`, et un changement de playbook annulé après un run rouge (nul au net, [conventions/ci.md](../conventions/ci.md)).
+- Ce que le merge ne déploie pas, le revert non plus, et cela se rejoue à la main : un module Tofu (`tofu apply`), un rôle de `nas.yml`, `pve.yml`, `lxc.yml` ou `demo-planning.yml`, le sous-module `secrets/`, et un changement de playbook annulé après un run rouge (nul au net, [conventions/ci.md](../conventions/ci.md)).
 - Une image de la liste blanche de Renovate : la retirer dans la même PR (voir [Prévention](#prevention)), sinon le lundi suivant la refusionne.
 - Montées qui migrent des données (base, appli qui modifie son schéma au démarrage) : revenir à l'ancienne image ne défait pas la migration. Restaurer aussi les données ([sauvegarde-et-restauration.md](sauvegarde-et-restauration.md)).
 

@@ -1,6 +1,6 @@
 # Connexion SSH refusée après durcissement
 
-Le rôle `security` (pangolin, flip, docker, pi, newt-lxc) restreint les
+Le rôle `security` (pangolin, flip, docker, pi, newt-lxc, demo-planning) restreint les
 algorithmes de sshd à ceux du guide ssh-audit « Hardened Debian 13 »
 (`security_ssh_*` dans `ansible/roles/security/defaults/main.yml`, tableau en fin de page).
 
@@ -71,6 +71,7 @@ revenir en arrière.
 | Hôte | Console |
 |---|---|
 | `pangolin`, `flip` | console Hetzner (Cloud Console → serveur → Console), `sylvain` + son mot de passe |
+| `demo-planning` | console netcup (écran du VPS, jamais essayée), `sylvain` + son mot de passe |
 | `docker` (VM 100) | interface Proxmox → VM 100 → Console, `sylvain` + son mot de passe |
 | `newt-lxc` (CT 200) | shell du nœud Proxmox : `pct enter 200` (root, sans mot de passe) |
 | `nas` | pas de durcissement d'algorithmes, mais mots de passe refusés par le rôle `nas` (tag `nas_ssh`). Secours : une session ssh déjà ouverte (`sudo rm /etc/ssh/sshd_config.d/10-homelab-key-only.conf && sudo systemctl reload ssh`) ; sinon écran et clavier sur le NAS, ou l'interface web d'UGOS : **à vérifier** (non confirmé par le dépôt ni par la documentation d'Ugreen) qu'elle permet de rouvrir un terminal ou de rétablir les mots de passe |

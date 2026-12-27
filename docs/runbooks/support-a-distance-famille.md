@@ -49,9 +49,9 @@ le client RDP du navigateur (section « Limites » de
 pas par le client VNC du navigateur.
 
 Versions des commandes ci-dessous : Newt **1.20.0** (le rôle `newt_service`
-vise maintenant 1.20.1 ; ces installations à la main gardent les sommes de la
+vise maintenant 1.22.2 ; ces installations à la main gardent les sommes de la
 1.20.0 du tableau 0.4, et Newt se met à jour seul, 1.4), Pangolin 1.25.3 (l'image
-est en `ee-1.27.2`, à revérifier), relais du commit `ed9d923d`. Ce qui n'a été
+est en `ee-1.28.3`, à revérifier), relais du commit `ed9d923d`. Ce qui n'a été
 essayé que sur le poste de Sylvain (Fedora) est marqué **non testé** : à
 vérifier à la première installation, et à corriger ici.
 

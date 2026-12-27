@@ -21,6 +21,9 @@ Rien à faire, sauf quand le moniteur ou l'alerte correspondant sonne ([Alertes 
 | Rapport des coûts | contrôle chaque matin 07:00, message le 1er du mois | [supervision.md](supervision.md) |
 | Alertes sur les journaux, contrôle de la clé de CI, alerte « aucun abonné » de ntfy | toutes les 5 ou 10 minutes | [supervision.md](supervision.md) |
 | Remise à zéro de la démo Flip Planning | toutes les 30 minutes | [ADR 0038](adr/0038-demo-planning-publique.md) |
+| Remise à zéro de la démo Ardoise | toutes les heures | [ADR 0042](adr/0042-demo-publique-d-ardoise.md) |
+| Miroir des dépôts GitHub (NAS) | chaque nuit, 01:30 | [git_mirror](../ansible/roles/git_mirror/README.md) |
+| Contrôle du thin pool Proxmox | toutes les 6 heures | [thin_pool_check](../ansible/roles/thin_pool_check/README.md) |
 | Élagage des images Docker inutilisées | chaque dimanche, 04:30 | [docker_service](../ansible/roles/docker_service/README.md) |
 | GeoLite2 (filtre FR/DE de Pangolin) | chaque mercredi, 02:30 | [rôle pangolin](../ansible/roles/pangolin/README.md) |
 | Certificats jokers `*.sylvain.cloud` et `*.sylvain.dev` (Let's Encrypt, DNS-01), Pangolin et NAS | renouvelés par Traefik ; contrôle du NAS chaque matin 07:00 (moniteur « Certificats NAS ») ; pas de moniteur sur les jokers de Pangolin : les trois « Certificat … » ne couvrent que `print`, `bbox-internal`, `nas-internal` | [ADR 0031](adr/0031-certificats-jokers.md) |
@@ -59,7 +62,7 @@ Ce qui s'arrête si le compte expire, est suspendu ou n'est plus payé. Les iden
 | Fournisseur | Ce qu'il porte | Ce qui s'arrête s'il expire | Renouvellement | Runbook |
 |---|---|---|---|---|
 | Hetzner Cloud | VM Pangolin, VM flip, réseau privé, Storage Box (dépôts Borg de tous les hôtes) | Pangolin : tout le public et le SSO ; flip ; plus de sauvegardes hors site | facturation mensuelle ; moyen de paiement : **à vérifier** | [reconstruction-pangolin.md](runbooks/reconstruction-pangolin.md), [rotation](runbooks/rotation-des-secrets.md#hetzner) |
-| netcup | VPS `demo-planning` (démo publique de Flip Planning, Guestroll) | la démo et Guestroll ; la base de Guestroll est dans Borg | à vérifier (VPS commandé à la main dans la console) | [demo-planning-usage.md](runbooks/demo-planning-usage.md) |
+| netcup | VPS `demo-planning` (démos publiques de Flip Planning et d'Ardoise, Guestroll) | les démos et Guestroll ; la base de Guestroll est dans Borg | à vérifier (VPS commandé à la main dans la console) | [demo-planning-usage.md](runbooks/demo-planning-usage.md) |
 | OVH | noms de domaine, DNS, bucket S3 (states Tofu, KeePass, Guestroll), défi DNS-01 des certificats jokers | domaines perdus, certificats non renouvelés, states Tofu injoignables | domaines : renouvellement automatique ; clés d'API : annuelles | [rotation](runbooks/rotation-des-secrets.md#ovh), [dmarc.md](runbooks/dmarc.md) |
 | Infomaniak | kDrive (3 To, jusqu'en 06/2028), cinq boîtes mail, SMTP des applis, API de la passerelle IA, destination de `dav_copy` | mail et SMTP des applis, kDrive, passerelle IA | kDrive : jusqu'à 06/2028 ; mail : annuel, renouvellement automatique | [kdrive-nas.md](runbooks/kdrive-nas.md), [rotation](runbooks/rotation-des-secrets.md) |
 | Cloudflare | sites Pages (`docs.sylvain.cloud`, `planning.sylvain.dev`, vitrines) | ces sites ; la doc de secours (ce site) devient illisible | plan gratuit (500 builds par mois, 100 projets d'après la doc Cloudflare), pas d'échéance | [planning-vitrine.md](runbooks/planning-vitrine.md), [rotation](runbooks/rotation-des-secrets.md#cloudflare) |

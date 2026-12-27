@@ -20,7 +20,7 @@ choix dans [../adr/](../adr/README.md).
 |---|---|
 | Une appli répond 503, ou son moniteur Uptime Kuma est rouge | [appli-en-panne.md](appli-en-panne.md) |
 | Pangolin injoignable (toutes les applis tombent ensemble) | [pangolin-injoignable.md](pangolin-injoignable.md) |
-| flip injoignable (Flip Planning, Promptoramix) | [flip-injoignable.md](flip-injoignable.md) |
+| flip injoignable (Flip Planning, OpenPost, Promptoramix) | [flip-injoignable.md](flip-injoignable.md) |
 | Plus d'Internet sur le poste de Sylvain (DNS Blocky), un site ne charge plus, moniteur « DNS … » rouge ; bascule du DHCP de la Bbox (reportée) | [dns-blocky.md](dns-blocky.md) |
 | Sauvegarde en échec, restauration d'une appli depuis Borg | [sauvegarde-et-restauration.md](sauvegarde-et-restauration.md) |
 | Test de restauration vzdump en échec (VM docker, LXC newt), copie 990 restée sur Proxmox | [test-restauration-vm.md](test-restauration-vm.md) |
@@ -28,9 +28,9 @@ choix dans [../adr/](../adr/README.md).
 | Déploiement CI cassé, PR Renovate qui casse une appli | [deploiement-ci-casse.md](deploiement-ci-casse.md) |
 | Perte de la clé age, d'une clé SSH ou d'un poste | [perte-cle-ou-poste.md](perte-cle-ou-poste.md) |
 | Reconstruction complète de Pangolin depuis Borg | [reconstruction-pangolin.md](reconstruction-pangolin.md) |
-| Reconstruction de flip (Flip Planning, Promptoramix) depuis Borg, sans image Hetzner : base, applis et données jouées sur une copie jetable le 25/12/2026 (« Exercice »), la bascule derrière Pangolin jamais | [reconstruction-flip.md](reconstruction-flip.md) |
+| Reconstruction de flip (Flip Planning, OpenPost, Promptoramix) depuis Borg, sans image Hetzner : base, applis et données jouées sur une copie jetable le 25/12/2026 (« Exercice »), la bascule derrière Pangolin jamais | [reconstruction-flip.md](reconstruction-flip.md) |
 | Reconstruction de la VM docker depuis Borg, sur un serveur Hetzner Cloud jetable : exercice chronométré, et hébergeur provisoire d'un sinistre | [reconstruction-vm-docker.md](reconstruction-vm-docker.md) |
-| Reconstruction du VPS demo-planning (démo publique de Flip Planning, Guestroll) : base de Guestroll depuis Borg, bucket S3 intact, dump de référence de la démo à refaire, SMTP netcup : joué en partie sur une copie jetable | [reconstruction-demo-planning.md](reconstruction-demo-planning.md) |
+| Reconstruction du VPS demo-planning (démos publiques de Flip Planning et d'Ardoise, Guestroll) : base de Guestroll depuis Borg, bucket S3 intact, dump de référence de la démo à refaire, SMTP netcup : joué en partie sur une copie jetable | [reconstruction-demo-planning.md](reconstruction-demo-planning.md) |
 | Un hôte a changé de clé d'hôte SSH | [cle-hote-ssh-changee.md](cle-hote-ssh-changee.md) |
 | Bascule de Cospend (Nextcloud) vers Ardoise : export, import contrôlé par les soldes, gel de Cospend, retour arrière (procédure, pas un incident) | [bascule-cospend-ardoise.md](bascule-cospend-ardoise.md) |
 | Mettre une appli en pause durablement, la reprendre (procédure, pas un incident) | [app-en-pause.md](app-en-pause.md) |
@@ -97,6 +97,8 @@ en place d'un dépôt copié, la liste ne garde que ce qui reste.
 | Rotation des clés S3 après les anciennes versions du state : [rotation-des-secrets.md](rotation-des-secrets.md) | marquée « non testé » (le fichier racine est à tourner entier) | non planifié | la section concernée du runbook |
 | TikTok et YouTube dans OpenPost : [openpost-reseaux-sociaux.md](openpost-reseaux-sociaux.md) | écrits d'après la doc amont, pas encore essayés | non planifié | au premier branchement |
 | Reconstruction du VPS demo-planning, côté netcup et Pangolin : [reconstruction-demo-planning.md](reconstruction-demo-planning.md), étapes 1 à 4, 6, 10 et 11 | les applis et la base sont jouées sur une copie jetable (25/12/2026, 12 min 30) ; la commande du VPS, l'IP, la clé d'hôte, la clé de sauvegarde et le SMTP non | non planifié | impossible sans toucher au vrai serveur : le jour venu |
+| Récupération d'un film depuis OVH : [restaurer-films-froids.md](restaurer-films-froids.md) | rien n'a encore été envoyé | non planifié | après le premier envoi |
+| Changement de passphrase des dépôts Borg : [rotation-des-secrets.md](rotation-des-secrets.md#cles-de-chiffrement-sur-incident) | une erreur ferme les sauvegardes | non planifié | d'abord sur un dépôt d'essai |
 | Support à distance de la famille : [support-a-distance-famille.md](support-a-distance-famille.md) | plusieurs étapes « non testé » (Debian, Windows, SELinux, relais) | non planifié | les mentions « non testé » du fichier, sur place |
 
 Les durées de la VM docker reconstruite depuis Borg et de Pangolin sont mesurées

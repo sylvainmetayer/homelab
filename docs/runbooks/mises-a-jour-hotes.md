@@ -67,9 +67,9 @@ Toujours de jour et à la main, jamais pendant les sauvegardes (borgmatic à 01:
 
 - **VM docker** (`mise run ssh`) : avec Docker, toutes les applis de `docker.yml`, Homepage, Beszel et VictoriaLogs compris (moniteurs Uptime Kuma rouges, attendu). Avec un noyau, pareil au redémarrage.
 - **Pi** (`mise run ssh_pi`) : Immich et le premier résolveur DNS du LAN (Blocky ; le second, sur le LXC newt, prend le relais).
-- **flip** (`mise run ssh_flip`, rebond par Pangolin) : le **planning de production**, sa démo et Promptoramix. À faire hors des périodes où le planning sert (événement en cours, collecte des disponibilités ouverte).
+- **flip** (`mise run ssh_flip`, rebond par Pangolin) : le **planning de production** (et son Keycloak), Promptoramix et OpenPost. À faire hors des périodes où le planning sert (événement en cours, collecte des disponibilités ouverte).
 - **Pangolin** (`ssh sylvain@pangolin.sylvain.cloud`) : **toutes les applis publiques** (Traefik, Pangolin et le Newt de chaque site passent par lui), la sortie Internet de flip (NAT) et l'accès distant à la maison, donc la CI. Ne rien merger qui déploie pendant ce temps. Le faire depuis le LAN ou avec une console Hetzner sous la main.
-- **demo-planning** (`mise run ssh_demo`, rebond par Pangolin) : la démo publique de Flip Planning (`demo-planning.sylvain.dev`) et Guestroll. Jamais un jour d'événement Guestroll : un `dockerd` redémarré coupe les envois de photos en cours.
+- **demo-planning** (`mise run ssh_demo`, rebond par Pangolin) : les démos publiques de Flip Planning (`demo-planning.sylvain.dev`) et d'Ardoise (`demo-ardoise.sylvain.dev`), et Guestroll. Jamais un jour d'événement Guestroll : un `dockerd` redémarré coupe les envois de photos en cours.
 - **LXC newt** (`ssh sylvain@192.168.1.200`) : le Newt du site `proxmox-lxc` (la CI et les ressources privées du LAN passent par lui : ne rien merger qui déploie) et le second Blocky (le Pi prend le relais). Son redémarrage automatique est à 04:45 (`unattended-upgrades`, juste avant la VM docker). Ses connexions sonnent toutes sur Telegram (aucune clé connue), la tienne aussi.
 
 ### Avant

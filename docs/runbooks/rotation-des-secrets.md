@@ -29,9 +29,9 @@ sous-module en dernier.
 | Jetons de fournisseurs (Hetzner, OVH, S3 des states, Cloudflare, Proxmox, clé API Pangolin, Anthropic, OpenRouter, Infomaniak) | chaque année (`provider`) | nouveau jeton chez le tiers, `sops set`, `plan` Tofu vide ou test de l'usage réel, révocation de l'ancien | révoquer avant de vérifier coupe Tofu, la CI ou la passerelle IA | [Jetons de fournisseurs](#jetons-de-fournisseurs-chaque-annee) |
 | Secrets d'appli lus par Ansible (clés MCP, secrets OIDC, comptes d'administration, clé API statique de Pocket ID…) | tous les deux ans (`application`) | nouvelle valeur là où elle est émise, `sops set`, playbook de l'hôte `--tags <rôle>`, vérification, révocation de l'ancienne | l'appli lit l'ancienne valeur jusqu'au playbook ; une clé en deux exemplaires (Pocket ID `static_api_key` dans les deux fichiers SOPS) change des deux côtés ensemble | [Secret d'appli lu par Ansible](#secret-dappli-lu-par-ansible) |
 | Mots de passe de base | sur incident (`database`) | `ALTER USER` dans la base **avant** le déploiement | le mot de passe n'est lu qu'à l'initialisation : un déploiement avant l'`ALTER USER` coupe l'appli de sa base | [mot-de-passe-base.md](mot-de-passe-base.md), [section](#mots-de-passe-de-base-sur-incident) |
-| Secrets d'appli dérivés de la graine `app_secrets_seed` (32 secrets de 16 rôles) | jamais seuls : ils ne changent qu'avec la graine | `app_secrets_master` existe déjà (tourner `backup_passphrase` ne les change donc pas) ; tourner la graine elle-même : figer d'abord dans SOPS les clés qui chiffrent des données (HealthLog, TREK, OpenPost, Monica 6 ; Open WebUI : voir la table), prévoir les `ALTER USER`, puis changer la graine | données illisibles (HealthLog refuse de démarrer), mots de passe de base désaccordés, sessions et jetons d'API invalidés | [Graine des secrets d'appli](#graine-des-secrets-dappli-app_secrets_seed) |
+| Secrets d'appli dérivés de la graine `app_secrets_seed` (33 secrets de 17 rôles) | jamais seuls : ils ne changent qu'avec la graine | `app_secrets_master` existe déjà (tourner `backup_passphrase` ne les change donc pas) ; tourner la graine elle-même : figer d'abord dans SOPS les clés qui chiffrent des données (HealthLog, TREK, OpenPost, Monica 6 ; Open WebUI : voir la table), prévoir les `ALTER USER`, puis changer la graine | données illisibles (HealthLog refuse de démarrer), mots de passe de base désaccordés, sessions et jetons d'API invalidés | [Graine des secrets d'appli](#graine-des-secrets-dappli-app_secrets_seed) |
 | Clés de chiffrement d'appli (sessions, secret serveur, `INSTANCE_SECRET_KEY` de Flip Planning, `APP_KEY` de Speedtest Tracker) | sur incident seulement (`encryption`) | sauvegarde Borg verte, procédure de l'appli pour rechiffrer s'il y en a une, `sops set`, playbook du rôle | ce que l'appli a chiffré devient illisible, ou elle refuse de démarrer ; tous les utilisateurs sont déconnectés | [Clés de chiffrement](#cles-de-chiffrement-sur-incident) |
-| `backup_passphrase` (passphrase de tous les dépôts Borg ; une seule valeur, `ansible.sops.yaml`) | sur fuite seulement | (0) comparer sans l'afficher `app_secrets_master` et `backup_passphrase` ; (1) `borg key change-passphrase` sur **chaque** dépôt, avec l'ancienne valeur ; (2) `sops set` de la nouvelle, bump ; (3) `tofu/github apply` (environnement `restore-test`) et, pour chacun des sept hôtes sauvegardés (`docker`, `pangolin`, `flip`, `pi`, `nas`, `pve`, `demo-planning`), son playbook avec `--tags backup` (les rôles d'appli y rendent leur configuration borgmatic) ; `nas.yml`, `pve.yml` et `demo-planning.yml` ne tournent jamais en CI : à la main, sinon leurs sauvegardes échouent | valeur SOPS changée avant les dépôts : sauvegardes en échec, test de restauration rouge. **Si `app_secrets_master` vaut encore `backup_passphrase`** (valeur recopiée à sa création, à vérifier), la fuite expose aussi les 32 secrets dérivés : la rotation utile est alors celle de la graine. Procédure jamais jouée | [Clés de chiffrement](#cles-de-chiffrement-sur-incident), [graine](#graine-des-secrets-dappli-app_secrets_seed) |
+| `backup_passphrase` (passphrase de tous les dépôts Borg ; une seule valeur, `ansible.sops.yaml`) | sur fuite seulement | (0) comparer sans l'afficher `app_secrets_master` et `backup_passphrase` ; (1) `borg key change-passphrase` sur **chaque** dépôt, avec l'ancienne valeur ; (2) `sops set` de la nouvelle, bump ; (3) `tofu/github apply` (environnement `restore-test`) et, pour chacun des sept hôtes sauvegardés (`docker`, `pangolin`, `flip`, `pi`, `nas`, `pve`, `demo-planning`), son playbook avec `--tags backup` (les rôles d'appli y rendent leur configuration borgmatic) ; `nas.yml`, `pve.yml` et `demo-planning.yml` ne tournent jamais en CI : à la main, sinon leurs sauvegardes échouent | valeur SOPS changée avant les dépôts : sauvegardes en échec, test de restauration rouge. **Si `app_secrets_master` vaut encore `backup_passphrase`** (valeur recopiée à sa création, à vérifier), la fuite expose aussi les 33 secrets dérivés : la rotation utile est alors celle de la graine. Procédure jamais jouée | [Clés de chiffrement](#cles-de-chiffrement-sur-incident), [graine](#graine-des-secrets-dappli-app_secrets_seed) |
 | Clé `ENCRYPTION_KEY` de Pocket ID (`pocket_id_encryption_key`, `encryption`) | sur incident seulement | sauvegarde Borg de la nuit verte, `encryption-key-rotate --new-key "$NEW"` dans le conteneur, **puis** la clé dans SOPS, puis `pangolin.yaml --tags pocket_id` | clé SOPS changée d'abord : les clés de signature de Pocket ID deviennent illisibles ; le rechiffrement ne se défait pas, d'où la sauvegarde avant | [pocket-id.md](pocket-id.md#3-rotations) |
 | Clés age (`perso`, `pro`, `secours`, `github-actions`) | sur perte ou vol ; `secours` testée chaque trimestre | perdue seulement : ouvrir SOPS avec une autre clé, nouvelle clé, remplacer sa ligne dans les **deux** règles de `.sops.yaml`, `updatekeys` puis `rotate` des deux fichiers, commit du sous-module, PR ; volée : tout cela **plus** les secrets que l'ancienne clé ouvrait | sans `rotate`, la nouvelle clé ne protège rien de neuf ; l'historique git reste lisible par l'ancienne clé volée ; `github-actions` : l'apply de `SOPS_AGE_KEY` juste après le merge, sinon le déploiement CI ne déchiffre plus | [Clé age perso perdue](perte-cle-ou-poste.md#cle-age-perso-perdue-pas-volee), [volée](perte-cle-ou-poste.md#cle-age-volee-ou-poste-vole), [CI](perte-cle-ou-poste.md#cle-age-de-la-ci-github-actions-a-changer), [secours](test-cle-secours.md#remplacer-la-cle-secours) |
 | Jetons d'accès Pangolin des connecteurs MCP (TREK, Monica 6, HealthLog ; pas dans SOPS) | sur fuite de l'URL ou d'un en-tête, pas d'échéance | `tofu apply -replace` du jeton, relire la sortie, mettre à jour Claude.ai (et Claude Code), `docker.yml --tags openwebui` | l'ancien jeton meurt à l'apply : le connecteur est refusé jusqu'à sa mise à jour | [Jetons MCP](#jetons-dacces-pangolin-des-connecteurs-mcp) |
@@ -610,7 +610,8 @@ homepage réécrit sa configuration. Rien à changer dans l'interface.
 
 `jellystat_jellyfin_api_key` : clé d'API de Jellyfin (Tableau de bord → Avancé → Clés API, nom `jellystat` ; une clé Jellyfin n'a pas de périmètre, elle
 vaut un administrateur), lue par Jellystat pour lire la médiathèque et les
-lectures. Le rôle `jellystat` ne déploie rien tant qu'elle manque. Rotation :
+lectures. Le rôle `jellystat` ne déploie rien tant qu'elle manque, et l'appli est en
+pause depuis le 26/12/2026 (vérification à sa reprise). Rotation :
 `sops set`, puis `ansible-playbook docker.yml --tags jellystat` (redémarre
 Jellystat), vérifier qu'une synchronisation passe (Jellystat, Paramètres →
 Tâches), puis supprimer l'ancienne clé dans Jellyfin.
@@ -857,8 +858,8 @@ ntfy relit à chaque démarrage : aucune commande dans l'appli.
   | `jellyfin` | `nas.yml --tags jellyfin`, à la main (le XML du greffon est réécrit, liens des comptes gardés) |
   | `nextcloud` | `docker.yml --tags nextcloud` (le rôle rejoue `occ user_oidc:provider`) |
   | `proxmox` | `pve.yml --tags pve_oidc`, à la main (`pveum realm modify` reposé à chaque passage) |
-  | `victoria-logs` | `docker.yml --tags victoria_logs` (vmauth relit `auth.yml`) ; son secret de cookie SSO est dérivé de `backup_passphrase` (pas de clé sops) : une rotation de celle-ci ne coupe que les connexions en cours |
-  | `rss` (FreshRSS) | `docker.yml --tags rss` (clé de session dérivée de `backup_passphrase`) |
+  | `victoria-logs` | `docker.yml --tags victoria_logs` (vmauth relit `auth.yml`) ; son secret de cookie SSO est dérivé de la graine `app_secrets_seed` (pas de clé sops) : en changer ne coupe que les connexions en cours |
+  | `rss` (FreshRSS) | `docker.yml --tags rss` (clé de session dérivée de la graine `app_secrets_seed`) |
   | `flip-planning` | `tofu apply` de `pangolin_config`, puis aussitôt celui de `tofu/keycloak_planning` (le secret de l'IdP `pocket-id` du realm en vient par `terraform_remote_state`) ; entre les deux, le bouton « Pocket ID » est refusé |
   | `wiki` (BookStack) | `docker.yml --tags wiki` |
   | `actual` | ressaisir le secret dans son interface |
@@ -1123,7 +1124,7 @@ publique refuse le hub.
 
 ## Graine des secrets d'appli (`app_secrets_seed`)
 
-32 secrets de 16 rôles ne sont dans aucune clé SOPS : chacun vaut
+33 secrets de 17 rôles ne sont dans aucune clé SOPS : chacun vaut
 `sha256(app_secrets_seed ~ étiquette)` (`defaults/main.yml` du rôle).
 `app_secrets_seed` (`ansible/group_vars/all/variables.yml`) vaut la clé SOPS
 `app_secrets_master` si elle existe, sinon `backup_passphrase`
@@ -1134,12 +1135,12 @@ n'existe pas, ou qu'elle égale `backup_passphrase`, aucune valeur ne change.
 
 1. *Fait par la PR de l'ADR 0034* : les rôles lisent `app_secrets_seed`. Rien
    ne change sur les hôtes.
-2. Créer `app_secrets_master` dans `secrets/ansible.sops.yaml` avec **la même
+2. *Fait* : `app_secrets_master` créée dans `secrets/ansible.sops.yaml` avec **la même
    valeur** que `backup_passphrase`, et son entrée dans
    `secrets/secrets-rotation.yaml` (`kind: database`, sans échéance : sur
-   incident seulement). Puis `ansible-playbook docker.yml --check` et
-   `ansible-playbook nas.yml --check` (les deux seuls qui dérivent ; `nas.yml`
-   ne passe jamais par la CI) : aucune tâche `changed` sur les `.env`,
+   incident seulement). Contrôle : `--check` de `docker.yml`, `flip.yml`,
+   `nas.yml` et `demo-planning.yml` (les quatre qui dérivent ; les deux derniers
+   ne passent jamais par la CI) : aucune tâche `changed` sur les `.env`,
    `compose.yaml` et `config.toml` (rendus en `diff: false`, `--diff` n'en
    montre rien).
 3. Plus tard, sur incident ou à la prochaine rotation de `backup_passphrase` :
@@ -1155,8 +1156,8 @@ n'existe pas, ou qu'elle égale `backup_passphrase`, aucune valeur ne change.
 (`tofu/github/environments.tf` ne lit que `backup_passphrase`) :
 `restore_test.py` ne dérive rien, il n'a besoin que de `BORG_PASSPHRASE`. Pas
 des hôtes : un seul `ansible.sops.yaml`, lu en entier par chaque playbook, donc
-flip, Pangolin et le Pi la reçoivent sans en dériver rien (seuls `docker` et le
-NAS, pour MediaManager et nas_proxy, s'en servent). Une séparation par hôte
+Pangolin et le Pi la reçoivent sans en dériver rien (`docker`, flip, demo-planning
+et le NAS s'en servent). Une séparation par hôte
 demanderait un second fichier SOPS : non fait.
 
 | Rôle | Variable | Étiquette | Effet d'un changement de graine |
@@ -1165,6 +1166,7 @@ demanderait un second fichier SOPS : non fait.
 | dawarich | `dawarich_secret_key_base` | `-dawarich-secret-key-base` | sessions Rails perdues |
 | dawarich | `dawarich_jwt_secret_key` | `-dawarich-jwt-secret` | jetons JWT invalidés (reconnexion) |
 | dawarich | `dawarich_auth_jwt_secret_key` | `-dawarich-auth-jwt-secret` | idem |
+| flip_planning | `flip_planning_app_db_password` | `-flip_planning-app-db` | rien à préparer : le service `db-roles` repose le mot de passe de `planning_app` à chaque démarrage ; redéployer `flip.yml` et `demo-planning.yml` |
 | healthlog | `healthlog_db_password` | `-healthlog-db` | `ALTER USER` avant |
 | healthlog | `healthlog_encryption_key` | `-healthlog-encryption` | **données illisibles** (jetons Withings, intégrations, coffre de documents), HealthLog refuse de démarrer : figer d'abord |
 | healthlog | `healthlog_api_token_hmac_key` | `-healthlog-api-token-hmac` | tous les jetons d'API `hlk_…` invalidés |
@@ -1214,7 +1216,7 @@ déconnexion, et n'apporte rien sans fuite.
   sauvegardés (`nas.yml`, `pve.yml`, `demo-planning.yml` : à la main, jamais en
   CI) ;
   changer la valeur SOPS avant les dépôts fait échouer les sauvegardes.
-  Les 32 secrets d'appli dérivés n'en dépendent plus une fois la clé
+  Les 33 secrets d'appli dérivés n'en dépendent plus une fois la clé
   `app_secrets_master` créée (section précédente) ; tant qu'elle manque ou
   qu'elle a encore la valeur de `backup_passphrase`, tourner celle-ci les
   change tous (cas de la clé absente : la créer d'abord, avec l'ancienne

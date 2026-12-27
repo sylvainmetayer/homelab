@@ -123,9 +123,16 @@ Joué le 25/12/2026 sur un Proxmox 9.3 neuf, avec la configuration d'un hôte en
 
 Pas d'archive : tout est hors site, rien n'est perdu, mais rien n'est rapide. Même chose si la VM est suspecte ([intrusion-premiere-heure.md](intrusion-premiere-heure.md)) : une archive restaurée ramène aussi l'intrus.
 
-1. Recréer la VM par Tofu : `mise run init-proxmox`, `plan-proxmox`, relire, `apply-proxmox`.
+1. Recréer la VM par Tofu : `mise run init-proxmox`, `plan-proxmox`, relire, `apply-proxmox`. Le LXC newt recréé n'a que root : sa clé d'hôte dans `ansible/known_hosts` d'abord, puis `ansible-playbook 00-setup.yaml --limit newt-lxc -e ansible_user=root`, puis `ansible-playbook lxc.yml`.
 2. Tofu ne fixe pas l'id de la VM : `proxmox_docker_vm.tf` ne lit pas `vm_id` (le `300` de `terraform.tfvars` n'est lu par aucune ressource), la VM d'origine a reçu le 100 à sa création (`ansible/roles/vzdump_restore_test/defaults/main.yml`). Après l'apply, `qm list` doit donner 100 ; sinon `vzdump_restore_test_vm_source` et les commandes de cette page sont à adapter.
-3. Lancer `ansible-playbook docker.yml`, puis restaurer chaque appli depuis Borg, une à une (`backup/docker/<app>`).
+3. Relever la clé d'hôte de la VM neuve (console) et remplacer la ligne `docker,…` d'`ansible/known_hosts` ([cle-hote-ssh-changee.md](cle-hote-ssh-changee.md)). Puis, depuis `ansible/`, dans cet ordre (sans `backup.yaml` d'abord, la Storage Box refuse la clé Borg neuve et `docker.yml` s'arrête au premier `repo-create`) :
+   ```bash
+   ansible-playbook 00-setup.yaml --limit docker
+   ansible-playbook docker.yml --tags setup
+   ansible-playbook backup.yaml   # NAS ou Pi absents : -e '{"backup_storage_box_hosts": ["docker"]}'
+   ansible-playbook docker.yml
+   ```
+   Les applis démarrent à vide : arrêter `borgmatic.timer`, restaurer chaque appli depuis Borg, une à une (`backup/docker/<app>`), puis le rallumer.
 4. **Second passage** une fois les données de chaque appli restaurées : `ansible-playbook docker.yml --tags backup` (même chose pour `pi.yml` et `nas.yml`). Ansible ne repère une base SQLite que si le fichier existe : sans ce passage, les configs borgmatic copient les bases vivantes à chaud chaque nuit. Vérifier que l'archive suivante contient `var/lib/borgmatic-sqlite`.
 
 ### D. Remettre Tofu et Ansible d'accord

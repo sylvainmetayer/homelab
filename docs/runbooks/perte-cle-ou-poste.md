@@ -148,8 +148,9 @@ sonne que sur newt-lxc.
    l'ancienne empreinte des défauts du rôle, ajouter la nouvelle
    (`ssh-keygen -lf` sur la nouvelle clé publique : `keys/perso.pub` reste
    l'ancienne avant l'étape 2), puis sur chaque hôte qui l'utilise
-   (docker, flip, pangolin, pi : un hôte oublié reste muet)
-   `ansible-playbook 00-setup.yaml --tags ssh_login_notify --limit <hôte>`.
+   (docker, flip, pangolin, pi, demo-planning : un hôte oublié reste muet)
+   `ansible-playbook 00-setup.yaml --tags ssh_login_notify --limit <hôte>`, et pour
+   l'hôte Proxmox `ansible-playbook pve.yml --tags ssh_login_notify`.
    Une clé absente de la liste sonne : l'oubli se voit. Clé de CI : changer
    aussi `ci_key_audit_fingerprint` (défauts du rôle `ci_key_audit`), puis
    `ansible-playbook docker.yml --tags ci_key_audit` ; sinon ce contrôle ne

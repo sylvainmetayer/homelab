@@ -194,8 +194,8 @@ accès au mur Pangolin (étape 5).
   est alors relié mais renvoyé vers la page de login, à refaire une fois.
   **Admin / utilisateur : réglé dans Dawarich** (Administration,
   Utilisateurs) : la 1.19.0 ne lisait aucun rôle
-  dans l'OIDC, d'où pas de groupe `dawarich-admin` ; l'image est en 1.22.0 :
-  à revérifier sur 1.22.0 (notes de version sans mention d'OIDC). Les traceurs gardent leur clé d'API.
+  dans l'OIDC, d'où pas de groupe `dawarich-admin` ; l'image est en 1.26.1 :
+  à revérifier sur cette version. Les traceurs gardent leur clé d'API.
 - **Immich** (le foyer, groupe `immich` ; admins aussi dans `immich-admin`,
   qui porte le claim `immich_role: admin`, relu à chaque connexion ; sans
   lui, Immich garde le rôle déjà posé) : réglé dans l'interface
@@ -211,7 +211,7 @@ accès au mur Pangolin (étape 5).
   client). Connexion par mot de passe gardée (`passwordLogin`). Le secret
   n'est relu par aucun rôle : le ressaisir après une rotation.
   **Quota de stockage : réglé dans Immich** (Administration, Utilisateurs),
-  aucun claim `immich_quota` dans Pocket ID. Immich 3.3.5
+  aucun claim `immich_quota` dans Pocket ID. Immich (lu sur la 3.3.5, l'image est en 4.0.1)
   (`auth.service.ts`, `syncOAuthClaims`) réapplique ce claim **à chaque
   connexion, comptes existants compris** : posé sur un groupe (20 Go), il
   ramènerait un compte à 100 Go à 20 Go. Absent, Immich ne touche pas au
@@ -431,7 +431,7 @@ saute en le disant).
    revient à la connexion suivante. Le compte interne n'est ni lié ni modifié.
    **Licence Enterprise activée exigée** (page Licence de Pangolin) : sans
    elle, Pangolin ne garde que le premier rôle, sans prévenir (constat sur la
-   1.25.3 ; l'image est en `ee-1.27.2`, licence EE activée).
+   1.25.3 ; l'image est en `ee-1.28.3`, licence EE activée).
 
 **Test de restauration rouge, attendu.** Dès le merge, le test planifié échoue
 pour Pocket ID : aucune archive avant l'étape 2 et la seconde passe de
@@ -451,7 +451,7 @@ dans Pangolin coupe le compte externe) et évalue ses expressions de rôle (JMES
 chaînes entre `'`) sur le jeton **à chaque login** ; un rôle inexistant, ou aucune
 règle qui correspond, donne « No policies matched ». Plusieurs rôles par
 utilisateur : licence EE activée seulement (`fullRbac`, lu dans
-`validateOidcCallback.ts` (lu sur la 1.25.3 ; image en `ee-1.27.2`, à revérifier) : sans elle, seul le premier nom est
+`validateOidcCallback.ts` (lu sur la 1.25.3 ; image en `ee-1.28.3`, à revérifier) : sans elle, seul le premier nom est
 gardé). Dans ce même code : la règle peut rendre une liste de noms, les noms
 sans rôle Pangolin sont ignorés, et les rôles ne sont réécrits que pour un
 utilisateur créé par Pangolin lui-même (`auto_provision`). La règle

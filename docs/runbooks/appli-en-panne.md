@@ -12,6 +12,11 @@ Rappel : Pangolin sert sa page de maintenance (code 200) dès que **toutes** les
 
 Repérer l'hôte et le nom du service : [apps.md](../apps.md) (colonne Rôle) et `tofu/pangolin_config/website_<app>.tf` (`target.ip` = nom du conteneur, `target.port`, `hc_path`). Exemple ci-dessous avec `rss` sur la VM docker.
 
+Deux exceptions, où l'unité `dc@` utilisateur, `/opt/apps` et Newt ne s'appliquent pas :
+
+- **ntfy** (VM Pangolin, ni `dc@` ni Newt) : `ssh sylvain@pangolin.sylvain.cloud`, puis `sudo docker logs --tail 100 ntfy` ; relance depuis `/opt/ntfy` par `sudo docker compose up -d --force-recreate`.
+- **NAS** (Jellyfin, MediaManager) : unité **système** (`sudo systemctl status dc@jellyfin`), dossiers sous `/volume1/docker`.
+
 ```mermaid
 flowchart TD
     A[Appli en 503 ou moniteur DOWN] --> B{Toutes les applis de l'hôte ?}

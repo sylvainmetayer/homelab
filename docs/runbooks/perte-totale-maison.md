@@ -222,7 +222,8 @@ par Tofu).
    le plan et n'appliquer que la VM et le LXC (`apply -target` : lire d'abord
    `plan -target`, un apply ciblé applique aussi les dépendances) ; stockage et
    job reviennent avec le NAS (étage 6).
-2. Le LXC newt : Tofu le crée, `lxc.yml` le configure (à la main, jamais en
+2. Le LXC newt : Tofu le crée avec root seul. Relever sa clé d'hôte (`pct enter 200`), puis
+   `ansible-playbook 00-setup.yaml --limit newt-lxc -e ansible_user=root`, puis `lxc.yml` (à la main, jamais en
    CI). Il rend le site `proxmox-lxc` (accès à la maison depuis Internet et
    chemin de la CI) et le deuxième Blocky ; une fois Blocky répondant, le poste de Sylvain
    le retrouve (le DHCP ne l'annonce pas tant que la bascule, reportée, n'est pas faite).

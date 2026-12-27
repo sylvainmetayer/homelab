@@ -45,7 +45,7 @@ flowchart LR
   end
 
   subgraph netcup["VPS netcup demo-planning (IP dans SOPS)"]
-    newt_demo["newt"] --> demo["démo Flip Planning (publique),<br/>Guestroll"]
+    newt_demo["newt"] --> demo["démos Flip Planning et Ardoise (publiques),<br/>Guestroll"]
   end
 
   subgraph hetzner_priv["Hetzner, réseau privé 10.0.0.0/16"]

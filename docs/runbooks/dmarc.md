@@ -86,7 +86,7 @@ Autorités de chaque zone (`issue`) :
   - Traefik de Pangolin : DNS-01 pour les jokers, HTTP-01 pour les rares certificats par nom qui restent (apex sylvain.cloud et sylvain.dev, memoire.epsi, et print, bbox-internal, nas-internal dont les routeurs de ressources privées demandent encore le résolveur HTTP-01 ) ;
   - Traefik du NAS (DNS-01, media et nas.sylvain.cloud) ;
   - PikaPods (budget.sylvain.cloud, CNAME hors Tofu vers `*.pikapod.net`, sans CAA).
-- **sylvain.dev, sylvain.cloud** : `letsencrypt.org`, `pki.goog`, `ssl.com`, pour Pangolin, Traefik du NAS, PikaPods (ci-dessus) et Cloudflare Pages (ref, www, r, planning sur sylvain.dev ; docs sur sylvain.cloud).
+- **sylvain.dev, sylvain.cloud** : `letsencrypt.org`, `pki.goog`, `ssl.com`, pour Pangolin, Traefik du NAS, PikaPods (ci-dessus) et Cloudflare Pages (ref, www, r, planning, ardoise sur sylvain.dev ; docs sur sylvain.cloud).
 
 Les `*.talks.sylvain.dev` (GitHub Pages) n'en dépendent pas : CNAME vers `sylvainmetayer.github.io`, dont le CAA s'applique à leur place.
 
