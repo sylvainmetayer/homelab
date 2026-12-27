@@ -29,7 +29,7 @@
       "service": "app",
       "probe": ["node", "-e", "fetch('http://127.0.0.1:1221/api/health').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"],
       "sqlite": {"/app/app-data/db": ["db.sqlite", "tasks.sqlite"], "/app/app-data/documents": [], "/app/ingestion": []},
-      "env": {"SMTP_HOST": "", "SMTP_USER": "", "SMTP_PASSWORD": "", "EMAILS_DRIVER": "logger", "INGESTION_FOLDER_IS_ENABLED": "false"}
+      "env": {"SMTP_HOST": "", "SMTP_USER": "", "SMTP_PASSWORD": "", "EMAILS_DRIVER": "logger", "INGESTION_FOLDER_IS_ENABLED": "false", "AUTH_PROVIDERS_CUSTOMS": "[]"}
     }},
   "pocket_id": {"host": "pangolin", "repo": "pocket_id", "role": "pocket_id", "databases": ["sqlite"], "expected_tables": {"pocket-id.db": ["users", "clients"]}, "allow_empty_databases": ["francis.db"], "expected_path": "opt/pocket-id/data",
     "start": {
