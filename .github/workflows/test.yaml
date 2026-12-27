@@ -105,7 +105,8 @@ jobs:
           # fichier de tests.
           suites="$(jq -r '.[]' <<< "$modules" | while read -r module; do
             if [ "$module" = tofu/pangolin_config ]; then
-              for file in "$module"/tests/*.tftest.hcl; do echo "$module tests/${file##*/}"; done
+              # Tous les noms que lit `tofu test`, sinon un fichier serait ignoré en silence.
+              (cd "$module" && shopt -s nullglob && for file in {,tests/}*.{tftest,tofutest}.{hcl,json}; do echo "$module $file"; done)
             else
               echo "$module"
             fi
