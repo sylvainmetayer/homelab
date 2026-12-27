@@ -1,0 +1,32 @@
+{%- assign n = name | replace: "Healthcheck ", "" | replace: "Backup ", "Sauvegarde " -%}
+{%- if heartbeatJSON == nil %}{{ msg${esc} }}
+{%- else -%}
+{%- assign m = heartbeatJSON.msg -%}
+{%- assign heure = heartbeatJSON.time | replace: " ", "T" | append: "Z" -%}
+{%- assign prefixe = name | slice: 0, 4 -%}
+{%- if prefixe == "SSH " and heartbeatJSON.status == 0 %}🔑 {{ n${esc} }} : {{ m${esc} }}
+Pas toi ? ${docs}runbooks/intrusion-premiere-heure/
+{%- elsif prefixe == "SSH " %}${vert}{{ n${esc} }} : plus de nouvelle connexion
+{%- elsif heartbeatJSON.status == 0 %}${rouge}{{ n${esc} }} {% if monitorJSON.type == "push" and prefixe != "Heal" %}: à regarder{% else %}est en panne{% endif %}
+Depuis : {{ heure | date: "%H:%M", "Europe/Paris" }}
+Pourquoi : {% if m contains "but keyword is" %}la page de maintenance s'affiche, l'appli ne répond plus
+{%- elsif m contains "No heartbeat" %}aucun signe de vie dans le délai prévu
+{%- elsif m contains "status code" %}erreur {{ m | split: "status code " | last${esc} }}
+{%- elsif m contains "timeout" %}pas de réponse à temps
+{%- else %}{{ m | truncate: 300${esc} }}{% endif %}
+Quoi faire : ${docs}
+{%- if false %}
+%{~ for r in runbooks ~}
+{%- elsif name contains "${r[0]}" %}runbooks/${r[1]}/
+%{~ endfor ~}
+{%- else %}supervision/#alertes-quoi-faire
+{%- endif %}
+{%- else %}${vert}{{ n${esc} }} : tout est rentré dans l'ordre
+{%- if heartbeatJSON.lastDownTime %}
+{%- assign debut = heartbeatJSON.lastDownTime | replace: " ", "T" | append: "Z" | date: "%s" %}
+{%- assign fin = heure | date: "%s" %}
+{%- assign duree = fin | minus: debut | divided_by: 60 | round %}
+Ça a duré {% if duree >= 120 %}{{ duree | divided_by: 60 | floor }} h {{ duree | modulo: 60 }}{% else %}{{ duree }}{% endif %} min
+{%- endif %}
+{%- endif %}
+{%- endif -%}

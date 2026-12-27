@@ -33,6 +33,45 @@ locals {
       format("%012d", n)
     ]) : tonumber(id)
   ]
+
+  # What Telegram and ntfy say, in place of Uptime Kuma's « [name] [Down] msg »:
+  # which service, since when, why, which page to open. The Liquid template is
+  # rendered by Uptime Kuma at each alert (notification-provider.js). First
+  # match on the monitor's name wins; no match links the alert table of
+  # docs/supervision.md. The pages exist: `alert_runbooks_exist` test.
+  alert_docs_url = "https://docs.sylvain.cloud/"
+  alert_runbooks = [
+    ["Healthcheck NAS", "disque-nas-mort"],
+    ["Certificats NAS", "disque-nas-mort"],
+    ["Healthcheck Flip Planning", "flip-injoignable"],
+    ["Healthcheck OpenPost", "flip-injoignable"],
+    ["Healthcheck HealthLog", "healthlog"],
+    ["Healthcheck", "appli-en-panne"],
+    ["Backup", "sauvegarde-et-restauration"],
+    ["Restore test", "sauvegarde-et-restauration"],
+    ["vzdump", "test-restauration-vm"],
+    ["S.M.A.R.T.", "sante-des-disques"],
+    ["Mises à jour", "mises-a-jour-hotes"],
+    ["Rotation des secrets", "rotation-des-secrets"],
+    ["Clé de CI", "intrusion-premiere-heure"],
+    ["kDrive vers NAS", "kdrive-nas"],
+    ["Films et séries", "restaurer-films-froids"],
+    ["DNS ", "dns-blocky"],
+    ["Pocket ID", "pocket-id"],
+    ["Passerelle IA", "passerelle-ia"],
+    ["Dashboard Pangolin", "pangolin-injoignable"],
+    ["API Pangolin", "pangolin-injoignable"],
+  ]
+  # Telegram parses HTML: a raw `<` or `&` in a message would get the whole
+  # alert refused, hence the escape. ntfy shows plain text, and Uptime Kuma
+  # already gives it the red and green circles as tags.
+  alert_message = {
+    for channel, esc in { telegram = " | escape", ntfy = "" } :
+    channel => templatefile("${path.module}/uptime_alert.liquid.tftpl", {
+      esc  = esc, rouge = channel == "telegram" ? "🔴 " : "", vert = channel == "telegram" ? "✅ " : ""
+      docs = local.alert_docs_url, runbooks = local.alert_runbooks
+    })
+  }
 }
 
 # Telegram: one of the two alerts of every monitor (alert_notification_ids
@@ -65,6 +104,7 @@ resource "uptimekuma_notification_telegram" "supervision" {
   server_url          = "https://api.telegram.org"
   send_silently       = false
   protect_content     = false
-  use_template        = false
+  use_template        = true
+  template            = local.alert_message.telegram
   template_parse_mode = "HTML"
 }
