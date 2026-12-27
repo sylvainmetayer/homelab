@@ -129,6 +129,7 @@ There is no mise task running a playbook and no `site.yml`: from `ansible/`, run
 | Weekly memory report | `ansible/roles/mem_report/README.md` |
 | CI SSH key logins against GitHub runs (`ci-key-audit.timer`) | `ansible/roles/ci_key_audit/README.md` |
 | Log alerts (VictoriaLogs rules: Traefik 5xx bursts, OOM kills, borgmatic silent; `log-alerts.timer`) | `ansible/roles/log_alerts/README.md` |
+| TBM disruptions of the followed lines (`tbm-alerts.timer`, ntfy) | `ansible/roles/tbm_alerts/README.md` |
 | Monthly cost report (Hetzner, subscriptions; ntfy + Homepage card) | `ansible/roles/cost_report/README.md` |
 | ntfy: topics, grants, removing one, « no subscriber » alert | `ansible/roles/ntfy/README.md` |
 | CrowdSec, GeoLite2, response headers (HSTS) on Pangolin | `ansible/roles/pangolin/README.md` |

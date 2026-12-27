@@ -1,0 +1,5 @@
+---
+# Configuration commune : .config/molecule/config.yml (racine du dépôt).
+# Le verify lance la vraie unité contre un faux flux TBM et un faux ntfy locaux.
+scenario:
+  name: tbm_alerts
