@@ -36,6 +36,10 @@ log_agent_pangolin_token: ""
 # l'envoi (jetons p_token et de partage) : templates/vector.yaml.j2.
 log_agent_traefik_log_dir: ""
 
+# Lignes gardées par conteneur et par minute, le reste est jeté. Le conteneur le
+# plus bavard (rss) en écrit 27 000 par jour.
+log_agent_docker_lines_per_minute: 3000
+
 # Jetons masqués dans le message de chaque ligne du journal systemd et des
 # conteneurs, et dans le chemin du journal d'accès de Traefik, avant l'envoi :
 # filet de sécurité derrière la règle « jamais de jeton au journal »

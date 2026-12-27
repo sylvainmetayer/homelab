@@ -98,10 +98,20 @@ transforms:
       . = event
 {% if log_agent_mode != 'binary' %}
 
+  # Un conteneur qui s'emballe ne doit pas remplir les 5 Gio de VictoriaLogs :
+  # le plafond efface alors les jours plus anciens de tous les hôtes (27/12/2026).
+  docker_limit:
+    type: throttle
+    inputs:
+      - docker
+    key_field: "{{ '{{ container_name }}' }}"
+    threshold: {{ log_agent_docker_lines_per_minute }}
+    window_secs: 60
+
   docker_fields:
     type: remap
     inputs:
-      - docker
+      - docker_limit
     drop_on_abort: true
     source: |
       container = string(.container_name) ?? ""
