@@ -251,6 +251,21 @@ vérifié à la répétition de [reconstruction-pangolin.md](reconstruction-pang
   `borg list --bypass-lock <dépôt>` ([intrusion-premiere-heure.md](intrusion-premiere-heure.md),
   étape 5).
 
+Depuis la racine d'un clone neuf, clé age en place et `mise run init-pangolin`
+fait (assemblé de ce qui précède, pas encore rejoué tel quel) :
+
+```bash
+umask 077; d=$(mktemp -d)
+t() { mise exec -- tofu -chdir=tofu/pangolin output -raw "storage_box_restore_test_$1"; }
+t ssh_private_key > "$d/cle"
+u=$(t username); s=$(t server)
+echo "[$s]:23 $(sed -n 's/^backup_storage_box_host_key: *"\(.*\)"/\1/p' ansible/group_vars/all/variables.yml)" > "$d/hotes"
+export BORG_RSH="ssh -i $d/cle -o IdentitiesOnly=yes -o UserKnownHostsFile=$d/hotes"
+export BORG_PASSCOMMAND="mise --no-env x -- sops decrypt --extract '[\"backup_passphrase\"]' $PWD/secrets/ansible.sops.yaml"
+borg list --bypass-lock --last 3 "ssh://$u@$s:23/./pangolin/pangolin"
+rm -r "$d"   # la clé privée
+```
+
 Cette route lit seulement : elle ne remplace pas `backup.yaml` pour qu'un hôte
 neuf écrive à nouveau dans son dépôt.
 

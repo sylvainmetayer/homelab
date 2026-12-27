@@ -136,9 +136,10 @@ circulaires (voir la feuille d'exercice) : chaque accès attend un second
 facteur sur le **téléphone**.
 
 1. Un poste de remplacement, connecté (la maison n'a plus de réseau : partage
-   de connexion du téléphone, ou un autre lieu). Installer mise et borg (paquet
-   `borgbackup` : mise ne le fournit pas), puis dans un clone neuf
-   (`git clone` du dépôt public) : `mise trust`, `mise install`, `uv sync`,
+   de connexion du téléphone, ou un autre lieu). Installer mise, borg et KeePassXC
+   (paquets `borgbackup` et `keepassxc`), puis dans un clone neuf
+   (`git clone` du dépôt public) : `mise trust`, `mise install`,
+   `mise --no-env x -- uv sync` (mise installé sans être activé ne met rien dans le `PATH`),
    **avant** de cloner les secrets. Une fois le sous-module `secrets/` présent
    sans clé age, toute commande `mise` lancée dans le dépôt échoue
    (« Failed to get the data key ») : `mise.toml` y lit un fichier SOPS. D'ici
@@ -154,7 +155,7 @@ facteur sur le **téléphone**.
    restaurer cette base à l'étape 2 même si les comptes s'ouvrent sans elle
    ([perte-cle-ou-poste.md](perte-cle-ou-poste.md)). Cloner le sous-module
    (`git submodule update --init`, compte GitHub et clé SSH autorisée sur
-   `homelab-secrets`), puis `sops decrypt secrets/secrets.sops.yaml > /dev/null`.
+   `homelab-secrets`), puis `mise --no-env x -- sops decrypt secrets/secrets.sops.yaml > /dev/null`.
 4. Une **clé SSH** autorisée sur les hôtes : `keys/*.pub` (`perso`, `pro`,
    `android`). Sinon la console Hetzner (Pangolin, flip) et un nouveau
    `keys/perso.pub` ([perte-cle-ou-poste.md](perte-cle-ou-poste.md), « Clé SSH
@@ -356,8 +357,8 @@ de la matrice) :
 faire apparaître les **boucles** : une chose dont on a besoin pour obtenir la
 chose dont on a besoin pour l'obtenir.
 
-**Mise en place.** Un PC sans rien de Sylvain : session neuve, ou clé USB
-live, ou autre ordinateur. Le **téléphone** est le seul objet de la maison
+**Mise en place.** Un PC sans rien de Sylvain : de préférence une clé USB
+live, qui oublie tout à l'arrêt ; sinon une session neuve ou un autre ordinateur. Le **téléphone** est le seul objet de la maison
 autorisé, parce qu'il sera peut-être le seul survivant (il peut aussi être perdu :
 refaire l'exercice une fois sans lui, avec les seuls codes de secours). Pas de gestionnaire de mots de passe déjà ouvert, pas de
 navigateur connecté, pas de `~/.config/sops`, pas de `~/.ssh`. Chronomètre. Un
@@ -380,16 +381,16 @@ Chaque ligne : ce que je dois faire, ce qu'il me faut, ce que l'exercice révèl
 3. Me connecter à GitHub
    - Il me faut : mot de passe, second facteur du téléphone.
    - Ce que l'exercice révèle : sans lui : ni clone du sous-module secrets, ni CI. Où est le mot de passe sans KeePass ?
-4. Installer mise et borg, cloner le dépôt public, puis `mise trust`, `mise install`, `uv sync`
+4. Installer mise, borg et KeePassXC, cloner le dépôt public, puis `mise trust`, `mise install`, `mise --no-env x -- uv sync`
    - Il me faut : réseau, GitHub (public : aucun compte), droit d'installer un paquet.
    - Ce que l'exercice révèle : tout passe par Internet : combien de temps en partage de connexion ? À faire **avant** l'étape 5 (étage 1, point 1).
 5. `git submodule update --init` (dépôt privé `homelab-secrets`)
-   - Il me faut : une clé SSH ou un jeton GitHub.
+   - Il me faut : une clé SSH. Avec un jeton GitHub, le sous-module étant en SSH : d'abord `git config --global url."https://github.com/".insteadOf git@github.com:`.
    - Ce que l'exercice révèle : la clé SSH est dans KeePass ; KeePass est sur kDrive ou OVH : **boucle A**.
 6. Ouvrir KeePass : se connecter à kDrive (Infomaniak), télécharger la base
    - Il me faut : compte Infomaniak, second facteur (étape 1), puis le mot de passe de la base.
    - Ce que l'exercice révèle : le mot de passe de la base est-il dans la base ?
-7. Sinon, restaurer la base depuis restic (OVH)
+7. Sinon, restaurer la base depuis restic (OVH) : `mise x restic -- restic …`, lancé **hors du clone** ([sauvegarde-keepass.md](sauvegarde-keepass.md), couche 2)
    - Il me faut : compte OVH, **mot de passe du dépôt restic** (hors du poste et hors de la maison ?) : **boucle B** si on ne l'a que derrière une clé age.
    - Ce que l'exercice révèle : ce mot de passe est-il atteignable sans ce qu'on cherche à restaurer ?
 8. Obtenir une clé age (`secours`)
@@ -414,7 +415,10 @@ Chaque ligne : ce que je dois faire, ce qu'il me faut, ce que l'exercice révèl
    - Il me faut : le téléphone.
    - Ce que l'exercice révèle : personne d'autre que Sylvain n'a la procédure.
 
-**À la fin.** Effacer du PC la clé age, la clé SSH, le clone et la base KeePass.
+**À la fin.** Sauf sur une clé USB live : fermer chaque session ouverte
+(courrier, GitHub, Infomaniak, OVH, Hetzner), effacer la clé age, la clé SSH, la
+clé `restore-test`, le clone et la base KeePass. Dans tous les cas, révoquer le
+jeton ou la clé créés pour l'exercice.
 Pour chaque boucle trouvée, une action : un papier imprimé hors
 de la maison, un code de secours, une copie d'un secret chez une personne de
 confiance ou dans un coffre, un deuxième appareil enrôlé. Noter la date de
