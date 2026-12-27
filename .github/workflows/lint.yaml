@@ -271,6 +271,7 @@ jobs:
             tofu/planning
             tofu/ardoise
             tofu/docs
+            tofu/kdvc
           )
 
           for module in "${modules[@]}"; do

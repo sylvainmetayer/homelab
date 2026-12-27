@@ -13,8 +13,8 @@
 # - GitHub Pages (*.talks.sylvain.dev) n'est pas concerné : ces noms sont des
 #   CNAME vers sylvainmetayer.github.io, dont le CAA (digicert, letsencrypt,
 #   sectigo) s'applique à leur place (RFC 8659 §3, le CNAME est suivi).
-# - Cloudflare Pages (ref, www, r, planning et ardoise.sylvain.dev : tofu/ref,
-#   tofu/site, tofu/1y, tofu/planning, tofu/ardoise ; docs.sylvain.cloud :
+# - Cloudflare Pages (ref, www, r, planning, ardoise et kdvc.sylvain.dev : tofu/ref,
+#   tofu/site, tofu/1y, tofu/planning, tofu/ardoise, tofu/kdvc ; docs.sylvain.cloud :
 #   tofu/docs) :
 #   Google Trust Services aujourd'hui (WE1), mais Cloudflare choisit seul entre
 #   Let's Encrypt, Google Trust Services et SSL.com et peut changer au
