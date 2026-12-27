@@ -114,7 +114,9 @@ l'envoi à son site et à son appli.
   voyage ; celles prises plus loin et celles sans position sont à part,
   décochées. L'album n'est créé qu'à l'appui sur le bouton. Rappel ntfy à 18 h le
   lendemain du retour. Clé SOPS `gazette_trek_key`, clé d'API de TREK (portées
-  `trips`, `places`, `accommodations`) ; absente, pas d'onglet.
+  `trips`, `places`, `accommodations`) ; absente, pas d'onglet. Pangolin demande
+  en plus son jeton d'accès (`gazette_trek_access_token`, `website_gazette.tf`) :
+  appliquer `tofu/pangolin_config` avant de déployer.
 - **Qui la voit** : SSO, rôle `gazette` créé sans membre (s'ajouter au groupe
   Pocket ID `gazette`, puis se reconnecter), et la page ne répond qu'au
   `Remote-User` `immich_gazette_user` : le compte local de Pangolin, admin, reçoit

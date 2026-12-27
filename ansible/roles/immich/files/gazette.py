@@ -16,11 +16,13 @@ par Pangolin) la voit. Bibliothèque standard seule.
 
 Environnement : IMMICH_URL, IMMICH_API_KEY (asset.read, asset.view,
 asset.download, et pour les voyages album.read, album.create), IMMICH_PUBLIC_URL,
-TREK_URL, TREK_API_KEY (portées trips, places, accommodations), GAZETTE_USER, GAZETTE_SKIP_NAMES (prénoms tus, « a,b »),
+TREK_URL, TREK_API_KEY (portées trips, places, accommodations), TREK_ACCESS_TOKEN_ID
+et TREK_ACCESS_TOKEN (jeton d'accès Pangolin de TREK), GAZETTE_USER, GAZETTE_SKIP_NAMES (prénoms tus, « a,b »),
 GAZETTE_PORT (8080) ; rappel du dimanche si NTFY_TOKEN : NTFY_URL, NTFY_TOPIC,
 GAZETTE_URL, GAZETTE_REMINDER_HOUR (18).
 """
 
+import contextlib
 import datetime
 import html
 import http.server
@@ -112,6 +114,7 @@ def distance_km(a, b):
 
 def trip_points(trip):
     stops = [p for day in trip.get("days") or [] for p in day.get("places") or []]
+    stops += trip.get("unplanned_places") or []  # les lieux du voyage posés sur aucun jour
     return [(p["lat"], p["lng"]) for p in stops + (trip.get("accommodations") or [])
             if p.get("lat") is not None and p.get("lng") is not None]
 
@@ -135,11 +138,13 @@ def past_trips(trips, today):
 
 
 class Trek:
-    def __init__(self, url, key):
-        self.url, self.key = url.rstrip("/"), key
+    def __init__(self, url, key, token_id="", token=""):
+        self.url = url.rstrip("/")
+        # Jeton Pangolin : ces routes demandent son authentification même depuis la maison (website_gazette.tf).
+        self.headers = {"Authorization": f"Bearer {key}", "P-Access-Token-Id": token_id, "P-Access-Token": token}
 
     def get(self, path):
-        request = urllib.request.Request(f"{self.url}/api/v1/trips{path}", headers={"Authorization": f"Bearer {self.key}"})
+        request = urllib.request.Request(f"{self.url}/api/v1/trips{path}", headers=self.headers)
         with urllib.request.urlopen(request, timeout=30) as answer:
             return json.load(answer)
 
@@ -251,6 +256,8 @@ for (const all of document.querySelectorAll('input.all')) {
   const boxes = [...all.closest('fieldset').querySelectorAll('input[name=id]')];
   all.addEventListener('change', () => boxes.forEach(box => { box.checked = all.checked; }));
 }
+// Un second appui pendant la création ferait un second album.
+document.querySelector('form')?.addEventListener('submit', e => { e.target.querySelector('button').disabled = true; });
 """
 
 
@@ -319,8 +326,10 @@ def make_handler(immich, user, skip, trek=None, public_url=""):
                                 ("X-Content-Type-Options", "nosniff"), ("Referrer-Policy", "no-referrer"),
                                 ("Content-Security-Policy", "default-src 'none'; img-src 'self'; script-src 'self'; connect-src 'self'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'")):
                 self.send_header(name, value)
-            self.end_headers()
-            self.wfile.write(data)
+            # Image abandonnée par le téléphone (page quittée) : rien à signaler.
+            with contextlib.suppress(ConnectionError):
+                self.end_headers()
+                self.wfile.write(data)
 
         def trips(self):
             return past_trips(trek.get("")["trips"], datetime.date.today())
@@ -433,7 +442,8 @@ def main():
     env = os.environ
     immich = Immich(env["IMMICH_URL"], env["IMMICH_API_KEY"])
     skip = frozenset(n.strip().lower() for n in env.get("GAZETTE_SKIP_NAMES", "").split(",") if n.strip())
-    trek = Trek(env["TREK_URL"], env["TREK_API_KEY"]) if env.get("TREK_API_KEY") else None
+    trek = Trek(env["TREK_URL"], env["TREK_API_KEY"], env.get("TREK_ACCESS_TOKEN_ID", ""),
+                env.get("TREK_ACCESS_TOKEN", "")) if env.get("TREK_API_KEY") else None
     if env.get("NTFY_TOKEN"):
         threading.Thread(target=remind, args=(immich, skip, env, trek), daemon=True).start()
     # Le TLS est celui de Pangolin.
