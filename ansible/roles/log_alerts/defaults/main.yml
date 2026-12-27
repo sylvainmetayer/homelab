@@ -34,10 +34,13 @@ log_alerts_borgmatic_hosts: [docker, pangolin, pi, flip, nas]
 log_alerts_rules:
   # Rafale de 502/503/504 : un backend arrêté un instant en donne quelques-uns
   # (un déploiement), dix en 5 minutes sur un routeur est plus qu'un redémarrage.
+  # Sauf l'API de Pangolin : les Newt et badger l'interrogent sans arrêt, et son
+  # redémarrage du mercredi (geoipupdate) donnait 24 à 28 erreurs chaque semaine.
+  # Une vraie panne est vue par le moniteur HTTP du tableau de bord.
   - name: traefik-5xx
     title: "Traefik : rafale de 5xx"
     priority: 3
-    query: 'source:traefik status:in(502,503,504) | stats by (router) count() n'
+    query: 'source:traefik status:in(502,503,504) -router:"api-router@file" | stats by (router) count() n'
     window_seconds: 300
     threshold: 10
     repeat_seconds: 3600
@@ -94,13 +97,15 @@ log_alerts_rules:
   # log-alerts.service est exclu : il échoue presque chaque nuit vers 03:15 sur un
   # push qui expire (uptime-push 28, Uptime Kuma de PikaPods injoignable, lu au
   # journal le 11/11), sans rien manquer : le passage suivant pousse, et son
-  # moniteur sonne s'il se tait vraiment.
+  # moniteur sonne s'il se tait vraiment. ci-key-audit.service de même : ses 5
+  # échecs de décembre étaient passagers (quota de GitHub, push expiré), il
+  # repasse 10 min après, et son moniteur « Clé de CI : contrôle » le couvre.
   - name: unit-failed
     title: "Unité systemd en échec"
     priority: 4
     query: >-
       _msg:"Failed with result" -_msg:"borgmatic.service: Failed" -_msg:"tmp.mount: Failed"
-      -_msg:"log-alerts.service: Failed" -_msg:~"dc@" -host:"nas" -unit:"session.scope"
+      -_msg:"log-alerts.service: Failed" -_msg:"ci-key-audit.service: Failed" -_msg:~"dc@" -host:"nas" -unit:"session.scope"
       | extract "<u>: Failed with result" | stats by (host, u) count() n
     window_seconds: 900
     threshold: 1
