@@ -89,15 +89,23 @@ qui dit lesquels, pourquoi, et ce qui reste fermé.
 ## Anniversaires dans l'agenda du téléphone
 
 Monica sert un agenda CalDAV par coffre (« Nom du coffre · dates », en lecture
-seule) et une liste de rappels. Dans DAVx5 : ajouter un compte, « Connexion
-avec une URL et un nom d'utilisateur », adresse
+seule) et une liste de rappels. Tout `/dav` répond 404 tant que le drapeau
+`carddav` de Monica est éteint, son état d'origine ; l'allumer une fois :
+`docker compose -f /opt/apps/monica_crm/compose.yaml exec monica_crm php artisan monica:switch-flag carddav on --every-account`.
+
+Dans DAVx5 : ajouter un compte, « Connexion avec une URL et un nom d'utilisateur », adresse
 `https://crm.sylvain.cloud/dav/`, identifiant = le mail du compte Monica, mot
 de passe = une clé d'API de Monica (réglages, sécurité, clés d'API ; « Personal
 script », sans les champs sensibles), une clé par appareil. Cocher seulement
 les agendas « · dates » voulus.
 
-Le carnet d'adresses (`/dav/addressbooks`) reste derrière le SSO : il lit et
-écrit les fiches.
+Le chemin `/dav/addressbooks` reste derrière le SSO, mais cela ne protège pas
+les fiches d'une clé volée : Pangolin ne filtre ni le corps ni l'en-tête
+`Destination`. Un `REPORT calendar-multiget` envoyé aux agendas lit les fiches
+des contacts qui y ont une date (leur adresse se déduit des événements), et un
+`COPY` avec `Destination` sur une fiche l'envoie à la corbeille (lu dans les
+sources de Monica et de sabre/dav, non essayé). Téléphone perdu : supprimer sa
+clé dans Monica.
 
 ## Sauvegarde
 
