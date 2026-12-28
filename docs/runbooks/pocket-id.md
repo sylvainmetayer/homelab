@@ -194,8 +194,8 @@ accès au mur Pangolin (étape 5).
   est alors relié mais renvoyé vers la page de login, à refaire une fois.
   **Admin / utilisateur : réglé dans Dawarich** (Administration,
   Utilisateurs) : la 1.19.0 ne lisait aucun rôle
-  dans l'OIDC, d'où pas de groupe `dawarich-admin` ; l'image est en 1.26.1 :
-  à revérifier sur cette version. Les traceurs gardent leur clé d'API.
+  dans l'OIDC, d'où pas de groupe `dawarich-admin` ; à revérifier
+  sur la version en service. Les traceurs gardent leur clé d'API.
 - **Immich** (le foyer, groupe `immich` ; admins aussi dans `immich-admin`,
   qui porte le claim `immich_role: admin`, relu à chaque connexion ; sans
   lui, Immich garde le rôle déjà posé) : réglé dans l'interface
