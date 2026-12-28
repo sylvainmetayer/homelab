@@ -97,6 +97,10 @@ papra_intake_allowed_senders:
   - factures@sylvainmetayer.fr
   - "@sylvain.dev"
 
+# Factures OVH déposées dans Papra (rôle papra, README « OVH bills ») : première
+# date à prendre, les factures d'avant ne sont jamais téléchargées.
+papra_ovh_since: "2026-01-01"
+
 # Bêtisier (public, sans SSO) sur un réseau Docker à part, `newt-public`, que
 # Newt rejoint aussi : il ne voit plus Grocy ni Homepage sur `newt`. Lu par les
 # rôles newt et betisier ; jamais sur le drill (host_vars/docker ne s'y applique pas).
