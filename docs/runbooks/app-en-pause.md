@@ -46,7 +46,7 @@ Le `tofu test` de `pangolin_config` exige que `"paused"` d'`apps.json` marque ex
    ```bash
    ansible-playbook docker.yml --tags <app> --check --diff
    ```
-3. `mise run tofu pangolin_config plan` puis `apply` (pas `mise run plan-pangolin`/`apply-pangolin`, qui visent `tofu/pangolin`). Attendu : ressource désactivée, deux moniteurs en pause, sonde de la cible coupée (4 changements en place, aucune destruction). Avant ou après le merge, peu importe ; après, la nuit suivante ne laisse aucun moniteur rouge.
+3. `mise run tofu pangolin_config plan` puis `apply` (pas `mise run plan-pangolin`/`apply-pangolin`, qui visent `tofu/pangolin`). Attendu : ressource désactivée, deux moniteurs en pause, sonde de la cible coupée (4 changements en place, aucune destruction). Avant ou après le merge, peu importe ; après, la nuit suivante ne laisse aucun moniteur rouge. Une appli arrêtée avant l'`apply` peut laisser un « Healthcheck » en panne sur Homepage alors que le moniteur est bien en pause : Uptime Kuma garde sa dernière mesure dans `/metrics` jusqu'à son redémarrage (PikaPods).
 
 Le `check "target_health"` du plan signale la cible de l'app en échec tant que la ressource est encore active ; une fois désactivée, il l'ignore (`rules.tf`), et Newt ne la sonde plus du tout.
 

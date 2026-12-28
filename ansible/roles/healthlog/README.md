@@ -219,7 +219,18 @@ mise exec -- tofu -chdir=tofu/pangolin_config output -json ai_gateway_keys | jq 
 ```
 
 puis **Tester le fournisseur actif**, et révoquer l'ancienne clé Anthropic
-personnelle. Le modèle reste celui du champ personnalisé (`claude-opus-5-5`).
+personnelle.
+
+**Pas de modèle Claude récent par ce chemin** (constaté le 28/12/2026, 54
+réponses 400) : le client OpenAI de HealthLog envoie toujours `temperature: 0.3`
+(`src/lib/ai/local-client.ts` et `openai-client.ts`, encore en v1.50.3), et
+Anthropic refuse toute température sous 1 à partir de Claude 4.7. Modèle à
+mettre : `mistralai/Mistral-Small-4-119B-2603` (Infomaniak, même clé virtuelle).
+`claude-sonnet-4-6` l'accepterait aussi, une fois ajouté à `local.ai_models`
+(garanti par Anthropic jusqu'au 17/02/2027). Le fournisseur `anthropic` de
+l'appli, lui, n'envoie pas ce réglage, mais il appelle Anthropic en direct,
+sans la passerelle.
+
 Le journal des appels de la passerelle est gardé 90 jours depuis le 12/11/2026 :
 prompts et réponses (données de santé) en clair dans la base de Pangolin et ses
 sauvegardes (`docs/runbooks/passerelle-ia.md`).
