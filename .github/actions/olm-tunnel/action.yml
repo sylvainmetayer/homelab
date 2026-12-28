@@ -8,7 +8,7 @@ description: >-
 
 inputs:
   pangolin-endpoint:
-    description: URL de Pangolin (secret PANGOLIN_ENDPOINT)
+    description: URL de Pangolin
     required: true
   olm-id:
     description: Identifiant du client OLM (secret OLM_ID)

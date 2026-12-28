@@ -6,7 +6,7 @@
 #
 # Ce que le provider ne sait pas poser reste à la main (README.md) :
 # approbation des workflows de PR de fork, signalement de vulnérabilité privé,
-# secret PANGOLIN_ENDPOINT, environnement `copilot` (créé par l'agent Copilot).
+# environnement `copilot` (créé par l'agent Copilot).
 resource "github_repository" "homelab" {
   name         = var.github_repository
   visibility   = "public"
