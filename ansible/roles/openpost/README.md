@@ -149,7 +149,14 @@ refusé une fois en `json_object`, mais ce repli ne sert à rien ici : le point
 compatible OpenAI d'Anthropic répond 400 à `json_object`. La génération de posts
 avec Haiku reste à essayer dans l'appli ; si elle échoue, remettre un modèle
 d'OpenRouter dans `openpost_ai_model` (`openai/gpt-4.1-mini` jusqu'au
-14/01/2027). Clé absente du state : le bloc n'est pas rendu,
+14/01/2027), avec l'assertion de `ansible/molecule/openpost/verify.yml` et la
+note « Couper » de `docs/runbooks/passerelle-ia.md`. Deux limites avec Haiku :
+un PDF, un texte, un son ou une vidéo joint comme source d'une génération est
+envoyé tel quel, ce que le point compatible d'Anthropic ne prend pas (400 pour
+les fichiers et le son) : coller le texte à la place, les images passent. Et le
+texte alternatif est plafonné à 96 tokens par OpenPost, réflexion de Haiku
+comprise (`reasoning_effort` est ignoré) : à réessayer aussi, une réponse vide
+ou coupée vient de là. Clé absente du state : le bloc n'est pas rendu,
 l'IA reste éteinte : après l'`apply` de `tofu/pangolin_config` qui crée la clé,
 relancer `flip.yml --tags openpost` (le merge déploie avant, sans clé). Les prompts passent par le journal de la passerelle
 (90 jours).
