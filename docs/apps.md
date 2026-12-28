@@ -202,7 +202,7 @@ Public demo (`demo-planning.sylvain.dev`), on its own netcup VPS (shared with Gu
 
 ### OpenPost detail
 
-Social media scheduler on `posts.sylvain.cloud` (the household): one container, its own PostgreSQL inside since v8; `/media/*` open without SSO so the networks can fetch the media; Pocket ID login set by the role from the Tofu outputs, registration kept open behind the SSO wall; writing assistant (image alt text, shortening a post) through Pangolin's AI Gateway (`ia.sylvain.cloud`, virtual key `openpost`, model `openai/gpt-4.1-mini` through the gateway's OpenRouter provider since 2026-11-24, Anthropic refusing the generation schema, [openpost#535](https://github.com/getopenpost/openpost/issues/535), and Gemini another one; the prompts go to OpenRouter and OpenAI) ([role README](../ansible/roles/openpost/README.md))
+Social media scheduler on `posts.sylvain.cloud` (the household): one container, its own PostgreSQL inside since v8; `/media/*` open without SSO so the networks can fetch the media; Pocket ID login set by the role from the Tofu outputs, registration kept open behind the SSO wall; writing assistant (image alt text, shortening a post) through Pangolin's AI Gateway (`ia.sylvain.cloud`, virtual key `openpost`, model `claude-haiku-5-5`; the prompts go to Anthropic) ([role README](../ansible/roles/openpost/README.md))
 
 ### Jellyfin detail
 

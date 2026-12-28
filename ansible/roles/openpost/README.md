@@ -140,22 +140,28 @@ Depuis la v7.40.2, OpenPost appelle une passerelle compatible OpenAI
 (`OPENPOST_AI_BASE_URL`, il y ajoute `/chat/completions`) : ici la passerelle
 IA de Pangolin, `https://ia.sylvain.cloud/v1`, clé virtuelle `openpost`
 (`tofu/pangolin_config/ai_gateway.tf`, lue dans `terraform_outputs`), modèle
-`claude-haiku-5-5` pour tout, chez Anthropic. Du 2026-11-24 à janvier 2027 ce
-fut `openai/gpt-4.1-mini` par OpenRouter (arrêté par OpenAI le 14/01/2027) :
-Anthropic refusait le schéma de l'étape `options_writer` (« compiled grammar is
-too large », #535). Corrigé en amont : les bornes et les longues listes passent
-en `description`, et un schéma encore refusé est renvoyé une fois en
-`json_object`. Clé absente du state : le bloc n'est pas rendu,
+`claude-haiku-5-5` pour tout, chez Anthropic. Entre le 2026-11-24 et le retour à
+Haiku, ce fut `openai/gpt-4.1-mini` par OpenRouter (arrêté par OpenAI le
+14/01/2027) : Anthropic refusait le schéma de l'étape `options_writer`
+(« compiled grammar is too large », #535). Corrigé en amont : les bornes et les
+longues listes passent en `description`. OpenPost renvoie aussi un schéma encore
+refusé une fois en `json_object`, mais ce repli ne sert à rien ici : le point
+compatible OpenAI d'Anthropic répond 400 à `json_object`. La génération de posts
+avec Haiku reste à essayer dans l'appli ; si elle échoue, remettre un modèle
+d'OpenRouter dans `openpost_ai_model` (`openai/gpt-4.1-mini` jusqu'au
+14/01/2027). Clé absente du state : le bloc n'est pas rendu,
 l'IA reste éteinte : après l'`apply` de `tofu/pangolin_config` qui crée la clé,
 relancer `flip.yml --tags openpost` (le merge déploie avant, sans clé). Les prompts passent par le journal de la passerelle
 (90 jours).
 
 Si une erreur 400 revient dans le journal de la passerelle (clé `openpost`) sur
-les décisions de workflow, repasser `OPENPOST_WORKFLOWS_AI_ENABLED` à `false`. OpenPost
-n'enregistre pas le message du fournisseur (ni log ni base) : le journal de
-Pangolin ne donne que le code (`AI gateway request usage … statusCode`), le
-message s'obtient en rejouant la requête sur la passerelle. Génération d'images
-(fal, `FAL_KEY`) : non branchée.
+les décisions de workflow, repasser `OPENPOST_WORKFLOWS_AI_ENABLED` à `false`.
+Un échec de génération de posts est journalisé avec le message du fournisseur
+(`docker logs openpost`, `provider_detail`) : après le repli, c'est le refus de
+`json_object`, pas celui du schéma. Sinon, le journal de Pangolin ne donne que
+le code (`AI gateway request usage … statusCode`) et le message s'obtient en
+rejouant la requête sur la passerelle. Génération d'images (fal, `FAL_KEY`) :
+non branchée.
 
 ## Mails
 
