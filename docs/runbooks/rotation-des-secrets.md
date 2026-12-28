@@ -208,35 +208,22 @@ application de Tofu, elle, se supprime une fois la nouvelle validée.
 - `nas_ovh_*` : DNS-01 du Traefik du NAS (jeton du 10/11/2026, PR #1355).
 - `papra_ovh_*` : lecture seule des factures (`GET /me/bill`, `GET /me/bill/*`), rôle `papra`. Son application ne sert qu'à cela : la consumer key se refait par `https://eu.api.ovh.com/createToken/?GET=/me/bill&GET=/me/bill/*` (application créée sur `createApp`, nommée « papra-factures »), sans toucher à Tofu ni aux certificats ; un jeton cassé se voit au passage suivant (moniteur DOWN), sans autre conséquence que des factures non déposées.
 - Le plugin ACME de Proxmox (certificat de `pve.sylvain.cloud`, « ACME DNS-01
-  OVH, configuré sur le nœud », `tofu/proxmox/provider.tf`), hors SOPS. Le
-  suivi du mainteneur cite une application `proxmox-acme`, et aussi l'usage de
-  `nas_ovh_*` par ce plugin. Le dépôt ne dit pas quel jeton il utilise : **à
-  vérifier sur le nœud avant toute révocation.**
-  1. Datacenter → ACME → Challenge Plugins, ouvrir le plugin OVH et relever
-     `OVH_AK`, l'application key (ce n'est pas le secret ; ne rien copier hors
-     du poste).
-  2. Dans la console OVH (identifiants d'API), la comparer aux applications
-     que `list` marque hors rotation.
-  3. **Si c'est l'application de Tofu** (`OVH_APPLICATION_KEY`), le garde-fou
-     « usage récent » ne protège pas Proxmox : l'ACME n'appelle l'API qu'au
-     renouvellement, environ tous les 60 jours, donc son dernier usage précède
-     la création du nouvel identifiant et `revoke` accepterait de le révoquer ;
-     le certificat de l'hôte casserait au renouvellement suivant. Ne révoquer
-     **aucun** ancien identifiant tant que celui de Proxmox n'est pas
-     identifié et que Proxmox n'est pas passé sur un identifiant dédié
-     (application séparée, droits DNS-01 seulement).
-  4. **Renouvellement en échec depuis le 23/12/2026** (« Consumer key is ok »
-     puis « invalid domain », certificat valable jusqu'au 21/01/2027) : la clé
-     existe mais, sans doute, ne voit plus aucune zone (droits non relus). Le
-     plugin (acme.sh) cherche la zone par `GET /domain/zone/<zone>` ; une clé
-     limitée à `record` ne suffit donc pas. Les droits d'une consumer key ne se
-     modifient pas : créer une application dédiée (« proxmox-acme ») et sa clé,
-     validité illimitée, par
-     `https://eu.api.ovh.com/createToken/?GET=/auth/time&GET=/domain&GET=/domain/zone/*&POST=/domain/zone/sylvain.cloud/record&DELETE=/domain/zone/sylvain.cloud/record/*&POST=/domain/zone/sylvain.cloud/refresh`,
-     puis reporter `OVH_AK`, `OVH_AS` et `OVH_CK` dans le plugin (Datacenter →
-     ACME → Challenge Plugins). Relancer par Nœud → Système → Certificats →
-     commander ; le journal est dans la tâche `acmenewcert` (`acmerenew` pour le
-     renouvellement automatique).
+  OVH, configuré sur le nœud », `tofu/proxmox/provider.tf`), hors SOPS : une
+  application à lui depuis le 28/12/2026, nommée « proxmox-certificat »,
+  distincte de celle de Tofu. À ne pas révoquer avec les anciennes : l'ACME
+  n'appelle l'API qu'au renouvellement, environ tous les 60 jours, donc un
+  dernier usage ancien n'y veut rien dire.
+  - **Échec du renouvellement** (du 23 au 28/12/2026 : « Consumer key is ok »
+    puis « invalid domain ») : la clé existait mais ne voyait plus la zone. Le
+    plugin (acme.sh) cherche la zone par `GET /domain/zone/<zone>` ; une clé
+    limitée à `record` ne suffit pas, et les droits d'une consumer key ne se
+    modifient pas. Remède, joué le 28/12/2026 : créer une clé, validité
+    illimitée, par
+    `https://eu.api.ovh.com/createToken/?GET=/auth/time&GET=/domain&GET=/domain/zone/*&POST=/domain/zone/sylvain.cloud/record&DELETE=/domain/zone/sylvain.cloud/record/*&POST=/domain/zone/sylvain.cloud/refresh`,
+    puis reporter `OVH_AK`, `OVH_AS` et `OVH_CK` dans le plugin (Datacenter →
+    ACME → Challenge Plugins). Relancer par Nœud → Système → Certificats →
+    commander ; le journal est dans la tâche `acmenewcert` (`acmerenew` pour le
+    renouvellement automatique, prochain vers le 26/02/2027).
 - Le rapport des coûts (rôle `cost_report`) n'utilise plus OVH (clés
   `costs_ovh_*` retirées) : rien à y chercher.
 
