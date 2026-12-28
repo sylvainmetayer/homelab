@@ -55,7 +55,7 @@ jobs:
       contents: read
 
     outputs:
-      images: ${{ steps.images.outputs.images }}
+      groups: ${{ steps.images.outputs.groups }}
       # Lue par les jobs d'image plutôt que recalculée : relancés seuls
       # (« Re-run failed jobs »), ils ont un run_attempt de plus que prepare,
       # qui ne tourne pas à nouveau, et ne trouveraient pas sa clé.
@@ -71,8 +71,13 @@ jobs:
         id: images
         run: |
           images=$(python3 -I .github/scripts/trivy_images.py)
-          echo "images=$images" >> "$GITHUB_OUTPUT"
           echo "$images" | jq -r '.[] | "\(.name)  \(.ref)"'
+          # Huit groupes d'images voisines : un job par image (56) encombrait
+          # la file des runners de tout le compte. Voisines par nom, donc les
+          # lscr.io d'un même job se suivent au lieu de se lire ensemble.
+          groups=$(echo "$images" | jq -c '((length + 7) / 8 | floor) as $n
+            | [range(0; length; $n) as $i | {number: ($i / $n + 1), images: .[$i:$i + $n]}]')
+          echo "groups=$groups" >> "$GITHUB_OUTPUT"
 
       - name: Install Trivy
         # ./ et non $/ : actionlint ne connaît pas encore la syntaxe self-repository.
@@ -135,10 +140,10 @@ jobs:
           category: trivy-config
 
   image:
-    name: Scan ${{ matrix.image.name }}
+    name: Scan images (group ${{ matrix.group.number }})
     needs: prepare
     runs-on: ubuntu-26.04
-    timeout-minutes: 30
+    timeout-minutes: 90
 
     permissions:
       contents: read
@@ -146,10 +151,8 @@ jobs:
 
     strategy:
       fail-fast: false
-      # Ménage Docker Hub (pulls anonymes limités par IP de runner).
-      max-parallel: 8
       matrix:
-        image: ${{ fromJSON(needs.prepare.outputs.images) }}
+        group: ${{ fromJSON(needs.prepare.outputs.groups) }}
 
     steps:
       # Upload-sarif lit le dépôt (chemins, commit) : checkout requis.
@@ -176,7 +179,8 @@ jobs:
       # timeout par défaut (5 min) ne suffit pas aux grosses images
       # (immich-machine-learning). Trois essais espacés : lscr.io répond
       # TOOMANYREQUESTS quand plusieurs jobs lisent ses images en même temps
-      # (vu sur bookstack, mariadb et nextcloud au premier run). Rapport en
+      # (vu sur bookstack, mariadb et nextcloud au premier run). Une image en
+      # échec n'arrête pas les autres du groupe ; le job finit rouge. Rapport en
       # JSON, converti en SARIF ensuite : le job notify lit le JSON (version
       # corrigée de chaque CVE, fin de vie), code scanning le SARIF, d'une seule
       # analyse.
@@ -188,33 +192,52 @@ jobs:
       # - tsc natif de TypeScript (Karakeep, Papra) : outil de build.
       # - yq et plugins de notification de CrowdSec : yq sert à l'entrypoint, aucun
       #   plugin n'est configuré (ni profiles.yaml ni notifications/ dans le rôle).
+      # La catégorie code scanning (automationDetails.id, « / » final compris)
+      # reste celle d'avant les groupes, une par image : en changer laisserait
+      # les alertes de l'ancienne ouvertes.
       - name: Run trivy image
         env:
-          IMAGE: ${{ matrix.image.ref }}
-          NAME: ${{ matrix.image.name }}
+          IMAGES: ${{ toJSON(matrix.group.images) }}
         run: |
-          for attempt in 1 2 3; do
-            if trivy image --skip-version-check --no-progress \
-              --skip-db-update --skip-java-db-update \
-              --image-src remote --scanners vuln --severity CRITICAL \
-              --ignore-unfixed \
-              --skip-files "**/node_modules/**/bin/esbuild" \
-              --skip-files "usr/local/bin/gosu" \
-              --skip-files "**/node_modules/@typescript/typescript-*/lib/tsc" \
-              --skip-files "usr/local/bin/yq" \
-              --skip-files "usr/local/lib/crowdsec/plugins/notification-*" \
-              --timeout 20m \
-              --format json --output trivy-image.json "$IMAGE"; then
-              break
+          mkdir reports sarif
+          failed=()
+          scan() {
+            for attempt in 1 2 3; do
+              if trivy image --skip-version-check --no-progress \
+                --skip-db-update --skip-java-db-update \
+                --image-src remote --scanners vuln --severity CRITICAL \
+                --ignore-unfixed \
+                --skip-files "**/node_modules/**/bin/esbuild" \
+                --skip-files "usr/local/bin/gosu" \
+                --skip-files "**/node_modules/@typescript/typescript-*/lib/tsc" \
+                --skip-files "usr/local/bin/yq" \
+                --skip-files "usr/local/lib/crowdsec/plugins/notification-*" \
+                --timeout 20m \
+                --format json --output "$1.json" "$2"; then
+                return 0
+              fi
+              [ "$attempt" = 3 ] || sleep $((attempt * 60))
+            done
+            return 1
+          }
+          while IFS=$'\t' read -r name ref; do
+            echo "::group::$name"
+            if scan "$name" "$ref" < /dev/null \
+              && trivy convert --format sarif --output "$name.sarif" "$name.json" \
+              && jq --arg id "trivy-image-$name/" '.runs[].automationDetails.id = $id' "$name.sarif" > "sarif/$name.sarif"; then
+              echo "Findings: $(jq '[.runs[].results[]] | length' "$name.sarif")"
+              mv "$name.json" reports/
+            else
+              rm -f "sarif/$name.sarif"
+              failed+=("$name")
             fi
-            [ "$attempt" = 3 ] && exit 1
-            sleep $((attempt * 60))
-          done
-          trivy convert --format sarif --output trivy-image.sarif trivy-image.json
-          echo "Findings: $(jq '[.runs[].results[]] | length' trivy-image.sarif)"
-          mkdir reports
-          cp trivy-image.json "reports/$NAME.json"
+            echo "::endgroup::"
+          done < <(jq -r '.[] | [.name, .ref] | @tsv' <<< "$IMAGES")
           python3 -I .github/scripts/trivy_critical.py --dry-run reports
+          if [ "${#failed[@]}" -gt 0 ]; then
+            echo "::error::Not scanned: ${failed[*]}"
+            exit 1
+          fi
 
       # Lu par le job notify (main seulement, comme lui), puis jeté. Sept
       # jours, comme le cache des bases : un « Re-run failed jobs » relance
@@ -222,21 +245,20 @@ jobs:
       # overwrite : le job relancé après un échec de l'envoi SARIF a déjà
       # déposé le sien, et un nom pris refuserait le dépôt.
       - name: Keep the report for the notification
-        if: github.ref == 'refs/heads/main'
+        if: ${{ !cancelled() && github.ref == 'refs/heads/main' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: trivy-report-${{ matrix.image.name }}
+          name: trivy-report-${{ matrix.group.number }}
           path: reports/
           retention-days: 7
           overwrite: true
           if-no-files-found: error
 
       - name: Upload to code scanning
-        if: github.event_name != 'pull_request'
+        if: ${{ !cancelled() && github.event_name != 'pull_request' }}
         uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
-          sarif_file: trivy-image.sarif
-          category: trivy-image-${{ matrix.image.name }}
+          sarif_file: sarif
 
   # Les CRITICAL corrigeables et les fins de vie de toutes les images, en un
   # message ntfy (rien s'il n'y en a pas). Aussi quand une image a échoué : les
