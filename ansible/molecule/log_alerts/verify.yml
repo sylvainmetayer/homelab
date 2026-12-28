@@ -204,6 +204,9 @@
         log_alerts_verify_expected_messages:
           - "docker : 5 mises à jour, 0 de sécurité"
           - "pve : 2 mises à jour, 1 de sécurité"
+          - "pangolin : aucun bilan reçu"
+          - "newt-lxc : aucun bilan reçu"
+          - "demo-planning : aucun bilan reçu"
 
     - name: The weekly message is not sent twice
       ansible.builtin.include_tasks: tasks/run.yml

@@ -31,12 +31,15 @@ log_alerts_borgmatic_hosts: [docker, pangolin, pi, flip, nas]
 # update-notify (rôle update_notify). La VM éteinte à l'heure dite rattrape
 # dans la journée.
 log_alerts_updates_weekly_from: "Mon 10:15"
+# Hôtes du rôle update_notify : sans bilan ce lundi-là, le message le dit.
+log_alerts_updates_hosts: [docker, pi, flip, pangolin, pve, newt-lxc, demo-planning]
 
 # Une règle : name (clé de dédup), title et priority (ntfy), query (LogsQL, finit
 # par `stats by (...) count() n`), window_seconds, threshold (compte par groupe) ou
 # expect_hosts (hôtes qui doivent apparaître), repeat_seconds (dédup d'un groupe).
 # Avec last_line (expression, groupe 1 = texte de l'alerte), la requête rend des
-# lignes brutes, sans stats : la dernière de chaque hôte est jugée. weekly_from :
+# lignes brutes, sans stats : la dernière de chaque hôte est jugée, et un hôte
+# d'expect_hosts sans ligne est signalé. weekly_from :
 # jugée ce jour-là seulement, à partir de cette heure.
 # Seuils mesurés sur 10 jours de journaux (07/11/2026, étude q-logalert).
 # session.scope : les commandes tapées en SSH (ce qu'on cherche y est cité).
@@ -142,6 +145,7 @@ log_alerts_rules:
     query: 'unit:"update-notify.service" _msg:~"^(up|down): "'
     window_seconds: 57600
     last_line: '^up: (?!à jour$)(.+)'
+    expect_hosts: "{{ log_alerts_updates_hosts }}"
     weekly_from: "{{ log_alerts_updates_weekly_from }}"
     repeat_seconds: 518400
 
