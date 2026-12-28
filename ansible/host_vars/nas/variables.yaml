@@ -59,8 +59,8 @@ uptime_push_bin: "{{ docker_base_path }}/uptime-push"
 # redémarrage du NAS (vu le 26/11), mais il reste hors de cette liste : un
 # périphérique absent empêche Docker de créer le conteneur (« error gathering
 # device information … /dev/sdc », vécu le 2026-11-11), donc un décrochage
-# de plus couperait tout l'agent du NAS. sdc est suivi par smart_check
-# (nas.yml), qui ne fait que sonner s'il disparaît.
+# de plus couperait tout l'agent du NAS. Disparu de nouveau le 28/12, il n'est
+# plus suivi par smart_check non plus (nas.yml).
 beszel_agent_smart_devices:
   - { path: /dev/sda }
   - { path: /dev/sdb }
