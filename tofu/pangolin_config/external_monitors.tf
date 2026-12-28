@@ -288,7 +288,7 @@ resource "uptimekuma_monitor_http" "ustalence_tt" {
 # token), so the heartbeat source stays as it is; only the definition lives
 # here.
 #
-# Alerts on ntfy, like the other apps.
+# Alerts on Telegram and ntfy, like the backups.
 resource "uptimekuma_monitor_push" "foldersync" {
   name   = "FolderSync"
   parent = uptimekuma_monitor_group.backups.id
@@ -304,7 +304,7 @@ resource "uptimekuma_monitor_push" "foldersync" {
   resend_interval = 0
   active          = true
 
-  notification_ids = local.app_notification_ids
+  notification_ids = local.alert_notification_ids
   tags             = [local.tofu_tag, { tag_id : uptimekuma_tag.backup.id }]
 }
 
