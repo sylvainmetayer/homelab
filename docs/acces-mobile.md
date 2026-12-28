@@ -236,8 +236,8 @@ Les `ACCEPT` de chemin n'en ont pas besoin, ils répondent déjà de partout.
 
 Hors de ces règles publiques, le client Pangolin (appli mobile ou de bureau)
 ouvre les ressources **privées** (`private_resources.tf`), à qui y a droit :
-Jellyfin (`https://media.sylvain.cloud`, rôle `jellyfin`), MediaManager à
-l'essai (`https://mediamanager.sylvain.cloud`, rôle `mediamanager`), l'interface du NAS
+Jellyfin (`https://media.sylvain.cloud`, rôle `jellyfin`), HolyArrs à
+l'essai (`https://holyarrs.sylvain.cloud`, rôle `mediamanager-admin`), l'interface du NAS
 (`https://nas.sylvain.cloud:8443`) et son port 9999 (`nas-internal.sylvain.cloud`),
 l'interface de la box
 (`bbox-internal.sylvain.cloud`), celle de l'imprimante (`print.sylvain.cloud`)

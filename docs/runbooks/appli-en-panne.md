@@ -15,7 +15,7 @@ Repérer l'hôte et le nom du service : [apps.md](../apps.md) (colonne Rôle) et
 Deux exceptions, où l'unité `dc@` utilisateur, `/opt/apps` et Newt ne s'appliquent pas :
 
 - **ntfy** (VM Pangolin, ni `dc@` ni Newt) : `ssh sylvain@pangolin.sylvain.cloud`, puis `sudo docker logs --tail 100 ntfy` ; relance depuis `/opt/ntfy` par `sudo docker compose up -d --force-recreate`.
-- **NAS** (Jellyfin, MediaManager) : unité **système** (`sudo systemctl status dc@jellyfin`), dossiers sous `/volume1/docker`.
+- **NAS** (Jellyfin, HolyArrs) : unité **système** (`sudo systemctl status dc@jellyfin`), dossiers sous `/volume1/docker`.
 
 ```mermaid
 flowchart TD

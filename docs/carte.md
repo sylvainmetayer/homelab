@@ -55,7 +55,7 @@ Deux Blocky, aujourd'hui le DNS du seul poste de Sylvain (le reste de la maison 
 
 ## Le NAS, privé partout
 
-[![À la maison, le nom public vise l'IP LAN du NAS ; dehors, le client Pangolin arrive par le Newt du NAS ; les deux chemins finissent au même Traefik, qui sert Jellyfin, UGOS et MediaManager.](schemas/nas-prive.svg)](schemas/nas-prive.svg)
+[![À la maison, le nom public vise l'IP LAN du NAS ; dehors, le client Pangolin arrive par le Newt du NAS ; les deux chemins finissent au même Traefik, qui sert Jellyfin, UGOS et HolyArrs.](schemas/nas-prive.svg)](schemas/nas-prive.svg)
 
 Une seule adresse par appli, à la maison comme dehors, sans rien exposer sur
 Internet. Le 443 passe par un relais séparé parce qu'il n'est à nous que tant

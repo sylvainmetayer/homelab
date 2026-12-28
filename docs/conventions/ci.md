@@ -250,6 +250,7 @@ The site docs.sylvain.cloud is `docs-site/` (Eleventy), built and served by Clou
 Renovate automerges through GitHub auto-merge once the `main` ruleset's four checks pass (so the merge deploys):
 
 - our own image `promptoramix`;
+- our own image `gazette` (nothing on disk), on Monday mornings only;
 - `planning-equipes` patch/minor: **paused** (`automerge: false`); each release waits for a manual merge, which deploys it to production; Sylvain decides whether automerge comes back;
 - the Monday PR « weekly stateless automerged updates »: digest and patch updates of an **allowlist** of stateless images (no DB of their own, no data migration: homepage, karakeep-chrome, nginx-unprivileged (`bentopdf`, `neonova`, `vitrine_asso`), and debian, the Molecule image's base), and patch updates of GitHub Actions `uses:` (depType `action`).
 
@@ -275,7 +276,7 @@ Everything else: DB images, apps migrating their data or with a DB of their own,
 - Minor updates open on Monday only, one PR per package (manual, never automerged, not grouped: each app's data migration is read and deployed on its own).
 - The `groupName` rules (beszel, vector, blocky, pangolin-role-dependencies, socket-proxy, borgmatic, immich-role-dependencies, enclosed) keep their own PR on that same schedule.
 - Every major update gets no branch nor PR until its box is ticked in the Dependency Dashboard (issue #5, `dependencyDashboardApproval`).
-- Our own images (`planning-equipes`, `promptoramix`, `ardoise`) are exempt from the delay, the window and the major approval (a planning-equipes major still opens its PR at once, merged by hand).
+- Our own images (`planning-equipes`, `promptoramix`, `ardoise`, `gazette`) are exempt from the delay, the major approval and, `gazette` excepted, the window (a planning-equipes major still opens its PR at once, merged by hand).
 - `rebaseWhen: conflicted` is global: the `main` ruleset does not require an up-to-date branch (`strict_required_status_checks_policy = false`), so a PR is rebased only on a conflict (the default `auto` already did so for the manual PRs; the top-level setting extends it to every automerged one, our own images' included).
 
 ### Image security fixes

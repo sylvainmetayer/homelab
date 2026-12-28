@@ -267,7 +267,7 @@ resource "pangolin_site_resource_role" "jellyfin" {
   site_resource_id = pangolin_site_resource.jellyfin.id
 }
 
-# MediaManager à l'essai (ansible/roles/mediamanager, sur le NAS), comme
+# MediaManager en pause (ansible/roles/mediamanager, sur le NAS), comme
 # Jellyfin : https://mediamanager.sylvain.cloud, à la maison (443 de l'hôte,
 # relais de nas_proxy, ou 8443) comme dehors par un client Pangolin. L'alias
 # est le nom public dont le A (tofu/dns, mediamanager.tf) vise l'IP LAN du

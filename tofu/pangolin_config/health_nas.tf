@@ -1,4 +1,4 @@
-# Santé des applis du NAS (Jellyfin, MediaManager), servies par le Traefik du
+# Santé des applis du NAS (Jellyfin, HolyArrs), servies par le Traefik du
 # NAS (rôle nas_proxy) sur le LAN et par le client Pangolin seulement : un
 # moniteur HTTP de cet Uptime Kuma (PikaPods) ne les joint pas. Le NAS les
 # interroge lui-même toutes les 5 minutes (nas-health-check.timer, rôle
@@ -11,7 +11,7 @@
 # deux vérifications en échec de suite (~5 min) pour alerter ; un NAS muet
 # alerte au bout de 15 minutes (fenêtre, puis un essai). Telegram et ntfy.
 #
-# MediaManager est à l'essai : le retirer ne touche plus ce fichier, seulement
+# HolyArrs est à l'essai : le retirer ne touche plus ce fichier, seulement
 # son entrée de nas_proxy_health_checks (ansible/roles/mediamanager/README.md).
 resource "uptimekuma_monitor_push" "health_nas" {
   name        = "Healthcheck NAS"

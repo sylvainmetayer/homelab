@@ -94,6 +94,7 @@ Référence : [runbook](runbooks/deploiement-ci-casse.md#relancer-un-deploiement
 Fusionnent seuls, une fois les quatre checks requis verts (`Ansible lint`, `OpenTofu lint`, `Tests`, `CI lint`) :
 
 - notre image `promptoramix` (sauf le jeudi de 00:00 à 12:00, vague du tournoi) ;
+- notre image `gazette`, le lundi matin seulement ;
 - la PR du lundi « weekly stateless automerged updates » : digests et correctifs d'une **liste blanche** d'images sans état (homepage, karakeep-chrome, nginx-unprivileged, debian) et les **correctifs** (pas les digests) des GitHub Actions.
 
 Attendent mon merge : tout le reste, dont les images de base de données, les apps qui migrent leurs données, Traefik, les groupes de rôles, les mineures (une PR par paquet, le lundi), les majeures (aucune PR avant de cocher la case du Dependency Dashboard). **`planning-equipes` ne fusionne plus seul** : l'automerge est en pause depuis le 30/11, chaque version attend un merge à la main, qui la met en production. Toute mise à jour tierce attend aussi 3 jours après sa sortie. Une branche ne fusionne seule que si toutes ses mises à jour le peuvent.
