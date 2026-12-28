@@ -1,5 +1,5 @@
 ---
-# Copie chiffrée, hors de la maison, des films et séries du NAS (nas.yml),
+# Copie chiffrée, hors de la maison, des médias du NAS (nas.yml),
 # chaque nuit : rclone copy vers OVH Object Storage, classe Cold Archive
 # (DEEP_ARCHIVE), à travers un remote crypt (contenus et noms chiffrés ici,
 # OVH ne voit que des octets). ADR 0043, docs/runbooks/restaurer-films-froids.md.
@@ -16,12 +16,15 @@
 media_cold_service: media_cold
 media_cold_base_path: "{{ docker_base_path }}/{{ media_cold_service }}"
 
-# Dossier partagé UGOS des médias (celui de Jellyfin), monté en lecture seule,
-# et les deux dossiers copiés (le reste, MediaManager compris, ne l'est pas).
+# Dossier partagé UGOS des médias (celui de Jellyfin), monté en lecture seule :
+# tout part, sauf ces dossiers. Rien ne se supprime côté OVH : un dossier de
+# passage s'ajoute ici avant d'être créé.
 media_cold_source_path: /volume1/media
-media_cold_folders:
-  - films
-  - series
+media_cold_excluded_folders:
+  - mediamanager
+  - doublons-*
+  - abimes-*
+  - avant-rangement-*
 # Compte de l'hôte sous lequel tourne rclone (uid et gid lus au déploiement),
 # qui lit les médias comme Jellyfin. Jamais root.
 media_cold_user: "{{ ansible_user }}"
@@ -54,7 +57,7 @@ media_cold_bwlimit: ""
 # suivant (les fichiers finis sont sautés ; un morceau en cours est refait).
 media_cold_schedule: "*-*-* 05:00:00"
 # Timer coupé jusqu'au premier envoi, fait à la main (host_vars/nas) : les
-# premiers 519 Go prennent des heures, et un passage automatique en plein
+# premiers 1,1 To prennent des heures, et un passage automatique en plein
 # milieu ne ferait que le couper.
 media_cold_timer_enabled: false
 # Une nuit ordinaire envoie quelques fichiers ; borné pour que le timer du

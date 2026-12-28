@@ -1,8 +1,8 @@
 # Copie froide des films et séries (OVH Cold Archive)
 
-([ADR 0043](../adr/0043-copie-froide-des-films.md)). Le rôle `media_cold` envoie les nouveaux fichiers de `films` et `series` vers `media-froid-sylvain`, chiffrés par rclone (`crypt`). Il faut, pour récupérer : le mot de passe et le sel du crypt (SOPS, et KeePass) et la clé d'administration S3 du projet OVH.
+([ADR 0043](../adr/0043-copie-froide-des-films.md)). Le rôle `media_cold` envoie les nouveaux fichiers de `/volume1/media` (sauf les dossiers de passage et MediaManager) vers `media-froid-sylvain`, chiffrés par rclone (`crypt`). Il faut, pour récupérer : le mot de passe et le sel du crypt (SOPS, et KeePass) et la clé d'administration S3 du projet OVH.
 
-**Premier envoi** (519 Go) : timer coupé, sur le NAS, `sudo systemctl start --no-block media-cold.service`, suivi par `journalctl -fu media-cold`. L'unité s'arrête au bout de 12 h ; la relancer reprend où elle en était, les fichiers finis sont sautés. Fini : appliquer le moniteur (`tofu/pangolin_config`), `media_cold_timer_enabled: true` dans `host_vars/nas`, redéployer.
+**Premier envoi** (1,1 To) : timer coupé, sur le NAS, `sudo systemctl start --no-block media-cold.service`, suivi par `journalctl -fu media-cold`. L'unité s'arrête au bout de 12 h ; la relancer reprend où elle en était, les fichiers finis sont sautés. Fini : appliquer le moniteur (`tofu/pangolin_config`), `media_cold_timer_enabled: true` dans `host_vars/nas`, redéployer.
 
 **Envoi coupé net** (panne de courant, délai de 12 h) : les morceaux du fichier en cours restent facturés dans le bucket. Avec la clé d'administration, `aws s3api list-multipart-uploads`, puis `abort-multipart-upload` sur chacun, aucun envoi en cours.
 

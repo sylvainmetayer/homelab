@@ -15,7 +15,7 @@ media_cold_rclone_args: >-
       '--timeout', '5m', '--contimeout', '1m',
       '--stats', '24h', '--stats-log-level', 'NOTICE']
      + (['--bwlimit', media_cold_bwlimit] if media_cold_bwlimit | length > 0 else [])
-     + media_cold_folders | map('regex_replace', '^(.*)$', '--include=/\1/**') | list }}
+     + media_cold_excluded_folders | map('regex_replace', '^(.*)$', '--exclude=/\1/**') | list }}
 
 # Les deux mots de passe arrivent en clair dans l'environnement du conteneur ;
 # rclone n'accepte qu'un mot de passe « obscurci » (rclone obscure, par
