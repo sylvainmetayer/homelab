@@ -65,7 +65,8 @@ document.addEventListener("keydown", (event) => {
 
 // Un bloc plus large que la page défile aussi au clavier (Safari ne le fait pas seul).
 function scrollableByKeyboard() {
-  document.querySelectorAll("main :is(pre, table)").forEach((block) => block.scrollWidth > block.clientWidth && (block.tabIndex = 0));
+  document.querySelectorAll("main :is(pre, table)").forEach((block) => (block.scrollWidth > block.clientWidth ? (block.tabIndex = 0) : block.removeAttribute("tabindex")));
 }
 scrollableByKeyboard();
 addEventListener("resize", scrollableByKeyboard);
+document.fonts.ready.then(scrollableByKeyboard); // une police arrivée tard élargit un bloc

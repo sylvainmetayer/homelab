@@ -96,12 +96,12 @@
   <script>
     mermaid.initialize({ startOnLoad: false, theme: (document.documentElement.dataset.mode ?? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")) === "dark" ? "dark" : "default" });
     // Un schéma plus large que la colonne rétrécit jusqu'à 65 % (texte d'environ 10 px), puis défile dans son cadre.
-    mermaid.run().then(() => {
-      let titre = "";
+    mermaid.run().finally(() => {
+      let titre = "", rang = 0;
       for (const el of document.querySelectorAll("main :is(h1, h2, h3), pre.mermaid svg")) {
-        if (el.matches("h1, h2, h3")) { titre = el.textContent; continue; }
+        if (el.matches("h1, h2, h3")) { titre = el.textContent; rang = 0; continue; }
         el.style.minWidth = Math.round(el.viewBox.baseVal.width * 0.65) + "px";
-        el.setAttribute("aria-label", `Schéma : ${titre}`);
+        el.setAttribute("aria-label", `Schéma : ${titre}${++rang > 1 ? ` (${rang})` : ""}`);
       }
       scrollableByKeyboard();
     });
