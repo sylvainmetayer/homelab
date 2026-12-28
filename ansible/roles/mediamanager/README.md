@@ -31,15 +31,17 @@ PR de Renovate, ne jamais l'ouvrir sur Internet.
 - **Réseau** : `network_mode: service:gluetun`, comme Prowlarr avant lui.
   Recherches, métadonnées et questions aux trackers ne sortent que par le VPN.
   qBittorrent est joint sur la boucle locale partagée, sans mot de passe.
-- **Fichiers** : le bac à sable seul, monté en `/data`. La collection n'est
-  pas montée ; prévu après essai, en lecture seule.
+- **Fichiers** : il n'écrit que dans le bac à sable, monté en `/data`. `films` et
+  `series` de la collection sont montés en lecture seule dans `/collection`
+  (depuis le 28/12/2026) et déclarés `look_only` : il sait ce qu'on a déjà, ne
+  télécharge, ne renomme et ne supprime rien là-bas. À faire une fois à la
+  main : Library → Import a library, choisir « Collection films » puis
+  « Collection séries », Scan, vérifier, Adopt. Pour la suite d'une série de la
+  collection : sa page → Versions → Get new seasons into another folder.
 - **Réglages** : `templates/holyarrs.yaml.j2`, appliqué à chaque démarrage. Ce
   qu'il nomme l'emporte sur l'interface ; ce qui est ajouté à la main (un site)
-  reste. Règle « Maison » : piste française exigée, 720p ou 1080p, un fichier
+  reste. Un site français ajouté à la main : « What MULTi means » à `fr`. Règle « Maison » : piste française exigée, 720p ou 1080p, un fichier
   rangé n'est jamais remplacé tout seul.
-- **TR4KER** n'est pas un site intégré : l'ajouter dans Settings → Indexers,
-  « Torznab », `https://tr4ker.net/api/torznab`, avec la clé API du compte, et
-  « What MULTi means » à `fr`.
 - **Comptes** : le propriétaire `sylvain` est créé au premier démarrage, mot de
   passe dérivé de `app_secrets_seed`
   (`ssh sylvain@192.168.1.137 sudo cat /volume1/docker/mediamanager/holyarrs/setup/owner_password`).
