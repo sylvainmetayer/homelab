@@ -11,5 +11,14 @@ misconfigurations:
       - tofu/ref/github.tf
       - tofu/1y/github.tf
     statement: Dépôts publics exprès.
+  - id: GIT-0003
+    paths:
+      - tofu/github/repository_homelab.tf
+      - tofu/github/repository_homelab_secrets.tf
+    statement: "Alertes Dependabot coupées : Renovate suit les versions, Trivy les images (docs/conventions/ci.md)."
+  - id: DS-0002
+    paths:
+      - ansible/molecule/_shared/Dockerfile
+    statement: "Image de test : systemd en PID 1 veut root ; jamais déployée."
   - id: GIT-0004
     statement: "Commits signés non exigés : une seule personne pousse, et Renovate et les agents ne signent pas."
