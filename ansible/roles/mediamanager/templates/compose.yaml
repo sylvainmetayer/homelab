@@ -1,9 +1,11 @@
 ---
 # MediaManager à l'essai (rôle mediamanager, README) : MediaManager et sa
 # base, plus, une fois la clé WireGuard posée, gluetun avec qBittorrent et
-# Prowlarr dans son réseau. Limites provisoires (defaults) : à recaler à ~2x
+# Prowlarr dans son réseau. mediamanager_holyarrs_enabled : HolyArrs remplace
+# MediaManager, sa base et Prowlarr, dont les données restent sur le disque. Limites provisoires (defaults) : à recaler à ~2x
 # memory.peak après une semaine.
 services:
+{% if not (mediamanager_holyarrs_enabled | bool) %}
   mediamanager:
     mem_limit: {{ mediamanager_mem_limit }}
     # Image de développement (commit 98f2532 du 05/07/2026) : la 1.12.3 prend
@@ -92,6 +94,7 @@ services:
     # Jamais sur proxy ni sur un réseau qui sort.
     networks:
       - db
+{% endif %}
 {% if mediamanager_vpn_enabled | bool %}
 
   # Tunnel WireGuard et kill switch : son pare-feu ne laisse sortir que par
@@ -164,7 +167,7 @@ services:
     # sans login à tout compte du NAS ; le secours est mediamanager_local_login.
     ports:
       - "127.0.0.1:{{ mediamanager_qbittorrent_webui_port }}:{{ mediamanager_qbittorrent_webui_port }}"
-{% if not (mediamanager_ui_sso_only | bool) %}
+{% if not (mediamanager_ui_sso_only | bool) and not (mediamanager_holyarrs_enabled | bool) %}
       - "127.0.0.1:{{ mediamanager_prowlarr_port }}:{{ mediamanager_prowlarr_port }}"
 {% endif %}
     restart: unless-stopped
@@ -224,6 +227,69 @@ services:
       retries: 3
       start_period: 60s
 
+{% if mediamanager_holyarrs_enabled | bool %}
+  # Recherche et rangement, à la place de MediaManager et Prowlarr (en pause).
+  # Dans le réseau de gluetun comme Prowlarr : ses recherches et ses
+  # questions aux trackers (UDP) ne peuvent sortir que par le tunnel.
+  holyarrs:
+    mem_limit: {{ mediamanager_holyarrs_mem_limit }}
+    image: docker.io/holyarrs/holyarrs:1.4.17@sha256:1c78bcf2d828e19674112eff3db07444f1e16dbc87b5859f3938924fbcb92222
+    container_name: holyarrs
+{% if mediamanager_dc_scope == 'system' %}
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+{% endif %}
+    network_mode: service:gluetun
+    depends_on:
+      gluetun:
+        condition: service_started
+        restart: true
+    user: "{{ mediamanager_uid }}:{{ mediamanager_gid }}"
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    environment:
+      TZ: Europe/Paris
+      # Version suivie par Renovate, jamais remplacée depuis l'appli.
+      HOLYARRS_UPDATES: "off"
+      HOLYARRS_UPDATE_CHECK: "off"
+      HOLYARRS_ALLOWED_HOSTS: {{ mediamanager_holyarrs_domain }}
+{% if mediamanager_proxy_subnet.stdout | default('') | length > 0 %}
+      # Traefik (X-Forwarded-*) : réseau interne, sans autre client.
+      HOLYARRS_TRUSTED_PROXIES: {{ mediamanager_proxy_subnet.stdout }}
+{% endif %}
+      HOLYARRS_CONFIG_FILE: /setup/holyarrs.yaml
+      # Premier démarrage seulement : le propriétaire existe avant que la page
+      # soit servie (sinon, le premier visiteur le devient).
+      HOLYARRS_OWNER_NAME: {{ mediamanager_holyarrs_owner | to_json }}
+      HOLYARRS_OWNER_PASSWORD_FILE: /setup/owner_password
+{% if mediamanager_holyarrs_oidc_enabled | bool %}
+      HOLYARRS_OIDC_ENABLED: "true"
+      HOLYARRS_OIDC_ISSUER: {{ mediamanager_oidc_issuer }}
+      HOLYARRS_OIDC_CLIENT_ID: {{ mediamanager_holyarrs_oidc_client_id }}
+      HOLYARRS_OIDC_CLIENT_SECRET_FILE: /setup/oidc_client_secret
+      HOLYARRS_OIDC_REDIRECT_URL: https://{{ mediamanager_holyarrs_domain }}/api/v1/auth/oidc/callback
+{% endif %}
+    volumes:
+      - ./holyarrs/config:/config
+      - ./holyarrs/setup:/setup:ro
+      # Même montage que qBittorrent : liens physiques, jamais media entier.
+      - {{ mediamanager_sandbox_path }}:/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "/holyarrs", "-healthcheck"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+{% else %}
   prowlarr:
     mem_limit: {{ mediamanager_prowlarr_mem_limit }}
     image: lscr.io/linuxserver/prowlarr:3.2.1@sha256:e89b1e7cabe90c1764742170febaaf01bb8feb2e59c1bbcdb76a3db20fd33c3f
@@ -261,6 +327,7 @@ services:
       timeout: 10s
       retries: 3
       start_period: 60s
+{% endif %}
 {% endif %}
 
 networks:

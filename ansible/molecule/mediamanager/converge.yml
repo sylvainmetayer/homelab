@@ -30,4 +30,8 @@
     # borgmatic en conteneur (host_vars/nas) : dossier des configurations,
     # clé SSH, unités.
     - role: borgmatic
+    # L'ancien montage (en pause sur le NAS) reste vérifié ici, HolyArrs dans
+    # verify.yml.
     - role: mediamanager
+      vars:
+        mediamanager_holyarrs_enabled: false

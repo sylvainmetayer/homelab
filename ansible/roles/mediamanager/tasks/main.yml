@@ -67,6 +67,13 @@
       {{ mediamanager_user }} ({{ mediamanager_uid }}:{{ mediamanager_gid }}).
     quiet: true
 
+- name: Refuse HolyArrs without the VPN
+  ansible.builtin.assert:
+    that:
+      - not (mediamanager_holyarrs_enabled | bool) or (mediamanager_vpn_enabled | bool)
+    fail_msg: "HolyArrs n'a pas d'autre réseau que celui de gluetun : poser mediamanager_wireguard_private_key."
+    quiet: true
+
 - name: Ensure the MediaManager folder exists
   become: "{{ mediamanager_as_root }}"
   ansible.builtin.file:
@@ -200,6 +207,58 @@
     mode: "0600"
     force: false
 
+# HolyArrs : réglages appliqués à chaque démarrage (holyarrs.yaml), secrets en
+# fichiers à côté. Lecture seule dans le conteneur.
+- name: Set up the HolyArrs folders and settings
+  when: mediamanager_holyarrs_enabled | bool
+  become: true
+  block:
+    - name: Ensure the HolyArrs folders belong to their account
+      ansible.builtin.file:
+        path: "{{ mediamanager_base_path }}/holyarrs{{ item }}"
+        state: directory
+        owner: "{{ mediamanager_uid }}"
+        group: "{{ mediamanager_gid }}"
+        mode: "0700"
+      loop: ["", /config, /setup]
+
+    - name: Template the HolyArrs settings
+      notify: Restart mediamanager
+      ansible.builtin.template:
+        src: templates/holyarrs.yaml.j2
+        dest: "{{ mediamanager_base_path }}/holyarrs/setup/holyarrs.yaml"
+        owner: "{{ mediamanager_uid }}"
+        group: "{{ mediamanager_gid }}"
+        mode: "0600"
+
+    - name: Write the HolyArrs secrets
+      diff: false
+      no_log: true
+      notify: Restart mediamanager
+      ansible.builtin.copy:
+        content: "{{ item.content }}"
+        dest: "{{ mediamanager_base_path }}/holyarrs/setup/{{ item.name }}"
+        owner: "{{ mediamanager_uid }}"
+        group: "{{ mediamanager_gid }}"
+        mode: "0600"
+      loop:
+        - { name: owner_password, content: "{{ mediamanager_holyarrs_owner_password }}" }
+        - { name: oidc_client_secret, content: "{{ mediamanager_holyarrs_oidc_client_secret }}" }
+        - { name: ntfy_token, content: "{{ mediamanager_ntfy_token }}" }
+
+# Sous-réseau du réseau mediamanager_proxy, attribué par Docker : pour les
+# en-têtes de Traefik (HolyArrs) et la dispense de mot de passe (qBittorrent).
+- name: Read the subnet of the network Traefik reaches gluetun on
+  when:
+    - mediamanager_vpn_enabled | bool
+    - mediamanager_live_api | bool
+  become: true
+  changed_when: false
+  check_mode: false
+  ansible.builtin.command:
+    argv: [docker, network, inspect, "{{ mediamanager_network }}", --format, "{{ '{{' }}(index .IPAM.Config 0).Subnet{{ '}}' }}"]
+  register: mediamanager_proxy_subnet
+
 - name: Template the MediaManager compose configuration
   become: "{{ mediamanager_as_root }}"
   diff: false
@@ -228,16 +287,6 @@
 # qBittorrent.conf n'est posé qu'une fois. Sous-réseau lu ici (attribué par
 # Docker) : s'il change sans redéploiement, le mot de passe revient, rien ne
 # s'ouvre. Appel depuis la boucle locale de qBittorrent (LocalHostAuth=false).
-- name: Read the subnet of the network Traefik reaches gluetun on
-  when:
-    - mediamanager_vpn_enabled | bool
-    - mediamanager_live_api | bool
-  become: true
-  changed_when: false
-  ansible.builtin.command:
-    argv: [docker, network, inspect, "{{ mediamanager_network }}", --format, "{{ '{{' }}(index .IPAM.Config 0).Subnet{{ '}}' }}"]
-  register: mediamanager_proxy_subnet
-
 - name: Set qBittorrent's web UI authentication bypass
   when:
     - mediamanager_vpn_enabled | bool
@@ -271,8 +320,8 @@
 # Base PostgreSQL dumpée par l'hôte avant borgmatic (drop-in de
 # borgmatic.service), le dump archivé avec les fichiers. Bases SQLite de
 # Prowlarr copiées par sqlite3.
-- name: Remove the MediaManager dump drop-in when its backup is off
-  when: not mediamanager_backup_enabled
+- name: Remove the MediaManager dump drop-in when its backup is off or its database paused
+  when: not mediamanager_backup_enabled or mediamanager_holyarrs_enabled | bool
   tags: backup
   become: true
   ansible.builtin.file:
@@ -280,19 +329,23 @@
     state: absent
   notify: Reload systemd for the MediaManager dump
 
-- name: Dump the MediaManager database before each borgmatic run
+# Archivé même quand la base est en pause (borgmatic exige qu'il existe).
+- name: Create the folder of the MediaManager database dump
   when: mediamanager_backup_enabled
   tags: backup
   become: true
-  block:
-    - name: Create the folder of the MediaManager database dump
-      ansible.builtin.file:
-        path: "{{ mediamanager_db_dump_path | dirname }}"
-        state: directory
-        owner: root
-        group: root
-        mode: "0700"
+  ansible.builtin.file:
+    path: "{{ mediamanager_db_dump_path | dirname }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0700"
 
+- name: Dump the MediaManager database before each borgmatic run
+  when: mediamanager_backup_enabled and not (mediamanager_holyarrs_enabled | bool)
+  tags: backup
+  become: true
+  block:
     - name: Create the borgmatic.service drop-in folder
       ansible.builtin.file:
         path: /etc/systemd/system/borgmatic.service.d
@@ -319,20 +372,14 @@
     borgmatic_app_title: MediaManager
     borgmatic_app_target: "{{ mediamanager_backup_borgmatic_target }}"
     borgmatic_app_passphrase: "{{ mediamanager_backup_encryption_passphrase }}"
-    borgmatic_app_source_directories:
-      - "{{ mediamanager_base_path }}/config"
-      - "{{ mediamanager_base_path }}/qbittorrent"
-      - "{{ mediamanager_base_path }}/prowlarr"
-      - "{{ mediamanager_base_path }}/compose.yaml"
-      - "{{ mediamanager_db_dump_path | dirname }}"
-    # Un dump de plus de 12 h : celui du drop-in a raté, ne pas archiver
-    # celui de la veille comme s'il était du jour (seule cette sauvegarde
-    # échoue). 12 h : les configurations passées avant et un relancement à la
-    # main dans la journée tiennent dedans.
-    borgmatic_app_before_commands:
-      - >-
-        find {{ mediamanager_db_dump_path | quote }} -mmin -720 | grep -q .
-        || { echo "Dump PostgreSQL de MediaManager absent ou périmé" >&2; exit 1; }
+    # MediaManager en pause : son dernier dump reste archivé. HolyArrs : la clé
+    # maîtresse (holyarrs.key) part avec sa base, illisible sans elle.
+    borgmatic_app_source_directories: >-
+      {{ [mediamanager_base_path ~ '/config', mediamanager_base_path ~ '/qbittorrent',
+          mediamanager_base_path ~ '/prowlarr', mediamanager_base_path ~ '/compose.yaml',
+          mediamanager_db_dump_path | dirname]
+         + ([mediamanager_base_path ~ '/holyarrs'] if mediamanager_holyarrs_enabled | bool else []) }}
+    borgmatic_app_before_commands: "{{ [] if mediamanager_holyarrs_enabled | bool else [mediamanager_dump_check] }}"
     borgmatic_app_exclude_patterns:
       - "{{ mediamanager_base_path }}/prowlarr/logs"
       - "{{ mediamanager_base_path }}/prowlarr/Backups"
@@ -341,5 +388,11 @@
       # (le gabarit ne les cherche qu'au déploiement) : jamais de copie vivante
       # pour autant, leur copie par sqlite3 vient au passage suivant (README).
       - "{{ mediamanager_base_path }}/prowlarr/*.db*"
+      - "{{ mediamanager_base_path }}/holyarrs/config/*.db*"
+      # Affiches retéléchargées, journaux, copies internes de la même base.
+      - "{{ mediamanager_base_path }}/holyarrs/config/artwork"
+      - "{{ mediamanager_base_path }}/holyarrs/config/logs"
+      - "{{ mediamanager_base_path }}/holyarrs/config/backups"
     borgmatic_app_sqlite_databases:
       - "{{ mediamanager_base_path }}/prowlarr/*.db"
+      - "{{ mediamanager_base_path }}/holyarrs/config/*.db"

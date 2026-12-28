@@ -34,7 +34,7 @@
       - -CAkey
       - "{{ nas_proxy_verify_tls_dir }}/ca.key"
       - -addext
-      - subjectAltName=DNS:media.sylvain.cloud,DNS:nas.sylvain.cloud,DNS:mediamanager.sylvain.cloud,DNS:prowlarr.sylvain.cloud,DNS:qbittorrent.sylvain.cloud
+      - subjectAltName=DNS:media.sylvain.cloud,DNS:nas.sylvain.cloud,DNS:mediamanager.sylvain.cloud,DNS:prowlarr.sylvain.cloud,DNS:qbittorrent.sylvain.cloud,DNS:holyarrs.sylvain.cloud
       - -addext
       - basicConstraints=critical,CA:FALSE
       - -addext

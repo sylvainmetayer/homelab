@@ -125,6 +125,7 @@ locals {
       pangolin_site_resource.mediamanager,
       pangolin_site_resource.prowlarr,
       pangolin_site_resource.qbittorrent,
+      pangolin_site_resource.holyarrs,
       pangolin_site_resource.vpn,
       pangolin_site_resource.vpn_flip,
     ] : tostring(resource.id)
@@ -144,6 +145,7 @@ locals {
     "${pangolin_site_resource.mediamanager.name}|${pangolin_site_resource_role.mediamanager.role_id}",
     "${pangolin_site_resource.prowlarr.name}|${pangolin_site_resource_role.prowlarr.role_id}",
     "${pangolin_site_resource.qbittorrent.name}|${pangolin_site_resource_role.qbittorrent.role_id}",
+    "${pangolin_site_resource.holyarrs.name}|${pangolin_site_resource_role.holyarrs.role_id}",
   ])
 
   declared_site_resource_client_pairs = toset([

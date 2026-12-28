@@ -7,10 +7,57 @@ MediaManager range le fichier dans son propre dossier de `media`, que Jellyfin
 lit par deux bibliothèques à lui : ta collection n'est jamais touchée. S'il ne convainc pas : skill
 `remove-app` (plus bas, « Retirer l'essai »).
 
+> **Depuis le 28/12/2026 : HolyArrs à l'essai, MediaManager en pause.**
+> `mediamanager_holyarrs_enabled: true` (`host_vars/nas`) remplace MediaManager,
+> sa base et Prowlarr par HolyArrs dans ce même projet ; gluetun et qBittorrent
+> restent. Voir « HolyArrs » juste après ; la suite de cette page décrit
+> l'ancien montage, toujours valable pour le VPN, qBittorrent et le retour.
+
 Partie de `nas.yml` (tag `mediamanager`), lancé à la main seulement, jamais
 par la CI. Un projet Compose sous `dc@mediamanager` (unité système, comme
 toutes les applis du NAS : `ansible/roles/docker_service/README.md`), dans
 `/volume1/docker/mediamanager`.
+
+## HolyArrs (essai)
+
+[HolyArrs](https://docs.holyarrs.com/) : une appli pour chercher, faire
+télécharger et ranger films et séries. Née en novembre 2026, encore en bêta,
+une version presque chaque jour et des failles corrigées souvent : suivre les
+PR de Renovate, ne jamais l'ouvrir sur Internet.
+
+- **Adresse** : `https://holyarrs.sylvain.cloud` (ou `:8443`), à la maison ou
+  avec le client Pangolin (ressource privée `HolyArrs`, rôle
+  `mediamanager-admin`, celui de Prowlarr et qBittorrent).
+- **Réseau** : `network_mode: service:gluetun`, comme Prowlarr avant lui.
+  Recherches, métadonnées et questions aux trackers ne sortent que par le VPN.
+  qBittorrent est joint sur la boucle locale partagée, sans mot de passe.
+- **Fichiers** : le bac à sable seul, monté en `/data`. La collection n'est
+  pas montée ; prévu après essai, en lecture seule.
+- **Réglages** : `templates/holyarrs.yaml.j2`, appliqué à chaque démarrage. Ce
+  qu'il nomme l'emporte sur l'interface ; ce qui est ajouté à la main (un site)
+  reste. Règle « Maison » : piste française exigée, 720p ou 1080p, un fichier
+  rangé n'est jamais remplacé tout seul.
+- **TR4KER** n'est pas un site intégré : l'ajouter dans Settings → Indexers,
+  « Torznab », `https://tr4ker.net/api/torznab`, avec la clé API du compte, et
+  « What MULTi means » à `fr`.
+- **Comptes** : le propriétaire `sylvain` est créé au premier démarrage, mot de
+  passe dérivé de `app_secrets_seed`
+  (`ssh sylvain@192.168.1.137 sudo cat /volume1/docker/mediamanager/holyarrs/setup/owner_password`).
+  Première connexion avec lui, puis My account → Linked sign-ins → Link →
+  Single sign-on pour Pocket ID. OIDC ne crée aucun compte. Le mot de passe
+  reste le secours, et HolyArrs le redemande pour les réglages sensibles. Lu au
+  premier démarrage seulement : changer la graine ne le change pas.
+- **Sauvegarde** : `holyarrs/` dans la configuration borg `mediamanager` (base
+  copiée par `sqlite3`, clé maîtresse `holyarrs.key` comprise). Relancer le rôle
+  une fois après le premier démarrage, pour que la base soit trouvée. Le dernier
+  dump de MediaManager y reste.
+- **Mises à jour** : image épinglée, Renovate ; jamais depuis l'appli.
+
+**Revenir à MediaManager** : `mediamanager_holyarrs_enabled: false`, remettre
+l'entrée `mediamanager` de `nas_proxy_health_checks` et la carte de Homepage,
+retirer la règle de pause de `renovate.json`, puis
+`nas.yml --tags nas_proxy,mediamanager`. Sa base, sa configuration et celles de
+Prowlarr n'ont pas bougé.
 
 ## Ce qui tourne
 

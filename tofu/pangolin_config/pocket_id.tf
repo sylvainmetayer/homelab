@@ -101,7 +101,7 @@ output "uptime_backup_pocket_id_url" {
 # pouvoir toucher au compte administrateur. Sylvain s'ajoute au groupe
 # homebox dans l'interface (l'appartenance se règle sur l'utilisateur).
 resource "random_password" "pocket_id_client" {
-  for_each = toset(["pangolin", "homebox", "trek", "healthlog", "beszel", "dawarich", "immich", "wishlist", "karakeep", "papra", "yamtrack", "openwebui", "mediamanager", "nextcloud", "proxmox", "victoria-logs", "rss", "wiki", "actual", "jellyfin", "mediamanager-tools", "openpost", "flip-planning", "guestroll", "monica-crm"])
+  for_each = toset(["pangolin", "homebox", "trek", "healthlog", "beszel", "dawarich", "immich", "wishlist", "karakeep", "papra", "yamtrack", "openwebui", "mediamanager", "nextcloud", "proxmox", "victoria-logs", "rss", "wiki", "actual", "jellyfin", "mediamanager-tools", "holyarrs", "openpost", "flip-planning", "guestroll", "monica-crm"])
 
   length  = 48
   special = false
@@ -532,6 +532,32 @@ resource "pocketid_client" "mediamanager_tools" {
   logo_url            = "${local.pocket_id_logo_base}/prowlarr.svg"
   pkce_enabled        = true
   is_public           = false
+}
+
+# HolyArrs (essai, NAS) : OIDC natif (HOLYARRS_OIDC_*, rôle mediamanager), PKCE
+# S256. Aucun compte créé par OIDC ni lié par e-mail : le propriétaire se relie
+# depuis « My account ». Un seul rappel, sans :8443 (l'appli n'en admet qu'un).
+resource "pocketid_client" "holyarrs" {
+  name                = "HolyArrs"
+  client_id           = "holyarrs"
+  client_secret       = random_password.pocket_id_client["holyarrs"].result
+  callback_urls       = ["https://holyarrs.sylvain.cloud/api/v1/auth/oidc/callback"]
+  allowed_user_groups = [pocketid_group.pangolin_role["mediamanager-admin"].id]
+  launch_url          = "https://holyarrs.sylvain.cloud"
+  logo_url            = "https://cdn.jsdelivr.net/gh/HolyArrs/HolyArrs@1.4.17/app/frontend/static/brand/favicon.svg"
+  pkce_enabled        = true
+  is_public           = false
+}
+
+output "pocket_id_holyarrs_client_id" {
+  description = "POCKET ID - identifiant du client OIDC de HolyArrs"
+  value       = pocketid_client.holyarrs.client_id
+}
+
+output "pocket_id_holyarrs_client_secret" {
+  description = "POCKET ID - secret du client OIDC de HolyArrs"
+  value       = random_password.pocket_id_client["holyarrs"].result
+  sensitive   = true
 }
 
 output "pocket_id_mediamanager_tools_client_id" {

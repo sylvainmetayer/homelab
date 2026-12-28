@@ -560,6 +560,11 @@ override_resource {
 }
 
 override_resource {
+  target = pangolin_site_resource.holyarrs
+  values = { id = 97 }
+}
+
+override_resource {
   target = pangolin_site_resource.vpn
   values = { id = 514 }
 }
@@ -569,7 +574,7 @@ override_resource {
   values = { id = 515 }
 }
 
-# GET /v1/org/{org}/site-resources?pageSize=1000 : les quinze ressources
+# GET /v1/org/{org}/site-resources?pageSize=1000 : les seize ressources
 # privées déclarées, avec les identifiants fixés plus haut.
 override_data {
   target = data.http.pangolin_site_resources
@@ -590,9 +595,10 @@ override_data {
         {"siteResourceId": 93, "name": "MediaManager", "mode": "host"},
         {"siteResourceId": 95, "name": "Prowlarr", "mode": "host"},
         {"siteResourceId": 96, "name": "qBittorrent", "mode": "host"},
+        {"siteResourceId": 97, "name": "HolyArrs", "mode": "host"},
         {"siteResourceId": 514, "name": "vpn", "mode": "gateway"},
         {"siteResourceId": 515, "name": "vpn-flip", "mode": "gateway"}
-      ], "pagination": {"total": 15, "pageSize": 1000, "page": 1}},
+      ], "pagination": {"total": 16, "pageSize": 1000, "page": 1}},
       "success": true, "error": false, "message": "Site resources retrieved successfully", "status": 200}
     EOT
   }
@@ -728,17 +734,17 @@ run "audits_pass_on_realistic_api_responses" {
   }
 
   # 7 jetons et 4 rôles (l'entrée ne compte pas les liaisons, sans quoi chaque
-  # liaison appliquée laisserait un plan non vide), 15 ressources privées,
-  # 14 + 16 + 1 liaisons (Admin sur chacune, plus Immich, Jellyfin et le client
+  # liaison appliquée laisserait un plan non vide), 16 ressources privées,
+  # 14 + 17 + 1 liaisons (Admin sur chacune, plus Immich, Jellyfin et le client
   # de la CI), aucune exception périmée.
   assert {
     condition = (
       terraform_data.access_inventory.output == 11
-      && length(local.live_site_resource_names) == 15
-      && length(local.live_resource_role_bindings) + length(local.live_site_resource_role_bindings) + length(local.live_site_resource_client_bindings) == 31
+      && length(local.live_site_resource_names) == 16
+      && length(local.live_resource_role_bindings) + length(local.live_site_resource_role_bindings) + length(local.live_site_resource_client_bindings) == 32
       && length(local.stale_inventory_exceptions) == 0
     )
-    error_message = "access_inventory doit lire les 6 jetons, les 4 rôles, les 15 ressources privées et les 31 liaisons de la réponse simulée, et toutes les exceptions y être vivantes."
+    error_message = "access_inventory doit lire les 6 jetons, les 4 rôles, les 16 ressources privées et les 32 liaisons de la réponse simulée, et toutes les exceptions y être vivantes."
   }
 }
 
@@ -1390,10 +1396,11 @@ run "hand_made_private_resource_fails_plan" {
           {"siteResourceId": 93, "name": "MediaManager", "mode": "host"},
           {"siteResourceId": 95, "name": "Prowlarr", "mode": "host"},
           {"siteResourceId": 96, "name": "qBittorrent", "mode": "host"},
+          {"siteResourceId": 97, "name": "HolyArrs", "mode": "host"},
           {"siteResourceId": 514, "name": "vpn", "mode": "gateway"},
           {"siteResourceId": 515, "name": "vpn-flip", "mode": "gateway"},
           {"siteResourceId": 600, "name": "Test à la main", "mode": "host"}
-        ], "pagination": {"total": 16, "pageSize": 1000, "page": 1}},
+        ], "pagination": {"total": 17, "pageSize": 1000, "page": 1}},
         "success": true, "error": false, "message": "Site resources retrieved successfully", "status": 200}
       EOT
     }

@@ -535,6 +535,18 @@
       "enabled": false
     },
     {
+      "description": "Paused inside a role that still runs (ansible/roles/mediamanager, mediamanager_holyarrs_enabled): MediaManager, its database and Prowlarr, replaced by HolyArrs on trial since 2026-12-28. gluetun, qBittorrent and HolyArrs stay followed. Going back removes this rule in the same PR",
+      "matchFileNames": [
+        "ansible/roles/mediamanager/templates/compose.yaml"
+      ],
+      "matchPackageNames": [
+        "quay.io/maxdorninger/mediamanager",
+        "docker.io/library/postgres",
+        "lscr.io/linuxserver/prowlarr"
+      ],
+      "enabled": false
+    },
+    {
       "description": "Guard, kept last: an update of path_bypass_images.json never automerges, and its PR says what to re-read before the manual merge. Renovate automerges a branch only if every update in it does, so an image added there later blocks its whole group (compose and json share the depName, hence the group) instead of skipping the re-read",
       "matchFileNames": [
         "tofu/pangolin_config/path_bypass_images.json"

@@ -88,6 +88,13 @@ mediamanager_db_password: "{{ (app_secrets_seed ~ '-mediamanager-db') | hash('sh
 # Dump de la base (pg_dump -Fc) que l'hôte pose avant borgmatic, archivé par
 # Borg ; hors de postgres/, jamais archivé (copie vivante).
 mediamanager_db_dump_path: "{{ mediamanager_base_path }}/db-dump/mediamanager.dump"
+# Un dump de plus de 12 h : celui du drop-in a raté, ne pas archiver celui de
+# la veille comme s'il était du jour (seule cette sauvegarde échoue). 12 h :
+# les configurations passées avant et un relancement à la main dans la journée
+# tiennent dedans.
+mediamanager_dump_check: >-
+  find {{ mediamanager_db_dump_path | quote }} -mmin -720 | grep -q .
+  || { echo "Dump PostgreSQL de MediaManager absent ou périmé" >&2; exit 1; }
 mediamanager_token_secret: "{{ (app_secrets_seed ~ '-mediamanager-token') | hash('sha256') }}"
 mediamanager_qbittorrent_username: mediamanager
 mediamanager_qbittorrent_password: "{{ (app_secrets_seed ~ '-mediamanager-qbittorrent') | hash('sha256') }}"
@@ -114,6 +121,28 @@ mediamanager_ui_sso_only: "{{ (mediamanager_sso_proxy | bool) and not (mediamana
 # Réglage de qBittorrent par son API au déploiement (conteneur lancé) ; false
 # seulement dans Molecule, qui ne lance aucun conteneur.
 mediamanager_live_api: true
+
+# --- HolyArrs (essai du 28/12/2026) --------------------------------------------
+# Vrai : HolyArrs cherche et range à la place de MediaManager, de sa base et
+# de Prowlarr, qui ne sont plus rendus dans le compose (données gardées) ;
+# gluetun et qBittorrent restent. Faux : retour à l'ancien montage (README).
+mediamanager_holyarrs_enabled: false
+# Même nom que nas_proxy_holyarrs_domain et tofu/dns/holyarrs.tf.
+mediamanager_holyarrs_domain: holyarrs.sylvain.cloud
+# Port de l'image, joint par Traefik sur mediamanager-gluetun.
+mediamanager_holyarrs_port: 6262
+# Propriétaire créé au premier démarrage ; il se relie ensuite à Pocket ID
+# dans « My account » (README). Le mot de passe reste le secours.
+mediamanager_holyarrs_owner: sylvain
+mediamanager_holyarrs_owner_password: "{{ (app_secrets_seed ~ '-holyarrs-owner') | hash('sha256') }}"
+mediamanager_holyarrs_oidc_client_id: "{{ terraform_outputs.pocket_id_holyarrs_client_id.value | default('') }}"
+mediamanager_holyarrs_oidc_client_secret: "{{ terraform_outputs.pocket_id_holyarrs_client_secret.value | default('') }}"
+mediamanager_holyarrs_oidc_enabled: >-
+  {{ mediamanager_holyarrs_oidc_client_id | length > 0
+     and mediamanager_holyarrs_oidc_client_secret | length > 0
+     and mediamanager_oidc_issuer | length > 0 }}
+# 82 Mio mesurés au démarrage, bibliothèque vide (28/12/2026) : à remesurer.
+mediamanager_holyarrs_mem_limit: 512m
 
 # --- VPN (gluetun) -------------------------------------------------------------
 # qBittorrent et Prowlarr n'ont pas de réseau à eux : ils partagent celui de

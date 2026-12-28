@@ -126,6 +126,12 @@ nas_proxy_mediamanager_url: http://mediamanager:8000
 # dans nas.yml. Retirer l'essai ne touche pas nas_proxy.
 nas_proxy_mediamanager_network: mediamanager_proxy
 
+# --- HolyArrs (essai, rôle mediamanager) : https://holyarrs.sylvain.cloud ---
+# Dans le réseau de gluetun, comme Prowlarr. Son propre login (Pocket ID,
+# mot de passe de secours) : pas d'oauth2-proxy devant.
+nas_proxy_holyarrs_domain: holyarrs.sylvain.cloud
+nas_proxy_holyarrs_url: http://mediamanager-gluetun:6262
+
 # --- Prowlarr et qBittorrent (rôle mediamanager) ---
 # https://prowlarr.sylvain.cloud et https://qbittorrent.sylvain.cloud : comme
 # mediamanager, sur les trois entrées, mais les ressources privées Pangolin
@@ -186,6 +192,7 @@ nas_proxy_cert_check_names:
   - "{{ nas_proxy_mediamanager_domain }}"
   - "{{ nas_proxy_prowlarr_domain }}"
   - "{{ nas_proxy_qbittorrent_domain }}"
+  - "{{ nas_proxy_holyarrs_domain }}"
 # Traefik renouvelle 30 jours avant l'échéance (certificats Let's Encrypt de
 # 90 jours) : sous 14 jours, le renouvellement échoue depuis plus de deux
 # semaines, et il reste deux semaines pour réparer.
@@ -201,16 +208,17 @@ nas_proxy_cert_check_schedule: "*-*-* 07:00:00"
 # tofu/pangolin_config) : up si toutes répondent, sinon down avec l'erreur de
 # chaque appli en échec. URL push : la sortie uptime_health_nas_url, lue par
 # nas.yml dans nas_proxy_healthcheck_url ; vide, les applis sont vérifiées
-# sans rien pousser. Retirer MediaManager retire son entrée ici
+# sans rien pousser. MediaManager est en pause depuis le 28/12/2026 : le
+# reprendre remet son entrée à la place de celle de HolyArrs
 # (ansible/roles/mediamanager/README.md).
 nas_proxy_healthcheck_url: ""
 nas_proxy_health_checks:
   - name: jellyfin
     domain: "{{ nas_proxy_media_domain }}"
     path: /health
-  - name: mediamanager
-    domain: "{{ nas_proxy_mediamanager_domain }}"
-    path: /api/v1/health
+  - name: holyarrs
+    domain: "{{ nas_proxy_holyarrs_domain }}"
+    path: /healthz
 # Les configurations curl des URL push, 0600 root.
 nas_proxy_health_dir: "{{ nas_proxy_base_path }}/health"
 # *:0/N seulement : les tests de tofu/pangolin_config en tirent la fenêtre

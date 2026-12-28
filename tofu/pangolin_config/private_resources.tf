@@ -351,6 +351,22 @@ resource "pangolin_site_resource" "qbittorrent" {
   enabled        = true
 }
 
+# HolyArrs à l'essai (ansible/roles/mediamanager, mediamanager_holyarrs_enabled),
+# à la place de MediaManager et Prowlarr en pause : même chemin, même rôle
+# mediamanager-admin. Son compte (Pocket ID) reste la barrière.
+resource "pangolin_site_resource" "holyarrs" {
+  site_ids       = [pangolin_site.nas.id]
+  name           = "HolyArrs"
+  mode           = "host"
+  alias          = "holyarrs.sylvain.cloud"
+  destination    = "nas-proxy"
+  disable_icmp   = true
+  tcp_port_range = "443,8443"
+  udp_port_range = ""
+  ssl            = false
+  enabled        = true
+}
+
 # Sylvain seul (ajouté dans l'UI de Pangolin ou, par l'IdP, au groupe Pocket ID
 # du même nom : les utilisateurs ne sont pas gérés ici). Hors de local.apps
 # (roles.tf), comme jellyfin et mediamanager.
@@ -373,6 +389,11 @@ resource "pangolin_site_resource_role" "prowlarr" {
 resource "pangolin_site_resource_role" "qbittorrent" {
   role_id          = pangolin_role.mediamanager_admin.id
   site_resource_id = pangolin_site_resource.qbittorrent.id
+}
+
+resource "pangolin_site_resource_role" "holyarrs" {
+  role_id          = pangolin_role.mediamanager_admin.id
+  site_resource_id = pangolin_site_resource.holyarrs.id
 }
 
 resource "pangolin_client" "ci_runner" {
