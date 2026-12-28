@@ -40,20 +40,25 @@ import yaml
 ROOT = Path(__file__).resolve().parents[2]
 
 MAX_SHARDS = 12
-# Molecule seconds on a runner, 27/12/2026: only the scenarios far from the usual,
+# Molecule seconds on a runner (medians of 3 full runs, 28/12/2026), only far from the usual,
 # to give every job about the same time. A wrong value only unbalances the jobs.
 USUAL_SECONDS = 70
 SECONDS = {
-    "nat_gateway": 330,
-    "security": 325,
-    "security_flip": 235,
-    "decommission_app": 190,
-    "nas": 160,
+    "security_flip": 335,
+    "nat_gateway": 325,
+    "security": 315,
+    "nas": 170,
+    "pangolin": 170,
+    "flip_planning": 165,
+    "decommission_app": 160,
+    "papra": 160,
     "nas_proxy": 155,
-    "pangolin": 155,
-    "papra": 165,
-    "flip_planning": 150,
-    "security_lxc": 115,
+    "security_lxc": 125,
+    "rss": 105,
+    "smart_check": 105,
+    "ssh_login_notify": 105,
+    "vzdump_restore_test": 105,
+    "jellyfin": 100,
 }
 
 # Changed, they can change any suite's result.
