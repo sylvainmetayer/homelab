@@ -134,7 +134,7 @@ le réseau ; la clé de borg va dans un fichier privé, jamais affichée :
 mise exec -- tofu -chdir=tofu/pangolin output -raw drill_known_hosts_line > ansible/known_hosts.drill
 ( umask 077; mise exec -- tofu -chdir=tofu/pangolin output -raw storage_box_restore_test_ssh_private_key > "$XDG_RUNTIME_DIR/drill_borg_key" )
 cd ansible
-ansible-galaxy install -r requirements.yml   # worktree neuf : sans, « role geerlingguy.docker was not found »
+ansible-galaxy install --no-deps -r requirements.yml   # worktree neuf : sans, « role geerlingguy.docker was not found »
 ansible-inventory --graph            # docker-drill sous @drill, et nulle part ailleurs ; si l'inventaire ne charge pas : mise exec -- tofu -chdir=tofu/proxmox init
 ansible drill -m ping
 ```

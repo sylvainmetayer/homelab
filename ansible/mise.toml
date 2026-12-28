@@ -8,11 +8,11 @@ sources = ['requirements.yml']
 
 [tasks.lint]
 description = "Run ansible-lint"
-run = "ansible-lint"
+run = "ansible-lint --offline"
 
 [tasks.lint-fix]
 description = "Run ansible-lint with auto-fix"
-run = "ansible-lint --fix"
+run = "ansible-lint --offline --fix"
 
 [tasks.ssh]
 description = "SSH into the docker VM (Proxmox)"

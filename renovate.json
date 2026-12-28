@@ -554,6 +554,34 @@
       "enabled": false
     },
     {
+      "description": "Le paquet Python ansible embarque des collections construites depuis Galaxy (ADR 0044) : ne le monter qu'une fois le bilan de l'incident du 07/12/2026 publié",
+      "matchDatasources": [
+        "pypi"
+      ],
+      "matchPackageNames": [
+        "ansible"
+      ],
+      "dependencyDashboardApproval": true
+    },
+    {
+      "description": "Code des auteurs d'ansible/requirements.yml (ADR 0044) : sa propre PR, à relire ; un tag déplacé ne doit pas passer au milieu des digests de la semaine",
+      "matchFileNames": [
+        "ansible/requirements.yml"
+      ],
+      "groupName": "ansible requirements"
+    },
+    {
+      "matchFileNames": [
+        "ansible/requirements.yml"
+      ],
+      "matchPackageNames": [
+        "andrewrothstein/ansible-starship"
+      ],
+      "prBodyNotes": [
+        "**Dépendance non suivie** : relire `meta/requirements.yml` de cette version et mettre `andrewrothstein.unarchivedeps` à la même dans `ansible/requirements.yml`."
+      ]
+    },
+    {
       "description": "Guard, kept last: an update of path_bypass_images.json never automerges, and its PR says what to re-read before the manual merge. Renovate automerges a branch only if every update in it does, so an image added there later blocks its whole group (compose and json share the depName, hence the group) instead of skipping the re-read",
       "matchFileNames": [
         "tofu/pangolin_config/path_bypass_images.json"

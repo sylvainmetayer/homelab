@@ -200,7 +200,7 @@ dir = "tofu"
 
 [tasks.ansible-lint]
 description = "Lint Ansible playbooks"
-run = "ansible-lint"
+run = "ansible-lint --offline"
 dir = "ansible"
 
 [tasks.molecule-image]
