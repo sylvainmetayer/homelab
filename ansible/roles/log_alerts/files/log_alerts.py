@@ -90,7 +90,8 @@ def judge(rule, rows):
     """[(groupe, détail)] des alertes de la règle."""
     if rule.get("last_line"):
         latest = {row["host"]: row["_msg"] for row in sorted(rows, key=lambda row: row["_time"])}
-        matches = ((host, re.match(rule["last_line"], message)) for host, message in sorted(latest.items()))
+        # Expression écrite par le rôle (config.json, à root), pas par un journal.
+        matches = ((host, re.match(rule["last_line"], message)) for host, message in sorted(latest.items()))  # NOSONAR
         found = [(clean(host), clean(match.group(1))) for host, match in matches if match]
         # Un hôte muet passerait pour un hôte à jour.
         return found + [(host, "aucun bilan reçu") for host in rule.get("expect_hosts", []) if host not in latest]

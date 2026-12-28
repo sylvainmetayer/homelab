@@ -189,7 +189,7 @@
             (log_alerts_verify_config.rules | rejectattr('name', 'equalto', 'updates-pending') | list)
             + [log_alerts_verify_updates | combine({'weekly_from': log_alerts_verify_day.stdout ~ ' 00:00'})]}) | to_json }}
         dest: /etc/log-alerts/config.json
-        mode: "0644"
+        mode: "0644" # NOSONAR
 
     - name: One weekly message for the hosts with something pending
       ansible.builtin.include_tasks: tasks/run.yml
@@ -224,7 +224,7 @@
       ansible.builtin.copy:
         content: "{{ log_alerts_verify_files.results[0].content | b64decode }}"
         dest: /etc/log-alerts/config.json
-        mode: "0644"
+        mode: "0644" # NOSONAR
 
     # Aveugle : aucun push, l'unité échoue, le moniteur tomberait à l'expiration.
     - name: VictoriaLogs answers 500
