@@ -30,6 +30,12 @@ cost_report_subscriptions:
     amount: 6
     currency: EUR
     period: yearly
+  # Copie froide des médias du NAS (ADR 0043) : 1,15 To au tarif d'OVH, calculé
+  # le 28/12/2026, à corriger sur la première facture.
+  - name: Copie froide OVH
+    amount: 2.20
+    currency: EUR
+    period: monthly
   # sylvain.cloud 24,40 € ; sylvain.dev et metayer.dev 31,98 € chacun ;
   # sylvainmetayer.fr 12,47 €.
   - name: Domaines

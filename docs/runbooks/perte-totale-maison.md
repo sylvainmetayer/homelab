@@ -79,7 +79,8 @@ dans un clone.
 **Perdu sans recours** (rien de plus ancien à restaurer) :
 
 - **Une partie des médias du NAS** : le dossier de MediaManager
-  (`media/mediamanager`, ni Borg ni OVH) et ce qui a été ajouté depuis le
+  (`media/mediamanager`) et les dossiers de passage (`doublons-*`, `abimes-*`,
+  `avant-rangement-*`), ni Borg ni OVH, et ce qui a été ajouté depuis le
   dernier envoi vers OVH (05:00).
 - **Les archives vzdump** (images de la VM docker et du LXC) : seule copie sur
   le NAS ([ADR 0026](../adr/0026-vzdump-sur-le-nas-seul.md)). La VM se

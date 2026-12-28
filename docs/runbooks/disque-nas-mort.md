@@ -73,9 +73,10 @@ flowchart TD
    ```bash
    ansible-playbook nas.yml --tags setup   # dc@, borgmatic, clé SSH du NAS
    ansible-playbook backup.yaml            # l'autorise chez backup-nas
-   ansible-playbook nas.yml                # le reste, export pve-backup compris
+   ansible-playbook nas.yml -e media_cold_timer_enabled=false   # le reste, export pve-backup compris
    ```
    Jellyfin démarre à vide : c'est sans conséquence tant qu'on l'arrête avant l'étape 5.
+   `media_cold_timer_enabled=false` (à repasser à chaque `nas.yml` d'ici là) : pas d'envoi vers OVH tant que les films ne sont pas revenus, un fichier à moitié restauré ou une autre version venue de kDrive y resterait, facturé 180 jours. Une fois revenus : `ansible-playbook nas.yml --tags media_cold`.
 5. **Jellyfin depuis Borg** :
    1. Arrêter l'unité (système, sur le NAS) : `sudo systemctl stop dc@jellyfin`.
    2. Créer le dossier `restore` (`sudo mkdir /volume1/docker/borgmatic/restore`) puis extraire avec l'enrobage :

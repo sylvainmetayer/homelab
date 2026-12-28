@@ -86,7 +86,7 @@ svg .l-bak { fill: var(--bak); font-size: 11.5px; font-weight: 500; }
 <text x="534" y="228">delete_protection : l'API refuse sa suppression</text>
 <text class="s" x="534" y="270">Seule copie hors site des applis : la perte de la maison laisse tout ce qui est en Borg.</text>
 <text class="s" x="534" y="288">Un moniteur Uptime Kuma par appli alerte quand une nuit manque.</text>
-<rect class="host" x="520" y="568" width="330" height="170" rx="8"/><text class="t" x="534" y="592">Buckets S3 OVH</text>
+<rect class="host" x="520" y="568" width="330" height="206" rx="8"/><text class="t" x="534" y="592">Buckets S3 OVH</text>
 <text x="534" y="620">KeePass : restic, Object Lock 30 jours</text>
 <text x="534" y="644">Guestroll : versionné + ZIP chaque nuit</text>
 <text x="534" y="668">States Tofu : versionnés, chiffrés</text>
