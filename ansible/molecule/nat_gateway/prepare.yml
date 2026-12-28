@@ -21,11 +21,17 @@
       changed_when: false
       failed_when: false
 
+    # Les runners GitHub hébergés chez AWS résolvent par 10.0.0.2, que ce faux
+    # réseau capterait : apt restait bloqué. Une route par résolveur l'évite.
     - name: Create the private network interface
       ansible.builtin.shell: |
         set -eu
         ip link add {{ nat_gateway_molecule_interface }} type dummy
         ip address add {{ nat_gateway_molecule_address }} dev {{ nat_gateway_molecule_interface }}
         ip link set {{ nat_gateway_molecule_interface }} up
+        set -- $(ip -4 route show default)
+        for resolver in $(awk '$1 == "nameserver" && $2 !~ /:/ { print $2 }' /etc/resolv.conf); do
+          ip route replace "$resolver/32" via "$3"
+        done
       when: nat_gateway_molecule_link.rc != 0
       changed_when: true
