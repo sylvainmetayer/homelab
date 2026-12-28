@@ -58,10 +58,10 @@ publique, le mur SSO n'y est pour rien) ; console Hetzner si le SSH ne répond p
 ## La suite (autres PR, au calme)
 
 1. Migrer les clients vers hall, en vérifiant chaque site en ligne. Les Newt des
-   hôtes y sont (`newt_endpoint`, `ansible/group_vars/all/variables.yml`).
-   Restent : le Newt du PC (`pc-support.yml -K`), le tunnel OLM de la CI (secret
-   GitHub `PANGOLIN_ENDPOINT` ; `ansible_host` et ProxyJump du SSH peuvent garder
-   l'ancien nom), et les fiches de support à distance de la famille
+   hôtes y sont (`newt_endpoint`, `ansible/group_vars/all/variables.yml`), le
+   tunnel OLM de la CI aussi (`deploy-docker-app.yaml` ; `ansible_host` et
+   ProxyJump du SSH peuvent garder l'ancien nom). Restent : le Newt du PC
+   (`pc-support.yml -K`), et les fiches de support à distance de la famille
    (`support-a-distance-famille*.md`, poste Windows : endpoint écrit dans un
    fichier de la famille, à refaire sur place).
 2. `pangolin_gerbil_endpoint` vers hall seulement quand

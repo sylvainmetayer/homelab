@@ -275,8 +275,7 @@ Ce que le provider ne lit ni ne pose, donc **hors Tofu** :
 
 - **Approbation des workflows de PR de fork** (Settings → Actions → General) ;
   `github_workflow_repository_permissions` ne couvre que le jeton.
-- **Signalement privé de vulnérabilité**, **secret PANGOLIN_ENDPOINT** (posé à
-  la main), l'environnement **`copilot`** (créé par l'agent Copilot, sans
+- **Signalement privé de vulnérabilité**, l'environnement **`copilot`** (créé par l'agent Copilot, sans
   règle), les sujets (aucun) et la description (aucune) : non déclarés.
 - **`integration_id` des checks requis** du ruleset `main` : l'API n'en
   renvoie aucun (source « n'importe quelle app »), en déclarer un modifierait

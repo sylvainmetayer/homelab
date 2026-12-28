@@ -408,7 +408,7 @@ jobs:
         if: steps.resolve-tags.outputs.any_tags == 'true'
         uses: ./.github/actions/olm-tunnel # zizmor: ignore[self-repository]
         with:
-          pangolin-endpoint: ${{ secrets.PANGOLIN_ENDPOINT }}
+          pangolin-endpoint: https://hall.sylvain.cloud
           olm-id: ${{ secrets.OLM_ID }}
           olm-secret: ${{ secrets.OLM_SECRET }}
 
