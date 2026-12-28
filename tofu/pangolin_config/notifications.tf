@@ -10,10 +10,11 @@
 # once when it comes back UP - so no extra configuration is needed for recovery
 # alerts.
 #
-# Every monitor of this module alerts on Telegram and ntfy (website_ntfy.tf)
-# through this local. E-mail was the channel until 2026-10-29 and is gone:
-# ntfy rides on Pangolin (ntfy.sylvain.cloud), Telegram does not, so an outage
-# of Pangolin itself still reaches the phone. Only the SSH login monitors
+# Every monitor of this module alerts on ntfy (website_ntfy.tf). ntfy rides on
+# Pangolin (ntfy.sylvain.cloud), Telegram does not, so what must reach the phone
+# even then goes to both (alert_notification_ids): Pangolin, Pocket ID, ntfy,
+# the backups and copies, the certificates of the private resources. The rest (app_notification_ids) is ntfy only since
+# 2026-12-29: every outage rang twice. The SSH login monitors
 # (ssh_login_monitors.tf) keep Telegram alone.
 #
 # No channel is the default any more: e-mail was (is_default = true), so a
@@ -33,6 +34,7 @@ locals {
       format("%012d", n)
     ]) : tonumber(id)
   ]
+  app_notification_ids = [uptimekuma_notification_ntfy.ntfy.id]
 
   # What Telegram and ntfy say, in place of Uptime Kuma's « [name] [Down] msg »:
   # which service, since when, why, which page to open. The Liquid template is
@@ -72,7 +74,7 @@ locals {
   }
 }
 
-# Telegram: one of the two alerts of every monitor (alert_notification_ids
+# Telegram: the second alert of what matters most (alert_notification_ids
 # above), and the only one of the SSH login monitors (ssh_login_monitors.tf),
 # which must arrive at once.
 #

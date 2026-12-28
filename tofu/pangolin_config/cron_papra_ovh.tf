@@ -4,7 +4,7 @@
 #
 # Un jour et demi sans push : le timer ne tourne plus, ou le script est mort
 # avant de pousser : DOWN. Sans max_retries : un down poussé notifie tout de
-# suite, Telegram compris ; le passage suivant repousse up.
+# suite sur ntfy ; le passage suivant repousse up.
 resource "uptimekuma_monitor_push" "cron_papra_ovh" {
   name        = "Papra : factures OVH"
   description = "Factures OVH déposées dans Papra (papra-ovh.timer, rôle papra). DOWN : échec d'un passage (clé OVH, API, PDF refusé), ou plus de passage depuis un jour et demi."
@@ -20,7 +20,7 @@ resource "uptimekuma_monitor_push" "cron_papra_ovh" {
   active          = true
   tags            = [local.tofu_tag, { tag_id : uptimekuma_tag.self_hosted.id }]
 
-  notification_ids = local.alert_notification_ids
+  notification_ids = local.app_notification_ids
 }
 
 output "uptime_cron_papra_ovh_url" {

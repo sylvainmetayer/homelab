@@ -15,7 +15,7 @@ Chacune résout en DNS-over-TLS chez DNS4EU (sans filtre) et Mullvad, bloque les
 
 - « Plus d'Internet » sur le poste de Sylvain (les autres appareils, sur le DNS de la Bbox, marchent), alors que la Bbox est synchronisée (une IP en ping marche : `ping 1.1.1.1`, mais pas `ping example.com`).
 - Un site ou une appli ne charge plus, ou une partie seulement (connexion à la banque, lien d'un e-mail, paiement) : un domaine bloqué à tort.
-- Moniteur Uptime Kuma « DNS Raspberry Pi » ou « DNS LXC newt » rouge (Telegram et ntfy) : la vérification locale de l'hôte (`blocky-check.timer`, toutes les 5 minutes) a échoué, ou ne pousse plus.
+- Moniteur Uptime Kuma « DNS Raspberry Pi » ou « DNS LXC newt » rouge (ntfy) : la vérification locale de l'hôte (`blocky-check.timer`, toutes les 5 minutes) a échoué, ou ne pousse plus.
 
 ## Diagnostic
 

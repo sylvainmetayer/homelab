@@ -2379,9 +2379,9 @@ run "every_resource_declares_the_pinned_attributes" {
     condition = (
       uptimekuma_monitor_http.ai_gateway["ia"].url == "https://${pangolin_resource.ai_gateway["ia"].full_domain}/v1/models"
       && toset(uptimekuma_monitor_http.ai_gateway["ia"].accepted_status_codes) == toset(["401"])
-      && toset(uptimekuma_monitor_http.ai_gateway["ia"].notification_ids) == toset(local.alert_notification_ids)
+      && toset(uptimekuma_monitor_http.ai_gateway["ia"].notification_ids) == toset(local.app_notification_ids)
     )
-    error_message = "La sonde de la passerelle IA doit appeler https://<FQDN>/v1/models sans clé, n'accepter que le 401 et alerter sur Telegram et ntfy."
+    error_message = "La sonde de la passerelle IA doit appeler https://<FQDN>/v1/models sans clé, n'accepter que le 401 et alerter sur ntfy seul."
   }
 
   # Côté privé, chaque ressource déclare les siens, à la main : relu dans le
@@ -3233,9 +3233,9 @@ run "monitors_are_filed_and_alert" {
       uptimekuma_monitor_push.foldersync.parent == uptimekuma_monitor_group.backups.id
       && uptimekuma_monitor_push.foldersync.interval == 26 * 3600
       && uptimekuma_monitor_push.foldersync.max_retries == 0
-      && toset(uptimekuma_monitor_push.foldersync.notification_ids) == toset(local.alert_notification_ids)
+      && toset(uptimekuma_monitor_push.foldersync.notification_ids) == toset(local.app_notification_ids)
     )
-    error_message = "FolderSync : dossier Backup, fenêtre de 26 h comme les sauvegardes, sans essai, notifié sur Telegram et ntfy."
+    error_message = "FolderSync : dossier Backup, fenêtre de 26 h comme les sauvegardes, sans essai, notifié sur ntfy seul."
   }
 
   # Actif tant que l'app tourne : une app en pause (enabled = false) n'a plus
@@ -3285,10 +3285,10 @@ run "monitors_are_filed_and_alert" {
       && uptimekuma_monitor_push.secrets_rotation.interval > 7 * 86400
       && uptimekuma_monitor_push.secrets_rotation.interval < 24 * 86400
       && uptimekuma_monitor_push.secrets_rotation.active == true
-      && toset(uptimekuma_monitor_push.secrets_rotation.notification_ids) == toset(local.alert_notification_ids)
+      && toset(uptimekuma_monitor_push.secrets_rotation.notification_ids) == toset(local.app_notification_ids)
       && strcontains(file("${path.module}/../../.github/workflows/secrets-rotation.yaml"), "- cron: \"30 6 * * 1\"")
     )
-    error_message = "Le moniteur Rotation des secrets doit être dans le dossier Self-hosted, entre une semaine et 24 jours, actif et notifié sur Telegram et ntfy, et le workflow hebdomadaire."
+    error_message = "Le moniteur Rotation des secrets doit être dans le dossier Self-hosted, entre une semaine et 24 jours, actif et notifié sur ntfy seul, et le workflow hebdomadaire."
   }
 
   # Le workflow teste les dépôts de .github/restore-test/apps.json : un par
@@ -3328,9 +3328,9 @@ run "monitors_are_filed_and_alert" {
       && uptimekuma_monitor_push.cron_geoip.interval < 60 * 60 * 24 * 24
       && uptimekuma_monitor_push.cron_geoip.interval > 60 * 60 * 24 * 7
       && uptimekuma_monitor_push.cron_nas_cert.parent == uptimekuma_monitor_group.self_hosted.id
-      && toset(uptimekuma_monitor_push.cron_nas_cert.notification_ids) == toset(local.alert_notification_ids)
+      && toset(uptimekuma_monitor_push.cron_nas_cert.notification_ids) == toset(local.app_notification_ids)
     )
-    error_message = "Les crons GeoIP et du certificat du NAS ne sont pas des sauvegardes : ils sont rangés avec les healthchecks et notifiés sur Telegram et ntfy."
+    error_message = "Les crons GeoIP et du certificat du NAS ne sont pas des sauvegardes : ils sont rangés avec les healthchecks et notifiés sur ntfy seul."
   }
 
   # Le reset du bêtisier tourne une fois par jour (betisier-reset.timer) : une
@@ -3338,12 +3338,12 @@ run "monitors_are_filed_and_alert" {
   assert {
     condition = (
       uptimekuma_monitor_push.cron_betisier_reset.parent == uptimekuma_monitor_group.self_hosted.id
-      && toset(uptimekuma_monitor_push.cron_betisier_reset.notification_ids) == toset(local.alert_notification_ids)
+      && toset(uptimekuma_monitor_push.cron_betisier_reset.notification_ids) == toset(local.app_notification_ids)
       && strcontains(file("${path.module}/../../ansible/roles/betisier/templates/betisier-reset.timer.j2"), "OnCalendar=daily")
       && uptimekuma_monitor_push.cron_betisier_reset.interval > 60 * 60 * 24 * 2
       && uptimekuma_monitor_push.cron_betisier_reset.interval < 60 * 60 * 24 * 3
     )
-    error_message = "Reset Betisier : rangé avec les healthchecks, notifié sur Telegram et ntfy, timer quotidien et intervalle de deux à trois jours."
+    error_message = "Reset Betisier : rangé avec les healthchecks, notifié sur ntfy seul, timer quotidien et intervalle de deux à trois jours."
   }
 
   # La démonstration d'Ardoise est remise à zéro chaque heure
@@ -3351,12 +3351,12 @@ run "monitors_are_filed_and_alert" {
   assert {
     condition = (
       uptimekuma_monitor_push.cron_demo_ardoise_reset.parent == uptimekuma_monitor_group.self_hosted.id
-      && toset(uptimekuma_monitor_push.cron_demo_ardoise_reset.notification_ids) == toset(local.alert_notification_ids)
+      && toset(uptimekuma_monitor_push.cron_demo_ardoise_reset.notification_ids) == toset(local.app_notification_ids)
       && strcontains(file("${path.module}/../../ansible/roles/ardoise/defaults/main.yml"), "ardoise_demo_reset_schedule: hourly")
       && uptimekuma_monitor_push.cron_demo_ardoise_reset.interval > 60 * 60 * 3
       && uptimekuma_monitor_push.cron_demo_ardoise_reset.interval < 60 * 60 * 4
     )
-    error_message = "Reset Demo Ardoise : rangé avec les healthchecks, notifié sur Telegram et ntfy, timer horaire et intervalle de trois à quatre heures."
+    error_message = "Reset Demo Ardoise : rangé avec les healthchecks, notifié sur ntfy seul, timer horaire et intervalle de trois à quatre heures."
   }
 
   # Le NAS pousse une fois par jour (nas-proxy-cert-check.timer, rôle
@@ -3417,7 +3417,7 @@ run "monitors_are_filed_and_alert" {
   assert {
     condition = (
       uptimekuma_monitor_push.health_nas.parent == uptimekuma_monitor_group.self_hosted.id
-      && toset(uptimekuma_monitor_push.health_nas.notification_ids) == toset(local.alert_notification_ids)
+      && toset(uptimekuma_monitor_push.health_nas.notification_ids) == toset(local.app_notification_ids)
       && uptimekuma_monitor_push.health_nas.active == true
       && uptimekuma_monitor_push.health_nas.upside_down == false
       && uptimekuma_monitor_push.health_nas.max_retries == 1
@@ -3448,12 +3448,12 @@ run "monitors_are_filed_and_alert" {
         uptimekuma_monitor_push.cron_updates[host].interval > 60 * 60 * 24 * 14
         && uptimekuma_monitor_push.cron_updates[host].interval < 60 * 60 * 24 * 24
         && uptimekuma_monitor_push.cron_updates[host].parent == uptimekuma_monitor_group.self_hosted.id
-        && toset(uptimekuma_monitor_push.cron_updates[host].notification_ids) == toset(local.alert_notification_ids)
+        && toset(uptimekuma_monitor_push.cron_updates[host].notification_ids) == toset(local.app_notification_ids)
         && strcontains(file("${path.module}/../../ansible/${playbook}"), "update_notify_healthcheck_url: \"{{ terraform_outputs.uptime_cron_${host}_updates_url.value | default('') }}\"")
         && strcontains(file("${path.module}/../../ansible/${playbook}"), "- role: update_notify\n")
       ])
     )
-    error_message = "Mises à jour (update_notify) : timer hebdomadaire ; un moniteur par hôte (pve, docker, pi, flip, pangolin, lxc), rangé avec les healthchecks, Telegram et ntfy, intervalle de deux semaines à 24 jours ; le playbook de l'hôte joue le rôle et lui donne son URL push."
+    error_message = "Mises à jour (update_notify) : timer hebdomadaire ; un moniteur par hôte (pve, docker, pi, flip, pangolin, lxc), rangé avec les healthchecks, ntfy seul, intervalle de deux semaines à 24 jours ; le playbook de l'hôte joue le rôle et lui donne son URL push."
   }
 
   # Le vérificateur S.M.A.R.T. (rôle smart_check) passe une fois par semaine
@@ -3472,12 +3472,12 @@ run "monitors_are_filed_and_alert" {
         uptimekuma_monitor_push.cron_smart[host].interval > 60 * 60 * 24 * 14
         && uptimekuma_monitor_push.cron_smart[host].interval < 60 * 60 * 24 * 24
         && uptimekuma_monitor_push.cron_smart[host].parent == uptimekuma_monitor_group.self_hosted.id
-        && toset(uptimekuma_monitor_push.cron_smart[host].notification_ids) == toset(local.alert_notification_ids)
+        && toset(uptimekuma_monitor_push.cron_smart[host].notification_ids) == toset(local.app_notification_ids)
         && strcontains(file("${path.module}/../../ansible/${playbook}"), "smart_check_healthcheck_url: \"{{ terraform_outputs.uptime_cron_${host}_smart_url.value | default('') }}\"")
         && strcontains(file("${path.module}/../../ansible/${playbook}"), "- role: smart_check\n")
       ])
     )
-    error_message = "S.M.A.R.T. (smart_check) : timer hebdomadaire ; un moniteur par hôte (pve, pi, nas), rangé avec les healthchecks, Telegram et ntfy, intervalle de deux semaines à 24 jours ; le playbook de l'hôte joue le rôle et lui donne son URL push."
+    error_message = "S.M.A.R.T. (smart_check) : timer hebdomadaire ; un moniteur par hôte (pve, pi, nas), rangé avec les healthchecks, ntfy seul, intervalle de deux semaines à 24 jours ; le playbook de l'hôte joue le rôle et lui donne son URL push."
   }
 
   # Le contrôle du thin pool (rôle thin_pool_check) pousse toutes les 6 heures
@@ -3492,11 +3492,11 @@ run "monitors_are_filed_and_alert" {
       && uptimekuma_monitor_push.cron_thin_pool.interval == 60 * 60 * 24
       && uptimekuma_monitor_push.cron_thin_pool.max_retries == 0
       && uptimekuma_monitor_push.cron_thin_pool.parent == uptimekuma_monitor_group.self_hosted.id
-      && toset(uptimekuma_monitor_push.cron_thin_pool.notification_ids) == toset(local.alert_notification_ids)
+      && toset(uptimekuma_monitor_push.cron_thin_pool.notification_ids) == toset(local.app_notification_ids)
       && strcontains(file("${path.module}/../../ansible/pve.yml"), "thin_pool_check_healthcheck_url: \"{{ terraform_outputs.uptime_cron_pve_thin_pool_url.value | default('') }}\"")
       && strcontains(file("${path.module}/../../ansible/pve.yml"), "- role: thin_pool_check\n")
     )
-    error_message = "Thin pool (thin_pool_check) : timer toutes les 6 heures ; un moniteur push d'un jour qui page tout de suite, rangé avec les healthchecks, Telegram et ntfy ; pve.yml joue le rôle et lui donne son URL push."
+    error_message = "Thin pool (thin_pool_check) : timer toutes les 6 heures ; un moniteur push d'un jour qui page tout de suite, rangé avec les healthchecks, ntfy seul ; pve.yml joue le rôle et lui donne son URL push."
   }
 
   # Blocky (rôle blocky) : chaque hôte pousse toutes les 5 minutes
@@ -3506,10 +3506,10 @@ run "monitors_are_filed_and_alert" {
     condition = alltrue([
       for m in values(uptimekuma_monitor_push.cron_dns) :
       m.parent == uptimekuma_monitor_group.self_hosted.id
-      && toset(m.notification_ids) == toset(local.alert_notification_ids)
+      && toset(m.notification_ids) == toset(local.app_notification_ids)
       && m.interval == 3 * 60 * tonumber(regex("^\\*:0/([0-9]+)$", yamldecode(file("${path.module}/../../ansible/roles/blocky/defaults/main.yml")).blocky_check_schedule)[0])
     ])
-    error_message = "Moniteurs DNS : rangés avec les healthchecks, Telegram et ntfy, intervalle de trois périodes de blocky_check_schedule (*:0/N)."
+    error_message = "Moniteurs DNS : rangés avec les healthchecks, ntfy seul, intervalle de trois périodes de blocky_check_schedule (*:0/N)."
   }
 
   # Clé de CI (rôle ci_key_audit) : la VM docker pousse toutes les N minutes ;
@@ -3519,13 +3519,13 @@ run "monitors_are_filed_and_alert" {
   assert {
     condition = (
       uptimekuma_monitor_push.cron_ci_key_audit.parent == uptimekuma_monitor_group.self_hosted.id
-      && toset(uptimekuma_monitor_push.cron_ci_key_audit.notification_ids) == toset(local.alert_notification_ids)
+      && toset(uptimekuma_monitor_push.cron_ci_key_audit.notification_ids) == toset(local.app_notification_ids)
       && uptimekuma_monitor_push.cron_ci_key_audit.active == true
       && uptimekuma_monitor_push.cron_ci_key_audit.max_retries == 0
       && uptimekuma_monitor_push.cron_ci_key_audit.interval == 3 * 60 * tonumber(regex("^\\*:0/([0-9]+)$", yamldecode(file("${path.module}/../../ansible/roles/ci_key_audit/defaults/main.yml")).ci_key_audit_schedule)[0])
       && strcontains(file("${path.module}/../../ansible/docker.yml"), "terraform_outputs.uptime_cron_ci_key_audit_url.value")
     )
-    error_message = "Clé de CI : rangé avec les healthchecks, Telegram et ntfy, actif, sans PENDING, intervalle de trois périodes de ci_key_audit_schedule (*:0/N), lu par docker.yml."
+    error_message = "Clé de CI : rangé avec les healthchecks, ntfy seul, actif, sans PENDING, intervalle de trois périodes de ci_key_audit_schedule (*:0/N), lu par docker.yml."
   }
 
   # Factures OVH (rôle papra) : un passage par jour, up même sans facture ;
@@ -3534,14 +3534,14 @@ run "monitors_are_filed_and_alert" {
   assert {
     condition = (
       uptimekuma_monitor_push.cron_papra_ovh.parent == uptimekuma_monitor_group.self_hosted.id
-      && toset(uptimekuma_monitor_push.cron_papra_ovh.notification_ids) == toset(local.alert_notification_ids)
+      && toset(uptimekuma_monitor_push.cron_papra_ovh.notification_ids) == toset(local.app_notification_ids)
       && uptimekuma_monitor_push.cron_papra_ovh.active == true
       && uptimekuma_monitor_push.cron_papra_ovh.max_retries == 0
       && uptimekuma_monitor_push.cron_papra_ovh.interval == 36 * 60 * 60
       && strcontains(file("${path.module}/../../ansible/roles/papra/defaults/main.yml"), "papra_ovh_schedule: \"*-*-* 07:30:00\"")
       && strcontains(file("${path.module}/../../ansible/docker.yml"), "terraform_outputs.uptime_cron_papra_ovh_url.value")
     )
-    error_message = "Factures OVH : rangé avec les healthchecks, Telegram et ntfy, actif, sans PENDING, 36 h pour un passage quotidien, lu par docker.yml."
+    error_message = "Factures OVH : rangé avec les healthchecks, ntfy seul, actif, sans PENDING, 36 h pour un passage quotidien, lu par docker.yml."
   }
 
   # Copie DAV (rôle dav_copy, temporaire) : la VM docker pousse toutes les heures
@@ -3551,14 +3551,14 @@ run "monitors_are_filed_and_alert" {
   assert {
     condition = (
       uptimekuma_monitor_push.cron_dav_copy.parent == uptimekuma_monitor_group.self_hosted.id
-      && toset(uptimekuma_monitor_push.cron_dav_copy.notification_ids) == toset(local.alert_notification_ids)
+      && toset(uptimekuma_monitor_push.cron_dav_copy.notification_ids) == toset(local.app_notification_ids)
       && uptimekuma_monitor_push.cron_dav_copy.active == true
       && uptimekuma_monitor_push.cron_dav_copy.max_retries == 0
       && yamldecode(file("${path.module}/../../ansible/roles/dav_copy/defaults/main.yml")).dav_copy_schedule == "hourly"
       && uptimekuma_monitor_push.cron_dav_copy.interval == 3 * 60 * 60
       && strcontains(file("${path.module}/../../ansible/docker.yml"), "terraform_outputs.uptime_cron_dav_copy_url.value")
     )
-    error_message = "Copie DAV : rangé avec les healthchecks, Telegram et ntfy, actif, sans PENDING, intervalle de trois heures (dav_copy_schedule: hourly), lu par docker.yml."
+    error_message = "Copie DAV : rangé avec les healthchecks, ntfy seul, actif, sans PENDING, intervalle de trois heures (dav_copy_schedule: hourly), lu par docker.yml."
   }
 
   # Alertes sur les journaux (rôle log_alerts) : la VM docker pousse toutes les N
@@ -3568,13 +3568,13 @@ run "monitors_are_filed_and_alert" {
   assert {
     condition = (
       uptimekuma_monitor_push.cron_log_alerts.parent == uptimekuma_monitor_group.self_hosted.id
-      && toset(uptimekuma_monitor_push.cron_log_alerts.notification_ids) == toset(local.alert_notification_ids)
+      && toset(uptimekuma_monitor_push.cron_log_alerts.notification_ids) == toset(local.app_notification_ids)
       && uptimekuma_monitor_push.cron_log_alerts.active == true
       && uptimekuma_monitor_push.cron_log_alerts.max_retries == 0
       && uptimekuma_monitor_push.cron_log_alerts.interval == 3 * 60 * tonumber(regex("^\\*:0/([0-9]+)$", yamldecode(file("${path.module}/../../ansible/roles/log_alerts/defaults/main.yml")).log_alerts_schedule)[0])
       && strcontains(file("${path.module}/../../ansible/docker.yml"), "terraform_outputs.uptime_cron_log_alerts_url.value")
     )
-    error_message = "Alertes sur les journaux : rangé avec les healthchecks, Telegram et ntfy, actif, intervalle de trois périodes de log_alerts_schedule (*:0/N), lu par docker.yml."
+    error_message = "Alertes sur les journaux : rangé avec les healthchecks, ntfy seul, actif, intervalle de trois périodes de log_alerts_schedule (*:0/N), lu par docker.yml."
   }
 
   # Abonnés ntfy (rôle ntfy) : la VM Pangolin pousse toutes les N minutes
@@ -3598,9 +3598,11 @@ run "monitors_are_filed_and_alert" {
     condition = alltrue([
       for m in concat(values(uptimekuma_monitor_http_keyword.healthcheck), [uptimekuma_monitor_http.pangolin_dashboard, uptimekuma_monitor_http.pangolin_dashboard_legacy_api]) :
       m.parent == uptimekuma_monitor_group.self_hosted.id
-      && toset(m.notification_ids) == toset(local.alert_notification_ids)
+      && toset(m.notification_ids) == toset(
+        contains(["Healthcheck ntfy", "Dashboard Pangolin", "API Pangolin (ancien nom)"], m.name) ? local.alert_notification_ids : local.app_notification_ids
+      )
     ])
-    error_message = "Chaque healthcheck doit être dans le dossier Self-hosted et notifié sur Telegram et ntfy."
+    error_message = "Chaque healthcheck doit être dans le dossier Self-hosted et notifié sur ntfy ; Pangolin et ntfy lui-même sur Telegram aussi."
   }
 
   # Chaque healthcheck sonde le FQDN de SA ressource, suivi de son
@@ -3620,8 +3622,9 @@ run "monitors_are_filed_and_alert" {
     condition = (
       toset(local.alert_notification_ids) == toset([uptimekuma_notification_telegram.supervision.id, uptimekuma_notification_ntfy.ntfy.id])
       && length(distinct(local.alert_notification_ids)) == 2
+      && local.app_notification_ids == [uptimekuma_notification_ntfy.ntfy.id]
     )
-    error_message = "Les moniteurs alertent sur Telegram et ntfy (local.alert_notification_ids), et sur eux seuls."
+    error_message = "L'essentiel alerte sur Telegram et ntfy (local.alert_notification_ids), le reste sur ntfy (local.app_notification_ids)."
   }
 
   # Les moniteurs externes (external_monitors.tf) alertent comme les autres.
@@ -3641,9 +3644,9 @@ run "monitors_are_filed_and_alert" {
         uptimekuma_monitor_http.simplelogin,
         uptimekuma_monitor_http.ustalence_tt,
         uptimekuma_monitor_push.foldersync,
-      ] : toset(m.notification_ids) == toset(local.alert_notification_ids)
+      ] : toset(m.notification_ids) == toset(local.app_notification_ids)
     ])
-    error_message = "Chaque moniteur externe (et FolderSync) alerte sur Telegram et ntfy."
+    error_message = "Chaque moniteur externe (et FolderSync) alerte sur ntfy seul."
   }
 }
 

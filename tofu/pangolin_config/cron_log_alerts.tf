@@ -22,7 +22,7 @@ resource "uptimekuma_monitor_push" "cron_log_alerts" {
   active          = true
   tags            = [local.tofu_tag, { tag_id : uptimekuma_tag.self_hosted.id }]
 
-  notification_ids = local.alert_notification_ids
+  notification_ids = local.app_notification_ids
 }
 
 output "uptime_cron_log_alerts_url" {

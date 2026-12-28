@@ -9,7 +9,7 @@
 # périodes du timer : une fenêtre d'une seule période ferait la course avec
 # chaque push. Un down poussé passe d'abord en PENDING (max_retries) : il faut
 # deux vérifications en échec de suite (~5 min) pour alerter ; un NAS muet
-# alerte au bout de 15 minutes (fenêtre, puis un essai). Telegram et ntfy.
+# alerte au bout de 15 minutes (fenêtre, puis un essai). ntfy seul.
 #
 # HolyArrs est à l'essai : le retirer ne touche plus ce fichier, seulement
 # son entrée de nas_proxy_health_checks (ansible/roles/mediamanager/README.md).
@@ -28,7 +28,7 @@ resource "uptimekuma_monitor_push" "health_nas" {
   active          = true
   tags            = [local.tofu_tag, { tag_id : uptimekuma_tag.self_hosted.id }]
 
-  notification_ids = local.alert_notification_ids
+  notification_ids = local.app_notification_ids
 }
 
 output "uptime_health_nas_url" {

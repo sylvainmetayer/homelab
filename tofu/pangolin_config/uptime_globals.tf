@@ -42,7 +42,7 @@ locals {
   # token) and weighed on its SQLite, where "database is locked" was seen.
   #
   # A failed probe turns the monitor PENDING and retries once a minute later;
-  # only the second failure in a row is a DOWN and pages (Telegram, ntfy). So
+  # only the second failure in a row is a DOWN and pages (notifications.tf). So
   # a blip shorter than a minute never pages, and a real outage pages within
   # interval + retry_interval, six minutes at worst (plus each attempt's
   # timeout when the app hangs rather than refuses). resend_interval 0: one

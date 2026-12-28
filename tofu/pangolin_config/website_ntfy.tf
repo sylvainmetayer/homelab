@@ -134,7 +134,7 @@ resource "uptimekuma_notification_ntfy" "ntfy" {
   access_token          = local.ntfy_uptime_kuma_token
   # Down: 5, as before (Uptime Kuma added 1 to a priority of 4). Everything
   # else: 2 (low), no sound. That is the recovery, but also the certificate and
-  # domain expiry notices, for which Telegram still rings.
+  # domain expiry notices: Telegram rings for the monitors that keep it.
   priority      = 2
   priority_down = 5
 

@@ -7,7 +7,7 @@
 #
 # Everything below mirrors the live monitors, `tofu import` included - Ref and
 # the « vitrine » monitors (Planning, Ardoise, kdvc), added afterwards, being the exceptions. Each alerts on
-# Telegram and ntfy like the rest of the module (local.alert_notification_ids,
+# ntfy like the other apps (local.app_notification_ids,
 # notifications.tf; until 2026-10-29 none paged anybody but FolderSync). Their
 # cadence and retries are the module's (local.http_probe, uptime_globals.tf) since
 # 2026-10-29: one probe every five minutes, a DOWN only after a retry, where
@@ -42,7 +42,7 @@ resource "uptimekuma_monitor_http" "actualbudget" {
 
   domain_expiry_notification = true
   expiry_notification        = false
-  notification_ids           = local.alert_notification_ids
+  notification_ids           = local.app_notification_ids
   tags                       = [local.tofu_tag]
 }
 
@@ -63,7 +63,7 @@ resource "uptimekuma_monitor_http" "redirect" {
 
   domain_expiry_notification = true
   expiry_notification        = true
-  notification_ids           = local.alert_notification_ids
+  notification_ids           = local.app_notification_ids
   tags                       = [local.tofu_tag]
 }
 
@@ -83,7 +83,7 @@ resource "uptimekuma_monitor_http" "blog" {
 
   domain_expiry_notification = true
   expiry_notification        = true
-  notification_ids           = local.alert_notification_ids
+  notification_ids           = local.app_notification_ids
   tags                       = [local.tofu_tag]
 }
 
@@ -104,7 +104,7 @@ resource "uptimekuma_monitor_http" "blog_apex" {
 
   domain_expiry_notification = true
   expiry_notification        = true
-  notification_ids           = local.alert_notification_ids
+  notification_ids           = local.app_notification_ids
   tags                       = [local.tofu_tag]
 }
 
@@ -131,7 +131,7 @@ resource "uptimekuma_monitor_http" "ref" {
 
   domain_expiry_notification = true
   expiry_notification        = true
-  notification_ids           = local.alert_notification_ids
+  notification_ids           = local.app_notification_ids
   tags                       = [local.tofu_tag]
 }
 
@@ -153,7 +153,7 @@ resource "uptimekuma_monitor_http" "planning_site" {
 
   domain_expiry_notification = true
   expiry_notification        = true
-  notification_ids           = local.alert_notification_ids
+  notification_ids           = local.app_notification_ids
   tags                       = [local.tofu_tag]
 }
 
@@ -174,7 +174,7 @@ resource "uptimekuma_monitor_http" "ardoise_site" {
 
   domain_expiry_notification = true
   expiry_notification        = true
-  notification_ids           = local.alert_notification_ids
+  notification_ids           = local.app_notification_ids
   tags                       = [local.tofu_tag]
 }
 
@@ -195,7 +195,7 @@ resource "uptimekuma_monitor_http" "kdvc_site" {
 
   domain_expiry_notification = true
   expiry_notification        = true
-  notification_ids           = local.alert_notification_ids
+  notification_ids           = local.app_notification_ids
   tags                       = [local.tofu_tag]
 }
 
@@ -214,7 +214,7 @@ resource "uptimekuma_monitor_http" "agent_ready_cloudflare" {
 
   domain_expiry_notification = true
   expiry_notification        = true
-  notification_ids           = local.alert_notification_ids
+  notification_ids           = local.app_notification_ids
   tags                       = [local.tofu_tag]
 }
 
@@ -241,7 +241,7 @@ resource "uptimekuma_monitor_http" "kdrive" {
 
   domain_expiry_notification = true
   expiry_notification        = true
-  notification_ids           = local.alert_notification_ids
+  notification_ids           = local.app_notification_ids
   tags                       = [local.tofu_tag]
 }
 
@@ -260,7 +260,7 @@ resource "uptimekuma_monitor_http" "simplelogin" {
 
   domain_expiry_notification = false
   expiry_notification        = true
-  notification_ids           = local.alert_notification_ids
+  notification_ids           = local.app_notification_ids
   tags                       = [local.tofu_tag]
 }
 
@@ -280,7 +280,7 @@ resource "uptimekuma_monitor_http" "ustalence_tt" {
 
   domain_expiry_notification = true
   expiry_notification        = true
-  notification_ids           = local.alert_notification_ids
+  notification_ids           = local.app_notification_ids
   tags                       = [local.tofu_tag]
 }
 
@@ -288,7 +288,7 @@ resource "uptimekuma_monitor_http" "ustalence_tt" {
 # token), so the heartbeat source stays as it is; only the definition lives
 # here.
 #
-# Alerts on Telegram and ntfy, like every monitor of this module.
+# Alerts on ntfy, like the other apps.
 resource "uptimekuma_monitor_push" "foldersync" {
   name   = "FolderSync"
   parent = uptimekuma_monitor_group.backups.id
@@ -304,7 +304,7 @@ resource "uptimekuma_monitor_push" "foldersync" {
   resend_interval = 0
   active          = true
 
-  notification_ids = local.alert_notification_ids
+  notification_ids = local.app_notification_ids
   tags             = [local.tofu_tag, { tag_id : uptimekuma_tag.backup.id }]
 }
 
