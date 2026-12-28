@@ -123,7 +123,7 @@ Disques surveillés : voir la note « Disques » sous le tableau.
 | **Miroir de kDrive** (`kdrive` : `miroir/` + `versions/`) | 2 | `rclone copy` à 04:00, jamais de suppression ; **pas dans Borg** (note) ; instantanés Btrfs d'UGOS sur `kdrive`, réglés à la main : un par jour à 00:00, gardés 14 jours (relevé du 07/11, [kdrive-nas.md](runbooks/kdrive-nas.md)) | non (l'original est chez Infomaniak) | re-copie depuis kDrive : non mesuré, ~0,95 To (relevé du 16/10) | non | films et `Videos/` exclus de la copie ; miroir et NAS dans la même maison (perte simultanée avec kDrive = rien) ; un fichier changé sans que ni la taille ni la date ne bougent (ou revenu à une date plus ancienne) n'est pas recopié |
 | **Archives vzdump** (`pve-backup`) | 3 | voir la VM docker | non | — | voir la VM docker | non chiffrées, sans partage SMB, export réservé à l'IP de l'hôte |
 | Machine learning d'Immich sur le NAS (`immich_ml`) | 3 | aucune ; sans état, redéployé par Ansible | sans objet | < 30 min (est.) | non | — |
-| Config de MediaManager, qBittorrent, Prowlarr | 3 | Borg (avec le dump de la base) | oui | ~30 min (est.) | exclu | voir plus haut |
+| Config de HolyArrs, qBittorrent, et de MediaManager et Prowlarr (en pause) | 3 | Borg (avec le dump de la base) | oui | ~30 min (est.) | exclu | voir plus haut |
 | Système UGOS (dossiers partagés, comptes, droits) | 2 | Borg `ugos_config` : exports NFS, `smb.conf`, `smbshare.conf`, `crontab`, `sshd_config` (rôle `nas`) ; **pas** les comptes, droits ni règles d'instantanés (base interne d'UGOS), ni la config de la Bbox | oui | non mesuré ; refaits à la main dans l'interface | non | réglages faits dans l'interface UGOS ; mots de passe Samba (`smbpasswd`, `samba.json`) et clés SSH d'hôte exclus volontairement |
 
 Notes :

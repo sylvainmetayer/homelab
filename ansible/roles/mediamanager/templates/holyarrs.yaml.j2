@@ -1,0 +1,83 @@
+# {{ ansible_managed }}
+# Réglages de HolyArrs, appliqués à chaque démarrage : ce qui est écrit ici
+# l'emporte sur l'interface, rien n'est jamais supprimé (un site ajouté à la
+# main reste). Format : https://docs.holyarrs.com/run/config-file/
+version: 1
+
+library_folders:
+  - path: /data/films
+    kind: movie
+    label: Nouveautés films
+    default_pick_rules_id: {id_of_pick_rules: Maison}
+  - path: /data/series
+    kind: show
+    label: Nouveautés séries
+    default_pick_rules_id: {id_of_pick_rules: Maison}
+
+downloaders:
+  # Même boucle locale que qBittorrent (réseau de gluetun), sans mot de passe
+  # (WebUI\LocalHostAuth=false).
+  - name: qBittorrent
+    kind: qbittorrent
+    url: http://127.0.0.1:{{ mediamanager_qbittorrent_webui_port }}
+    category: holyarrs
+    allow_local_network: true
+
+sources:
+  # Site français : « MULTi » y veut dire avec du français.
+  - {name: Torrent9, format: site, site: torrent9, multi_languages: [fr]}
+  - {name: Knaben, format: site, site: knaben}
+  - {name: YTS, format: site, site: yts}
+
+{% if mediamanager_ntfy_token | length > 0 %}
+alerts:
+  - name: ntfy
+    kind: ntfy
+    server_url: {{ mediamanager_ntfy_url }}
+    topic: {{ mediamanager_ntfy_topic }}
+    app_token: {from_file: /setup/ntfy_token}
+    moments: [import, download_failed, needs_decision, health]
+
+{% endif %}
+pick_rules:
+  # Une piste française obligatoire, 720p ou 1080p. La première marche est déjà
+  # « assez bonne » et un PROPER ne sert qu'à départager : un fichier rangé
+  # n'est jamais remplacé tout seul par un meilleur (choix du 28/12/2026).
+  - name: Maison
+    kinds: [movie, show]
+    body:
+      steps:
+        - {quality: 720p_tv, allowed: true}
+        - {quality: 720p_web, allowed: true}
+        - {quality: 720p_bluray, allowed: true}
+        - {quality: 1080p_tv, allowed: true}
+        - {quality: 1080p_web, allowed: true}
+        - {quality: 1080p_bluray, allowed: true}
+      good_enough_at: 720p_tv
+      traits:
+        - {trait: hevc, points: 10}
+        - {trait: upscaled, points: -50}
+      must_have: []
+      never: [sample, executable, password_protected, disc_image, hardcoded_subs, 3d, cam, telesync]
+      min_points: 0
+      # Octets par minute, ceux du préréglage « Standard » (0,5 à 6 Go l'heure).
+      size_limits: {"*": {min: 8947848, max: 107374182, per_minute: true}}
+      protocol: {prefer: either, wait_minutes_torrent: 0, wait_minutes_usenet: 0, skip_wait_at_good_enough: false}
+      language: {wanted: [fr], original_ok: false}
+      order: quality_then_points
+      upgrade_min_points: 10
+      proper_policy: {mode: prefer_only}
+
+settings:
+  title-defaults:
+    movie:
+      library_folder_id: {id_of_folder: /data/films}
+      pick_rules_id: {id_of_pick_rules: Maison}
+      search_on_add: true
+    show:
+      library_folder_id: {id_of_folder: /data/series}
+      pick_rules_id: {id_of_pick_rules: Maison}
+      search_on_add: true
+  ui:
+    autoplay_trailers: false
+    count_install: false

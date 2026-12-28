@@ -485,6 +485,11 @@ override_resource {
   values = { id = 96 }
 }
 
+override_resource {
+  target = pangolin_site_resource.holyarrs
+  values = { id = 97 }
+}
+
 # Support à distance (remote_support.tf) : son site, son rôle, ses ressources
 # et leurs cibles.
 override_resource {
@@ -1219,7 +1224,7 @@ override_resource {
   values = { id = 515 }
 }
 
-# GET /v1/org/{org}/site-resources?pageSize=1000 : les quinze ressources
+# GET /v1/org/{org}/site-resources?pageSize=1000 : les seize ressources
 # privées déclarées, avec les identifiants fixés plus haut.
 override_data {
   target = data.http.pangolin_site_resources
@@ -1240,9 +1245,10 @@ override_data {
         {"siteResourceId": 93, "name": "MediaManager", "mode": "host"},
         {"siteResourceId": 95, "name": "Prowlarr", "mode": "host"},
         {"siteResourceId": 96, "name": "qBittorrent", "mode": "host"},
+        {"siteResourceId": 97, "name": "HolyArrs", "mode": "host"},
         {"siteResourceId": 514, "name": "vpn", "mode": "gateway"},
         {"siteResourceId": 515, "name": "vpn-flip", "mode": "gateway"}
-      ], "pagination": {"total": 15, "pageSize": 1000, "page": 1}},
+      ], "pagination": {"total": 16, "pageSize": 1000, "page": 1}},
       "success": true, "error": false, "message": "Site resources retrieved successfully", "status": 200}
     EOT
   }
@@ -2868,6 +2874,7 @@ run "host_resources_open_no_udp_but_dns" {
         pangolin_site_resource.nas, pangolin_site_resource.flip,
         pangolin_site_resource.jellyfin, pangolin_site_resource.mediamanager,
         pangolin_site_resource.prowlarr, pangolin_site_resource.qbittorrent,
+        pangolin_site_resource.holyarrs,
       ] : r.udp_port_range == ""
     ]) && pangolin_site_resource.pi.udp_port_range == "53" && pangolin_site_resource.dns.udp_port_range == "53"
     error_message = "Les ressources privées en mode host n'ouvrent aucun UDP (plage vide), sauf le Pi et le DNS en 53 : un \"*\" ouvre tout l'UDP du serveur à ses clients."
@@ -3045,7 +3052,7 @@ run "nas_newt_credentials_and_media" {
   assert {
     condition = (
       alltrue([
-        for r in [pangolin_site_resource.prowlarr, pangolin_site_resource.qbittorrent] :
+        for r in [pangolin_site_resource.prowlarr, pangolin_site_resource.qbittorrent, pangolin_site_resource.holyarrs] :
         r.site_ids == toset([pangolin_site.nas.id])
         && r.mode == "host"
         && r.destination == pangolin_site_resource.jellyfin.destination
@@ -3074,6 +3081,16 @@ run "nas_newt_credentials_and_media" {
       && pangolin_role.mediamanager_admin.id != pangolin_role.mediamanager.id
       && !contains(keys(local.websites), "prowlarr")
       && !contains(keys(local.websites), "qbittorrent")
+      # HolyArrs (essai) : même chemin, même rôle.
+      && pangolin_site_resource.holyarrs.alias == "holyarrs.sylvain.cloud"
+      && strcontains(file("${path.module}/../dns/holyarrs.tf"), "subdomain = \"holyarrs\"")
+      && strcontains(file("${path.module}/../../ansible/roles/nas_proxy/defaults/main.yml"), "\nnas_proxy_holyarrs_domain: holyarrs.sylvain.cloud\n")
+      && strcontains(file("${path.module}/../../ansible/roles/nas_proxy/defaults/main.yml"), "\nnas_proxy_holyarrs_url: http://mediamanager-gluetun:6262\n")
+      && strcontains(file("${path.module}/../../ansible/roles/mediamanager/defaults/main.yml"), "\nmediamanager_holyarrs_domain: holyarrs.sylvain.cloud\n")
+      && strcontains(file("${path.module}/../../ansible/roles/mediamanager/defaults/main.yml"), "\nmediamanager_holyarrs_port: 6262\n")
+      && pangolin_site_resource_role.holyarrs.site_resource_id == pangolin_site_resource.holyarrs.id
+      && pangolin_site_resource_role.holyarrs.role_id == pangolin_role.mediamanager_admin.id
+      && !contains(keys(local.websites), "holyarrs")
     )
     error_message = "prowlarr. et qbittorrent.sylvain.cloud (tofu/dns/prowlarr.tf et qbittorrent.tf, nas_proxy_*_domain) doivent viser nas-proxy sur le site nas, en TCP 443 et 8443 comme media.sylvain.cloud, ouvertes au seul rôle mediamanager-admin, sans ressource publique ; nas_proxy_prowlarr_url et nas_proxy_qbittorrent_url doivent viser le conteneur mediamanager-gluetun sur les ports de Prowlarr et de qBittorrent."
   }
@@ -4047,7 +4064,7 @@ run "pocket_id_stays_outside_the_sso_wall_and_maps_groups_to_roles" {
   # Chaque client a son logo, jamais servi par une appli derrière le mur.
   assert {
     condition = alltrue([
-      for client in [pocketid_client.homebox, pocketid_client.pangolin, pocketid_client.trek, pocketid_client.healthlog, pocketid_client.beszel, pocketid_client.dawarich, pocketid_client.immich, pocketid_client.wishlist, pocketid_client.karakeep, pocketid_client.papra, pocketid_client.yamtrack, pocketid_client.openwebui, pocketid_client.mediamanager, pocketid_client.nextcloud, pocketid_client.proxmox, pocketid_client.victoria_logs, pocketid_client.rss, pocketid_client.wiki, pocketid_client.actual, pocketid_client.jellyfin, pocketid_client.mediamanager_tools, pocketid_client.openpost, pocketid_client.flip_planning, pocketid_client.guestroll, pocketid_client.monica_crm] :
+      for client in [pocketid_client.homebox, pocketid_client.pangolin, pocketid_client.trek, pocketid_client.healthlog, pocketid_client.beszel, pocketid_client.dawarich, pocketid_client.immich, pocketid_client.wishlist, pocketid_client.karakeep, pocketid_client.papra, pocketid_client.yamtrack, pocketid_client.openwebui, pocketid_client.mediamanager, pocketid_client.nextcloud, pocketid_client.proxmox, pocketid_client.victoria_logs, pocketid_client.rss, pocketid_client.wiki, pocketid_client.actual, pocketid_client.jellyfin, pocketid_client.mediamanager_tools, pocketid_client.holyarrs, pocketid_client.openpost, pocketid_client.flip_planning, pocketid_client.guestroll, pocketid_client.monica_crm] :
       startswith(coalesce(client.logo_url, "absent"), "https://") && !strcontains(coalesce(client.logo_url, "absent"), "sylvain.cloud")
     ])
     error_message = "Chaque pocketid_client doit avoir un logo_url hors des applis du homelab (pocket_id.tf)."
@@ -4177,6 +4194,12 @@ run "pocket_id_stays_outside_the_sso_wall_and_maps_groups_to_roles" {
       && pocketid_group.pangolin_role["mediamanager-admin"].name == "mediamanager-admin"
       && strcontains(file("${path.module}/../../ansible/roles/nas_proxy/defaults/main.yml"), "terraform_outputs.pocket_id_mediamanager_tools_client_secret.value")
       && strcontains(file("${path.module}/../../ansible/roles/nas_proxy/defaults/main.yml"), "\nnas_proxy_oauth2_group: mediamanager-admin\n")
+      # HolyArrs : confidentiel, PKCE, même groupe, rappel que donne le compose.
+      && pocketid_client.holyarrs.is_public == false
+      && pocketid_client.holyarrs.pkce_enabled == true
+      && pocketid_client.holyarrs.callback_urls == tolist(["https://holyarrs.sylvain.cloud/api/v1/auth/oidc/callback"])
+      && toset(pocketid_client.holyarrs.allowed_user_groups) == toset([pocketid_group.pangolin_role["mediamanager-admin"].id])
+      && strcontains(file("${path.module}/../../ansible/roles/mediamanager/defaults/main.yml"), "terraform_outputs.pocket_id_holyarrs_client_secret.value")
       # OpenPost : confidentiel, PKCE, réservé à son groupe ; rappel du
       # fournisseur d'instance, lu par le rôle.
       && pocketid_client.openpost.is_public == false

@@ -9,6 +9,7 @@
   vars:
     mm_verify_path: "{{ docker_base_path }}/mediamanager"
     mm_verify_vpn_path: "{{ docker_base_path }}/mediamanager_vpn"
+    mm_verify_holy_path: "{{ docker_base_path }}/mediamanager_holyarrs"
     mm_verify_sandbox: /volume1/media/mediamanager
     mm_verify_borgmatic_path: "{{ docker_base_path }}/borgmatic/borgmatic.d/mediamanager.yaml"
   pre_tasks:
@@ -187,6 +188,7 @@
         name: mediamanager
       vars:
         mediamanager_service: mediamanager_vpn
+        mediamanager_holyarrs_enabled: false
         mediamanager_backup_enabled: false
         mediamanager_wireguard_private_key: molecule-wireguard-key
         mediamanager_vpn_server_countries: Switzerland
@@ -283,3 +285,98 @@
           - mm_verify_vpn_config is search('(?m)^url = "http://gluetun:9696"$')
           - mm_verify_vpn_config is search('(?m)^host = "http://gluetun"$')
         fail_msg: "{{ mm_verify_seed }}"
+
+    # HolyArrs à la place de MediaManager, de sa base et de Prowlarr : le
+    # réglage du NAS (host_vars). Projet à part, sauvegarde comprise.
+    - name: Create the HolyArrs database, as after its first start
+      ansible.builtin.shell: |
+        install -d -m 0700 -o sylvain {{ mm_verify_holy_path }} {{ mm_verify_holy_path }}/holyarrs {{ mm_verify_holy_path }}/holyarrs/config
+        python3 -c "import sqlite3; sqlite3.connect('{{ mm_verify_holy_path }}/holyarrs/config/holyarrs.db').execute('CREATE TABLE t (id INTEGER)')"
+        chown sylvain {{ mm_verify_holy_path }}/holyarrs/config/holyarrs.db
+      args:
+        creates: "{{ mm_verify_holy_path }}/holyarrs/config/holyarrs.db"
+
+    - name: Render HolyArrs in place of MediaManager
+      ansible.builtin.include_role:
+        name: mediamanager
+      vars:
+        mediamanager_service: mediamanager_holyarrs
+        mediamanager_wireguard_private_key: molecule-wireguard-key
+        mediamanager_live_api: false
+        mediamanager_oidc_issuer: https://idp.example.invalid
+        mediamanager_holyarrs_oidc_client_id: molecule-pocket-id-holyarrs-client-id
+        mediamanager_holyarrs_oidc_client_secret: molecule-pocket-id-holyarrs-client-secret
+
+    - name: Render the compose model with HolyArrs
+      ansible.builtin.command: docker compose config --format json
+      args:
+        chdir: "{{ mm_verify_holy_path }}"
+      register: mm_verify_holy_compose
+      changed_when: false
+
+    - name: Assert HolyArrs only has gluetun's network and the sandbox
+      vars:
+        mm_verify_model: "{{ mm_verify_holy_compose.stdout | from_json }}"
+        mm_verify_holy: "{{ mm_verify_model.services.holyarrs }}"
+      ansible.builtin.assert:
+        that:
+          - mediamanager_holyarrs_enabled | bool
+          - mm_verify_model.services.keys() | sort == ['gluetun', 'holyarrs', 'qbittorrent']
+          # Kill switch : aucun autre réseau, aucun port publié.
+          - mm_verify_holy.network_mode == 'service:gluetun'
+          - mm_verify_holy.networks is not defined
+          - mm_verify_holy.ports is not defined
+          - mm_verify_model.services.gluetun.ports | map(attribute='published') | map('string') | list == ['8080']
+          - mm_verify_holy.user == ansible_facts['getent_passwd']['sylvain'][1] ~ ':' ~ ansible_facts['getent_passwd']['sylvain'][2]
+          - mm_verify_holy.read_only
+          - mm_verify_holy.cap_drop == ['ALL']
+          - mm_verify_holy.volumes | selectattr('target', 'equalto', '/data') | map(attribute='source') | list == [mm_verify_sandbox]
+          - mm_verify_holy.volumes | map(attribute='source') | select('equalto', '/volume1/media') | list | length == 0
+          - mm_verify_holy.environment.HOLYARRS_UPDATES == 'off'
+          - mm_verify_holy.environment.HOLYARRS_OIDC_ENABLED == 'true'
+          - mm_verify_holy.environment.HOLYARRS_OIDC_REDIRECT_URL == 'https://holyarrs.sylvain.cloud/api/v1/auth/oidc/callback'
+          - mm_verify_holy.environment.HOLYARRS_ALLOWED_HOSTS == 'holyarrs.sylvain.cloud'
+          # Aucun secret en clair dans le compose.
+          - mm_verify_holy_compose.stdout is not search('molecule-pocket-id-holyarrs-client-secret')
+        fail_msg: "Compose avec HolyArrs inattendu : {{ mm_verify_model.services }}"
+
+    - name: Read the HolyArrs settings and backup configuration
+      ansible.builtin.slurp:
+        src: "{{ item }}"
+      loop:
+        - "{{ mm_verify_holy_path }}/holyarrs/setup/holyarrs.yaml"
+        - "{{ mm_verify_borgmatic_path }}"
+      register: mm_verify_holy_files
+
+    - name: Stat the HolyArrs secrets and the database dump drop-in
+      ansible.builtin.stat:
+        path: "{{ item }}"
+      loop:
+        - "{{ mm_verify_holy_path }}/holyarrs/setup/owner_password"
+        - "{{ mm_verify_holy_path }}/holyarrs/setup/oidc_client_secret"
+        - "{{ mm_verify_holy_path }}/holyarrs/setup/ntfy_token"
+        - /etc/systemd/system/borgmatic.service.d/mediamanager-pgdump.conf
+      register: mm_verify_holy_stats
+
+    # Un fichier rangé n'est jamais remplacé tout seul, le français est exigé ;
+    # la sauvegarde ne dépend plus du dump d'une base en pause.
+    - name: Assert the HolyArrs settings, secrets and backup
+      vars:
+        mm_verify_setup: "{{ mm_verify_holy_files.results[0].content | b64decode | from_yaml }}"
+        mm_verify_rules: "{{ mm_verify_setup.pick_rules[0].body }}"
+        mm_verify_holy_borg: "{{ mm_verify_holy_files.results[1].content | b64decode | from_yaml }}"
+      ansible.builtin.assert:
+        that:
+          - mm_verify_setup.library_folders | map(attribute='path') | list == ['/data/films', '/data/series']
+          - mm_verify_setup.downloaders | map(attribute='url') | list == ['http://127.0.0.1:8080'] # NOSONAR
+          - mm_verify_rules.good_enough_at == (mm_verify_rules.steps | selectattr('allowed') | first).quality
+          - mm_verify_rules.proper_policy.mode == 'prefer_only'
+          - mm_verify_rules.language.wanted == ['fr'] and not mm_verify_rules.language.original_ok
+          - mm_verify_setup.alerts[0].app_token.from_file == '/setup/ntfy_token'
+          - mm_verify_holy_stats.results[:3] | map(attribute='stat.mode') | unique | list == ['0600']
+          - not mm_verify_holy_stats.results[3].stat.exists
+          - (mm_verify_holy_path ~ '/holyarrs') in mm_verify_holy_borg.source_directories
+          - (mm_verify_holy_path ~ '/db-dump') in mm_verify_holy_borg.source_directories
+          - (mm_verify_holy_path ~ '/holyarrs/config/holyarrs.db') in mm_verify_holy_borg.exclude_patterns
+          - mm_verify_holy_borg | to_json is not search('mmin -720')
+        fail_msg: "Réglages, secrets ou sauvegarde de HolyArrs inattendus : {{ mm_verify_setup }} {{ mm_verify_holy_borg }}"

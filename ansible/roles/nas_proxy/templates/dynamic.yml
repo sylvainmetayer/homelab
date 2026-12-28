@@ -49,6 +49,27 @@ http:
           - main: "{{ nas_proxy_wildcard_domain }}"
 {% endif %}
 
+    # HolyArrs (essai, rôle mediamanager), par gluetun ; ressource privée
+    # Pangolin liée au rôle mediamanager-admin.
+    holyarrs:
+      rule: "Host(`{{ nas_proxy_holyarrs_domain }}`)"
+      entryPoints:
+        - websecure
+        - websecure-lan
+        - websecure-forwarded
+      service: holyarrs
+      middlewares:
+{% if nas_proxy_newt_subnet | length > 0 %}
+        - nas-apps-lan
+{% endif %}
+        - mediamanager-headers
+      tls:
+        certResolver: letsencrypt
+{% if nas_proxy_wildcard_domain | length > 0 %}
+        domains:
+          - main: "{{ nas_proxy_wildcard_domain }}"
+{% endif %}
+
     # Prowlarr et qBittorrent (rôle mediamanager) : leurs ports sont ceux de
     # gluetun, dont ils partagent l'espace réseau. Même ouverture que
     # mediamanager ; les ressources privées Pangolin sont liées au rôle
@@ -209,6 +230,10 @@ http:
       loadBalancer:
         servers:
           - url: "{{ nas_proxy_mediamanager_url }}"
+    holyarrs:
+      loadBalancer:
+        servers:
+          - url: "{{ nas_proxy_holyarrs_url }}"
     prowlarr:
       loadBalancer:
         servers:

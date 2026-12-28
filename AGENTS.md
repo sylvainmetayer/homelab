@@ -86,7 +86,7 @@ There is no mise task running a playbook and no `site.yml`: from `ansible/`, run
 - The state of `tofu/pangolin_config` is encrypted with a passphrase of its own, no fallback. Ansible reads its outputs with `tofu output -json`, so the module must be initialised first (`mise run provider-fork`, then `mise exec -- tofu -chdir=tofu/pangolin_config init`). → `docs/conventions/ansible.md`, `docs/conventions/opentofu.md`
 - Certificates: one Let's Encrypt wildcard per zone (`*.sylvain.cloud`, `*.sylvain.dev`) by DNS-01, on Pangolin and on the NAS. Traefik serves a per-name certificate left in `acme.json` before the wildcard. → `docs/adr/0031-certificats-jokers.md`, `ansible/roles/pangolin/README.md`
 - The Pangolin dashboard is `hall.sylvain.cloud`; `pangolin.sylvain.cloud` (`pangolin_dashboard_legacy_url`) still serves the Newt, OLM and SSH clients not yet migrated. Never empty the legacy variable before they are. → `docs/runbooks/renommage-pangolin-hall.md`
-- MediaManager (NAS, private) is on trial, in its own folder of the `media` share, never a collection folder. → `ansible/roles/mediamanager/README.md`
+- HolyArrs (NAS, private) is on trial in place of MediaManager and Prowlarr, paused with their data kept (`mediamanager_holyarrs_enabled`, role `mediamanager`), in its own folder of the `media` share, never a collection folder. → `ansible/roles/mediamanager/README.md`
 - ntfy runs on the **Pangolin VM** (`pangolin.yaml --tags ntfy`, no `dc@`), so that alerts survive an outage at home. Its target is on the instance's `local` site and must have **no Pangolin probe** (it would stay `unhealthy`, i.e. 503). → `docs/adr/0037-ntfy-sur-la-vm-pangolin.md`, `ansible/roles/ntfy/README.md`
 - Pocket ID (`id.sylvain.cloud`, Pangolin VM) is the identity provider: **never a Pangolin resource** (it serves the SSO wall's login), but a Traefik router of the `pangolin` role. Clients and groups are declared in `tofu/pangolin_config/pocket_id.tf`; Pangolin roles are rewritten at each login from the Pocket ID groups of the same name. How each app logs in, links accounts and falls back: `docs/runbooks/pocket-id.md`, `docs/login-unifie-applis.md`. → `ansible/roles/pocket_id/README.md`
 
@@ -140,7 +140,7 @@ There is no mise task running a playbook and no `site.yml`: from `ansible/`, run
 | Ardoise (shared expenses, our own Go server answering the Cospend API for MoneyBuster: `Remote-User` web login, paths opened for the app and guest links, ntfy, cutover from Cospend) | `ansible/roles/ardoise/README.md`, `docs/runbooks/bascule-cospend-ardoise.md` |
 | Guestroll (event photos by QR code, on demo-planning: guest paths without SSO, Pocket ID, break glass, S3 bucket, stopping the demo on an event day) | `ansible/roles/guestroll/README.md` |
 | Open WebUI (chat, AI Gateway key, Pocket ID, break glass) | `ansible/roles/openwebui/README.md` |
-| MediaManager trial (NAS, VPN, sandbox) | `ansible/roles/mediamanager/README.md` |
+| HolyArrs trial, MediaManager paused (NAS, VPN, sandbox) | `ansible/roles/mediamanager/README.md` |
 | Docs site (docs.sylvain.cloud): public Eleventy site of `docs/` on Cloudflare Pages (links, anchors, build, `noindex`) | `docs-site/README.md`, `tofu/docs/README.md` |
 | Proxmox VM, LXC, vzdump job | `tofu/proxmox/README.md` |
 | Hetzner VMs, NAT, Storage Box; Pangolin server rebuild | `tofu/pangolin/README.md` (+ `STORAGE_BOX_SETUP.md`) |

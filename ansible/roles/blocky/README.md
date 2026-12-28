@@ -23,7 +23,7 @@ version doit changer aussi) sont suivis par Renovate (groupe `blocky`).
   `assert` (jamais de réponse sur une IP publique).
 - **DNS rebinding** : une réponse amont qui pointe dans le LAN est vidée. Un nom
   public qui pointe volontairement sur une IP du LAN (les A de `tofu/dns` vers le
-  NAS : `media`, `nas`, `mediamanager`, `prowlarr`, `qbittorrent`) doit être dans
+  NAS : `media`, `nas`, `mediamanager`, `holyarrs`, `prowlarr`, `qbittorrent`) doit être dans
   `blocky_rebinding_allowed_domains`, sinon il ne résout plus à la maison.
 - **Noms locaux** : la Bbox sert `lan` et la zone inverse (`blocky_conditional_mapping`) ;
   les hôtes à IP fixe qu'elle ne nomme pas sont dans `blocky_custom_dns`.

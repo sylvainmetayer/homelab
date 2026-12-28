@@ -92,6 +92,9 @@ media_cold_timer_enabled: true
 # Pays des serveurs P2P de ProtonVPN, noms anglais de gluetun. Pas la France :
 # le tunnel sortirait avec une IP française.
 mediamanager_vpn_server_countries: "Netherlands,Switzerland"
+# HolyArrs à l'essai depuis le 28/12/2026 ; MediaManager, sa base et Prowlarr
+# en pause, données gardées. false : retour en arrière (README du rôle).
+mediamanager_holyarrs_enabled: true
 
 # --- Réseau Docker newt et filtre de source de nas_proxy (audit ex9, 11/11) ---
 # Vide, donc éteint : Docker choisit le sous-réseau de `newt` (172.18.0.0/16 au
