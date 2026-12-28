@@ -221,7 +221,10 @@ journaux) jusqu'au prochain passage.
 - ~3 Mo par photo d'après l'amont : un mariage de 1 000 photos et quelques
   vidéos pèse plusieurs Gio **dans le bucket** (facturés au Gio par OVH,
   versions supprimées comprises pendant 30 jours), rien de durable sur le
-  disque de l'hôte. Un album clos s'exporte (zip) puis se supprime.
+  disque de l'hôte. Un album clos s'exporte (zip) puis se supprime. Avec un
+  cadre (1.1.0), l'original sans cadre est gardé en plus
+  (`<photo>.unframed.jpg`, repris par la sauvegarde de l'appli) : compter près
+  du double.
 - `mem_limit: 2g` : `memory.peak` à 649 Mio avec des photos de téléphone
   (tirs du 07/12, salle d'attente à 12 ; avec 50 places et 60 invités au même
   instant, le pic touche les 2 Gio, tirs du 08/12), au plafond sans arrêt avec des images de 76 mégapixels (« Capacité
@@ -239,7 +242,8 @@ journaux) jusqu'au prochain passage.
 
 Tirs faits sur les versions 0.6.2 à 0.8.0. La 0.11.0 contrôle chaque photo et
 n'a pas été remesurée, et la 1.1.0 dessine en plus le cadre sur le serveur
-(plus sur le téléphone) : à refaire avant un grand événement. La détection de
+(plus sur le téléphone) : à refaire avant un grand événement, et d'ici là y
+laisser le cadre éteint (mémoire en plus par photo). La détection de
 nudité, à allumer par événement, prend ~150 Mo de plus : la laisser éteinte
 tant que `mem_limit` n'a pas été recalé, les pics mesurés touchent déjà 2 Go.
 
