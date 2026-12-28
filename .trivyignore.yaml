@@ -14,8 +14,11 @@ misconfigurations:
   - id: GIT-0003
     paths:
       - tofu/github/repository_homelab.tf
-      - tofu/github/repository_homelab_secrets.tf
     statement: "Alertes Dependabot coupées : Renovate suit les versions, Trivy les images (docs/conventions/ci.md)."
+  - id: GIT-0003
+    paths:
+      - tofu/github/repository_homelab_secrets.tf
+    statement: "Fichiers SOPS et inventaire seulement : aucune dépendance à surveiller."
   - id: DS-0002
     paths:
       - ansible/molecule/_shared/Dockerfile
