@@ -238,7 +238,7 @@ services:
   # clé d'API : derrière le SSO (rôle gazette, sans membre), et pour les noms de
   # GAZETTE_USERS seulement (Remote-User). Rien sur le disque.
   gazette:
-    image: ghcr.io/sylvainmetayer/gazette:main@sha256:a372e2506f8cd99e160f4ce82027f8c3d1d44d6cf0b77480cc04e1d1ef74daba
+    image: ghcr.io/sylvainmetayer/gazette:main@sha256:aec7358ece063570107a982a057a11f05faf95aad7cff44dd32e63770b5a42b6
     container_name: gazette
     # Les photos passent sans être gardées en mémoire. Pas encore mesuré : à
     # recaler sur memory.peak (mem_report).
