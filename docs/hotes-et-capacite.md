@@ -2,8 +2,6 @@
 
 Une vue de chaque hôte : ce qui y tourne, sa taille, son coût, sa sauvegarde, où il est défini, puis où il coince et quoi couper quand il sature. Les valeurs qui ne sont pas dans le dépôt (un type fixé seulement dans un `terraform.tfvars`, un prix) sont marquées **à compléter**. Les coûts Hetzner viennent du rapport des coûts de novembre 2026, le matériel a été mesuré sur les hôtes le 08/12/2026 ; seule l'électricité est une **estimation** (consommation typique × 0,20 €/kWh), jamais une mesure.
 
-Les passages marqués **proposition, à valider** sont des idées de conduite que le dépôt n'écrit pas encore. Tant qu'ils ne sont pas validés, ce ne sont pas des règles.
-
 Pour la carte du réseau : [architecture.md](architecture.md#ou-tourne-quoi). Pour les applis de chaque hôte : [apps.md](apps.md). Pour le détail des données : [matrice-des-donnees.md](matrice-des-donnees.md#machine-par-machine).
 
 ## Les hôtes
@@ -37,7 +35,7 @@ Chaque hôte a un goulot connu ; les outils qui le mesurent sont les mêmes part
 
 | Hôte | Goulot connu | Marge mesurée | Où la lire |
 |---|---|---|---|
-| VM docker | le **disque** (I/O wait sur un SSD SATA d'entrée de gamme, vu comme rotatif par l'invité), pas le CPU ni, d'abord, la RAM | CPU cumulé : quelques pour cent. RAM : à l'audit du 11/11/2026, somme des `mem_limit` d'environ 29,5 Gio pour 12 Gio de RAM ; ce n'est tenable que tant que les pics ne coïncident pas, et le dépôt ne fixe aucun seuil (voir plus bas). Disque : 190 Gio dont environ 105 Gio écrits (matrice des données) | `mem_report`, `/proc/pressure/io`, compteurs cgroup |
+| VM docker | le **disque** (I/O wait sur un SSD SATA d'entrée de gamme, vu comme rotatif par l'invité), pas le CPU ni, d'abord, la RAM | CPU cumulé : quelques pour cent. RAM : à l'audit du 11/11/2026, somme des `mem_limit` d'environ 29,5 Gio pour 12 Gio de RAM ; ce n'est tenable que tant que les pics ne coïncident pas, et aucun seuil n'est fixé, exprès (voir plus bas). Disque : 190 Gio dont environ 105 Gio écrits (matrice des données) | `mem_report`, `/proc/pressure/io`, compteurs cgroup |
 | VM Pangolin | non écrit dans le dépôt : elle porte Traefik, CrowdSec, Pocket ID et ntfy sur une petite VM | à compléter (pas de mesure dans le dépôt ; pas de `mem_report` sur cet hôte) | Beszel |
 | flip | la mémoire : « pas de mémoire libre » à côté de la production, d'OpenPost et de Promptoramix ([ADR 0039](adr/0039-guestroll-sur-demo-planning.md)) ; c'est pourquoi la démo est partie ailleurs ([ADR 0038](adr/0038-demo-planning-publique.md)) | non chiffrée dans le dépôt | `mem_report` (tourne sur flip), Beszel |
 | demo-planning | une vague de visiteurs ; c'est le serveur qui l'absorbe pour ne pas toucher la production | non chiffrée | Beszel |
@@ -55,7 +53,7 @@ Chaque hôte a un goulot connu ; les outils qui le mesurent sont les mêmes part
 
 ## Quand un hôte sature, quoi couper
 
-**Proposition, à valider.** Rien de ce qui suit n'est une règle du dépôt : c'est un ordre, du moins pénible au plus pénible, construit sur ce que le dépôt dit de chaque appli. Le « comment » d'une pause est dans [app-en-pause.md](runbooks/app-en-pause.md) (quatre endroits à changer, `tofu apply` de `pangolin_config`, un merge qui redéploie `docker.yml` en entier ; en urgence, `systemctl --user disable --now dc@<appli>` d'abord).
+Règle validée le 28/12/2026 : couper dans cet ordre, du moins pénible au plus pénible. Le « comment » d'une pause est dans [app-en-pause.md](runbooks/app-en-pause.md) (quatre endroits à changer, `tofu apply` de `pangolin_config`, un merge qui redéploie `docker.yml` en entier ; en urgence, `systemctl --user disable --now dc@<appli>` d'abord).
 
 1. **Sans toucher aux applis.** Les images obsolètes (`docker-image-prune.timer`, ou `systemctl --user start docker-image-prune.service`), les journaux (`journalctl --vacuum-size=200M`), puis relever lequel des conteneurs est collé à son `mem_limit` : le remonter à environ 2 fois son pic coûte moins qu'une pause ([disque-plein-vm-lente.md](runbooks/disque-plein-vm-lente.md#reparation)).
 2. **Ce qui est à l'essai ou temporaire.** MediaManager sur le NAS (« on trial », ses qBittorrent et Prowlarr tournent derrière gluetun) ; `dav_copy`, copie temporaire sans conteneur. Le seul prix est de perdre l'essai.
@@ -72,7 +70,7 @@ Chaque hôte a un goulot connu ; les outils qui le mesurent sont les mêmes part
 
 Ce que le dépôt dit déjà : le contrôle du lundi compte les données et les instantanés (`stats.size`) contre la taille du forfait, et échoue à 80 % ou plus, ou si le dernier instantané a plus de 48 h, ou s'il en reste moins de 7 ([ci.md](conventions/ci.md#storage-box-quota)). La rétention est fixée dans le modèle commun de borgmatic, pour tous les dépôts : 7 quotidiennes, 4 hebdomadaires, 6 mensuelles, 1 annuelle (`ansible/roles/borgmatic/templates/app.yaml.j2`), compression `zstd,10`, vérifications du dépôt tous les 15 jours et des archives tous les mois. Les instantanés de la box (9, au plus 10 sur une BX11) comptent dans l'usage. Voir [matrice-des-donnees.md](matrice-des-donnees.md#hors-de-la-maison-mentionne-dans-le-depot) pour ce que contient chaque dépôt et ce qui n'a aucune autre copie.
 
-**Proposition, à valider** : la conduite à tenir.
+Règle validée le 28/12/2026 : ménage à 80 % (étapes 1 à 3), forfait plus grand au-delà de 90 % (étape 4).
 
 1. **Voir ce qui occupe la place.** Le message du contrôle donne le total, les données et les instantanés. Par dépôt : `borg info` sur le dépôt (c'est ce que le runbook du Pi utilise pour la photothèque, 488 Go à la source, mesuré le 08/12/2026), ou la taille des dossiers `backup/<hôte>/<appli>` depuis le compte principal. Les gros dépôts attendus sont ceux d'Immich (les originaux sont dans Borg) et de la VM docker.
 2. **Ne pas désactiver le plan d'instantanés.** Les instantanés de la box (9 jours) sont le filet contre un hôte compromis, pas une économie.
@@ -80,8 +78,7 @@ Ce que le dépôt dit déjà : le contrôle du lundi compte les données et les 
    - exclure ce qui n'a pas à être sauvegardé d'une appli (`borgmatic_app_exclude_patterns`, un `borgmatic_exclude_patterns` partagé) ; l'espace revient au prochain `compact` ;
    - supprimer le dépôt d'une appli retirée : `decommission_app` avec `decommission_app_destroy_remote_backup`, **irréversible** et à décider avant le premier passage ([README](../ansible/roles/decommission_app/README.md)) ;
    - baisser une rétention dans le modèle commun (une PR, tous les dépôts, effet au prochain `prune` puis `compact`) : à décider, ça réduit la profondeur de l'historique de tout le monde.
-4. **Changer de forfait** quand l'usage monte durablement malgré cela, ou que les gros dépôts (Immich) grossissent plus vite que ce qu'on peut retirer. Le forfait est `storage_box_type = "bx11"` dans `tofu/pangolin/storage_box.tf` ; la box a `prevent_destroy` et `delete_protection`, donc **jamais un remplacement**. Le dépôt n'écrit pas si Hetzner et le provider permettent un changement de forfait en place : **à vérifier avant** d'écrire la procédure, et à faire par la console si Tofu veut remplacer la box.
-5. **Seuil de décision proposé** : à 80 %, relever par étapes 1 à 3 ; au-delà de 90 %, commander le forfait. Ces deux chiffres sont à valider.
+4. **Au-delà de 90 %, changer de forfait**, après accord sur le prix. Le forfait est `storage_box_type = "bx11"` dans `tofu/pangolin/storage_box.tf` ; la box a `prevent_destroy` et `delete_protection`, donc **jamais un remplacement**. Le dépôt n'écrit pas si Hetzner et le provider permettent un changement de forfait en place : **à vérifier avant** d'écrire la procédure, et à faire par la console si Tofu veut remplacer la box.
 
 La kDrive miroir n'est pas dans Borg depuis le 07/11 pour cette raison (« ne tient pas sur la Storage Box », matrice des données).
 
@@ -98,17 +95,9 @@ Ce qui n'est pas installé pour de bon : chacun a un hôte, un poids mémoire (l
 
 Ce que le dépôt dit déjà ([resource-limits.md](conventions/resource-limits.md#doctrine)) : un `mem_limit` d'environ 2 fois le pic mesuré (`memory.peak`), jamais en dessous ; `mem_reservation` d'environ le pic pour une base ; pas de `cpus:` sauf `cpus: 2.00` et `cpu_shares: 512` pour un traitement par lots. Le rapport du lundi affiche la somme des pics et celle des `mem_limit` sans seuil ([README de `mem_report`](../ansible/roles/mem_report/README.md) : « décider d'un seuil avant d'ajouter une appli »).
 
-**Proposition, à valider** : la règle manquante.
-
-- La somme des `mem_limit` ne se plafonne pas : elle vaut déjà environ 2,5 fois la RAM de la VM docker (29,5 Gio pour 12 Gio, audit du 11/11/2026) et le dépôt la juge tenable tant que les pics ne coïncident pas. La règle porte sur la somme des **pics mesurés** et des `mem_reservation`.
-- Avant d'ajouter une appli à la VM docker : relever dans le dernier rapport du lundi la ligne « Somme des pics », lui ajouter le pic attendu de l'appli (à défaut de mesure : celui d'une appli comparable déjà là), et ne continuer que si le total reste **sous 60 % de la RAM** (7,2 Gio sur 12). Au-dessus, mettre une appli en pause (section précédente) ou agrandir la VM d'abord. Le 60 % est un chiffre à valider ; il laisse de la place au cache de pages, dont dépend le disque lent.
-- La somme des `mem_reservation` (bases) reste sous la moitié de la RAM (6 Gio sur 12), pour que la réservation protège vraiment le cache de chacune. Chiffre à valider.
-- Une appli neuve entre avec le `mem_limit` de sa première semaine, recalé après 7 jours de mesure, comme `immich_ml` l'a été.
-- Pour le disque : relever `/proc/pressure/io` avant et une semaine après l'ajout, sans appli à forte lecture dans la fenêtre de borgmatic, et rester sous 80 % d'usage (alerte Beszel de la VM docker).
-- Les autres hôtes : flip n'a « pas de mémoire libre », le Pi a 3,8 Go : aucune appli n'y est ajoutée sans mesure préalable.
+Pas de seuil au-delà duquel refuser une appli : choix du 28/12/2026, on décide au cas par cas avec ce rapport.
 
 ## Questions encore ouvertes
 
 - **Agrandir la partition et le système de fichiers après `docker_vm.disk_size`.** Le dépôt prouve que `tofu apply` agrandit le disque virtuel **à chaud** (les disques sont hotpluggables, [README de `tofu/proxmox`](../tofu/proxmox/README.md)) ; l'invité agrandit sa partition et son système de fichiers à chaque démarrage (cloud-init, modules `growpart` et `resizefs`), donc **redémarrer la VM** après l'`apply`. Non essayé après un vrai agrandissement ([disque-plein-vm-lente.md](runbooks/disque-plein-vm-lente.md#reparation)).
 - **L'électricité du premier tableau** est une estimation (consommation typique de ce matériel, 0,20 €/kWh) : la remplacer par une mesure à la prise wattmètre si elle compte.
-- **Le seuil de l'alerte mémoire** : voir la proposition ci-dessus.
