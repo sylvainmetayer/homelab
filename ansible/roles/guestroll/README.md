@@ -238,7 +238,8 @@ journaux) jusqu'au prochain passage.
 ## Capacité mesurée
 
 Tirs faits sur les versions 0.6.2 à 0.8.0. La 0.11.0 contrôle chaque photo et
-n'a pas été remesurée : à refaire avant un grand événement. La détection de
+n'a pas été remesurée, et la 1.1.0 dessine en plus le cadre sur le serveur
+(plus sur le téléphone) : à refaire avant un grand événement. La détection de
 nudité, à allumer par événement, prend ~150 Mo de plus : la laisser éteinte
 tant que `mem_limit` n'a pas été recalé, les pics mesurés touchent déjà 2 Go.
 
