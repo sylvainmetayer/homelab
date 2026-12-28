@@ -254,7 +254,7 @@ jobs:
             ansible-galaxy role install --no-deps -r requirements.yml \
               && ansible-galaxy collection install --no-deps -r requirements.yml \
               && exit 0
-            echo "Galaxy install failed (attempt $attempt), retrying in $((attempt * 10))s"
+            echo "Requirements install failed (attempt $attempt), retrying in $((attempt * 10))s"
             sleep $((attempt * 10))
           done
           exit 1

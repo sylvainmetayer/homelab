@@ -81,8 +81,8 @@ jobs:
           ansible-galaxy collection install --no-deps -r requirements.yml
 
       # --offline : rôles et collections viennent du pas précédent. Sans lui,
-      # ansible-lint les redemande à Galaxy malgré le cache, et une panne de
-      # Galaxy bloque toutes les PR (26/12/2026, 503 toute la soirée).
+      # ansible-lint les réinstalle sans --no-deps, et une dépendance non listée
+      # viendrait de Galaxy (ADR 0044).
       # En deux moitiés simultanées : les règles ne se jouent que sur un cœur.
       # Chacune n'écarte que ce que l'autre garde (roles/ ou molecule/) ; le
       # reste, playbooks et variables, passe dans les deux.
