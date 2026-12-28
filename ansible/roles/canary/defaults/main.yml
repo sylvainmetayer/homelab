@@ -44,7 +44,7 @@ canary_trap_file: "{{ canary_home }}/acces-secours.txt"
 canary_honey_user: borg-restore
 
 # Alerte : topic scripts de ntfy (rôle ntfy, ntfy_publishers), publication
-# JSON sur la racine comme update_notify. Jeton vide : l'alerte ne va qu'au
+# JSON sur la racine comme log_alerts. Jeton vide : l'alerte ne va qu'au
 # journal (logger -t canary), avec un avertissement au déploiement.
 canary_ntfy_url: https://ntfy.sylvain.cloud
 canary_ntfy_topic: scripts

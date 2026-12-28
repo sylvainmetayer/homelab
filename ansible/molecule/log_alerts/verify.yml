@@ -34,6 +34,14 @@
           - {host: pangolin, n: "9"}
           - {host: flip, n: "9"}
           - {host: nas, n: "9"}
+    # Lignes brutes d'update-notify : pi à jour, flip en échec, et pour pve la
+    # dernière des deux.
+    log_alerts_verify_update_lines:
+      - {_time: "2026-01-05T07:00:00Z", host: pve, _msg: "up: 9 mises à jour, 0 de sécurité"}
+      - {_time: "2026-01-05T08:00:00Z", host: pve, _msg: "up: 2 mises à jour, 1 de sécurité"}
+      - {_time: "2026-01-05T07:30:00Z", host: docker, _msg: "up: 5 mises à jour, 0 de sécurité"}
+      - {_time: "2026-01-05T07:45:00Z", host: pi, _msg: "up: à jour"}
+      - {_time: "2026-01-05T08:00:00Z", host: flip, _msg: "down: apt-get update en échec"}
   pre_tasks:
     - name: Load the fake secrets as the playbooks load secrets/ansible.sops.yaml
       ansible.builtin.import_tasks: ../_shared/tasks/load_fake_secrets.yml
@@ -162,6 +170,59 @@
         log_alerts_verify_expected_priorities: []
         log_alerts_verify_expected_messages: []
 
+    # Le message hebdomadaire : la règle, jamais jugée au converge, est datée
+    # d'aujourd'hui le temps de deux passages, puis la configuration revient.
+    - name: Read the day of the test host
+      ansible.builtin.command: date +%a
+      environment:
+        LC_ALL: C
+      register: log_alerts_verify_day
+      changed_when: false
+
+    - name: Make the updates rule due today
+      vars:
+        log_alerts_verify_config: "{{ log_alerts_verify_files.results[0].content | b64decode | from_json }}"
+        log_alerts_verify_updates: "{{ log_alerts_verify_config.rules | selectattr('name', 'equalto', 'updates-pending') | first }}"
+      ansible.builtin.copy:
+        content: >-
+          {{ log_alerts_verify_config | combine({'rules':
+            (log_alerts_verify_config.rules | rejectattr('name', 'equalto', 'updates-pending') | list)
+            + [log_alerts_verify_updates | combine({'weekly_from': log_alerts_verify_day.stdout ~ ' 00:00'})]}) | to_json }}
+        dest: /etc/log-alerts/config.json
+        mode: "0644"
+
+    - name: One weekly message for the hosts with something pending
+      ansible.builtin.include_tasks: tasks/run.yml
+      vars:
+        log_alerts_verify_step: weekly
+        log_alerts_verify_scenario:
+          vl: "{{ log_alerts_verify_quiet.vl | combine({'update-notify.service': log_alerts_verify_update_lines}) }}"
+        log_alerts_verify_queries: "{{ log_alerts_verify_defaults.log_alerts_rules | length }}"
+        log_alerts_verify_expected_pushes: [up]
+        log_alerts_verify_expected_titles: ["Mises à jour en attente"]
+        log_alerts_verify_expected_priorities: [3]
+        log_alerts_verify_expected_messages:
+          - "docker : 5 mises à jour, 0 de sécurité"
+          - "pve : 2 mises à jour, 1 de sécurité"
+
+    - name: The weekly message is not sent twice
+      ansible.builtin.include_tasks: tasks/run.yml
+      vars:
+        log_alerts_verify_step: weekly deduplicated
+        log_alerts_verify_scenario:
+          vl: "{{ log_alerts_verify_quiet.vl | combine({'update-notify.service': log_alerts_verify_update_lines}) }}"
+        log_alerts_verify_queries: "{{ log_alerts_verify_defaults.log_alerts_rules | length }}"
+        log_alerts_verify_expected_pushes: [up]
+        log_alerts_verify_expected_titles: []
+        log_alerts_verify_expected_priorities: []
+        log_alerts_verify_expected_messages: []
+
+    - name: Put the configuration back
+      ansible.builtin.copy:
+        content: "{{ log_alerts_verify_files.results[0].content | b64decode }}"
+        dest: /etc/log-alerts/config.json
+        mode: "0644"
+
     # Aveugle : aucun push, l'unité échoue, le moniteur tomberait à l'expiration.
     - name: VictoriaLogs answers 500
       ansible.builtin.include_tasks: tasks/run.yml
@@ -169,7 +230,6 @@
         log_alerts_verify_step: blind
         log_alerts_verify_scenario: {vl_status: 500}
         log_alerts_verify_result: exit-code
-        log_alerts_verify_queries: "{{ log_alerts_verify_defaults.log_alerts_rules | length }}"
         log_alerts_verify_expected_pushes: []
         log_alerts_verify_expected_titles: []
         log_alerts_verify_expected_priorities: []

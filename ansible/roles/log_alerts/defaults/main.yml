@@ -26,9 +26,18 @@ log_alerts_first_run_delay: 2min
 # Hôtes dont borgmatic.service doit écrire au moins une ligne par jour.
 log_alerts_borgmatic_hosts: [docker, pangolin, pi, flip, nas]
 
+# Jour (en anglais, abrégé) et heure locale (Europe/Paris, 00-setup) à partir
+# desquels le message hebdomadaire des mises à jour part, après le dernier
+# update-notify (rôle update_notify). La VM éteinte à l'heure dite rattrape
+# dans la journée.
+log_alerts_updates_weekly_from: "Mon 10:15"
+
 # Une règle : name (clé de dédup), title et priority (ntfy), query (LogsQL, finit
 # par `stats by (...) count() n`), window_seconds, threshold (compte par groupe) ou
 # expect_hosts (hôtes qui doivent apparaître), repeat_seconds (dédup d'un groupe).
+# Avec last_line (expression, groupe 1 = texte de l'alerte), la requête rend des
+# lignes brutes, sans stats : la dernière de chaque hôte est jugée. weekly_from :
+# jugée ce jour-là seulement, à partir de cette heure.
 # Seuils mesurés sur 10 jours de journaux (07/11/2026, étude q-logalert).
 # session.scope : les commandes tapées en SSH (ce qu'on cherche y est cité).
 log_alerts_rules:
@@ -123,6 +132,18 @@ log_alerts_rules:
     window_seconds: 1800
     threshold: 30000
     repeat_seconds: 21600
+  # Un seul message par semaine pour tous les hôtes : la dernière ligne
+  # « up: … » ou « down: … » de chaque update-notify. À jour : pas listé ;
+  # en échec : son moniteur Uptime Kuma sonne déjà. 16 h de fenêtre : de 23:59
+  # on remonte encore au passage de 08:00. 6 jours : une fois par lundi.
+  - name: updates-pending
+    title: "Mises à jour en attente"
+    priority: 3
+    query: 'unit:"update-notify.service" _msg:~"^(up|down): "'
+    window_seconds: 57600
+    last_line: '^up: (?!à jour$)(.+)'
+    weekly_from: "{{ log_alerts_updates_weekly_from }}"
+    repeat_seconds: 518400
 
 log_alerts_script: /usr/local/libexec/log_alerts.py
 log_alerts_config_dir: /etc/log-alerts

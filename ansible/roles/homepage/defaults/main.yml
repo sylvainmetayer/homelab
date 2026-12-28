@@ -220,8 +220,8 @@ homepage_kuma_cards:
 # affiche « Absente ». Toutes des sondes push, donc « OK » veut dire que le
 # contrôle a tourné et passé dans sa fenêtre, pas qu'il n'y a rien à faire :
 # - Mises à jour <hôte> (cron_updates.tf, rôle update_notify) : le
-#   vérificateur apt du lundi a tourné ; la liste des paquets en attente part
-#   sur ntfy (topic scripts) et dans le message du battement, que /metrics
+#   vérificateur apt du lundi a tourné ; son résumé part dans le message ntfy
+#   hebdomadaire (log_alerts) et dans le message du battement, que /metrics
 #   ne donne pas : pas de nombre par hôte ici ;
 # - Storage Box (storage_box_quota_monitor.tf) : occupation sous 80 % ;
 # - Restore test (restore_test_monitor.tf) et Test restauration vzdump

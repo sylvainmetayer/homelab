@@ -6,7 +6,6 @@ python3 -I -m unittest discover -s . -p 'test_*.py'.
 
 import http.client
 import io
-import json
 import os
 import tempfile
 import types
@@ -158,50 +157,14 @@ class SectionTest(unittest.TestCase):
     def test_empty_section_is_left_out(self):
         self.assertEqual(un.section("Autres", []), [])
 
-    def test_section_counts_all_and_lists_max_listed(self):
-        entries = [f"p{i}" for i in range(un.MAX_LISTED + 2)]
+    def test_section_lists_everything(self):
+        entries = [f"p{i}" for i in range(40)]
         lines = un.section("Autres", entries)
-        self.assertEqual(lines[0], f"Autres ({un.MAX_LISTED + 2}) :")
-        self.assertEqual(len(lines), un.MAX_LISTED + 2)
-        self.assertEqual(lines[-1], "  … et 2 autres")
-
-    def test_section_at_the_cap_has_no_remainder(self):
-        lines = un.section("Autres", [f"p{i}" for i in range(un.MAX_LISTED)])
-        self.assertEqual(len(lines), un.MAX_LISTED + 1)
-        self.assertNotIn("… et", lines[-1])
-
-
-class FitMessageTest(unittest.TestCase):
-    def test_short_message_is_untouched(self):
-        self.assertEqual(un.fit_message(["a", "b"], ["fin"]), "a\nb\nfin")
-
-    def test_long_message_stays_under_the_limit_in_bytes_and_keeps_the_tail(self):
-        # Caractères de plusieurs octets : la limite de ntfy compte des octets.
-        body = ["é" * 100 for _ in range(100)]
-        message = un.fit_message(body, ["noyau", "runbook"], limit=2000)
-        self.assertLessEqual(len(message.encode()), 2000)
-        self.assertEqual(message.splitlines()[-2:], ["noyau", "runbook"])
-        self.assertIn("liste tronquée", message)
-        self.assertTrue(message.startswith("é" * 100 + "\n"))
-
-    def test_body_exactly_filling_the_budget_is_not_cut(self):
-        tail = ["fin"]
-        marker = "… liste tronquée : apt list --upgradable sur l'hôte"
-        budget = 2000 - len("\n".join([marker] + tail).encode()) - 1
-        message = un.fit_message(["x" * (budget - 1)], tail, limit=2000)
-        self.assertNotIn("tronquée", message)
-        self.assertLessEqual(len(message.encode()), 2000)
-
-    def test_one_byte_over_the_budget_is_cut(self):
-        tail = ["fin"]
-        marker = "… liste tronquée : apt list --upgradable sur l'hôte"
-        budget = 2000 - len("\n".join([marker] + tail).encode()) - 1
-        message = un.fit_message(["x" * budget], tail, limit=2000)
-        self.assertEqual(message, "\n".join([marker] + tail))
+        self.assertEqual((lines[0], len(lines)), ("Autres (40) :", 41))
 
 
 class CheckAptTest(unittest.TestCase):
-    """check_apt avec apt-get et le noyau remplacés : le message, sa priorité."""
+    """check_apt avec apt-get et le noyau remplacés : la liste, le résumé."""
 
     def check(self, simulation, kernels=()):
         boot = tempfile.TemporaryDirectory()
@@ -210,7 +173,7 @@ class CheckAptTest(unittest.TestCase):
             with open(os.path.join(boot.name, name), "w", encoding="ascii"):
                 pass
         completed = types.SimpleNamespace(returncode=0, stdout=simulation, stderr="")
-        args = types.SimpleNamespace(host="docker", retry_delay=0, boot_dir=boot.name)
+        args = types.SimpleNamespace(retry_delay=0, boot_dir=boot.name)
         release = types.SimpleNamespace(release="6.12.1-1-amd64")
         with (
             mock.patch.object(un, "run", return_value=completed),
@@ -219,47 +182,36 @@ class CheckAptTest(unittest.TestCase):
         ):
             return un.check_apt(args)
 
-    def test_up_to_date_sends_nothing(self):
-        self.assertEqual(self.check("0 upgraded\n"), (None, "à jour"))
+    def test_up_to_date_lists_nothing(self):
+        self.assertEqual(self.check("0 upgraded\n"), ([], "à jour"))
 
-    def test_security_update_is_high_priority_and_listed_first(self):
-        notification, summary = self.check(SIMULATION)
-        self.assertEqual(notification["priority"], 4)
-        self.assertEqual(notification["tags"], ["warning"])
-        self.assertEqual(summary, "10 mises à jour, 2 de sécurité")
-        self.assertEqual(notification["title"], "docker : 10 mise(s) à jour, dont 2 de sécurité")
-        self.assertTrue(notification["message"].startswith("Sécurité (2) :"))
-        self.assertIn("Docker en attente", notification["message"])
-        self.assertTrue(notification["message"].endswith(un.RUNBOOK))
-
-    def test_plain_update_is_normal_priority(self):
-        notification, _ = self.check("Inst curl [1] (2 Debian:13.1/stable [amd64])\n")
-        self.assertEqual(notification["priority"], 3)
-        self.assertEqual(notification["tags"], ["package"])
-        self.assertNotIn("Docker en attente", notification["message"])
+    def test_security_listed_first_and_docker_in_the_summary(self):
+        lines, summary = self.check(SIMULATION)
+        self.assertEqual(
+            summary,
+            "10 mises à jour, 2 de sécurité, Docker en attente (tous les conteneurs redémarreront), 1 paquet(s) à retirer",
+        )
+        self.assertEqual(lines[0], "Sécurité (2) :")
+        self.assertTrue(lines[-1].endswith(un.RUNBOOK))
 
     def test_docker_cli_alone_does_not_announce_a_daemon_restart(self):
-        notification, _ = self.check("Inst docker-ce-cli [1] (2 Docker:13/trixie [amd64])\n")
-        self.assertNotIn("Docker en attente", notification["message"])
+        lines, summary = self.check("Inst docker-ce-cli [1] (2 Docker:13/trixie [amd64])\n")
+        self.assertEqual(summary, "1 mises à jour, 0 de sécurité")
+        self.assertNotIn("Docker en attente", "\n".join(lines))
 
-    def test_pending_kernel_alone_notifies(self):
-        notification, summary = self.check("0 upgraded\n", ["vmlinuz-6.12.2-1-amd64"])
-        self.assertEqual(notification["title"], "docker : redémarrage en attente")
-        self.assertIn("Noyau 6.12.2-1-amd64 installé, 6.12.1-1-amd64 en service", notification["message"])
-        self.assertIn("noyau 6.12.2-1-amd64 en attente", summary)
+    def test_pending_kernel_alone_is_reported(self):
+        lines, summary = self.check("0 upgraded\n", ["vmlinuz-6.12.2-1-amd64"])
+        self.assertIn("Noyau 6.12.2-1-amd64 installé, 6.12.1-1-amd64 en service", "\n".join(lines))
+        self.assertEqual(summary, "0 mises à jour, 0 de sécurité, noyau 6.12.2-1-amd64 en attente de redémarrage")
 
-    def test_removal_alone_notifies(self):
-        notification, _ = self.check("Remv old-package [1.0]\n")
-        self.assertEqual(notification["title"], "docker : 1 paquet(s) à retirer")
-        self.assertIn("Retirés par dist-upgrade (1) :\n  old-package", notification["message"])
-
-    def test_removal_and_pending_kernel_both_in_the_title(self):
-        notification, _ = self.check("Remv old-package [1.0]\n", ["vmlinuz-6.12.2-1-amd64"])
-        self.assertEqual(notification["title"], "docker : redémarrage en attente, 1 paquet(s) à retirer")
+    def test_removal_alone_is_reported(self):
+        lines, summary = self.check("Remv old-package [1.0]\n")
+        self.assertEqual(summary, "0 mises à jour, 0 de sécurité, 1 paquet(s) à retirer")
+        self.assertEqual(lines[:2], ["Retirés par dist-upgrade (1) :", "  old-package"])
 
     def test_failed_simulation_raises(self):
         failed = types.SimpleNamespace(returncode=100, stdout="", stderr="E: first\nE: last\n")
-        args = types.SimpleNamespace(host="docker", retry_delay=0, boot_dir="/nonexistent")
+        args = types.SimpleNamespace(retry_delay=0, boot_dir="/nonexistent")
         with (
             mock.patch.object(un, "apt_update"),
             mock.patch.object(un, "run", return_value=failed),
@@ -306,8 +258,6 @@ class AptUpdateTest(unittest.TestCase):
 
 
 class MainTest(unittest.TestCase):
-    ARGV = ["--host", "docker", "--ntfy-url", "http://ntfy.invalid", "--topic", "t"]
-
     def main(self, check, push_ok=True):
         pushes = []
 
@@ -317,72 +267,26 @@ class MainTest(unittest.TestCase):
 
         out = io.StringIO()
         with (
-            mock.patch.dict(os.environ, {un.NTFY_TOKEN_VARIABLE: "jeton", un.PUSH_URL_VARIABLE: "http://kuma.invalid"}),
+            mock.patch.dict(os.environ, {un.PUSH_URL_VARIABLE: "http://kuma.invalid"}),
             mock.patch.object(un, "check_apt", **check),
             mock.patch.object(un, "push", side_effect=push),
-            mock.patch.object(un, "publish") as publish,
             redirect_stdout(out),
         ):
-            code = un.main(self.ARGV)
-        return code, pushes, publish
+            code = un.main([])
+        return code, pushes, out.getvalue()
 
-    def test_up_to_date_pushes_up_without_publishing(self):
-        code, pushes, publish = self.main({"return_value": (None, "à jour")})
-        self.assertEqual((code, pushes), (0, [("up", "à jour")]))
-        publish.assert_not_called()
+    def test_list_then_summary_as_the_last_line(self):
+        code, pushes, out = self.main({"return_value": (["Autres (1) :", "  curl"], "1 mises à jour, 0 de sécurité")})
+        self.assertEqual((code, pushes), (0, [("up", "1 mises à jour, 0 de sécurité")]))
+        self.assertEqual(out, "Autres (1) :\n  curl\nup: 1 mises à jour, 0 de sécurité\n")
 
     def test_failed_check_pushes_down(self):
-        code, pushes, publish = self.main({"side_effect": un.CheckError("apt cassé")})
-        self.assertEqual((code, pushes), (1, [("down", "apt cassé")]))
-        publish.assert_not_called()
+        code, pushes, out = self.main({"side_effect": un.CheckError("apt cassé")})
+        self.assertEqual((code, pushes, out), (1, [("down", "apt cassé")], "down: apt cassé\n"))
 
     def test_failed_push_is_exit_2(self):
-        code, _, _ = self.main({"return_value": (None, "à jour")}, push_ok=False)
+        code, _, _ = self.main({"return_value": ([], "à jour")}, push_ok=False)
         self.assertEqual(code, 2)
-
-    def test_publish_refuses_an_empty_token(self):
-        with self.assertRaisesRegex(un.CheckError, "vide"):
-            un.publish("http://ntfy.invalid", "t", "", {"title": "x"})
-
-    def test_publish_error_does_not_cite_the_request(self):
-        error = OSError("http://ntfy.invalid/secret-path")
-        with (
-            mock.patch.object(un._OPENER, "open", side_effect=error),
-            self.assertRaises(un.CheckError) as raised,
-        ):
-            un.publish("http://ntfy.invalid", "t", "jeton", {"title": "x"})
-        self.assertNotIn("secret-path", str(raised.exception))
-
-    def test_publish_failure_outside_oserror_is_a_check_error_that_cites_nothing(self):
-        real_open = un._OPENER.open
-        for url, token, side_effect in (
-            ("ntfy.invalid", "jeton", real_open),  # refusée dès la requête
-            ("http://ntfy.invalid", "jeton\nmultiligne", real_open),  # http.client cite l'en-tête
-            ("http://ntfy.invalid", "jeton", http.client.IncompleteRead(b"")),
-        ):
-            with (
-                self.subTest(url=url, token=token),
-                mock.patch.object(un._OPENER, "open", side_effect=side_effect),
-                self.assertRaises(un.CheckError) as raised,
-            ):
-                un.publish(url, "t", token, {"title": "x"})
-            self.assertNotIn("jeton", str(raised.exception))
-
-    def test_publish_redirect_is_a_check_error_and_nothing_reaches_the_target(self):
-        seen = []
-        with answering_302(seen), self.assertRaises(un.CheckError) as raised:
-            un.publish("http://ntfy.invalid", "t", "jeton", {"title": "x"})
-        self.assertEqual(str(raised.exception), "publication ntfy en échec : HTTPError")
-        self.assertEqual(seen, [("http://ntfy.invalid/", "Bearer jeton")])
-
-    def test_publish_sends_the_topic_in_the_body(self):
-        response = mock.MagicMock()
-        with mock.patch.object(un._OPENER, "open", return_value=response) as opened:
-            un.publish("http://ntfy.invalid/", "t", "jeton", {"title": "x"})
-        request = opened.call_args.args[0]
-        self.assertEqual(request.full_url, "http://ntfy.invalid/")
-        self.assertEqual(json.loads(request.data), {"title": "x", "topic": "t"})
-        self.assertEqual(request.get_header("Authorization"), "Bearer jeton")
 
     def test_push_error_does_not_cite_the_url(self):
         err = io.StringIO()

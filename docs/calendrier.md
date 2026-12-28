@@ -16,7 +16,7 @@ Rien à faire, sauf quand le moniteur ou l'alerte correspondant sonne ([Alertes 
 | Quota de la Storage Box, rotation des secrets, Trivy, tests complets | chaque lundi (03:30 à 06:30 UTC) | [ci.md](conventions/ci.md#scheduled-checks) |
 | Rattrapage du déploiement | 06:00, 07:00, 09:00 UTC chaque jour ; rien de 19:00 à 08:00 Paris | [ci.md](conventions/ci.md), [ADR 0029](adr/0029-fenetre-de-calme-du-deploiement.md) |
 | Mises à jour de sécurité Debian | chaque nuit | [mises-a-jour-hotes.md](runbooks/mises-a-jour-hotes.md) |
-| Avis de mises à jour en attente, alerte S.M.A.R.T. hebdomadaire | chaque lundi matin (08:00, 07:30) | [mises-a-jour-hotes.md](runbooks/mises-a-jour-hotes.md), [sante-des-disques.md](runbooks/sante-des-disques.md) |
+| Avis de mises à jour en attente, alerte S.M.A.R.T. hebdomadaire | chaque lundi matin (10:15, 07:30) | [mises-a-jour-hotes.md](runbooks/mises-a-jour-hotes.md), [sante-des-disques.md](runbooks/sante-des-disques.md) |
 | Rapport mémoire des conteneurs | chaque lundi, 09:00 | [resource-limits.md](conventions/resource-limits.md) |
 | Rapport des coûts | contrôle chaque matin 07:00, message le 1er du mois | [supervision.md](supervision.md) |
 | Alertes sur les journaux, contrôle de la clé de CI, alerte « aucun abonné » de ntfy | toutes les 5 ou 10 minutes | [supervision.md](supervision.md) |

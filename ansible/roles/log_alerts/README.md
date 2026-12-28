@@ -4,7 +4,7 @@ Alertes sur les journaux de VictoriaLogs (étude q-logalert du 07/11/2026). Sur 
 
 ## Règles (`log_alerts_rules`)
 
-Chaque règle est une requête LogsQL finissant par `stats by (...) count() n`, jugée sur une fenêtre glissante.
+Chaque règle est une requête LogsQL finissant par `stats by (...) count() n`, jugée sur une fenêtre glissante. Exception : `updates-pending` (`last_line`) lit des lignes brutes et juge la dernière de chaque hôte.
 
 | Règle | Requête (extrait) | Fenêtre | Seuil | ntfy | Répétition |
 |---|---|---|---|---|---|
@@ -15,7 +15,9 @@ Chaque règle est une requête LogsQL finissant par `stats by (...) count() n`, 
 | `borgmatic-failed` | `_msg:"borgmatic.service: Failed with result"`, par `host` (la ligne vient de systemd : son `unit` vaut `init.scope`, le nom de l'unité n'est que dans le message) | 26 h | >= 1 | 5 | 24 h |
 | `unit-failed` | `_msg:"Failed with result"`, nom de l'unité extrait du message, par `host, u`, hors borgmatic (règle ci-dessus), `log-alerts.service` (push qui expire vers 03:15, son moniteur le couvre), `ci-key-audit.service` (échecs passagers, repasse toutes les 10 min, son moniteur le couvre), `tmp.mount` (le LXC l'échoue toutes les 5 min), `dc@*.service` (échec à chaque redémarrage de déploiement), le NAS (unités UGOS bruyantes) et `session.scope` | 15 min | >= 1 | 4 | 6 h par unité |
 | `log-flood` | `source:docker`, par `host, container` : un conteneur au plafond de l'agent, qui viderait l'historique | 30 min | >= 30 000 | 3 | 6 h |
+| `updates-pending` | `unit:"update-notify.service"`, lignes `up:` et `down:` ; un message pour tous les hôtes, une ligne par hôte dont la dernière est `up:` autre que « à jour ». Le lundi seulement, à partir de 10:15 (`log_alerts_updates_weekly_from`, `weekly_from`) | 16 h | - | 3 | 6 jours par hôte |
 
+- `updates-pending` : une VM éteinte à 10:15 rattrape dans la journée ; éteinte tout le lundi, pas de message cette semaine-là. Un hôte qui passe après le message en a un second, pour lui seul. `down:` est laissé au moniteur « Mises à jour <hôte> ».
 - `session.scope` est exclu : les commandes tapées en SSH (une requête comme celle-ci) citent les mots cherchés.
 - `borgmatic-absent` est un filet : le moniteur push de chaque sauvegarde (`uptime_push`) reste la première alerte. Un nouvel hôte sauvegardé s'ajoute à `log_alerts_borgmatic_hosts`.
 - Seuils mesurés sur 10 jours seulement (rétention récente de VictoriaLogs) : à rejouer dans un mois. Sur ces 10 jours, `traefik-5xx` aurait sonné 6 fois (fenêtres fixes de 5 min), `oom-kill` une dizaine de fois, `oom-kill-homepage` 7 fois, les deux borgmatic jamais. Rejeu du 11/11 sur les 14 jours de journaux : `oom-kill` avec la ligne du noyau en gagne 10 (9 au 09-10/11 sur docker, 1 sur pangolin), `unit-failed` aurait sonné 10 fois (6 unités ; 5 fois `log-alerts.service` lui-même, exclu depuis : son push expire vers 03:15, 02:16 UTC), `borgmatic-failed` jamais.
@@ -35,6 +37,6 @@ Le moniteur ne dit donc que la cécité du contrôle : les alertes elles-mêmes 
 
 ## Ajouter une règle
 
-Une entrée de `log_alerts_rules` (`name` unique, `title`, `priority`, `query`, `window_seconds`, `threshold` ou `expect_hosts`, `repeat_seconds`). Valider la requête sur la VM (`docker exec victoria-logs-auth wget -qO- --post-data='query=...&start=1d' http://victoria-logs:9428/select/logsql/query`) avant de la figer. Vient ensuite, selon l'étude : échecs SSH sur les hôtes non exposés, boucles de redémarrage (après avoir masqué `serial-getty@ttyS0` sur la VM docker).
+Une entrée de `log_alerts_rules` (`name` unique, `title`, `priority`, `query`, `window_seconds`, `threshold` ou `expect_hosts`, `repeat_seconds` ; en option `last_line` et `weekly_from`). Valider la requête sur la VM (`docker exec victoria-logs-auth wget -qO- --post-data='query=...&start=1d' http://victoria-logs:9428/select/logsql/query`) avant de la figer. Vient ensuite, selon l'étude : échecs SSH sur les hôtes non exposés, boucles de redémarrage (après avoir masqué `serial-getty@ttyS0` sur la VM docker).
 
-Molecule : scénario `log_alerts` (faux VictoriaLogs, ntfy et Uptime Kuma sur `127.0.0.1:18084`) : seuil, dédup, absence, cécité, et `files/test_log_alerts.py` (état sauvé quand une règle plante après une alerte partie).
+Molecule : scénario `log_alerts` (faux VictoriaLogs, ntfy et Uptime Kuma sur `127.0.0.1:18084`) : seuil, dédup, absence, message hebdomadaire, cécité, et `files/test_log_alerts.py` (moment hebdomadaire, état sauvé quand une règle plante après une alerte partie).

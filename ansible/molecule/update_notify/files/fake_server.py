@@ -1,4 +1,5 @@
-"""Faux ntfy et faux Uptime Kuma du verify (scénario update_notify).
+"""Faux Uptime Kuma du verify (scénario update_notify), et faux ntfy du
+scénario canary.
 
 Répond 200 à toute requête et en écrit une ligne JSON par requête dans le
 fichier donné en argument : méthode, chemin (requête comprise), en-tête

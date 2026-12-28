@@ -1,13 +1,14 @@
 ---
 # Un passage du script hors de l'unité, contre le faux apt-get (FAKE_APT_CASE),
-# le faux ntfy et le faux Uptime Kuma.
+# et le faux Uptime Kuma.
 #
 # Variables :
 #   case_args  arguments du script après son chemin
-#   case_env   environnement en plus de PATH (FAKE_APT_CASE, NTFY_TOKEN…)
+#   case_env   environnement en plus de PATH (FAKE_APT_CASE…)
 #   case_rc    code de retour attendu
 # Résultat : update_notify_case_requests, les requêtes reçues par les faux
-# serveurs pendant ce passage (ntfy : POST /, Uptime Kuma : GET /api/push/…).
+# serveurs pendant ce passage (Uptime Kuma : GET /api/push/…), et
+# update_notify_case_run, sa sortie.
 - name: Forget the requests of the previous case
   ansible.builtin.file:
     path: "{{ update_notify_verify_dir }}/requests.jsonl"

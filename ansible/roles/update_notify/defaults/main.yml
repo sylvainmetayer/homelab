@@ -4,23 +4,13 @@
 # et Pangolin (unattended-upgrades n'y installe que Debian-Security : Docker,
 # containerd et le reste attendent). Chaque semaine, update-notify.timer
 # lance files/update_notify.py : apt-get update puis simulation de
-# dist-upgrade, sécurité d'abord, puis Docker, Proxmox et noyaux, priorité
-# haute dès qu'une mise à jour de sécurité attend, aucun message quand tout
-# est à jour. Rien n'est installé ; la procédure pour appliquer est
-# docs/runbooks/mises-a-jour-hotes.md.
-
-# Nom de l'hôte dans les titres des messages.
-update_notify_host_label: "{{ inventory_hostname }}"
+# dist-upgrade, liste écrite au journal (sécurité d'abord, puis Docker,
+# Proxmox et noyaux). Le message ntfy, un seul pour tous les hôtes, vient de la
+# règle updates-pending du rôle log_alerts. Rien n'est installé ; la procédure
+# pour appliquer est docs/runbooks/mises-a-jour-hotes.md.
 
 # Script et fichier d'environnement (0700 root).
 update_notify_dir: /usr/local/lib/update-notify
-
-# Topic scripts de ntfy (rôle ntfy, ntfy_publishers) : son jeton n'écrit que
-# là. Publication JSON sur la racine (/), ouverte sans SSO comme /scripts
-# (tofu/pangolin_config/website_ntfy.tf).
-update_notify_ntfy_url: https://ntfy.sylvain.cloud
-update_notify_ntfy_topic: scripts
-update_notify_ntfy_token: "{{ ntfy_scripts_token | default('') }}"
 
 # URL push du moniteur Uptime Kuma de l'hôte (sortie
 # uptime_cron_<hôte>_updates_url de tofu/pangolin_config, lue par son
@@ -31,5 +21,6 @@ update_notify_healthcheck_url: ""
 # (nuit) qui verrouille aussi les listes d'apt. Le moniteur tolère un passage
 # manqué (hôte éteint), pas deux (tofu/pangolin_config/cron_updates.tf).
 # Valeur de pve ; les autres playbooks décalent leur hôte d'un quart d'heure
-# chacun (vars: de l'entrée du rôle), pour ne pas tout recevoir à la fois.
+# chacun (vars: de l'entrée du rôle). Tous finis avant le message hebdomadaire
+# (log_alerts_updates_weekly_from, lundi 10:15).
 update_notify_schedule: "Mon *-*-* 08:00:00"

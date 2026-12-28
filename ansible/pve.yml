@@ -1,7 +1,7 @@
 ---
 # Hôte Proxmox VE (#852) : l'agent Beszel et l'agent de journaux, en binaire
 # comme sur le LXC newt, l'alerte de connexion SSH, le test de restauration des sauvegardes vzdump, l'alerte
-# hebdomadaire des mises à jour en attente (ntfy), le durcissement
+# hebdomadaire des mises à jour en attente, le durcissement
 # (pve_hardening : sshd par clé, pare-feu PVE de l'hôte, dépôt
 # pve-enterprise et SDN inutilisé retirés) et le tmpdir de
 # /etc/vzdump.conf. Le reste de l'hôte appartient à Proxmox (paquets) et à

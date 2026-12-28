@@ -1,8 +1,7 @@
 # Mises à jour en attente (rôle update_notify, files/update_notify.py) : liste
-# sans rien installer, publie sur le topic
-# {{ update_notify_ntfy_topic }} de ntfy, pousse au moniteur Uptime Kuma de
-# l'hôte. Jeton ntfy et URL push dans l'EnvironmentFile (0600 root), jamais
-# sur la ligne de commande : systemctl show et ps la montreraient.
+# au journal sans rien installer, pousse au moniteur Uptime Kuma de l'hôte. URL
+# push dans l'EnvironmentFile (0600 root), jamais sur la ligne de commande :
+# systemctl show et ps la montreraient.
 [Unit]
 Description=Check of the pending apt updates
 Wants=network-online.target
@@ -11,8 +10,8 @@ After=network-online.target
 [Service]
 Type=oneshot
 EnvironmentFile={{ update_notify_dir }}/update-notify.env
-ExecStart=/usr/bin/python3 -I {{ update_notify_dir }}/update_notify.py --host {{ update_notify_host_label }} --ntfy-url {{ update_notify_ntfy_url }} --topic {{ update_notify_ntfy_topic }}
-# Trois apt-get update espacés d'une minute au pire, puis deux requêtes HTTPS :
+ExecStart=/usr/bin/python3 -I {{ update_notify_dir }}/update_notify.py
+# Trois apt-get update espacés d'une minute au pire, puis le push :
 # borné, pour qu'un miroir bloqué ne laisse pas l'unité « activating ».
 TimeoutStartSec=15min
 NoNewPrivileges=yes

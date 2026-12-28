@@ -20,7 +20,7 @@ smart_check_dir: /usr/local/lib/smart-check
 smart_check_install_smartmontools: true
 smart_check_smartctl: /usr/sbin/smartctl
 
-# Topic scripts de ntfy (rôle ntfy, ntfy_publishers), comme update_notify.
+# Topic scripts de ntfy (rôle ntfy, ntfy_publishers), comme log_alerts.
 smart_check_ntfy_url: https://ntfy.sylvain.cloud
 smart_check_ntfy_topic: scripts
 smart_check_ntfy_token: "{{ ntfy_scripts_token | default('') }}"
