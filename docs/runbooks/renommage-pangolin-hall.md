@@ -30,6 +30,10 @@ publique, le mur SSO n'y est pour rien) ; console Hetzner si le SSH ne répond p
   même dans `deploy-docker-app.yaml` ; avant le merge, à la main, les playbooks
   que la CI ne lance jamais (`lxc.yml`, par lequel la CI joint la maison,
   `nas.yml`, `demo-planning.yml`, et `pc-support.yml -K` si le PC a migré).
+  Un PC de la famille installé depuis est sur hall, hors du garde-fou :
+  repasser son endpoint sur l'ancien nom avant le merge, tant que la prise en
+  main à distance marche encore (`/etc/newt/env` sous Linux, `config.json` de
+  Newt sous Windows, puis redémarrer le service).
   Puis PR de revert de celle du renommage (ou, dans
   `host_vars/pangolin/variables.yaml`, `pangolin_dashboard_url` de nouveau
   `pangolin.…`, `pangolin_dashboard_legacy_url: ""`, `pangolin_gerbil_endpoint`
