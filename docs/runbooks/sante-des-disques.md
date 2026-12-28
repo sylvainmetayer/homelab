@@ -104,7 +104,7 @@ smartctl -H -A -d sntrealtek /dev/sda   # sur le Pi (voir sa ligne ci-dessous)
 
 | Disque | À lire | Remplacer ou racheter quand |
 |---|---|---|
-| NAS (HDD) | 5 `Reallocated_Sector_Ct`, 197 `Current_Pending_Sector`, 198 `Offline_Uncorrectable` (valeur brute, `RAW_VALUE`) ; 199 `UDMA_CRC_Error_Count` (câble) | 197 ou 198 supérieur à 0 : copier ce qui compte et remplacer le disque, sans attendre qu'il croisse. 5 supérieur à 0 **et en hausse** d'un contrôle à l'autre : idem. 199 en hausse : changer le câble ou le pont USB |
+| NAS (HDD ; `sdc` fait exception, voir « Alerte hebdomadaire ») | 5 `Reallocated_Sector_Ct`, 197 `Current_Pending_Sector`, 198 `Offline_Uncorrectable` (valeur brute, `RAW_VALUE`) ; 199 `UDMA_CRC_Error_Count` (câble) | 197 ou 198 supérieur à 0 : copier ce qui compte et remplacer le disque, sans attendre qu'il croisse. 5 supérieur à 0 **et en hausse** d'un contrôle à l'autre : idem. 199 en hausse : changer le câble ou le pont USB |
 | `pve` (SSD SATA) | l'attribut d'usure du modèle : 177 `Wear_Leveling_Count`, 173, 169, 202, 231 ou 233 (valeur **normalisée** `VALUE`, 100 neuf, qui descend ; sur certains modèles le brut est le pourcentage déjà consommé, lire le nom de l'attribut) ; 232 `Available_Reservd_Space` | normalisée sous 20 : racheter ; sous 10 : sans attendre. Le modèle n'est pas dans le dépôt (SSD 512 Go, usure à 100 au premier relevé) |
 | `pi` (NVMe, pont USB) | `smartctl -H -A -d sntrealtek /dev/sda` : `Percentage Used`, `Available Spare`, `Media and Data Integrity Errors` | `Percentage Used` au-delà de 80 : racheter ; `Available Spare` sous 20 ou erreurs d'intégrité non nulles : sans attendre. Si le pont ne remonte rien, ce contrôle est le seul |
 
@@ -182,7 +182,8 @@ pousse le moniteur Uptime Kuma « S.M.A.R.T. <hôte> ».
   derrière son pont, par exemple) : le silence ne passe pas pour une bonne santé.
 - **`sdc` du NAS** (USB, défaillant : 2167 secteurs en attente et 2031 non
   corrigeables au dernier relevé, 680 Mo dessus, rien n'y compte) n'est plus
-  suivi depuis sa deuxième disparition, le 28/12/2026. Rebranché, il se remet
+  suivi depuis sa deuxième disparition, le 28/12/2026. La règle « remplacer le
+  disque » du tableau trimestriel ne s'applique pas à lui. Rebranché, il se remet
   dans `nas.yml` (`{ path: /dev/sdc, type: sat }`). Signature d'un décrochage :
   `tag#0 timing out command, waited 30s` puis `USB disconnect` dans `dmesg`.
 - Le contrôle à la main reste utile pour la pente, que l'alerte ne dit pas.
