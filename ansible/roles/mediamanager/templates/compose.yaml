@@ -282,6 +282,10 @@ services:
       - ./holyarrs/setup:/setup:ro
       # Même montage que qBittorrent : liens physiques, jamais media entier.
       - {{ mediamanager_sandbox_path }}:/data
+      # La collection, pour savoir ce qu'on a déjà : lue, jamais écrite
+      # (look_only dans holyarrs.yaml, et :ro si l'appli se trompe).
+      - {{ mediamanager_media_path }}/films:/collection/films:ro
+      - {{ mediamanager_media_path }}/series:/collection/series:ro
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "/holyarrs", "-healthcheck"]

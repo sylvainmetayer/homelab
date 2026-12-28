@@ -314,7 +314,7 @@
       register: mm_verify_holy_compose
       changed_when: false
 
-    - name: Assert HolyArrs only has gluetun's network and the sandbox
+    - name: Assert HolyArrs only has gluetun's network and writes in the sandbox alone
       vars:
         mm_verify_model: "{{ mm_verify_holy_compose.stdout | from_json }}"
         mm_verify_holy: "{{ mm_verify_model.services.holyarrs }}"
@@ -332,6 +332,9 @@
           - mm_verify_holy.cap_drop == ['ALL']
           - mm_verify_holy.volumes | selectattr('target', 'equalto', '/data') | map(attribute='source') | list == [mm_verify_sandbox]
           - mm_verify_holy.volumes | map(attribute='source') | select('equalto', '/volume1/media') | list | length == 0
+          # La collection : lue, jamais écrite.
+          - mm_verify_holy.volumes | selectattr('target', 'match', '/collection/') | map(attribute='target') | sort == ['/collection/films', '/collection/series']
+          - mm_verify_holy.volumes | rejectattr('read_only', 'defined') | map(attribute='target') | sort == ['/config', '/data']
           - mm_verify_holy.environment.HOLYARRS_UPDATES == 'off'
           - mm_verify_holy.environment.HOLYARRS_OIDC_ENABLED == 'true'
           - mm_verify_holy.environment.HOLYARRS_OIDC_REDIRECT_URL == 'https://holyarrs.sylvain.cloud/api/v1/auth/oidc/callback'
@@ -367,7 +370,8 @@
         mm_verify_holy_borg: "{{ mm_verify_holy_files.results[1].content | b64decode | from_yaml }}"
       ansible.builtin.assert:
         that:
-          - mm_verify_setup.library_folders | map(attribute='path') | list == ['/data/films', '/data/series']
+          - mm_verify_setup.library_folders | rejectattr('look_only', 'defined') | map(attribute='path') | list == ['/data/films', '/data/series']
+          - mm_verify_setup.library_folders | selectattr('look_only', 'defined') | selectattr('look_only') | map(attribute='path') | list == ['/collection/films', '/collection/series']
           - mm_verify_setup.downloaders | map(attribute='url') | list == ['http://127.0.0.1:8080'] # NOSONAR
           - mm_verify_rules.good_enough_at == (mm_verify_rules.steps | selectattr('allowed') | first).quality
           - mm_verify_rules.proper_policy.mode == 'prefer_only'
