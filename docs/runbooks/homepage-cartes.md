@@ -62,7 +62,7 @@ Les cartes **Beszel** (le lien et le groupe Hôtes) lisent aussi le hub elles-m�
 - Sur toutes, sans changement : `403`, adresse absente des « Superuser IPs ».
 - Réglages : [La supervision](../supervision.md#homepage-et-ses-widgets).
 
-« Absente » sur Maintenance : le nom de `homepage_kuma_maintenance_monitors` ne correspond plus à aucune sonde de `/metrics` (renommée dans `tofu/pangolin_config`, supprimée, ou en pause).
+« Absente » sur Maintenance : le nom de `homepage_kuma_maintenance_monitors` ne correspond plus à aucune sonde de `/metrics` (renommée dans `tofu/pangolin_config`, supprimée, ou en pause ; en pause, elle garde sa dernière mesure jusqu'au redémarrage d'Uptime Kuma).
 
 ## Réparation
 

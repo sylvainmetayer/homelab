@@ -152,8 +152,8 @@ locals {
       budget_usd    = 1
     }
     # Coach et analyses, format OpenAI ; URL de base et clé saisies à la main
-    # dans /settings/ai (README du rôle healthlog). Données de santé : journal
-    # des appels éteint.
+    # dans /settings/ai (README du rôle healthlog). Données de santé : le journal
+    # des appels les garde en clair 90 jours (org.tf).
     healthlog = {
       description   = "HealthLog : coach et analyses"
       budget_tokens = 1000000
