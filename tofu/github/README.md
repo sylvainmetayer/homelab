@@ -1,6 +1,6 @@
 # tofu/github
 
-Ce module porte cinq choses sans rapport entre elles :
+Ce module porte six choses sans rapport entre elles :
 
 - les **environnements Actions du dépôt `homelab`** et leurs secrets (clé
   Age SOPS, clé SSH de déploiement, identifiants OLM lus dans l'état de
@@ -16,6 +16,9 @@ Ce module porte cinq choses sans rapport entre elles :
   Cospend, dont l'image `ghcr.io/sylvainmetayer/ardoise:main` sera déployée
   sur la VM docker par `ansible/roles/ardoise` — voir
   [plus bas](#dépôt-ardoise) ;
+- le **dépôt privé `gazette`**, la page de partage vers Famileo, dont l'image
+  est déployée sur le Pi par `ansible/roles/immich` — voir
+  [plus bas](#dépôt-gazette) ;
 - le **dépôt privé `homelab-secrets`** (fichiers SOPS et inventaire de
   rotation, [ADR 0018](../../docs/adr/0018-secrets-depot-prive.md)), sa clé
   de déploiement en lecture seule et le secret `HOMELAB_SECRETS_SSH_KEY` de
@@ -218,6 +221,18 @@ force-push, `enforce_admins = false`).
 - [ ] **Installer Renovate** sur le dépôt (<https://github.com/apps/renovate>),
   qui porte son `renovate.json`.
 - [ ] **Installer GitGuardian** sur le dépôt, comme sur les autres.
+
+## Dépôt `gazette`
+
+`repository_gazette.tf` décrit un dépôt créé à la main : importé une fois, puis
+appliqué. Privé, il n'a pas de protection de branche (compte GitHub Free).
+
+```bash
+tofu -chdir=tofu/github import github_repository.gazette gazette
+tofu -chdir=tofu/github import github_workflow_repository_permissions.gazette gazette
+```
+
+Reste à la main : la visibilité publique de l'image sur GHCR (faite).
 
 ## Dépôt `homelab`
 

@@ -124,3 +124,13 @@ run "cle_de_deploiement_en_lecture_seule" {
     error_message = "HOMELAB_SECRETS_SSH_KEY doit être la clé privée de tls_private_key.homelab_secrets_deploy (ED25519), dont la publique est la clé de déploiement de homelab-secrets."
   }
 }
+
+# L'autre dépôt privé : devenu public par erreur, il montrerait l'historique de Gazette.
+run "gazette_reste_privee" {
+  command = plan
+
+  assert {
+    condition     = github_repository.gazette.name == "gazette" && github_repository.gazette.visibility == "private"
+    error_message = "Le dépôt gazette doit rester privé."
+  }
+}
