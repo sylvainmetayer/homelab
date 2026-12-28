@@ -63,6 +63,25 @@ document.addEventListener("keydown", (event) => {
   }
 });
 
+// « Copier » au-dessus de chaque bloc de code : sur un téléphone, sélectionner une longue commande est pénible.
+document.querySelectorAll('main pre[class^="language-"]').forEach((pre) => {
+  const button = Object.assign(document.createElement("button"), { type: "button", className: "copy", textContent: "Copier" });
+  button.setAttribute("aria-live", "polite");
+  button.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(pre.textContent.trimEnd());
+      button.textContent = "Copié";
+    } catch {
+      getSelection().selectAllChildren(pre); // presse-papiers refusé : le bloc est sélectionné, reste à copier
+      button.textContent = "Sélectionné, à copier";
+    }
+    setTimeout(() => (button.textContent = "Copier"), 2000);
+  });
+  const box = Object.assign(document.createElement("div"), { className: "code" });
+  pre.replaceWith(box);
+  box.append(button, pre);
+});
+
 // Un bloc plus large que la page défile aussi au clavier (Safari ne le fait pas seul).
 function scrollableByKeyboard() {
   document.querySelectorAll("main :is(pre, table)").forEach((block) => (block.scrollWidth > block.clientWidth ? (block.tabIndex = 0) : block.removeAttribute("tabindex")));
