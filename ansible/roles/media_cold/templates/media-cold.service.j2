@@ -1,10 +1,10 @@
-# Copie chiffrée des films et séries vers OVH Cold Archive (rôle media_cold) :
+# Copie chiffrée des médias vers OVH Cold Archive (rôle media_cold) :
 # rclone copy dans son conteneur, jamais de suppression,
 # résultat poussé au moniteur « Films et séries vers OVH ». L'URL push (jeton
 # du moniteur) est dans l'EnvironmentFile, 0600 root, jamais sur la ligne de
 # commande.
 [Unit]
-Description=Encrypted copy of the films and series to OVH Cold Archive (never deletes)
+Description=Encrypted copy of the media share to OVH Cold Archive (never deletes)
 Wants=network-online.target
 After={{ (['network-online.target'] + docker_service_system_after | default([])) | join(' ') }}
 

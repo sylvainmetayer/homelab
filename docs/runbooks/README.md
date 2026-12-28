@@ -44,7 +44,7 @@ choix dans [../adr/](../adr/README.md).
 | Quelqu'un reçoit un 403 vide : CrowdSec (débannir, tester un bannissement, retour arrière) | [crowdsec.md](crowdsec.md) |
 | DMARC : lire les rapports, monter d'un cran (none → quarantine → reject), ajouter un service qui envoie en notre nom ; CAA : autoriser une autorité de certification (procédure, pas un incident) | [dmarc.md](dmarc.md) |
 | Copie de kDrive vers le NAS : mise en place, premier passage, moniteur « kDrive vers NAS » rouge, retrouver un fichier supprimé ou chiffré dans kDrive | [kdrive-nas.md](kdrive-nas.md) |
-| Copie froide des films et séries chez OVH (Cold Archive) : premier envoi, moniteur « Films et séries vers OVH » rouge (fichier modifié à la source), récupérer un film, tout récupérer (procédure, pas un incident) | [restaurer-films-froids.md](restaurer-films-froids.md) |
+| Copie froide des médias chez OVH (Cold Archive) : premier envoi, moniteur « Films et séries vers OVH » rouge, récupérer un film, tout récupérer (procédure, pas un incident) | [restaurer-films-froids.md](restaurer-films-froids.md) |
 | Sauvegarde des bases KeePass du poste (notification « Sauvegarde KeePass en échec », première exécution, restaurer une base, test trimestriel, rétention annuelle, remplacer les accès) | [sauvegarde-keepass.md](sauvegarde-keepass.md) |
 | Clients Nextcloud : qui est encore sur le mot de passe de connexion, créer un mot de passe d'application (procédure, pas un incident) | [nextcloud-mots-de-passe-application.md](nextcloud-mots-de-passe-application.md) |
 | Passerelle IA (ia.sylvain.cloud) : tester une clé virtuelle, brancher une appli, remplacer une clé, journal des appels (procédure, pas un incident) | [passerelle-ia.md](passerelle-ia.md) |
@@ -97,7 +97,7 @@ en place d'un dépôt copié, la liste ne garde que ce qui reste.
 | Rotation des clés S3 après les anciennes versions du state : [rotation-des-secrets.md](rotation-des-secrets.md) | marquée « non testé » (le fichier racine est à tourner entier) | non planifié | la section concernée du runbook |
 | TikTok et YouTube dans OpenPost : [openpost-reseaux-sociaux.md](openpost-reseaux-sociaux.md) | écrits d'après la doc amont, pas encore essayés | non planifié | au premier branchement |
 | Reconstruction du VPS demo-planning, côté netcup et Pangolin : [reconstruction-demo-planning.md](reconstruction-demo-planning.md), étapes 1 à 4, 6, 10 et 11 | les applis et la base sont jouées sur une copie jetable (25/12/2026, 12 min 30) ; la commande du VPS, l'IP, la clé d'hôte, la clé de sauvegarde et le SMTP non | non planifié | impossible sans toucher au vrai serveur : le jour venu |
-| Récupération d'un film depuis OVH : [restaurer-films-froids.md](restaurer-films-froids.md) | rien n'a encore été envoyé | non planifié | après le premier envoi |
+| Récupération d'un film depuis OVH : [restaurer-films-froids.md](restaurer-films-froids.md) | jamais essayée ; envoi fini le 28/12/2026 | non planifié | un petit fichier, avec la clé d'administration OVH |
 | Changement de passphrase des dépôts Borg : [rotation-des-secrets.md](rotation-des-secrets.md#cles-de-chiffrement-sur-incident) | une erreur ferme les sauvegardes | non planifié | d'abord sur un dépôt d'essai |
 | Support à distance de la famille : [support-a-distance-famille.md](support-a-distance-famille.md) | plusieurs étapes « non testé » (Debian, Windows, SELinux, relais) | non planifié | les mentions « non testé » du fichier, sur place |
 

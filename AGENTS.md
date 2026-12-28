@@ -150,5 +150,5 @@ There is no mise task running a playbook and no `site.yml`: from `ansible/`, run
 | Pages sites | `tofu/site/README.md`, `tofu/ref/README.md`, `tofu/1y/README.md`, `tofu/planning/README.md`, `tofu/ardoise/README.md`, `tofu/docs/README.md`, `tofu/kdvc/README.md` |
 | KeePass restic bucket | `tofu/keepass_backup/README.md` |
 | Guestroll S3 bucket (OVH, versioned), its S3 user | `tofu/guestroll_storage/README.md` |
-| Cold copy of the NAS films and series (OVH Cold Archive bucket, S3 user; the NAS role `media_cold`; recovery in French) | `tofu/media_cold_storage/README.md`, `ansible/roles/media_cold/README.md`, `docs/runbooks/restaurer-films-froids.md` |
+| Cold copy of the NAS `media` share (OVH Cold Archive bucket, S3 user; the NAS role `media_cold`; recovery in French) | `tofu/media_cold_storage/README.md`, `ansible/roles/media_cold/README.md`, `docs/runbooks/restaurer-films-froids.md` |
 | Restore test | `.github/restore-test/README.md` |
