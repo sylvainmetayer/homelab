@@ -359,8 +359,8 @@ jobs:
         # No --force: with the cache above restored, an already-satisfied
         # requirement is skipped instead of being re-downloaded every run.
         run: |
-          ansible-galaxy role install -r requirements.yml
-          ansible-galaxy collection install -r requirements.yml
+          ansible-galaxy role install --no-deps -r requirements.yml
+          ansible-galaxy collection install --no-deps -r requirements.yml
 
       # Les playbooks lisent les sorties de tofu/pangolin_config par
       # `tofu output -json` (ansible/tasks/pangolin_config_outputs.yml) : le

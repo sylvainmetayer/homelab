@@ -77,8 +77,8 @@ jobs:
         if: steps.galaxy.outputs.cache-hit != 'true'
         working-directory: ansible
         run: |
-          ansible-galaxy role install -r requirements.yml
-          ansible-galaxy collection install -r requirements.yml
+          ansible-galaxy role install --no-deps -r requirements.yml
+          ansible-galaxy collection install --no-deps -r requirements.yml
 
       # --offline : rôles et collections viennent du pas précédent. Sans lui,
       # ansible-lint les redemande à Galaxy malgré le cache, et une panne de

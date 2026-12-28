@@ -10,6 +10,13 @@
   "rebaseWhen": "conflicted",
   "packageRules": [
     {
+      "description": "Rien ne vient d'Ansible Galaxy (ADR 0044) : ansible/requirements.yml est suivi par un gestionnaire regex, plus bas",
+      "matchManagers": [
+        "ansible-galaxy"
+      ],
+      "enabled": false
+    },
+    {
       "description": "Provider Pangolin : build du fork épinglé, servi par un miroir local (ADR 0021)",
       "matchPackageNames": [
         "stackopshq/pangolin"
@@ -558,6 +565,17 @@
     }
   ],
   "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Ansible collections and roles taken from their authors' repositories, pinned by commit (ansible/requirements.yml, ADR 0044): the built-in ansible-galaxy manager, disabled by its own rule, does not read the version left in the comment",
+      "managerFilePatterns": [
+        "/^ansible/requirements\\.yml$/"
+      ],
+      "matchStrings": [
+        "(?:name|src): https://github\\.com/(?<depName>[^\\s]+)\\.git\\n(?:\\s+(?:type|scm): git\\n)\\s+version: (?<currentDigest>[a-f0-9]{40}) # (?<currentValue>\\S+)\\n"
+      ],
+      "datasourceTemplate": "github-tags"
+    },
     {
       "customType": "regex",
       "description": "Node of the docs.sylvain.cloud build (docs-site/wrangler.toml): the only version Cloudflare Pages reads, and the one the Lint job installs",

@@ -114,3 +114,4 @@ d'écran en visant. Mêmes six rubriques partout. Les alternatives écartées ti
 | [0041](0041-ardoise-remplace-cospend.md) | Ardoise, un serveur maison qui répond à l'API de Cospend pour garder MoneyBuster, remplace Cospend de Nextcloud | acceptée |
 | [0042](0042-demo-publique-d-ardoise.md) | Démo publique d'Ardoise sur le serveur de démo : sans compte, ouverte au monde, remise à zéro chaque heure | acceptée |
 | [0043](0043-copie-froide-des-films.md) | Copie chiffrée des médias du NAS chez OVH Cold Archive : rclone crypt, jamais de suppression, bucket versionné, une clé qui ne supprime rien | acceptée |
+| [0044](0044-collections-prises-chez-les-auteurs.md) | Collections et rôles Ansible pris dans les dépôts de leurs auteurs, figés par l'empreinte du commit, plus rien d'Ansible Galaxy | acceptée |
