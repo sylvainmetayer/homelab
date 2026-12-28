@@ -1,6 +1,6 @@
 # guestroll
 
-[Guestroll](https://achedon12.github.io/guestroll/) (v1.0.1, MIT) sur
+[Guestroll](https://achedon12.github.io/guestroll/) (v1.1.0, MIT) sur
 **https://guestroll.sylvain.cloud** : partage de photos d'événement par QR
 code. Les invités scannent le code, leur appareil photo s'ouvre dans le
 navigateur, et leurs photos, vidéos et mots du livre d'or arrivent dans
