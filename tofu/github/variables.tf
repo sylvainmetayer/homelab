@@ -56,6 +56,12 @@ variable "ardoise_repository" {
   default     = "ardoise"
 }
 
+variable "gazette_repository" {
+  description = "Name of the private repository of Gazette, the Immich photos to Famileo page"
+  type        = string
+  default     = "gazette"
+}
+
 # Dépôt privé des secrets SOPS et de l'inventaire de rotation (ADR 0018),
 # monté en sous-module à secrets/ dans ce dépôt (.gitmodules).
 variable "homelab_secrets_repository" {
