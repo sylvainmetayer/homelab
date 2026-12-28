@@ -3233,9 +3233,9 @@ run "monitors_are_filed_and_alert" {
       uptimekuma_monitor_push.foldersync.parent == uptimekuma_monitor_group.backups.id
       && uptimekuma_monitor_push.foldersync.interval == 26 * 3600
       && uptimekuma_monitor_push.foldersync.max_retries == 0
-      && toset(uptimekuma_monitor_push.foldersync.notification_ids) == toset(local.app_notification_ids)
+      && toset(uptimekuma_monitor_push.foldersync.notification_ids) == toset(local.alert_notification_ids)
     )
-    error_message = "FolderSync : dossier Backup, fenêtre de 26 h comme les sauvegardes, sans essai, notifié sur ntfy seul."
+    error_message = "FolderSync : dossier Backup, fenêtre de 26 h comme les sauvegardes, sans essai, notifié sur Telegram et ntfy."
   }
 
   # Actif tant que l'app tourne : une app en pause (enabled = false) n'a plus
@@ -3519,13 +3519,13 @@ run "monitors_are_filed_and_alert" {
   assert {
     condition = (
       uptimekuma_monitor_push.cron_ci_key_audit.parent == uptimekuma_monitor_group.self_hosted.id
-      && toset(uptimekuma_monitor_push.cron_ci_key_audit.notification_ids) == toset(local.app_notification_ids)
+      && toset(uptimekuma_monitor_push.cron_ci_key_audit.notification_ids) == toset(local.alert_notification_ids)
       && uptimekuma_monitor_push.cron_ci_key_audit.active == true
       && uptimekuma_monitor_push.cron_ci_key_audit.max_retries == 0
       && uptimekuma_monitor_push.cron_ci_key_audit.interval == 3 * 60 * tonumber(regex("^\\*:0/([0-9]+)$", yamldecode(file("${path.module}/../../ansible/roles/ci_key_audit/defaults/main.yml")).ci_key_audit_schedule)[0])
       && strcontains(file("${path.module}/../../ansible/docker.yml"), "terraform_outputs.uptime_cron_ci_key_audit_url.value")
     )
-    error_message = "Clé de CI : rangé avec les healthchecks, ntfy seul, actif, sans PENDING, intervalle de trois périodes de ci_key_audit_schedule (*:0/N), lu par docker.yml."
+    error_message = "Clé de CI : rangé avec les healthchecks, Telegram et ntfy, actif, sans PENDING, intervalle de trois périodes de ci_key_audit_schedule (*:0/N), lu par docker.yml."
   }
 
   # Factures OVH (rôle papra) : un passage par jour, up même sans facture ;
@@ -3643,10 +3643,9 @@ run "monitors_are_filed_and_alert" {
         uptimekuma_monitor_http.kdrive,
         uptimekuma_monitor_http.simplelogin,
         uptimekuma_monitor_http.ustalence_tt,
-        uptimekuma_monitor_push.foldersync,
       ] : toset(m.notification_ids) == toset(local.app_notification_ids)
     ])
-    error_message = "Chaque moniteur externe (et FolderSync) alerte sur ntfy seul."
+    error_message = "Chaque moniteur externe alerte sur ntfy seul."
   }
 }
 

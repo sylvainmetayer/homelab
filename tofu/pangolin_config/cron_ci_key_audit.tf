@@ -5,7 +5,7 @@
 # Trois périodes du timer sans push : le contrôle est mort, ou n'arrive plus à
 # conclure (VictoriaLogs, API GitHub, journal d'un hôte) : DOWN. Sans
 # max_retries : un down poussé (connexion hors run, ntfy tombé) notifie tout de
-# suite sur ntfy ; le passage suivant repousse up.
+# suite, Telegram compris ; le passage suivant repousse up.
 resource "uptimekuma_monitor_push" "cron_ci_key_audit" {
   name        = "Clé de CI : contrôle"
   description = "Connexions de la clé SSH de la CI comparées aux runs GitHub (ci-key-audit.timer, rôle ci_key_audit). DOWN : connexion hors déploiement, ou contrôle sans conclusion."
@@ -21,7 +21,7 @@ resource "uptimekuma_monitor_push" "cron_ci_key_audit" {
   active          = true
   tags            = [local.tofu_tag, { tag_id : uptimekuma_tag.self_hosted.id }]
 
-  notification_ids = local.app_notification_ids
+  notification_ids = local.alert_notification_ids
 }
 
 output "uptime_cron_ci_key_audit_url" {

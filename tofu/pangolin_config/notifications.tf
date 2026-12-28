@@ -13,7 +13,8 @@
 # Every monitor of this module alerts on ntfy (website_ntfy.tf). ntfy rides on
 # Pangolin (ntfy.sylvain.cloud), Telegram does not, so what must reach the phone
 # even then goes to both (alert_notification_ids): Pangolin, Pocket ID, ntfy,
-# the backups and copies, the certificates of the private resources. The rest (app_notification_ids) is ntfy only since
+# the backups and copies, the certificates of the private resources,
+# the audit of the CI SSH key. The rest (app_notification_ids) is ntfy only since
 # 2026-12-29: every outage rang twice. The SSH login monitors
 # (ssh_login_monitors.tf) keep Telegram alone.
 #
