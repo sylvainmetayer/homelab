@@ -817,7 +817,9 @@ ntfy relit à chaque démarrage : aucune commande dans l'appli.
   Kuma, les alertes de Pangolin de `alerts.tf` et la sortie que relit
   `pangolin.yaml`). Puis
   `ansible-playbook pangolin.yaml --tags ntfy` (ntfy tourne sur la VM
-  Pangolin, ADR 0037). Pour `ntfy_scripts_token`, aussi
+  Pangolin, ADR 0037). Enchaîner les deux : entre eux, ntfy refuse les
+  alertes d'Uptime Kuma, et celles des applis, sur ntfy seul, se perdent
+  sans que rien ne le signale. Pour `ntfy_scripts_token`, aussi
   `ansible-playbook pve.yml --tags vzdump_restore_test,update_notify` (test
   de restauration vzdump, mises à jour en attente), sans quoi leurs moniteurs
   passent au rouge au passage suivant ; demo-planning (jamais lancé par la CI)
@@ -874,7 +876,7 @@ ntfy relit à chaque démarrage : aucune commande dans l'appli.
   1er échoue (HTTP 401, `journalctl -u cost-report`), et au contrôle de la clé
   de CI (rôle `ci_key_audit`) : `ansible-playbook docker.yml --tags ci_key_audit`,
   sans quoi ses alertes ntfy échouent en 401 sans que rien ne le montre avant la
-  première (reste le moniteur, sur ntfy). Aux trois liens Karakeep du
+  première (reste le moniteur, donc Telegram). Aux trois liens Karakeep du
   dimanche (`/etc/karakeep-reread.env`) aussi :
   `ansible-playbook docker.yml --tags karakeep`, sans quoi l'envoi échoue en
   401 (`journalctl -u karakeep-reread`).

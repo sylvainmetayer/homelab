@@ -261,8 +261,8 @@ the address of the PDF, a key or the content.
 **Alert.** The existing mechanism of the neighbouring scripts: an Uptime Kuma
 push monitor through `uptime-push` (role dependency, URL read from the 0600
 configuration, never from a command line), `tofu/pangolin_config/cron_papra_ovh.tf`
-("Papra : factures OVH", 36 h for a daily pass, `max_retries = 0`, Telegram and
-ntfy). No monitor-less variant: a failed unit alone is seen by nobody, and a
+("Papra : factures OVH", 36 h for a daily pass, `max_retries = 0`, ntfy
+only). No monitor-less variant: a failed unit alone is seen by nobody, and a
 timer that stopped (or a role silently removed) leaves no failed unit at all,
 only a monitor that stops hearing from it catches that. Until the monitor is
 applied (`papra_ovh_push_url` empty), the deploy prints a warning and the
