@@ -3201,8 +3201,8 @@ run "demo_and_production_planning_share_nothing" {
 # Backup avec une fenêtre de 26 h sans essai (sauvegarde quotidienne, plus
 # l'heure du changement d'heure d'octobre, plus une heure de marge ; un
 # « down » poussé alerte aussitôt), chaque healthcheck dans Self-hosted, et
-# tous reliés à Telegram et ntfy (un moniteur sans notification ne prévient
-# personne, comme gramps et scanopy en 503 pendant des heures). Tout moniteur
+# tous reliés à ntfy, l'essentiel aussi à Telegram (un moniteur sans
+# notification ne prévient personne, comme gramps et scanopy en 503 pendant des heures). Tout moniteur
 # de sauvegarde est actif.
 run "monitors_are_filed_and_alert" {
   command = apply
@@ -3330,7 +3330,7 @@ run "monitors_are_filed_and_alert" {
       && uptimekuma_monitor_push.cron_nas_cert.parent == uptimekuma_monitor_group.self_hosted.id
       && toset(uptimekuma_monitor_push.cron_nas_cert.notification_ids) == toset(local.app_notification_ids)
     )
-    error_message = "Les crons GeoIP et du certificat du NAS ne sont pas des sauvegardes : ils sont rangés avec les healthchecks et notifiés sur ntfy seul."
+    error_message = "Les crons GeoIP et du certificat du NAS ne sont pas des sauvegardes : ils sont rangés avec les healthchecks ; GeoIP notifié sur Telegram et ntfy, le certificat du NAS sur ntfy seul."
   }
 
   # Le reset du bêtisier tourne une fois par jour (betisier-reset.timer) : une
@@ -3425,7 +3425,7 @@ run "monitors_are_filed_and_alert" {
       && uptimekuma_monitor_push.health_nas.retry_interval == uptimekuma_monitor_push.health_nas.interval / 2
       && strcontains(file("${path.module}/../../ansible/nas.yml"), "nas_proxy_healthcheck_url: \"{{ terraform_outputs.uptime_health_nas_url.value | default('') }}\"")
     )
-    error_message = "Santé des applis du NAS : un seul moniteur, rangé avec les healthchecks, Telegram et ntfy, fenêtre de deux périodes de nas_proxy_health_check_schedule (*:0/N), un essai d'une période ; nas.yml lit uptime_health_nas_url dans nas_proxy_healthcheck_url."
+    error_message = "Santé des applis du NAS : un seul moniteur, rangé avec les healthchecks, ntfy seul, fenêtre de deux périodes de nas_proxy_health_check_schedule (*:0/N), un essai d'une période ; nas.yml lit uptime_health_nas_url dans nas_proxy_healthcheck_url."
   }
 
   # Le vérificateur de mises à jour (rôle update_notify) passe une fois par
@@ -3501,7 +3501,7 @@ run "monitors_are_filed_and_alert" {
 
   # Blocky (rôle blocky) : chaque hôte pousse toutes les 5 minutes
   # (blocky-check.timer) ; l'intervalle laisse passer deux vérifications
-  # manquées, pas trois. Telegram et ntfy, comme les autres.
+  # manquées, pas trois. ntfy seul, comme les applis.
   assert {
     condition = alltrue([
       for m in values(uptimekuma_monitor_push.cron_dns) :
@@ -3627,7 +3627,22 @@ run "monitors_are_filed_and_alert" {
     error_message = "L'essentiel alerte sur Telegram et ntfy (local.alert_notification_ids), le reste sur ntfy (local.app_notification_ids)."
   }
 
-  # Les moniteurs externes (external_monitors.tf) alertent comme les autres.
+  # Les moniteurs de l'essentiel qu'aucune assertion ci-dessus ne couvre.
+  assert {
+    condition = alltrue([
+      for ids in concat(
+        [for m in values(uptimekuma_monitor_http.private_cert) : m.notification_ids],
+        [
+          uptimekuma_monitor_http.pocket_id.notification_ids,
+          uptimekuma_monitor_push.cron_git_mirror.notification_ids,
+          uptimekuma_monitor_push.cron_vzdump_restore_test.notification_ids,
+        ],
+      ) : toset(ids) == toset(local.alert_notification_ids)
+    ])
+    error_message = "Pocket ID, les certificats privés, le miroir GitHub et le test de restauration vzdump alertent sur Telegram et ntfy."
+  }
+
+  # Les moniteurs externes (external_monitors.tf) alertent comme les applis.
   assert {
     condition = alltrue([
       for m in [

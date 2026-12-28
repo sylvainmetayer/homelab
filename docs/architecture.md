@@ -153,7 +153,7 @@ Blocky est aujourd'hui le DNS du seul poste de Sylvain (réglé sur le poste ; l
 - **Noms locaux** : le domaine `lan` (noms du DHCP de la Bbox, `pi.lan`, `data.lan`…) et la zone inverse du LAN sont renvoyés à la Bbox ; `pve.lan`, `docker.lan`, `nas.lan`, `newt-lxc.lan` sont déclarés dans le rôle.
 - **Rebinding** : une réponse publique qui pointe dans le LAN est vidée, sauf pour les noms du NAS (`media.`, `nas.`, `mediamanager.`, `holyarrs.`, `prowlarr.` et `qbittorrent.sylvain.cloud`, `blocky_rebinding_allowed_domains`).
 - **Aucun journal des requêtes.**
-- **Supervision** : chaque hôte vérifie son Blocky toutes les 5 minutes (`blocky-check.timer` : un nom qui résout, un nom bloqué) et pousse aux moniteurs « DNS Raspberry Pi » et « DNS LXC newt » (`tofu/pangolin_config/cron_dns.tf` ; alertes Telegram et ntfy), l'Uptime Kuma de PikaPods ne joignant pas le LAN. La même unité écrit les requêtes et blocages depuis son passage précédent (`blocky_stats.py`, lu sur le port HTTP local de Blocky, qui ne quitte jamais 127.0.0.1) : VictoriaLogs les reçoit par l'agent de journaux, la carte « Blocky » de Homepage les somme sur 24 h.
+- **Supervision** : chaque hôte vérifie son Blocky toutes les 5 minutes (`blocky-check.timer` : un nom qui résout, un nom bloqué) et pousse aux moniteurs « DNS Raspberry Pi » et « DNS LXC newt » (`tofu/pangolin_config/cron_dns.tf` ; alertes ntfy), l'Uptime Kuma de PikaPods ne joignant pas le LAN. La même unité écrit les requêtes et blocages depuis son passage précédent (`blocky_stats.py`, lu sur le port HTTP local de Blocky, qui ne quitte jamais 127.0.0.1) : VictoriaLogs les reçoit par l'agent de journaux, la carte « Blocky » de Homepage les somme sur 24 h.
 - **Dehors** : le client Pangolin d'un téléphone peut envoyer son DNS dans le tunnel vers 192.168.1.200 (ressource privée `dns`), réglage à faire dans l'appli.
 
 ## D'où vient chaque secret
@@ -223,7 +223,7 @@ Vue par hôte, outil et destination : [carte.md](carte.md#les-sauvegardes). Ce q
 
 ## La supervision (Beszel)
 
-Uptime Kuma dit si une appli répond et si ses sauvegardes passent ; Beszel dit comment vont les hôtes (CPU, mémoire, disques, réseau, conteneurs, S.M.A.R.T.). Un hub (rôle `beszel`, VM docker, `monitoring.sylvain.cloud`) et un agent par hôte (rôle `beszel_agent`), qui ouvre lui-même une WebSocket vers le hub : aucun n'écoute de port. Les alertes partent d'Uptime Kuma, de Beszel et de scripts à minuteur : Telegram et ntfy, sans mail depuis le 29/10/2026, sauf Beszel, qui alerte par e-mail et Telegram (pas par ntfy). Schéma : [carte.md](carte.md#supervision-et-alertes).
+Uptime Kuma dit si une appli répond et si ses sauvegardes passent ; Beszel dit comment vont les hôtes (CPU, mémoire, disques, réseau, conteneurs, S.M.A.R.T.). Un hub (rôle `beszel`, VM docker, `monitoring.sylvain.cloud`) et un agent par hôte (rôle `beszel_agent`), qui ouvre lui-même une WebSocket vers le hub : aucun n'écoute de port. Les alertes partent d'Uptime Kuma, de Beszel et de scripts à minuteur : ntfy, et Telegram pour l'essentiel, sans mail depuis le 29/10/2026, sauf Beszel, qui alerte par e-mail et Telegram (pas par ntfy). Schéma : [carte.md](carte.md#supervision-et-alertes).
 
 Le détail est dans [supervision.md](supervision.md) :
 
