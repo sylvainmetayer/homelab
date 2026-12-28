@@ -40,8 +40,8 @@ import yaml
 ROOT = Path(__file__).resolve().parents[2]
 
 MAX_SHARDS = 12
-# Molecule seconds on a runner (medians of 3 full runs, 28/12/2026), only far from the usual,
-# to give every job about the same time. A wrong value only unbalances the jobs.
+# Molecule seconds on a runner (medians of 3 full runs, 28/12/2026): only the scenarios far from the
+# usual, to give every job about the same time. A wrong value only unbalances the jobs.
 USUAL_SECONDS = 70
 SECONDS = {
     "security_flip": 335,
