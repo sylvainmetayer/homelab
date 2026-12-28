@@ -57,14 +57,14 @@ publique, le mur SSO n'y est pour rien) ; console Hetzner si le SSH ne répond p
 
 ## La suite (autres PR, au calme)
 
-1. Migrer les clients vers hall, **un par un**, en vérifiant chaque site en ligne :
-   `newt_endpoint` (`ansible/group_vars/all/variables.yml`, commun : le passer à
-   hall touche tous les Newt Ansible d'un coup, donc à découper par hôte si on
-   veut un par un), l'action `olm-tunnel` et le workflow de déploiement (OLM,
-   `ansible_host` et ProxyJump du SSH peuvent garder l'ancien nom), les fiches de
-   support à distance de la famille (`support-a-distance-famille*.md`, poste
-   Windows : endpoint écrit dans un fichier de la famille, à refaire sur place).
-2. `pangolin_gerbil_endpoint` **et** `newt_endpoint` vers hall seulement quand
+1. Migrer les clients vers hall, en vérifiant chaque site en ligne. Les Newt des
+   hôtes y sont (`newt_endpoint`, `ansible/group_vars/all/variables.yml`).
+   Restent : le Newt du PC (`pc-support.yml -K`), le tunnel OLM de la CI (secret
+   GitHub `PANGOLIN_ENDPOINT` ; `ansible_host` et ProxyJump du SSH peuvent garder
+   l'ancien nom), et les fiches de support à distance de la famille
+   (`support-a-distance-famille*.md`, poste Windows : endpoint écrit dans un
+   fichier de la famille, à refaire sur place).
+2. `pangolin_gerbil_endpoint` vers hall seulement quand
    plus rien n'a besoin de l'ancien nom (un déploiement, chaque site Newt
    vérifié en ligne), **puis, dans une PR suivante**, retirer l'ancien :
    `pangolin_dashboard_legacy_url` vidé. Dans cet ordre : le rôle `pangolin`
