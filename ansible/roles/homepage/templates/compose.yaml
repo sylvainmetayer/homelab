@@ -71,6 +71,9 @@ services:
     mem_limit: 64m
     image: python:3.15.3-alpine3.24@sha256:8dd93c7c85ffa0a934cdbc771f47a0ed90866abb0a0a06ecc3a158764db1d9f1
     container_name: homepage-ical-filter
+    # PID 1, Python ignorerait SIGTERM : chaque arrêt attendait 10 s puis tuait
+    # (code 137, compté comme un manque de mémoire par log_alerts).
+    init: true
     command: ["python", "/app/ical_filter.py"]
     user: "65534:65534"
     read_only: true
@@ -109,6 +112,7 @@ services:
     mem_limit: 64m
     image: python:3.15.3-alpine3.24@sha256:8dd93c7c85ffa0a934cdbc771f47a0ed90866abb0a0a06ecc3a158764db1d9f1
     container_name: homepage-kuma-summary
+    init: true # comme ical-filter
     command: ["python", "/app/kuma_summary.py"]
     user: "65534:65534"
     read_only: true
@@ -148,6 +152,7 @@ services:
     mem_limit: 64m
     image: python:3.15.3-alpine3.24@sha256:8dd93c7c85ffa0a934cdbc771f47a0ed90866abb0a0a06ecc3a158764db1d9f1
     container_name: homepage-apps-summary
+    init: true # comme ical-filter
     command: ["python", "/app/apps_summary.py"]
     user: "65534:65534"
     read_only: true
