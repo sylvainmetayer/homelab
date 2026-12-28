@@ -32,7 +32,9 @@ export default function (eleventyConfig) {
     md.renderer.rules.fence = (tokens, idx, ...rest) =>
       tokens[idx].info.trim() === "mermaid"
         ? `<pre class="mermaid">${md.utils.escapeHtml(tokens[idx].content)}</pre>\n`
-        : fence(tokens, idx, ...rest);
+        : tokens[idx].info.trim() === "text" // le greffon ne l'échappe pas : « <lien> » disparaissait de la page
+          ? `<pre class="language-text"><code>${md.utils.escapeHtml(tokens[idx].content)}</code></pre>\n`
+          : fence(tokens, idx, ...rest);
   });
 
   eleventyConfig.addFilter("nav", (all) =>
