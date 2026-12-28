@@ -40,8 +40,9 @@ PR de Renovate, ne jamais l'ouvrir sur Internet.
   collection : sa page → Versions → Get new seasons into another folder.
 - **Réglages** : `templates/holyarrs.yaml.j2`, appliqué à chaque démarrage. Ce
   qu'il nomme l'emporte sur l'interface ; ce qui est ajouté à la main (un site)
-  reste. Un site français ajouté à la main : « What MULTi means » à `fr`. Règle « Maison » : piste française exigée, 720p ou 1080p, un fichier
-  rangé n'est jamais remplacé tout seul.
+  reste (site français : « What MULTi means » à `fr`). Règle « Maison » : piste
+  française exigée, 720p ou 1080p, un fichier rangé n'est jamais remplacé tout
+  seul.
 - **Comptes** : le propriétaire `sylvain` est créé au premier démarrage, mot de
   passe dérivé de `app_secrets_seed`
   (`ssh sylvain@192.168.1.137 sudo cat /volume1/docker/mediamanager/holyarrs/setup/owner_password`).

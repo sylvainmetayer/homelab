@@ -14,9 +14,19 @@ library_folders:
     label: Nouveautés séries
     default_pick_rules_id: {id_of_pick_rules: Maison}
   # La collection, montée en lecture seule : look_only, rien n'y est
-  # téléchargé, renommé, déplacé ni supprimé.
-  - {path: /collection/films, kind: movie, label: Collection films, look_only: true}
-  - {path: /collection/series, kind: show, label: Collection séries, look_only: true}
+  # téléchargé, renommé, déplacé ni supprimé. Règle « Maison » quand même : un
+  # titre adopté la garde pour ses nouvelles saisons (sinon « Standard », sans
+  # français exigé).
+  - path: /collection/films
+    kind: movie
+    label: Collection films
+    default_pick_rules_id: {id_of_pick_rules: Maison}
+    look_only: true
+  - path: /collection/series
+    kind: show
+    label: Collection séries
+    default_pick_rules_id: {id_of_pick_rules: Maison}
+    look_only: true
 
 downloaders:
   # Même boucle locale que qBittorrent (réseau de gluetun), sans mot de passe
