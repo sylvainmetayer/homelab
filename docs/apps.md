@@ -216,7 +216,7 @@ Not public, one name everywhere: **`https://media.sylvain.cloud`**, with or with
 
 ### Actual Budget detail
 
-Household budget on `budget.sylvain.cloud`, a pod hosted by PikaPods; the DNS CNAME to PikaPods is set outside Tofu (`tofu/dns/caa.tf`), and only its Uptime Kuma monitor (`external_monitors.tf`) and its Pocket ID client (`pocket_id.tf`, OpenID set in its UI, group `actual`) are in the repository. Backup: the pod's PikaPods Backups option, on (confirmed by Sylvain on 2026-11-11; destination and retention are set in PikaPods, outside the repository); not in Borg nor in the restore test, restore never tried ([matrice-des-donnees.md](matrice-des-donnees.md))
+Household budget on `budget.sylvain.cloud`, a pod hosted by PikaPods; the DNS CNAME to PikaPods is set outside Tofu (`tofu/dns/caa.tf`), and only its Uptime Kuma monitor (`external_monitors.tf`) and its Pocket ID client (`pocket_id.tf`, OpenID set in its UI, group `actual`) are in the repository. Backup: the pod's PikaPods Backups option, on (confirmed by Sylvain on 2026-11-11; destination and retention are set in PikaPods, outside the repository); not in Borg nor in the restore test; an export made in the app was reloaded offline on 2026-12-28, the pod's own backup never ([matrice-des-donnees.md](matrice-des-donnees.md))
 
 ### rclone detail
 
