@@ -62,3 +62,10 @@ document.addEventListener("keydown", (event) => {
     openSearch();
   }
 });
+
+// Un bloc plus large que la page défile aussi au clavier (Safari ne le fait pas seul).
+function scrollableByKeyboard() {
+  document.querySelectorAll("main :is(pre, table)").forEach((block) => block.scrollWidth > block.clientWidth && (block.tabIndex = 0));
+}
+scrollableByKeyboard();
+addEventListener("resize", scrollableByKeyboard);
