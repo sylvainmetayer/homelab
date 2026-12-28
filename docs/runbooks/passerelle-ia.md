@@ -58,9 +58,8 @@ curl https://ia.sylvain.cloud/v1/chat/completions -H "Authorization: Bearer $K" 
   données de santé, de documents ni le chat du foyer.
 - Le coût en dollars de Pangolin n'est qu'une estimation pour ces modèles ;
   la limite de crédit du compte OpenRouter est le vrai plafond.
-- Couper : `local.ai_openrouter_enabled = false`, plan, apply. OpenPost
-  (`openai/gpt-4.1-mini`, rôle `openpost`) en dépend :
-  repasser d'abord `openpost_ai_model` à `claude-haiku-5-5`.
+- Couper : `local.ai_openrouter_enabled = false`, plan, apply. Aucune appli
+  n'en dépend.
 - Un `:free` qui répond 429 « temporarily rate-limited upstream » : saturé chez
   OpenRouter (constaté sur les Gemma 4), pas la passerelle ;
   réessayer plus tard ou prendre un modèle payant.

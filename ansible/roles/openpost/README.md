@@ -140,41 +140,18 @@ Depuis la v7.40.2, OpenPost appelle une passerelle compatible OpenAI
 (`OPENPOST_AI_BASE_URL`, il y ajoute `/chat/completions`) : ici la passerelle
 IA de Pangolin, `https://ia.sylvain.cloud/v1`, clé virtuelle `openpost`
 (`tofu/pangolin_config/ai_gateway.tf`, lue dans `terraform_outputs`), modèle
-`openai/gpt-4.1-mini` pour tout depuis le 2026-11-24, par le fournisseur
-OpenRouter de la passerelle : Anthropic refuse le schéma de l'étape
-`options_writer` de la génération de posts (« compiled grammar is too large »,
-#535), et `google/gemini-2.5-flash`, essayé en premier, refuse celui de l'étape
-`options_director` (« too much branching » : les `enum` du catalogue de
-mèmes). GPT-4.1 mini accepte les deux schémas réels de la v7.42.5 (essai
-direct sur la passerelle, pas encore dans l'appli). Les prompts, images
-comprises, partent donc chez OpenRouter et OpenAI. Repasser `openpost_ai_model` à `claude-haiku-5-5`
-une fois #535 corrigé en amont. Clé absente du state : le bloc n'est pas rendu,
+`claude-haiku-5-5` pour tout, chez Anthropic. Du 2026-11-24 à janvier 2027 ce
+fut `openai/gpt-4.1-mini` par OpenRouter (arrêté par OpenAI le 14/01/2027) :
+Anthropic refusait le schéma de l'étape `options_writer` (« compiled grammar is
+too large », #535). Corrigé en amont : les bornes et les longues listes passent
+en `description`, et un schéma encore refusé est renvoyé une fois en
+`json_object`. Clé absente du state : le bloc n'est pas rendu,
 l'IA reste éteinte : après l'`apply` de `tofu/pangolin_config` qui crée la clé,
 relancer `flip.yml --tags openpost` (le merge déploie avant, sans clé). Les prompts passent par le journal de la passerelle
 (90 jours).
 
-Essayé le 2026-11-20 sur la passerelle, avec des requêtes au format de la
-v7.42.2 (`response_format: json_schema` strict, `reasoning_effort`, image en
-`data:`) :
-
-| Fonction | État | Pourquoi |
-|---|---|---|
-| Texte alternatif d'une image | marche | image et sortie libre acceptées |
-| « Raccourcir avec l'IA » | marche | schéma avec `minLength`/`maxLength` seulement, accepté |
-| Génération de posts (page Idées), angles, séries, mèmes, découverte, recyclage | **400** avec Claude et avec Gemini 2.5 Flash, essayé le 2026-11-24 en v7.42.5 ; avec GPT-4.1 mini (modèle en service depuis le 2026-11-24), les deux schémas passent sur la passerelle, mais la génération, les angles, les séries… sont à réessayer dans l'appli | Claude : l'étape `options_director` passe, `options_writer` reçoit « The compiled grammar is too large » : schéma strict trop gros, même pour un seul compte ([getopenpost/openpost#535](https://github.com/getopenpost/openpost/issues/535)). Gemini : `options_director` reçoit « too much branching » (les `enum` du catalogue de mèmes) |
-| Décisions de workflow | **400** en v7.42.2 ; rallumées en v7.42.5 (`OPENPOST_WORKFLOWS_AI_ENABLED=true`) | schéma avec `minimum`/`maximum` sur un nombre, passés en `description` depuis la v7.42.5 |
-
-Les deux premières lignes sont déduites du schéma envoyé avec Claude, pas encore
-essayées dans l'appli, ni avec GPT-4.1 mini. Le refus vient du point compatible OpenAI d'Anthropic, pas de
-Pangolin (qui transmet tel quel) : signalé en amont à OpenPost. À une montée de
-version, reprendre le tableau et éteindre les décisions si un schéma est
-de nouveau refusé. La v7.42.5 contient « adapt strict response bounds for custom
-gateways » (`internal/ai/compatible_schema.go`), qui déplace
-`minimum`/`maximum`/`minItems`/`maxItems` dans la `description` du schéma pour
-un point d'accès personnalisé : les décisions de workflow sont rallumées avec
-elle (2026-11-24). Si une erreur 400 revient dans le journal de la passerelle
-(clé `openpost`), repasser `OPENPOST_WORKFLOWS_AI_ENABLED` à `false`. La
-génération échoue avec Claude tant que #535 n'est pas corrigé en amont ; avec GPT-4.1 mini, à vérifier dans l'appli. OpenPost
+Si une erreur 400 revient dans le journal de la passerelle (clé `openpost`) sur
+les décisions de workflow, repasser `OPENPOST_WORKFLOWS_AI_ENABLED` à `false`. OpenPost
 n'enregistre pas le message du fournisseur (ni log ni base) : le journal de
 Pangolin ne donne que le code (`AI gateway request usage … statusCode`), le
 message s'obtient en rejouant la requête sur la passerelle. Génération d'images
