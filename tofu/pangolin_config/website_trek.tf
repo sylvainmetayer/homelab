@@ -228,6 +228,7 @@ resource "pangolin_resource_rule" "trek_site_stats" {
   enabled     = true
 }
 
+# Also read by Gazette, with its own token (website_gazette.tf).
 # The trip timeline of the same page: the list of trips, then each trip with
 # its places (`?include=places`; Pangolin matches the path alone, the query
 # string is not part of it). The key then also needs the `trips` and `places`

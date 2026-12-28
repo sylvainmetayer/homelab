@@ -401,7 +401,7 @@
       "automerge": false
     },
     {
-      "description": "gazette is our own image (Immich photos to share to Famileo, ansible/roles/immich), published by its CI on every push to main and followed through the main tag: no 3 days cooldown. It keeps nothing on disk, so its digest automerges",
+      "description": "gazette is our own image (Immich photos to share to Famileo, ansible/roles/immich), published by its CI on every push to main and followed through the main tag: no 3 days cooldown. It keeps nothing on disk, so its digest automerges, on Monday mornings only: the deploy restarts the whole immich compose project. Its own branch (groupName null): the immich-role-dependencies group matches its compose file and would hold it in a PR merged by hand",
       "matchDatasources": [
         "docker"
       ],
@@ -411,6 +411,10 @@
       "matchUpdateTypes": [
         "pinDigest",
         "digest"
+      ],
+      "groupName": null,
+      "schedule": [
+        "before 9am on monday"
       ],
       "minimumReleaseAge": null,
       "commitMessageTopic": "gazette main (docker)",
