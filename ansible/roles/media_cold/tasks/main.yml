@@ -8,19 +8,24 @@
     quiet: true
 
 # Un dossier partagé absent serait créé vide par Docker, et la copie passerait
-# au vert sans rien envoyer ; une clé absente échouerait chaque nuit.
-- name: Check the media folder
+# au vert sans rien envoyer ; une clé absente échouerait chaque nuit. films et
+# series servent de témoins : un media créé vide par Docker existe aussi.
+- name: Check the media folders
   become: true
   ansible.builtin.stat:
-    path: "{{ media_cold_source_path }}"
-  register: media_cold_source
+    path: "{{ media_cold_source_path }}/{{ item }}"
+  loop: [films, series]
+  register: media_cold_dirs
 
-- name: Assert the media folder exists
+- name: Assert the media folders exist
   ansible.builtin.assert:
     that:
-      - media_cold_source.stat.isdir | default(false)
-    fail_msg: "{{ media_cold_source_path }} absent (dossier partagé media d'UGOS, rôle jellyfin)."
+      - item.stat.isdir | default(false)
+    fail_msg: "{{ item.item }} absent de {{ media_cold_source_path }} (dossier partagé media d'UGOS, rôle jellyfin)."
     quiet: true
+  loop: "{{ media_cold_dirs.results }}"
+  loop_control:
+    label: "{{ item.item }}"
 
 - name: Assert the OVH keys and the crypt secrets are set
   no_log: true
