@@ -3,7 +3,7 @@
 ## Symptôme
 
 - **Toutes** les applis publiques tombent en même temps, sur tous les hôtes.
-- `https://hall.sylvain.cloud` (le tableau de bord ; `pangolin.sylvain.cloud`, l'ancien nom, sert encore l'API aux Newt et OLM) ne répond pas, ou erreur de certificat.
+- `https://hall.sylvain.cloud` (le tableau de bord ; `pangolin.sylvain.cloud`, l'ancien nom, sert encore l'API aux clients pas encore migrés) ne répond pas, ou erreur de certificat.
 - Les ressources privées (`docker-apps.internal`, `pi.internal`) et le
   déploiement CI (tunnel OLM) ne marchent plus non plus.
 - flip perd aussi Internet : il sort par le NAT de Pangolin.
