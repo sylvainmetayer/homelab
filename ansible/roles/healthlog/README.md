@@ -225,9 +225,9 @@ personnelle.
 réponses 400) : le client OpenAI de HealthLog envoie toujours `temperature: 0.3`
 (`src/lib/ai/local-client.ts` et `openai-client.ts`, encore en v1.50.3), et
 Anthropic refuse toute température sous 1 à partir de Claude 4.7. Modèle à
-mettre : `mistralai/Mistral-Small-4-119B-2603` (Infomaniak, même clé virtuelle).
-`claude-sonnet-4-6` l'accepterait aussi, une fois ajouté à `local.ai_models`
-(garanti par Anthropic jusqu'au 17/02/2027). Le fournisseur `anthropic` de
+mettre : `claude-sonnet-4-6`, ajouté pour HealthLog à
+`local.ai_models` (garanti par Anthropic jusqu'au 17/02/2027), ou, sans Claude,
+`mistralai/Mistral-Small-4-119B-2603` (Infomaniak, même clé virtuelle). Le fournisseur `anthropic` de
 l'appli, lui, n'envoie pas ce réglage, mais il appelle Anthropic en direct,
 sans la passerelle.
 
