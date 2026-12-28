@@ -11,7 +11,7 @@ d'intégrité non nulles. Beszel ne prévient que sur le verdict.
 
 Une alerte ne sonne que sur une HAUSSE : chaque constat garde son plus haut
 niveau déjà annoncé (fichier d'état, par numéro de série), si bien qu'un disque
-connu défaillant et gardé sans y compter (sdc du NAS) n'est annoncé qu'une
+connu défaillant et gardé sans y compter n'est annoncé qu'une
 fois, puis à chaque aggravation. Les constats toujours en cours restent dans le
 résumé poussé à Uptime Kuma. L'état n'est écrit qu'une fois le message publié :
 une publication en échec est refaite au passage suivant.

@@ -128,7 +128,7 @@ Disques surveillés : voir la note « Disques » sous le tableau.
 
 Notes :
 
-- **Disques** : l'agent Beszel surveille `sda` et `sdb` (SATA, `host_vars/nas`) ; `sdc` (USB) reste hors de l'agent, un décrochage l'empêcherait de démarrer. `smart_check` (alerte hebdomadaire de `nas.yml`, déployée) suit `sda` et `sdb` ; `sdc`, revu le 26/11, est ajouté à `nas.yml` (#1647) et suivi une fois `nas.yml --tags smart_check` lancé à la main.
+- **Disques** : l'agent Beszel surveille `sda` et `sdb` (SATA, `host_vars/nas`) ; `sdc` (USB) reste hors de l'agent, un décrochage l'empêcherait de démarrer. `smart_check` (alerte hebdomadaire de `nas.yml`, déployée) suit aussi `sda` et `sdb` ; `sdc`, disparu de nouveau le 28/12/2026, n'est plus suivi.
 - **Miroir de kDrive** : pas dans Borg par décision du 07/11 (ne tient pas sur la Storage Box ; `kdrive_sync_backup_enabled: false`).
 
 ### Pangolin (Hetzner, nbg1)

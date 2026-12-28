@@ -29,7 +29,7 @@ flowchart TD
 
 | Hôte | Disques lus par l'agent Beszel | Déclaré dans |
 |---|---|---|
-| `nas` | `sda` et `sdb` (WD40EFZZ, la paire du RAID 1) ; `sdc` (WD30EZRX en USB) laissé hors de l'agent depuis son décrochage USB, suivi par `smart_check` ; `sdb` négocie son lien SATA à 3 Gb/s au lieu de 6 (constaté, pas une panne) | `host_vars/nas` |
+| `nas` | `sda` et `sdb` (WD40EFZZ, la paire du RAID 1) ; `sdc` (WD30EZRX en USB) disparu du bus USB les 05/11 et 28/12/2026, plus suivi ; `sdb` négocie son lien SATA à 3 Gb/s au lieu de 6 (constaté, pas une panne) | `host_vars/nas` |
 | `pve` | `sda`, le SSD M.2 SATA qui porte l'hôte, `local-lvm` et donc **tout** le disque de la VM docker | `pve.yml` |
 | `pi` | le NVMe derrière un pont USB : peut ne rien remonter | `host_vars/pi` |
 
@@ -104,7 +104,7 @@ smartctl -H -A -d sntrealtek /dev/sda   # sur le Pi (voir sa ligne ci-dessous)
 
 | Disque | À lire | Remplacer ou racheter quand |
 |---|---|---|
-| NAS (HDD ; `sdc` fait exception, voir « Alerte hebdomadaire ») | 5 `Reallocated_Sector_Ct`, 197 `Current_Pending_Sector`, 198 `Offline_Uncorrectable` (valeur brute, `RAW_VALUE`) ; 199 `UDMA_CRC_Error_Count` (câble) | 197 ou 198 supérieur à 0 : copier ce qui compte et remplacer le disque, sans attendre qu'il croisse. 5 supérieur à 0 **et en hausse** d'un contrôle à l'autre : idem. 199 en hausse : changer le câble ou le pont USB |
+| NAS (HDD) | 5 `Reallocated_Sector_Ct`, 197 `Current_Pending_Sector`, 198 `Offline_Uncorrectable` (valeur brute, `RAW_VALUE`) ; 199 `UDMA_CRC_Error_Count` (câble) | 197 ou 198 supérieur à 0 : copier ce qui compte et remplacer le disque, sans attendre qu'il croisse. 5 supérieur à 0 **et en hausse** d'un contrôle à l'autre : idem. 199 en hausse : changer le câble ou le pont USB |
 | `pve` (SSD SATA) | l'attribut d'usure du modèle : 177 `Wear_Leveling_Count`, 173, 169, 202, 231 ou 233 (valeur **normalisée** `VALUE`, 100 neuf, qui descend ; sur certains modèles le brut est le pourcentage déjà consommé, lire le nom de l'attribut) ; 232 `Available_Reservd_Space` | normalisée sous 20 : racheter ; sous 10 : sans attendre. Le modèle n'est pas dans le dépôt (SSD 512 Go, usure à 100 au premier relevé) |
 | `pi` (NVMe, pont USB) | `smartctl -H -A -d sntrealtek /dev/sda` : `Percentage Used`, `Available Spare`, `Media and Data Integrity Errors` | `Percentage Used` au-delà de 80 : racheter ; `Available Spare` sous 20 ou erreurs d'intégrité non nulles : sans attendre. Si le pont ne remonte rien, ce contrôle est le seul |
 
@@ -168,23 +168,23 @@ docker) avant d'agrandir quoi que ce soit.
 Le rôle `smart_check` ([README](../../ansible/roles/smart_check/README.md))
 comble ce que Beszel ne fait pas. Chaque lundi à 07:30, `smart-check.timer` lit
 chaque disque par `smartctl -j` sur `pve` (`sda`), le Pi (le NVMe, `-d
-sntrealtek`) et le NAS (`sda`, `sdb`, et `sdc` en `-d sat` : il a décroché du bus
-USB une fois, puis est revenu), applique **les seuils du tableau
+sntrealtek`) et le NAS (`sda` et `sdb`), applique **les seuils du tableau
 du contrôle trimestriel ci-dessus**, publie sur ntfy (topic `scripts`) et
 pousse le moniteur Uptime Kuma « S.M.A.R.T. <hôte> ».
 
 - **Elle sonne sur une hausse**, pas à chaque passage : chaque constat garde le
   plus haut niveau déjà annoncé, par numéro de série (le chemin au NAS, dont le
-  `smartctl` n'en donne pas). `sdc` (défaillant : 2167 secteurs en attente et 2031 non corrigeables au dernier
-  relevé, 680 Mo dessus ; il reste branché mais rien ne doit compter sur lui,
-  la règle « remplacer le disque » du tableau trimestriel ne s'applique pas à
-  lui, cause du décrochage non établie ; signature au noyau : `tag#0 timing out command, waited 30s` puis `usb 4-2: USB disconnect` dans `dmesg`, plus de `/dev/sdc`) sonnera une fois au premier passage, puis seulement si un
-  compteur grossit. Ce qui reste en cours se lit dans le message du moniteur
+  `smartctl` n'en donne pas). Ce qui reste en cours se lit dans le message du moniteur
   (« N constat(s) : … »). Une alerte annoncée et ignorée ne revient donc pas :
   le contrôle trimestriel reste la relecture de fond.
 - **Un disque illisible** trois fois de suite, à 15 s d'intervalle (un disque
   USB en veille refuse la première lecture), met le moniteur en `down` (le Pi
   derrière son pont, par exemple) : le silence ne passe pas pour une bonne santé.
+- **`sdc` du NAS** (USB, défaillant : 2167 secteurs en attente et 2031 non
+  corrigeables au dernier relevé, 680 Mo dessus, rien n'y compte) n'est plus
+  suivi depuis sa deuxième disparition, le 28/12/2026. Rebranché, il se remet
+  dans `nas.yml` (`{ path: /dev/sdc, type: sat }`). Signature d'un décrochage :
+  `tag#0 timing out command, waited 30s` puis `USB disconnect` dans `dmesg`.
 - Le contrôle à la main reste utile pour la pente, que l'alerte ne dit pas.
 
 Déploiement : `pi.yml` par la CI (installe `smartmontools`, absent du Pi),
