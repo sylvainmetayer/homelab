@@ -15,7 +15,7 @@ Une copie chiffrée dans **OVH Object Storage, classe Cold Archive** (classe S3 
 - **Jamais de suppression** : `rclone copy --size-only`. Un film remplacé (taille différente) est renvoyé et l'ancien reste comme ancienne version ; `--immutable`, écarté, aurait mis le moniteur au rouge chaque nuit jusqu'à une action à la main. La clé S3 ne peut de toute façon rien supprimer (`tofu/media_cold_storage`). Un objet est facturé 180 jours au moins, supprimé ou écrasé compris : une suppression ne rend rien.
 - **Bucket versionné, sans cycle de vie** : le versioning garde l'original si une clé volée en écrasait un (elle ne peut supprimer aucune version) ; la ressource de cycle de vie obligerait à renouveler le jeton OVH de Tofu et n'est pas nécessaire, les objets partant directement dans la classe.
 - **Restauration demandée à OVH** (console ou `aws s3api restore-object` avec la clé d'administration du projet), jusqu'à 48 h d'attente, puis `rclone copy` dans l'autre sens. La clé de rclone n'a pas `s3:RestoreObject` : l'API de policy d'OVH refuse toute policy contenant une action qu'elle ne liste pas, et celle-ci n'y est pas.
-- **Timer coupé** tant que le premier envoi (519 Go) n'est pas fait à la main.
+- **Timer coupé** tant que le premier envoi n'est pas fait à la main : 1,15 To envoyés en moins de six heures le 28/12/2026, 6 675 fichiers sur 6 675 comparés (tailles), timer allumé le même jour.
 - **Tout le dossier `media`** depuis le 28/12/2026 (demande de Sylvain), au lieu des seuls films et séries : musique, livres et clips (18 Go) ont ainsi une copie de plus que Borg. Restent dehors les dossiers de passage et MediaManager (`media_cold_excluded_folders`), puisqu'un envoi ne se retire pas.
 
 ## Alternatives écartées
@@ -28,10 +28,10 @@ Une copie chiffrée dans **OVH Object Storage, classe Cold Archive** (classe S3 
 
 ## Conséquences
 
-- Bon : un sinistre de la maison ne perd plus les films ; environ 1 € TTC par mois (519 Go à 0,00000228 €/Gio/h HT), environ 8,50 € pour tout récupérer.
+- Bon : un sinistre de la maison ne perd plus les films ; environ 2,20 € TTC par mois (1,15 To à 0,00000228 €/Gio/h HT), environ 19 € pour tout récupérer.
 - Mauvais : récupérer un film prend jusqu'à 48 h et demande la clé d'administration d'OVH et le mot de passe du crypt ; ni l'un ni l'autre ne doit être perdu.
 - Mauvais : aucune relecture de la copie : `rclone check --size-only` ne compare que les tailles ; `cryptcheck` et la lecture d'un objet archivé ne sont pas utilisables sans restauration.
-- Mauvais : un film remplacé par une meilleure version fait passer le moniteur au rouge chaque nuit, jusqu'à ce que Sylvain le renomme ou retire l'objet côté OVH (procédure du runbook).
+- Mauvais : un film remplacé par une meilleure version est facturé deux fois, l'ancienne version restant dans le bucket.
 - Neutre : même projet OVH que les autres buckets : la perte du projet emporte la copie (comme pour Guestroll).
 
 ## Liens

@@ -18,9 +18,9 @@ Les noms de menus d'UGOS et le matériel ne sont pas décrits dans le dépôt : 
 - **Jellyfin**, configuration et base. Jellyfin et `media.sylvain.cloud` tombent. Copie : Borg, `backup/nas/jellyfin`.
 - **Médias** (`/volume1/media`) : perdus avec les deux disques.
   - Livres, livres audio, musique et clips de jeux : Borg, `backup/nas/media`.
-  - **Films et séries : hors Borg.** Copie chiffrée chez OVH Cold Archive (une fois le premier envoi fait, [restaurer-films-froids.md](restaurer-films-froids.md)) et kDrive, `Videos/` (502 Go sur 519, copie figée au 26/12/2026).
+  - **Films et séries : hors Borg.** Copie chiffrée complète chez OVH Cold Archive ([restaurer-films-froids.md](restaurer-films-froids.md)) ; kDrive, `Videos/`, n'en a qu'une partie (502 Go sur 1,13 To, copie figée au 26/12/2026).
 - **Copie de kDrive** (`/volume1/kdrive`) : le miroir et `versions/` disparaissent. Copie : kDrive lui-même (hors films et séries exclus, `host_vars/nas`).
-- **Miroir des dépôts GitHub** (`git_mirror`, 01:30) et **envoi des films vers OVH** (`media_cold`) : arrêtés, reposés par `nas.yml`. Le miroir est aussi dans Borg ; les dépôts restent chez GitHub.
+- **Miroir des dépôts GitHub** (`git_mirror`, 01:30) et **envoi des médias vers OVH** (`media_cold`) : arrêtés, reposés par `nas.yml`. Le miroir est aussi dans Borg ; les dépôts restent chez GitHub.
 - **MediaManager** (essai) : tombe. Configuration et dump de la base dans Borg ([README du rôle](../../ansible/roles/mediamanager/README.md)).
 - **Machine learning d'Immich** (`immich_ml`, [README](../../ansible/roles/immich_ml/README.md)) : Immich retombe sur le ML du Pi, plus lent. Rien à sauver : modèles retéléchargés ; l'URL du NAS vit dans les réglages d'Immich.
 - **Traefik du NAS** (`nas_proxy`) et Newt du site `nas` : `media.`, `nas.` et `mediamanager.sylvain.cloud` tombent. Rien à sauver : certificats redemandés, identifiants Newt dans le state de `pangolin_config`.

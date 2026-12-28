@@ -32,9 +32,9 @@ déchiffre que `ansible.sops.yaml`. Détail :
 
 ## Les sauvegardes
 
-[![Chaque hôte sauvegarde ses applis avec Borg vers la Storage Box de Hetzner, seule copie hors de la maison pour les applis ; la VM docker et le LXC ont en plus un vzdump sur le NAS, dans la même maison ; films et séries sont copiés dans kDrive (copie figée) et partiront chez OVH ; les bases KeePass partent par restic vers un bucket OVH.](schemas/sauvegardes.svg)](schemas/sauvegardes.svg)
+[![Chaque hôte sauvegarde ses applis avec Borg vers la Storage Box de Hetzner, seule copie hors de la maison pour les applis ; la VM docker et le LXC ont en plus un vzdump sur le NAS, dans la même maison ; les médias du NAS partent chiffrés chez OVH chaque nuit ; les bases KeePass partent par restic vers un bucket OVH.](schemas/sauvegardes.svg)](schemas/sauvegardes.svg)
 
-Une seule copie hors site pour les applis : la Storage Box. Les archives vzdump et le miroir de kDrive, qui n'y sont pas, ne survivent pas à la perte de la maison ; films et séries n'y sont pas non plus, mais ont une copie dans kDrive (figée) et en auront une chez OVH ([ADR 0043](adr/0043-copie-froide-des-films.md)). Détail par donnée, test et reprise : [matrice-des-donnees.md](matrice-des-donnees.md) ; mécanique : [architecture.md](architecture.md#les-sauvegardes), [backup-restore.md](backup-restore.md).
+Une seule copie hors site pour les applis : la Storage Box. Les archives vzdump et le miroir de kDrive, qui n'y sont pas, ne survivent pas à la perte de la maison ; films et séries n'y sont pas non plus, mais partent chaque nuit chez OVH, avec le reste des médias ([ADR 0043](adr/0043-copie-froide-des-films.md)). Détail par donnée, test et reprise : [matrice-des-donnees.md](matrice-des-donnees.md) ; mécanique : [architecture.md](architecture.md#les-sauvegardes), [backup-restore.md](backup-restore.md).
 
 ## Supervision et alertes
 

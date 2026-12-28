@@ -117,11 +117,10 @@
     # (docs/runbooks/kdrive-nas.md).
     - role: kdrive_sync
       tags: kdrive_sync
-    # Copie chiffrée des films et séries vers OVH Cold Archive (rclone copy,
-    # jamais de suppression ni d'écrasement, media-cold.timer chaque nuit à
-    # 05:00, coupé jusqu'au premier envoi fait à la main). Posée seulement une
-    # fois les clés SOPS media_cold_* créées ; ne lance pas le premier envoi
-    # (ansible/roles/media_cold/README.md).
+    # Copie chiffrée des médias vers OVH Cold Archive (rclone copy, jamais de
+    # suppression, media-cold.timer chaque nuit à 05:00, allumé par
+    # host_vars/nas). Posée seulement une fois les clés SOPS media_cold_*
+    # créées (ansible/roles/media_cold/README.md).
     - role: media_cold
       tags: media_cold
       when: media_cold_bucket_access_key_id | default('') | length > 0

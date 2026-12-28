@@ -70,7 +70,7 @@ dans un clone.
   - Où : envois du téléphone, bases KeePass, et 1,27 To de films et séries hors du miroir du NAS (`Backups/Synology/tv`, `movies`, [kdrive-nas.md](kdrive-nas.md)).
   - Pour l'ouvrir : compte Infomaniak.
 - **Médias du NAS** (`/volume1/media`)
-  - Où : livres, livres audio, musique et clips de jeux dans Borg (`backup/nas/media`) ; films et séries chez OVH Cold Archive (une fois le premier envoi fait, [restaurer-films-froids.md](restaurer-films-froids.md)) et dans kDrive, `Videos/` (502 Go sur 519, copie figée au 26/12/2026).
+  - Où : livres, livres audio, musique et clips de jeux dans Borg (`backup/nas/media`) ; tout cela et les films et séries chez OVH Cold Archive ([restaurer-films-froids.md](restaurer-films-froids.md)) ; kDrive, `Videos/`, garde une partie des films (502 Go sur 1,13 To, copie figée au 26/12/2026).
   - Pour l'ouvrir : la phrase de passe Borg ; pour OVH, le mot de passe et le sel du crypt (SOPS et KeePass) et le compte OVH ; pour kDrive, le compte Infomaniak.
 - **DNS, sites Pages, Uptime Kuma**
   - Où : OVH/Cloudflare, PikaPods.
@@ -79,9 +79,8 @@ dans un clone.
 **Perdu sans recours** (rien de plus ancien à restaurer) :
 
 - **Une partie des médias du NAS** : le dossier de MediaManager
-  (`media/mediamanager`, ni Borg ni OVH) et, tant que le premier envoi vers OVH
-  n'est pas fait, les films et séries absents de la copie kDrive (17 Go au
-  26/12/2026, plus les ajouts depuis).
+  (`media/mediamanager`, ni Borg ni OVH) et ce qui a été ajouté depuis le
+  dernier envoi vers OVH (05:00).
 - **Les archives vzdump** (images de la VM docker et du LXC) : seule copie sur
   le NAS ([ADR 0026](../adr/0026-vzdump-sur-le-nas-seul.md)). La VM se
   reconstruit **depuis Borg appli par appli**, pas depuis une image.
@@ -345,7 +344,7 @@ de la matrice) :
 - Rejouer la feuille ci-dessous une fois, puis chaque année.
 - Mesurer, une fois, la durée d'extraction d'Immich et de restauration de la
   VM : la matrice n'a que des estimations.
-- Finir le premier envoi des films et séries vers OVH
+- Récupérer un fichier depuis OVH Cold Archive, jamais essayé
   ([restaurer-films-froids.md](restaurer-films-froids.md)).
 
 ---
