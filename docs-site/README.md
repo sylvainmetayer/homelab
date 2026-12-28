@@ -70,6 +70,9 @@ procédure, posé dans la marge (toute liste numérotée de premier niveau).
 - **Thème** : celui du système ; le bouton force clair ou sombre, et le
   choix reste dans le navigateur (`localStorage`). Un diagramme Mermaid déjà
   dessiné garde ses couleurs jusqu'au rechargement.
+- **Code** : « Copier » au-dessus de chaque bloc (posé par `site.js`) ; sur
+  téléphone, une commande passe à la ligne au lieu de défiler, la copie garde
+  ses lignes.
 - **Recherche** : [Pagefind](https://pagefind.app/), index construit après
   Eleventy dans `_site/pagefind/`, chargé à la première ouverture (bouton,
   touche `/`, Ctrl+K). Seul le contenu de la page est indexé, pas le menu.

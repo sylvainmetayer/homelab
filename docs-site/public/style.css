@@ -85,6 +85,11 @@ code, kbd, pre { font-family: var(--font-outlier); }
 kbd { padding: 0 var(--space-2xs); border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-card); font-size: 0.85em; }
 pre { margin-bottom: 0; padding: var(--space-md) var(--space-lg); overflow-x: auto; background: var(--color-paper-2); color: var(--color-ink); border-radius: var(--radius-card); font-size: 0.85rem; line-height: 1.6; tab-size: 2; }
 pre.mermaid { text-align: center; }
+/* « Copier », posé par site.js au-dessus du bloc, dans le même fond : il ne cache aucune ligne. */
+.code { background: var(--color-paper-2); border-radius: var(--radius-card); }
+.code > pre { margin-top: 0; padding-top: 0; }
+.copy { display: block; margin-left: auto; min-height: 44px; padding: 0 var(--space-lg); border: 0; background: none; color: var(--color-muted); font-size: var(--text-sm); cursor: pointer; }
+.copy:hover { color: var(--color-ink); text-decoration: underline; }
 .token.comment, .token.prolog, .token.doctype { color: var(--code-comment); }
 .token.string, .token.attr-value, .token.char, .token.inserted { color: var(--code-string); }
 .token.keyword, .token.function, .token.builtin, .token.property, .token.key, .token.atrule, .token.tag, .token.selector { color: var(--code-keyword); }
@@ -126,5 +131,8 @@ th:first-child, td:first-child { padding-left: 0; }
   .sections, .ctl.wide-only, .bar [data-search] kbd { display: none; }
   .js .ctl.narrow-only { display: inline-flex; }
   .doc { display: block; padding-top: var(--space-xl); }
+  .bar .ctl { min-height: 44px; }
+  .code > pre, .copy { padding-inline: var(--space-sm); }
+  pre.language-bash { white-space: pre-wrap; overflow-wrap: anywhere; } /* une commande se lit sans la faire défiler ; copiée, elle garde ses lignes */
   main > ol { padding-left: var(--space-xl); }
 }
