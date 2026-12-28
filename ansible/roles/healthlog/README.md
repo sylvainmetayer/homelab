@@ -298,9 +298,6 @@ alpine), créé par Ansible avant le premier démarrage. Pas dans borg : le dump
 reste la sauvegarde (le test de restauration et le mode `drill_mode` ne
 touchent que le dump, rien n'y change).
 
-L'ancien volume `healthlog_postgres_data` (données d'avant le 12/11/2026) ne sert
-plus ; Ansible n'y touche pas, il se supprime à la main (`docker volume rm`).
-
 ## Restauration
 
 Le test de restauration (`.github/restore-test/apps.json`, `postgresql`)

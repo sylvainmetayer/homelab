@@ -103,7 +103,7 @@ Pas de volume, pas de port publié, pas de sauvegarde.
 `gazette.sylvain.cloud` : choisir des photos d'Immich, écrire leur texte, et les
 partager depuis le téléphone vers l'appli Famileo. Projet à part, dépôt privé
 `sylvainmetayer/gazette`, dont l'image est publique (elle ne contient ni clé ni
-donnée) et suivie par son étiquette `main`. Aucun appel à Famileo : ses conditions
+donnée) et suivie par son étiquette `main`, épinglée par son digest (Renovate le monte). Aucun appel à Famileo : ses conditions
 réservent l'envoi à son site et à son appli.
 
 - **Clé** : SOPS `immich_gazette_photos_key`, une clé d'API du compte Immich de
