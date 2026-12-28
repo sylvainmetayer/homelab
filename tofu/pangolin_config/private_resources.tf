@@ -95,6 +95,7 @@ resource "uptimekuma_monitor_http" "private_cert" {
   expiry_notification = true
   tags                = [local.tofu_tag, { tag_id : uptimekuma_tag.self_hosted.id }]
 
+  # An expiry notice makes no sound on ntfy (priority 2, website_ntfy.tf).
   notification_ids = local.alert_notification_ids
 }
 

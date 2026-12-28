@@ -3,7 +3,7 @@
 # un pool plein gèle la VM docker et le LXC newt sans qu'aucune alerte ne sonne.
 # Le timer pousse ici toutes les 6 heures : up avec les pourcentages, down dès
 # que le seuil (85 %) est atteint ou que lvs échoue. Un down page tout de suite
-# (local.push_down_max_retries, uptime_globals.tf), Telegram et ntfy compris.
+# (local.push_down_max_retries, uptime_globals.tf), sur ntfy.
 #
 # Un jour : trois passages manqués passent, le quatrième page (sans battement,
 # timer arrêté ou hôte éteint).
@@ -22,7 +22,7 @@ resource "uptimekuma_monitor_push" "cron_thin_pool" {
   active         = true
   tags           = [local.tofu_tag, { tag_id : uptimekuma_tag.self_hosted.id }]
 
-  notification_ids = local.alert_notification_ids
+  notification_ids = local.app_notification_ids
 }
 
 output "uptime_cron_pve_thin_pool_url" {

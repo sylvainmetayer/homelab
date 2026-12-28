@@ -271,7 +271,8 @@ resource "uptimekuma_monitor_http_keyword" "healthcheck" {
   expiry_notification = true
   tags                = [local.tofu_tag, { tag_id : uptimekuma_tag.self_hosted.id }]
 
-  notification_ids = local.alert_notification_ids
+  # ntfy cannot announce its own outage.
+  notification_ids = each.key == "ntfy" ? local.alert_notification_ids : local.app_notification_ids
 }
 
 # Every backup job pushes here (the URL is the `uptime_backup_<app>_url` output

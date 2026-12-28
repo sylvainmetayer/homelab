@@ -80,7 +80,7 @@ flowchart TD
   lance le même script avec `--due` : un secret dont l'échéance tombe dans
   les 30 jours, ou est dépassée, fait échouer le run et pousse « down » au
   moniteur Uptime Kuma « Rotation des secrets » (dossier Self-hosted,
-  8 jours, notifié sur Telegram et ntfy), avec les noms des clés. Le détail
+  8 jours, notifié sur ntfy), avec les noms des clés. Le détail
   (échéance, procédure) est dans le résumé du run. Sans push pendant
   8 jours (workflow désactivé, URL révoquée), le moniteur passe « down »
   aussi.
@@ -874,7 +874,7 @@ ntfy relit à chaque démarrage : aucune commande dans l'appli.
   1er échoue (HTTP 401, `journalctl -u cost-report`), et au contrôle de la clé
   de CI (rôle `ci_key_audit`) : `ansible-playbook docker.yml --tags ci_key_audit`,
   sans quoi ses alertes ntfy échouent en 401 sans que rien ne le montre avant la
-  première (reste le moniteur, donc Telegram). Aux trois liens Karakeep du
+  première (reste le moniteur, sur ntfy). Aux trois liens Karakeep du
   dimanche (`/etc/karakeep-reread.env`) aussi :
   `ansible-playbook docker.yml --tags karakeep`, sans quoi l'envoi échoue en
   401 (`journalctl -u karakeep-reread`).
