@@ -289,7 +289,12 @@ accès au mur Pangolin (étape 5).
   realm Keycloak `planning` fédère Pocket ID (bouton « Pocket ID », IdP
   `pocket-id` de `tofu/keycloak_planning`), secret passé de state à state.
   Apply de `pangolin_config` d'abord ; README de `tofu/keycloak_planning`.
-- **MediaManager** (essai, NAS, groupe `mediamanager`) : rien à saisir, le
+- **HolyArrs** (essai, NAS, groupe `mediamanager-admin`) : le rôle
+  `mediamanager` pose `HOLYARRS_OIDC_*`, PKCE. Aucun compte créé ni lié par
+  e-mail : le propriétaire `sylvain` se connecte une fois par mot de passe,
+  puis My account → Linked sign-ins → Link. Secours : ce mot de passe
+  (README du rôle).
+- **MediaManager** (en pause, NAS, groupe `mediamanager`) : rien à saisir, le
   rôle pose `[auth.openid_connect]` ; **déploiement à la main**
   (`nas.yml --tags mediamanager`, jamais par la CI). Pas de PKCE.
   Liaison par e-mail **sans contrôle de vérification** et **aucun

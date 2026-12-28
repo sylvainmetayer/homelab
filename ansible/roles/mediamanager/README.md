@@ -476,6 +476,13 @@ les clés SOPS `mediamanager_wireguard_*` et leurs entrées de rotation,
 `docs/apps.md`, `docs/conventions/ansible.md`, `AGENTS.md` ; puis
 `grep -rn mediamanager` sur tout le dépôt.
 
+HolyArrs part avec : dans `nas_proxy`, son routeur, son service, les
+`nas_proxy_holyarrs_*` et son entrée de `nas_proxy_health_checks` (laissée, le
+moniteur reste rouge) ; `tofu/dns/holyarrs.tf` ; `holyarrs.sylvain.cloud` de
+`blocky_rebinding_allowed_domains` ; sa ressource privée, sa liaison
+(`binding_inventory.tf` compris) et son client Pocket ID ; sa carte Homepage ;
+la règle de pause de `renovate.json` ; puis `grep -rni holyarrs`.
+
 ## Connexion par Pocket ID
 
 Client `mediamanager` de `tofu/pangolin_config/pocket_id.tf` (groupe
