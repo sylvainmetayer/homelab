@@ -82,6 +82,11 @@ class WeeklyTest(unittest.TestCase):
         # Le lundi suivant, la répétition de 6 jours est passée.
         self.assertEqual(len(self.run_at(local(12, 10, 15), rows, state)[1]), 1)
 
+    def test_a_silent_host_is_named(self):
+        rows = [line("pi", "up: à jour"), line("flip", "down: apt-get update en échec")]
+        with mock.patch.dict(WEEKLY, expect_hosts=["pi", "flip", "pve"]):
+            self.assertEqual(self.run_at(local(5, 10, 15), rows, {}), (True, [["pve : aucun bilan reçu"]]))
+
     def test_all_up_to_date_sends_nothing(self):
         self.assertEqual(self.run_at(local(5, 10, 15), [line("pi", "up: à jour")], {}), (True, []))
 

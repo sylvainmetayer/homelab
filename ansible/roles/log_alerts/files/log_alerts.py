@@ -5,7 +5,8 @@ Chaque règle est une requête LogsQL qui finit par `stats by (...) count() n`,
 rejouée sur une fenêtre glissante : une alerte ntfy par groupe dont le compte
 atteint le seuil, ou, avec `expect_hosts`, par hôte attendu qui n'a écrit aucune
 ligne (absence), ou, avec `last_line`, par hôte dont la dernière ligne
-correspond à l'expression (son groupe 1 est le texte de l'alerte). Une règle avec
+correspond à l'expression (son groupe 1 est le texte de l'alerte), plus les hôtes
+de `expect_hosts` qui n'en ont aucune. Une règle avec
 `weekly_from` (« Mon 10:15 », heure locale) n'est jugée que ce jour-là, à partir de
 cette heure. Une alerte n'est répétée qu'après `repeat_seconds`. Le moniteur
 push d'Uptime Kuma ne reçoit `up` que si toutes les règles ont pu être jugées et
@@ -90,7 +91,9 @@ def judge(rule, rows):
     if rule.get("last_line"):
         latest = {row["host"]: row["_msg"] for row in sorted(rows, key=lambda row: row["_time"])}
         matches = ((host, re.match(rule["last_line"], message)) for host, message in sorted(latest.items()))
-        return [(clean(host), clean(match.group(1))) for host, match in matches if match]
+        found = [(clean(host), clean(match.group(1))) for host, match in matches if match]
+        # Un hôte muet passerait pour un hôte à jour.
+        return found + [(host, "aucun bilan reçu") for host in rule.get("expect_hosts", []) if host not in latest]
     if rule.get("expect_hosts"):
         seen = {row.get("host") for row in rows}
         hours = rule["window_seconds"] // 3600

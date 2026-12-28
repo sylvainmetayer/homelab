@@ -2,7 +2,7 @@
 
 Part of `pve.yml` (by hand), `pi.yml` (CI) and `nas.yml` (by hand).
 
-`smart_check` (tag `smart_check`): every Monday morning `smart-check.timer` runs `files/smart_check.py` (root, stdlib only), which reads each disk with `smartctl -j -i -H -A` (`-i`: without it `rotation_rate`, model and serial number are absent, and the SSD wear check never runs), applies the thresholds of `docs/runbooks/sante-des-disques.md`, and publishes to ntfy topic `scripts` (`ntfy_scripts_token`, same publisher as `update_notify`) **only when a finding rises**. Beszel only alerts on the global `FAILED` verdict; this covers what it does not.
+`smart_check` (tag `smart_check`): every Monday morning `smart-check.timer` runs `files/smart_check.py` (root, stdlib only), which reads each disk with `smartctl -j -i -H -A` (`-i`: without it `rotation_rate`, model and serial number are absent, and the SSD wear check never runs), applies the thresholds of `docs/runbooks/sante-des-disques.md`, and publishes to ntfy topic `scripts` (`ntfy_scripts_token`, same publisher as `log_alerts`) **only when a finding rises**. Beszel only alerts on the global `FAILED` verdict; this covers what it does not.
 
 | Disk | Finding | Priority |
 |---|---|---|
