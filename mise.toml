@@ -12,7 +12,7 @@ python = "3.14.11"
 # Lu par actionlint pour les scripts run: des workflows, comme sur le runner.
 'aqua:koalaman/shellcheck' = '0.12.0'
 # `mise run ssh-audit` ; même version que l'image Molecule (_shared/Dockerfile).
-'pipx:ssh-audit' = '3.9.0'
+'pipx:ssh-audit' = '4.0.0'
 
 [settings]
 # _.file passe par le binaire sops (mise.toml l'installe) plutôt que par rops,
