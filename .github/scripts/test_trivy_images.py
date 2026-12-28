@@ -166,6 +166,21 @@ class Names(unittest.TestCase):
         shared = shared[:-1] + ', "b-other": {"role": "b"}}'
         self.assertEqual(scan({**files, path: shared}), running)
 
+    def test_mediamanager_is_skipped_while_holyarrs_replaces_it(self):
+        files = {
+            "ansible/roles/mediamanager/templates/compose.yaml": (
+                f"services:\n  app:\n    image: quay.io/maxdorninger/mediamanager:master@{D1}\n"
+                f"  vpn:\n    image: docker.io/qmcgaw/gluetun:v3@{D2}\n"
+                f"  prowlarr:\n    image: lscr.io/linuxserver/prowlarr:3@{D3}\n"
+            ),
+        }
+        flag = "ansible/host_vars/nas/variables.yaml"
+        trial = scan({**files, flag: "mediamanager_holyarrs_enabled: true\n"})
+        back = scan({**files, flag: "mediamanager_holyarrs_enabled: false\n"})
+        self.assertEqual([e["name"] for e in trial], ["qmcgaw-gluetun"])
+        self.assertEqual([e["name"] for e in back],
+                         ["linuxserver-prowlarr", "maxdorninger-mediamanager", "qmcgaw-gluetun"])
+
     def test_registry_with_port_is_dropped(self):
         self.assertEqual(ti.split_ref(f"registry:5000/org/app:1@{D1}"), ("org-app", "1", D1))
         self.assertEqual(ti.split_ref("org/app"), ("org-app", "", ""))

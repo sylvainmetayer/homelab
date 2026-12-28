@@ -4,6 +4,7 @@
   vars_files:
     - ../_shared/vars/fake_secrets.yml
     - ../../group_vars/all/variables.yml
+    - ../_shared/vars/no_production.yml
   tasks:
     # verify_app : compose (il porte NEWT_SECRET) en 0600 à l'utilisateur.
     - name: Verify the newt deployment

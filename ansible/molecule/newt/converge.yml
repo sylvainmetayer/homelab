@@ -5,6 +5,7 @@
   hosts: all
   vars_files:
     - ../../group_vars/all/variables.yml
+    - ../_shared/vars/no_production.yml
     - ../../host_vars/docker/variables.yaml
   pre_tasks:
     - name: Load the fake secrets as the playbooks load secrets/ansible.sops.yaml
