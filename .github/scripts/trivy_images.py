@@ -9,7 +9,8 @@ expression is skipped, its value is read where it is defined. Prints a JSON
 list of {"ref", "name"} for the workflow matrix, one entry per distinct image
 (two references of one digest are scanned once). An image that only a paused
 app uses ("paused" in .github/restore-test/apps.json) is left out, and so are
-MediaManager and Prowlarr while HolyArrs replaces them (host_vars/nas).
+MediaManager, its database and Prowlarr while HolyArrs replaces them
+(host_vars/nas).
 `name` is the code scanning category: the repository with its registry
 dropped and `/` turned into `-`, so that a Renovate bump of the tag or the
 digest keeps it (a new category would leave the old one's alerts open). A
@@ -31,9 +32,10 @@ ROOT = Path(__file__).resolve().parents[2]
 # of one would fail the run (ansible/roles/neonova, package of Neonova-services).
 PRIVATE_PREFIXES = ("ghcr.io/neonova-services/",)
 
-# Not started while HolyArrs is on trial: their role still runs the VPN and
-# qBittorrent, so it is not a paused role. HOLYARRS_ON false scans them again.
-HOLYARRS_IDLE = ("quay.io/maxdorninger/mediamanager:", "lscr.io/linuxserver/prowlarr:")
+# Not started while HolyArrs is on trial (their role still runs the VPN and
+# qBittorrent, so it is not a paused role): MediaManager, its database and
+# Prowlarr. mediamanager_holyarrs_enabled false scans them again.
+HOLYARRS_IDLE = {"maxdorninger-mediamanager", "postgres", "linuxserver-prowlarr"}
 HOLYARRS_ON = re.compile(r"^mediamanager_holyarrs_enabled:\s*true\b", re.M)
 
 # An image reference: [registry/]repository[:tag][@sha256:<digest>].
@@ -124,7 +126,7 @@ def images(root=ROOT):
                 found.setdefault(ref, set()).add((role, key.removeprefix(role + "_")))
 
     paused = paused_roles(root)
-    idle = HOLYARRS_IDLE if holyarrs_on(root) else ()
+    idle = HOLYARRS_IDLE if holyarrs_on(root) else set()
     # One scan per digest; its first location (sorted) names it.
     by_image = {}
     for ref in sorted(found):
@@ -139,7 +141,8 @@ def images(root=ROOT):
     for ref, name, places in entries:
         # Skipped here, once the names are settled: dropping a paused app
         # earlier would rename the category of an image of the same repository.
-        if {role for role, _ in places} <= paused or ref.startswith(idle):
+        users = {role for role, _ in places}
+        if users <= paused or (users == {"mediamanager"} and name in idle):
             continue
         role, key = min(places)
         if names[name] > 1:
