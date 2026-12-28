@@ -1,8 +1,8 @@
 # Vérificateur des mises à jour apt en attente (rôle update_notify), un par
 # hôte Debian : Proxmox VE (pve.yml), la VM docker (docker.yml), le Pi
-# (pi.yml), flip (flip.yml), Pangolin (pangolin.yaml) et le LXC newt (lxc.yml). Il publie sur ntfy
-# (topic scripts) quand quelque chose attend et pousse ici à chaque passage
-# hebdomadaire : up avec un résumé, down si apt-get ou ntfy échouent. Sans
+# (pi.yml), flip (flip.yml), Pangolin (pangolin.yaml) et le LXC newt (lxc.yml). Il écrit la
+# liste au journal (le message ntfy vient de log_alerts) et pousse ici à chaque
+# passage hebdomadaire : up avec un résumé, down si apt-get échoue. Sans
 # battement (timer arrêté, hôte éteint), le moniteur passe au rouge : un
 # vérificateur mort se voit, alors que son silence sur ntfy passerait pour
 # « rien à signaler ».

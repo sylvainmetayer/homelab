@@ -53,5 +53,5 @@
         | reject('equalto', 'Bearer ' ~ ntfy_scripts_token) | list | length == 0
       - >-
         log_alerts_verify_requests | selectattr('route', 'equalto', 'vl') | length
-        == (log_alerts_verify_queries | default(log_alerts_verify_defaults.log_alerts_rules | length))
+        == (log_alerts_verify_queries | default((log_alerts_verify_defaults.log_alerts_rules | length) - 1))
     fail_msg: "{{ log_alerts_verify_requests }} {{ log_alerts_verify_journal.stdout }}"

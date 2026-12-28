@@ -4,7 +4,10 @@
 Chaque règle est une requête LogsQL qui finit par `stats by (...) count() n`,
 rejouée sur une fenêtre glissante : une alerte ntfy par groupe dont le compte
 atteint le seuil, ou, avec `expect_hosts`, par hôte attendu qui n'a écrit aucune
-ligne (absence). Une alerte n'est répétée qu'après `repeat_seconds`. Le moniteur
+ligne (absence), ou, avec `last_line`, par hôte dont la dernière ligne
+correspond à l'expression (son groupe 1 est le texte de l'alerte). Une règle avec
+`weekly_from` (« Mon 10:15 », heure locale) n'est jugée que ce jour-là, à partir de
+cette heure. Une alerte n'est répétée qu'après `repeat_seconds`. Le moniteur
 push d'Uptime Kuma ne reçoit `up` que si toutes les règles ont pu être jugées et
 ses alertes livrées : sans battement, le contrôle est aveugle et le moniteur tombe.
 """
@@ -74,8 +77,20 @@ def query_rows(config, secrets, rule, now):
         raise CheckError("VictoriaLogs : réponse illisible") from error
 
 
+def due(rule, now):
+    if "weekly_from" not in rule:
+        return True
+    day, moment = rule["weekly_from"].split()
+    today, clock = time.strftime("%a %H:%M", time.localtime(now)).split()
+    return today == day and clock >= moment
+
+
 def judge(rule, rows):
     """[(groupe, détail)] des alertes de la règle."""
+    if rule.get("last_line"):
+        latest = {row["host"]: row["_msg"] for row in sorted(rows, key=lambda row: row["_time"])}
+        matches = ((host, re.match(rule["last_line"], message)) for host, message in sorted(latest.items()))
+        return [(clean(host), clean(match.group(1))) for host, match in matches if match]
     if rule.get("expect_hosts"):
         seen = {row.get("host") for row in rows}
         hours = rule["window_seconds"] // 3600
@@ -141,6 +156,8 @@ def run(config, secrets, state, now):
     """(nombre d'alertes livrées, erreurs). `state` : « règle|groupe » -> dernière alerte."""
     delivered, errors = 0, []
     for rule in config["rules"]:
+        if not due(rule, now):
+            continue
         try:
             alerts = judge(rule, query_rows(config, secrets, rule, now))
             fresh = [(group, detail) for group, detail in alerts
@@ -152,7 +169,7 @@ def run(config, secrets, state, now):
                 delivered += len(fresh)
         except CheckError as error:
             errors.append(f"{rule['name']} : {error}")
-    # Un groupe qui ne sonne plus depuis deux fois sa répétition est oublié.
+    # Un groupe qui ne sonne plus depuis deux fois la plus longue répétition est oublié.
     longest = max((rule["repeat_seconds"] for rule in config["rules"]), default=0)
     for key in [k for k, moment in state.items() if now - moment > 2 * longest]:
         del state[key]
@@ -170,8 +187,9 @@ def main():
     }
     state_path = os.path.join(os.environ["STATE_DIRECTORY"], "state.json")
     state = load_state(state_path)
+    now = time.time()
     try:
-        delivered, errors = run(config, secrets, state, time.time())
+        delivered, errors = run(config, secrets, state, now)
     finally:
         # Une règle qui plante après une alerte partie ne doit pas la faire réémettre :
         # l'état est sauvé quand même, l'exception continue (aucun push, unité en échec).
@@ -181,7 +199,7 @@ def main():
     if errors:
         # Aucun push : le moniteur tombe à l'expiration de son intervalle.
         return 1
-    summary = f"{len(config['rules'])} règles jugées, {delivered} alerte(s) envoyée(s)"
+    summary = f"{sum(due(rule, now) for rule in config['rules'])} règles jugées, {delivered} alerte(s) envoyée(s)"
     print(summary)
     return 0 if push(config, secrets, summary) else 1
 

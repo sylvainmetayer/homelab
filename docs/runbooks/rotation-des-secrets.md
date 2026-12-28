@@ -820,13 +820,10 @@ ntfy relit à chaque démarrage : aucune commande dans l'appli.
   Pangolin, ADR 0037). Enchaîner les deux : entre eux, ntfy refuse les
   alertes d'Uptime Kuma, et celles des applis, sur ntfy seul, se perdent
   sans que rien ne le signale. Pour `ntfy_scripts_token`, aussi
-  `ansible-playbook pve.yml --tags vzdump_restore_test,update_notify` (test
-  de restauration vzdump, mises à jour en attente), sans quoi leurs moniteurs
-  passent au rouge au passage suivant ; demo-planning (jamais lancé par la CI)
-  garde l'ancien jeton dans son vérificateur de mises à jour jusqu'à
-  `ansible-playbook demo-planning.yml --tags update_notify` (publication en
-  401, sans moniteur pour le voir) ; les autres scripts prennent le
-  nouveau à la main. Pour `ntfy_github_token` (tout ce que publie la CI),
+  `ansible-playbook pve.yml --tags vzdump_restore_test` (test
+  de restauration vzdump), sans quoi son moniteur passe au rouge au passage
+  suivant ; les autres scripts prennent le nouveau à la main. Pour
+  `ntfy_github_token` (tout ce que publie la CI),
   `tofu -chdir=tofu/github apply` : secret `NTFY_GITHUB_TOKEN` de
   l'environnement `ntfy-github` (Trivy). L'ancien jeton
   cesse de marcher au redémarrage de ntfy.

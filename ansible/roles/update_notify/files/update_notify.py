@@ -1,29 +1,30 @@
 #!/usr/bin/python3
-"""Mises à jour apt en attente sur l'hôte, publiées sur ntfy.
+"""Mises à jour apt en attente sur l'hôte, écrites au journal.
 
 Lancé chaque semaine par update-notify.timer (rôle update_notify), en root,
-sur l'hôte Proxmox, la VM docker, le Pi, flip et Pangolin. N'installe jamais
-rien : il liste, puis prévient. apt-get update, puis une simulation de
-dist-upgrade (apt-get -s, rien n'est installé). Les paquets de
-Debian-Security sont listés d'abord, puis Docker (docker-ce, containerd…),
-Proxmox et les noyaux, puis le reste ; un noyau installé plus récent que
-celui qui tourne est signalé (redémarrage en attente). Message ntfy de
-priorité haute dès qu'une mise à jour de sécurité attend, normale sinon,
-aucun quand tout est à jour.
+sur l'hôte Proxmox, la VM docker, le Pi, flip, Pangolin, le LXC newt et
+demo-planning. N'installe jamais rien et ne publie rien lui-même : apt-get
+update, puis une simulation de dist-upgrade (apt-get -s, rien n'est
+installé). La liste va sur la sortie standard, donc au journal : les paquets
+de Debian-Security d'abord, puis Docker (docker-ce, containerd…), Proxmox et
+les noyaux, puis le reste ; un noyau installé plus récent que celui qui
+tourne est signalé (redémarrage en attente). La dernière ligne (« up: … »,
+« down: … ») résume le passage : la règle updates-pending du rôle log_alerts
+la lit dans VictoriaLogs et envoie un seul message ntfy par semaine pour tous
+les hôtes.
 
 Chaque passage pousse aussi au moniteur push d'Uptime Kuma de l'hôte : up avec
-un résumé, down si apt-get ou ntfy échouent. Un vérificateur mort (timer
-arrêté, hôte éteint) laisse le moniteur sans battement : il passe au rouge au
-bout de son intervalle.
+ce résumé, down si apt-get échoue. Un vérificateur mort (timer arrêté, hôte
+éteint) laisse le moniteur sans battement : il passe au rouge au bout de son
+intervalle.
 
-Bibliothèque standard seule (le Python de Debian). Le jeton ntfy et l'URL
-push viennent de l'environnement (EnvironmentFile de l'unité, 0600 root),
-jamais de la ligne de commande, jamais affichés.
+Bibliothèque standard seule (le Python de Debian). L'URL push vient de
+l'environnement (EnvironmentFile de l'unité, 0600 root), jamais de la ligne de
+commande, jamais affichée.
 """
 
 import argparse
 import http.client
-import json
 import os
 import re
 import shutil
@@ -33,14 +34,8 @@ import time
 import urllib.parse
 import urllib.request
 
-NTFY_TOKEN_VARIABLE = "NTFY_TOKEN"
 PUSH_URL_VARIABLE = "UPTIME_PUSH_URL"
 RUNBOOK = "docs/runbooks/mises-a-jour-hotes.md"
-# ntfy refuse un message de plus de 4096 octets (message-size-limit, sans
-# pièces jointes) : chaque section est coupée à MAX_LISTED paquets, puis le
-# message entier à MESSAGE_LIMIT octets (quatre sections pleines le passeraient).
-MAX_LISTED = 25
-MESSAGE_LIMIT = 3900
 
 # Inst <paquet> [<installée>] (<candidate> <origine>[, <origine>…] [<arch>])
 INST_RE = re.compile(r"^Inst (\S+) (?:\[([^\]]+)\] )?\((\S+) ([^\[]+) \[[^\]]+\]\)")
@@ -124,25 +119,7 @@ def pending_kernel(boot_dir, running):
 def section(title, entries):
     if not entries:
         return []
-    shown = entries[:MAX_LISTED]
-    lines = [f"{title} ({len(entries)}) :"] + [f"  {e}" for e in shown]
-    if len(entries) > len(shown):
-        lines.append(f"  … et {len(entries) - len(shown)} autres")
-    return lines
-
-
-def fit_message(body, tail, limit=MESSAGE_LIMIT):
-    """Les lignes de body, coupées pour que le message tienne en limit
-    octets, puis celles de tail (noyau, version, runbook), gardées entières."""
-    marker = "… liste tronquée : apt list --upgradable sur l'hôte"
-    budget = limit - len("\n".join([marker] + tail).encode()) - 1
-    kept, size = [], 0
-    for line in body:
-        size += len(line.encode()) + 1
-        if size > budget:
-            return "\n".join(kept + [marker] + tail)
-        kept.append(line)
-    return "\n".join(kept + tail)
+    return [f"{title} ({len(entries)}) :"] + [f"  {e}" for e in entries]
 
 
 def last_error(result):
@@ -162,7 +139,7 @@ def apt_update(retry_delay):
 
 
 def apt_tail(newest, running, docker):
-    """Les dernières lignes du message, jamais coupées."""
+    """Les dernières lignes de la liste."""
     tail = []
     if docker:
         tail.append("Docker en attente : sa mise à jour redémarre tous les conteneurs de l'hôte.")
@@ -176,7 +153,8 @@ def apt_tail(newest, running, docker):
 
 
 def check_apt(args):
-    """Retourne (notification ou None, résumé pour Uptime Kuma)."""
+    """Retourne (lignes du détail, résumé). Le résumé va à Uptime Kuma et, par
+    le journal, dans le message hebdomadaire : il dit tout ce qui compte."""
     apt_update(args.retry_delay)
 
     simulation = run(["apt-get", "-s", "-o", "Debug::NoLocking=1", "dist-upgrade"])
@@ -188,32 +166,21 @@ def check_apt(args):
 
     running = os.uname().release
     newest = pending_kernel(args.boot_dir, running)
+    if not total and not removed and not newest:
+        return [], "à jour"
     summary = f"{total} mises à jour, {len(security)} de sécurité"
+    if docker:
+        summary += ", Docker en attente (tous les conteneurs redémarreront)"
     if newest:
         summary += f", noyau {newest} en attente de redémarrage"
-    if not total and not removed and not newest:
-        return None, "à jour"
+    if removed:
+        summary += f", {len(removed)} paquet(s) à retirer"
 
     lines = section("Sécurité", security)
     lines += section("Docker, Proxmox et noyaux", sensitive)
     lines += section("Autres", other)
     lines += section("Retirés par dist-upgrade", removed)
-    tail = apt_tail(newest, running, docker)
-
-    if total:
-        title = f"{args.host} : {total} mise(s) à jour, dont {len(security)} de sécurité"
-    else:
-        reasons = ["redémarrage en attente"] if newest else []
-        if removed:
-            reasons.append(f"{len(removed)} paquet(s) à retirer")
-        title = f"{args.host} : {', '.join(reasons)}"
-    notification = {
-        "title": title,
-        "message": fit_message(lines, tail),
-        "priority": 4 if security else 3,
-        "tags": ["warning"] if security else ["package"],
-    }
-    return notification, summary
+    return lines + apt_tail(newest, running, docker), summary
 
 
 class _NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -221,29 +188,9 @@ class _NoRedirect(urllib.request.HTTPRedirectHandler):
         return None
 
 
-# Aucune redirection suivie : urllib renverrait le jeton (Authorization) à la
-# cible, et le 200 de sa page d'arrivée compterait comme une publication réussie,
-# ou comme un push livré à Uptime Kuma.
+# Aucune redirection suivie : le 200 de la page d'arrivée compterait comme un
+# push livré à Uptime Kuma.
 _OPENER = urllib.request.build_opener(_NoRedirect)
-
-
-def publish(base_url, topic, token, notification):
-    """Publication JSON sur la racine de ntfy (le topic dans le corps)."""
-    if not token:
-        raise CheckError(f"{NTFY_TOKEN_VARIABLE} vide : rien ne peut être publié")
-    body = json.dumps(dict(notification, topic=topic)).encode()
-    try:
-        request = urllib.request.Request(
-            base_url.rstrip("/") + "/",
-            data=body,
-            method="POST",
-            headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"},
-        )
-        with _OPENER.open(request, timeout=30) as response:
-            response.read()
-    except (OSError, ValueError, http.client.HTTPException) as error:
-        # Une erreur d'urllib peut citer l'URL ou l'en-tête, donc le jeton : sa classe seule.
-        raise CheckError(f"publication ntfy en échec : {type(error).__name__}") from error
 
 
 def push(url, status, msg):
@@ -264,24 +211,19 @@ def push(url, status, msg):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--host", required=True, help="nom de l'hôte dans les messages")
-    parser.add_argument("--ntfy-url", required=True)
-    parser.add_argument("--topic", required=True)
     parser.add_argument("--boot-dir", default="/boot")
     parser.add_argument("--retry-delay", type=int, default=60)
     args = parser.parse_args(argv)
 
-    token = os.environ.get(NTFY_TOKEN_VARIABLE, "")
     push_url = os.environ.get(PUSH_URL_VARIABLE, "")
     try:
-        notification, summary = check_apt(args)
-        if notification:
-            publish(args.ntfy_url, args.topic, token, notification)
-            print(f"publié : {notification['title']}", flush=True)
+        lines, summary = check_apt(args)
     except CheckError as error:
         print(f"down: {error}", flush=True)
         push(push_url, "down", str(error))
         return 1
+    for line in lines:
+        print(line)
     print(f"up: {summary}", flush=True)
     return 0 if push(push_url, "up", summary) else 2
 

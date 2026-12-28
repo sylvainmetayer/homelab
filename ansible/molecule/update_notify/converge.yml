@@ -18,8 +18,5 @@
         update_notify_healthcheck_url: http://127.0.0.1:18081/api/push/molecule-updates # NOSONAR
 
   roles:
-    # Comme pve.yml, ntfy remplacé par le faux du verify.
+    # Comme pve.yml.
     - role: update_notify
-      vars:
-        update_notify_host_label: pve
-        update_notify_ntfy_url: http://127.0.0.1:18081 # NOSONAR

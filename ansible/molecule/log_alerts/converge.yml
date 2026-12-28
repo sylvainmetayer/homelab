@@ -18,3 +18,5 @@
         log_alerts_ntfy_url: http://127.0.0.1:18084 # NOSONAR
         log_alerts_first_run_delay: 1d
         log_alerts_schedule: "2099-01-01"
+        # Jamais jugée : le verify pose lui-même le jour, quel que soit le sien.
+        log_alerts_updates_weekly_from: "Never 00:00"

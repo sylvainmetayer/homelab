@@ -11,7 +11,7 @@ Pour les sept hôtes Debian, le rôle `update_notify` prévient et Sylvain appli
 
 ```mermaid
 flowchart TD
-    A[Alerte ntfy du lundi] --> B{Quel hôte ?}
+    A[Message ntfy du lundi] --> B{Quel hôte ?}
     B -->|pve| P[Proxmox VE : sauvegarde, full-upgrade, arrêt des guests si noyau]
     B -->|docker, pi, flip, pangolin, newt-lxc, demo-planning| D{Quoi attend ?}
     D -->|Docker seul| E[Docker seul : un hôte à la fois, Pangolin en dernier]
@@ -33,12 +33,11 @@ flowchart TD
 | `newt-lxc` (LXC newt) | `lxc.yml` (à la main) | 09:30 | « Mises à jour LXC newt » |
 | `demo-planning` (VPS netcup) | `demo-planning.yml` (à la main) | 09:45 | aucun pour l'instant : un vérificateur mort ne se voit pas |
 
-- Il publie sur le topic `scripts` de ntfy et pousse au moniteur de l'hôte (`tofu/pangolin_config/cron_updates.tf`, intervalle de 15 jours).
-- Message seulement les lundis où quelque chose attend : `<hôte> : N mise(s) à jour, dont S de sécurité`. Ordre de la liste : sécurité, puis Docker (`docker-ce`, `containerd.io`, plugins), Proxmox et noyaux, puis le reste. Priorité haute dès que `S > 0`.
-- Une ligne dit quand `docker-ce` ou `containerd.io` attend (tous les conteneurs redémarreront ; pas pour `docker-ce-cli` ni les plugins).
-- `<hôte> : redémarrage en attente` : un noyau plus récent que celui qui tourne est installé.
-- `<hôte> : K paquet(s) à retirer` : dist-upgrade ne ferait que retirer des paquets. Les deux messages sont séparés d'une virgule s'il y a les deux.
-- Rien n'est installé : `apt-get update` puis une simulation (`apt-get -s dist-upgrade`). Tout à jour : pas de message, le moniteur reçoit « à jour ».
+- Il écrit la liste au journal de l'hôte et pousse son résumé au moniteur (`tofu/pangolin_config/cron_updates.tf`, intervalle de 15 jours). Il ne publie rien sur ntfy.
+- Un seul message par semaine pour tous les hôtes, « Mises à jour en attente » (topic `scripts`), le lundi à 10:15 : règle `updates-pending` du rôle `log_alerts`, qui lit ces résumés dans VictoriaLogs. Une ligne par hôte où quelque chose attend : `<hôte> : N mises à jour, S de sécurité`. Les hôtes à jour n'y sont pas ; aucun message si tous le sont.
+- La ligne ajoute `Docker en attente` quand `docker-ce` ou `containerd.io` attend (tous les conteneurs redémarreront ; pas pour `docker-ce-cli` ni les plugins), `noyau … en attente de redémarrage` quand un noyau plus récent que celui qui tourne est installé, et `K paquet(s) à retirer` pour ce que dist-upgrade retirerait.
+- La liste détaillée (sécurité, puis Docker (`docker-ce`, `containerd.io`, plugins), Proxmox et noyaux, puis le reste) : `sudo journalctl -u update-notify.service` sur l'hôte.
+- Rien n'est installé : `apt-get update` puis une simulation (`apt-get -s dist-upgrade`). Tout à jour : le moniteur reçoit « à jour ».
 - Sur les hôtes à `unattended-upgrades`, une mise à jour de sécurité listée le lundi est en général installée la nuit suivante : relancer le vérificateur le lendemain avant de s'en occuper à la main.
 - Rien ne prévient pour le NAS : UGOS n'a pas d'apt, et ni son interface (API à session, mot de passe chiffré, double authentification possible) ni Ugreen (aucun flux de versions public) ne disent sans compte si une mise à jour attend. Les mises à jour se regardent dans l'interface (section « NAS Ugreen »).
 
@@ -47,7 +46,6 @@ flowchart TD
 Le vérificateur ne passe plus ou échoue (message du push) :
 
 - `apt-get update en échec` : miroir, ou verrou des listes tenu par `pve-daily-update` ou `apt-daily`.
-- `publication ntfy en échec`.
 - Aucun battement : hôte éteint deux lundis, timer arrêté.
 
 1. Sur l'hôte, regarder l'unité :
@@ -184,7 +182,7 @@ Une demi-heure, en soirée hors du job vzdump de 21:00 (`tofu/proxmox/backup.tf`
    systemctl start update-notify.service && journalctl -u update-notify.service -n 5 --no-pager
    ```
 2. Les moniteurs Uptime Kuma reviennent au vert (quelques minutes, le temps des `dc@`) et l'agent Beszel `pve` remonte.
-3. Le dernier `update-notify` ne publie plus rien sur ntfy (ou seulement ce qui reste) et pousse « à jour » à son moniteur.
+3. Le dernier `update-notify` pousse « à jour » à son moniteur (ou seulement ce qui reste).
 
 En cas de problème au démarrage :
 

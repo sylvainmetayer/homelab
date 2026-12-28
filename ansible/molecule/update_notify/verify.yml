@@ -6,29 +6,18 @@
   gather_facts: false
   vars_files:
     - ../../roles/update_notify/defaults/main.yml
-    - ../_shared/vars/fake_secrets.yml
   vars:
     update_notify_verify_dir: /root/molecule-update-notify
     update_notify_verify_push: /api/push/molecule-updates
-    # Les arguments de l'unité, faux serveurs et fixtures en plus.
+    # L'unité n'a pas d'argument : ceux des passages hors unité.
     update_notify_verify_common:
-      - --host
-      - pve
-      - --ntfy-url
-      - http://127.0.0.1:18081 # NOSONAR
-      - --topic
-      - scripts
       - --retry-delay
       - "0"
     update_notify_verify_env:
-      NTFY_TOKEN: "{{ ntfy_scripts_token }}"
       UPTIME_PUSH_URL: "http://127.0.0.1:18081{{ update_notify_verify_push }}" # NOSONAR
     # Le noyau qui tourne, sa version seule changée : même famille.
     update_notify_verify_kernel: "{{ update_notify_verify_uname.stdout | regex_replace('^[0-9.]+', '999.0.0') }}"
-    # Ce qu'attend chaque cas, entre guillemets : un « : » dans une
-    # expression nue en ferait un dictionnaire YAML.
-    update_notify_verify_titles:
-      security: "pve : 5 mise(s) à jour, dont 1 de sécurité"
+    # Le début de la liste au journal.
     update_notify_verify_security_head: |-
       Sécurité (1) :
         libc-bin 2.41-12+deb13u4 → 2.41-12+deb13u5
@@ -75,9 +64,7 @@
         that:
           - update_notify_verify_env_stat.stat.mode == '0600'
           - update_notify_verify_env_stat.stat.pw_name == 'root'
-          - ('NTFY_TOKEN=' ~ ntfy_scripts_token) in update_notify_verify_envfile.splitlines()
           - ('UPTIME_PUSH_URL=http://127.0.0.1:18081' ~ update_notify_verify_push) in update_notify_verify_envfile.splitlines()
-          - ntfy_scripts_token not in update_notify_verify_service
           - update_notify_verify_push not in update_notify_verify_service
           - update_notify_verify_props.ProtectSystem == 'full'
           - update_notify_verify_props.NoNewPrivileges == 'yes'
@@ -127,7 +114,7 @@
         dest: "{{ update_notify_verify_dir }}/fake_server.py"
         mode: "0600"
 
-    - name: Start the fake ntfy and Uptime Kuma
+    - name: Start the fake Uptime Kuma
       ansible.builtin.command:
         argv:
           - systemd-run
@@ -178,28 +165,21 @@
         case_env: "{{ update_notify_verify_env | combine({'FAKE_APT_CASE': 'security'}) }}"
         case_rc: 0
 
-    # Priorité haute, la sécurité listée d'abord, puis Proxmox et noyaux, le
-    # noyau en attente de redémarrage.
-    - name: Assert a high priority message, security first
+    # La sécurité listée d'abord, puis Proxmox et noyaux ; la dernière ligne,
+    # que log_alerts lit, dit Docker et le redémarrage en attente.
+    - name: Assert the list, security first, then the summary line
       vars:
-        update_notify_verify_ntfy: "{{ update_notify_case_requests[0] }}"
-        update_notify_verify_msg: "{{ update_notify_verify_ntfy.body | from_json }}"
         update_notify_verify_head_lines: "{{ update_notify_verify_security_head.splitlines() }}"
+        update_notify_verify_summary: "{{ update_notify_case_run.stdout_lines | last }}"
       ansible.builtin.assert:
         that:
-          - update_notify_case_requests | length == 2
-          - update_notify_verify_ntfy.method == 'POST'
-          - update_notify_verify_ntfy.path == '/'
-          - update_notify_verify_ntfy.authorization == 'Bearer ' ~ ntfy_scripts_token
-          - update_notify_verify_msg.topic == 'scripts'
-          - update_notify_verify_msg.priority == 4
-          - update_notify_verify_msg.title == update_notify_verify_titles.security
-          - update_notify_verify_msg.message.splitlines()[:update_notify_verify_head_lines | length] == update_notify_verify_head_lines
-          - "'\nDocker en attente : sa mise à jour redémarre tous les conteneurs' in update_notify_verify_msg.message"
-          - ('Noyau ' ~ update_notify_verify_kernel ~ ' installé') in update_notify_verify_msg.message
-          - update_notify_case_requests[1].path is search('\?status=up&')
-          - ('1 de sécurité, noyau ' ~ update_notify_verify_kernel ~ ' en attente') in (update_notify_case_requests[1].path | urldecode)
-        fail_msg: "{{ update_notify_case_requests | to_json }}"
+          - update_notify_case_requests | length == 1
+          - update_notify_case_run.stdout_lines[:update_notify_verify_head_lines | length] == update_notify_verify_head_lines
+          - update_notify_verify_summary is search('^up. 5 mises à jour, 1 de sécurité, Docker en attente')
+          - ('noyau ' ~ update_notify_verify_kernel ~ ' en attente de redémarrage') in update_notify_verify_summary
+          - update_notify_case_requests[0].path is search('\?status=up&')
+          - ('1 de sécurité, Docker en attente' in (update_notify_case_requests[0].path | urldecode))
+        fail_msg: "{{ update_notify_case_run.stdout_lines }} {{ update_notify_case_requests | to_json }}"
 
     - name: Check a host up to date
       ansible.builtin.include_tasks: tasks/case.yml
@@ -208,9 +188,10 @@
         case_env: "{{ update_notify_verify_env | combine({'FAKE_APT_CASE': 'uptodate'}) }}"
         case_rc: 0
 
-    - name: Assert nothing is published, the monitor gets up
+    - name: Assert nothing is listed, the monitor gets up
       ansible.builtin.assert:
         that:
+          - update_notify_case_run.stdout_lines == ['up: à jour']
           - update_notify_case_requests | length == 1
           - update_notify_case_requests[0].path is search('\?status=up&msg=%C3%A0\+jour&')
         fail_msg: "{{ update_notify_case_requests | to_json }}"
@@ -222,28 +203,12 @@
         case_env: "{{ update_notify_verify_env | combine({'FAKE_APT_CASE': 'broken'}) }}"
         case_rc: 1
 
-    - name: Assert a failing apt-get update pushes down, publishes nothing
+    - name: Assert a failing apt-get update pushes down
       ansible.builtin.assert:
         that:
           - update_notify_case_requests | length == 1
           - update_notify_case_requests[0].path is search('\?status=down&')
           - (update_notify_case_requests[0].path | urldecode) is search('apt-get update en échec')
-        fail_msg: "{{ update_notify_case_requests | to_json }}"
-
-    # Une alerte qui ne part pas doit se voir : down au moniteur.
-    - name: Check updates with no ntfy token
-      ansible.builtin.include_tasks: tasks/case.yml
-      vars:
-        case_args: "{{ update_notify_verify_common + ['--boot-dir', update_notify_verify_dir ~ '/boot-empty'] }}"
-        case_env: "{{ update_notify_verify_env | combine({'FAKE_APT_CASE': 'security', 'NTFY_TOKEN': ''}) }}"
-        case_rc: 1
-
-    - name: Assert a message that cannot be published pushes down
-      ansible.builtin.assert:
-        that:
-          - update_notify_case_requests | length == 1
-          - update_notify_case_requests[0].path is search('\?status=down&')
-          - (update_notify_case_requests[0].path | urldecode) is search('NTFY_TOKEN vide')
         fail_msg: "{{ update_notify_case_requests | to_json }}"
 
     - name: Stop the fake servers
@@ -269,8 +234,7 @@
         dest: "{{ update_notify_unit_tests_dir.path }}/{{ item.dest }}"
         mode: "0600"
 
-    # Lecture de la simulation apt, noyau en attente, coupe du message à la limite
-    # de ntfy, codes de sortie ; le verify ci-dessus joue le script entier.
+    # Lecture de la simulation apt, noyau en attente, résumé, codes de sortie ; le verify ci-dessus joue le script entier.
     - name: Run the script tests
       ansible.builtin.command: python3 -I -m unittest discover -s . -p 'test_*.py'
       args:

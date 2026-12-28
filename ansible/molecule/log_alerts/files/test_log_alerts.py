@@ -6,6 +6,7 @@ puis python3 -I -m unittest discover -s . -p 'test_*.py'.
 import json
 import os
 import tempfile
+import time
 import unittest
 from unittest import mock
 
@@ -34,3 +35,53 @@ class MainStateTest(unittest.TestCase):
             publish.assert_called_once()
             with open(os.path.join(directory, "state.json"), encoding="utf-8") as file:
                 self.assertEqual(list(json.load(file)), ["a|h1"])
+
+
+def local(day, hour, minute):
+    """Janvier 2026, heure locale : le 5 est un lundi."""
+    return time.mktime((2026, 1, day, hour, minute, 0, 0, 0, -1))
+
+
+WEEKLY = {
+    "name": "u", "title": "U", "priority": 3, "query": "qu", "window_seconds": 57600,
+    "last_line": r"^up: (?!à jour$)(.+)", "weekly_from": "Mon 10:15", "repeat_seconds": 518400,
+}
+
+
+def line(host, message, when="2026-01-05T07:00:00Z"):
+    return {"host": host, "_msg": message, "_time": when}
+
+
+class WeeklyTest(unittest.TestCase):
+    def run_at(self, now, rows, state):
+        with mock.patch.object(log_alerts, "query_rows", return_value=rows) as query, \
+                mock.patch.object(log_alerts, "publish") as publish:
+            delivered, errors = log_alerts.run({"rules": [WEEKLY]}, {}, state, now)
+        self.assertEqual(errors, [])
+        return query.called, [call.args[3] for call in publish.call_args_list]
+
+    def test_before_the_moment_and_on_other_days_the_rule_is_not_judged(self):
+        rows = [line("docker", "up: 1 mises à jour, 0 de sécurité")]
+        for now in (local(5, 10, 14), local(4, 12, 0), local(6, 10, 15)):
+            self.assertEqual(self.run_at(now, rows, {}), (False, []))
+
+    def test_one_message_from_the_last_line_of_each_host_then_dedup(self):
+        rows = [
+            line("pve", "up: 2 mises à jour, 1 de sécurité", "2026-01-05T08:00:00Z"),
+            line("pve", "up: 9 mises à jour, 0 de sécurité"),
+            line("docker", "up: 5 mises à jour, 0 de sécurité"),
+            line("pi", "up: 3 mises à jour, 0 de sécurité"),
+            line("pi", "up: à jour", "2026-01-05T08:00:00Z"),
+            line("flip", "down: apt-get update en échec"),
+        ]
+        state = {}
+        self.assertEqual(self.run_at(local(5, 10, 15), rows, state), (True, [[
+            "docker : 5 mises à jour, 0 de sécurité", "pve : 2 mises à jour, 1 de sécurité",
+        ]]))
+        self.assertEqual(self.run_at(local(5, 23, 55), rows, state), (True, []))
+        # Le lundi suivant, la répétition de 6 jours est passée.
+        self.assertEqual(len(self.run_at(local(12, 10, 15), rows, state)[1]), 1)
+
+    def test_all_up_to_date_sends_nothing(self):
+        self.assertEqual(self.run_at(local(5, 10, 15), [line("pi", "up: à jour")], {}), (True, []))
+
