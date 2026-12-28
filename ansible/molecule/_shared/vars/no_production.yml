@@ -1,0 +1,4 @@
+---
+# À charger après group_vars/all, qui porte l'adresse du vrai Pangolin : un Newt
+# de test s'y présentait avec de faux identifiants (45 refus par jour).
+newt_endpoint: https://pangolin.example.invalid

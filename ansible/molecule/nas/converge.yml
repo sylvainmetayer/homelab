@@ -4,6 +4,7 @@
   gather_facts: false
   vars_files:
     - ../../group_vars/all/variables.yml
+    - ../_shared/vars/no_production.yml
     - ../../host_vars/nas/variables.yaml
   vars:
     # Pas de nfsd dans un conteneur (cf. defaults du rôle).

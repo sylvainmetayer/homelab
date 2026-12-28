@@ -4,6 +4,7 @@
   hosts: all
   vars_files:
     - ../../group_vars/all/variables.yml
+    - ../_shared/vars/no_production.yml
     - ../../host_vars/newt-lxc/variables.yaml
   pre_tasks:
     - name: Load fake Newt credentials in place of the Terraform state outputs
