@@ -100,6 +100,10 @@ locals {
     haiku  = { key = "claude-haiku-5-5", name = "Claude Haiku 5.5" }
     sonnet = { key = "claude-sonnet-5-5", name = "Claude Sonnet 5.5" }
     opus   = { key = "claude-opus-5-5", name = "Claude Opus 5.5" }
+    # Pour HealthLog, qui envoie toujours `temperature: 0.3`, que les Claude à
+    # partir de 4.7 refusent (400). Arrêt au plus tôt le 2027-02-17 : à retirer
+    # dès que HealthLog n'envoie plus ce réglage (rôle healthlog, README).
+    sonnet_4_6 = { key = "claude-sonnet-4-6", name = "Claude Sonnet 4.6" }
   }
 
   # Liste d'autorisation d'OpenRouter, en jokers (* et ?, Pangolin
