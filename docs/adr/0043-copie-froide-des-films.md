@@ -1,4 +1,4 @@
-# 0043. Copie froide des films et séries chez OVH Cold Archive, chiffrée côté NAS
+# 0043. Copie froide des médias du NAS chez OVH Cold Archive, chiffrée côté NAS
 
 - **Statut** : acceptée (Sylvain garde les deux copies, kDrive et OVH, le 26/12/2026)
 - **Date** : 2026-12-26

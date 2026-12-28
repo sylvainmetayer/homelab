@@ -4,7 +4,7 @@
 
 **État** : premier envoi fini le 28/12/2026 (6 675 fichiers, 1,15 To, moins de six heures), tailles comparées, aucune différence. `media-cold.timer` passe chaque nuit à 05:00.
 
-**Refaire un premier envoi** (NAS ou bucket neuf) : `media_cold_timer_enabled: false` dans `host_vars/nas`, sur le NAS, `sudo systemctl start --no-block media-cold.service`, suivi par `journalctl -fu media-cold`. L'unité s'arrête au bout de 12 h ; la relancer reprend où elle en était, les fichiers finis sont sautés. Fini : appliquer le moniteur (`tofu/pangolin_config`), `media_cold_timer_enabled: true` dans `host_vars/nas`, redéployer.
+**Refaire un premier envoi** (NAS ou bucket neuf) : `media_cold_timer_enabled: false` dans `host_vars/nas`, `ansible-playbook nas.yml --tags media_cold`, puis sur le NAS, `sudo systemctl start --no-block media-cold.service`, suivi par `journalctl -fu media-cold`. L'unité s'arrête au bout de 12 h ; la relancer reprend où elle en était, les fichiers finis sont sautés. Fini : appliquer le moniteur (`tofu/pangolin_config`), `media_cold_timer_enabled: true` dans `host_vars/nas`, redéployer.
 
 **Envoi coupé net** (panne de courant, délai de 12 h) : les morceaux du fichier en cours restent facturés dans le bucket. Avec la clé d'administration, `aws s3api list-multipart-uploads`, puis `abort-multipart-upload` sur chacun, aucun envoi en cours.
 
