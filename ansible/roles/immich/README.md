@@ -113,12 +113,16 @@ réservent l'envoi à son site et à son appli.
 - **Voyages** : clé SOPS `gazette_trek_key`, clé d'API de TREK (portées `trips`,
   `places`, `accommodations`) ; absente, pas d'onglet. Pangolin demande en plus
   son jeton d'accès (`gazette_trek_access_token`, `website_gazette.tf`) :
-  appliquer `tofu/pangolin_config` avant de déployer.
+  appliquer `tofu/pangolin_config` avant de fusionner (la fusion déploie le Pi),
+  sinon relancer `pi.yml --tags immich` après l'apply. Renouveler ce jeton :
+  `tofu apply -replace=pangolin_resource_access_token.gazette_trek`, puis le
+  même playbook.
 - **Qui la voit** : SSO, rôle `gazette` créé sans membre (s'ajouter au groupe
   Pocket ID `gazette`, puis se reconnecter), et la page ne répond qu'aux noms de
   `GAZETTE_USERS` : le compte local de Pangolin, admin, reçoit un 403. Un conteneur
-  du réseau `newt` du Pi peut écrire cet en-tête lui-même, comme pour Grocy et
-  Ardoise. Une personne de plus : sa clé Immich, une entrée dans `GAZETTE_USERS`.
+  du réseau `newt` ou `immich` du Pi (machine learning compris) peut écrire cet
+  en-tête lui-même, comme pour Grocy et Ardoise. Une personne de plus : sa clé
+  Immich, une entrée dans `GAZETTE_USERS`.
 - **Rien n'est gardé ici** : les photos envoyées sont dans l'album Immich
   « Gazette : envoyées ».
 
