@@ -38,7 +38,7 @@ homelab :
 1. **Sites → Ajouter un site**, type **Newt**, nom `pc-papa`.
 2. L'écran de création affiche l'ID et le secret Newt **une seule fois** :
    les mettre aussitôt dans l'entrée KeePass « Newt pc-papa » (identifiant =
-   ID, mot de passe = secret, endpoint `https://pangolin.sylvain.cloud`).
+   ID, mot de passe = secret, endpoint `https://hall.sylvain.cloud`).
    Ils ne se relisent nulle part ensuite, pas même dans le state après le
    rattrapage (l'import d'un site ne récupère pas le secret).
 3. Valider. Le site reste hors ligne jusqu'à l'installation de Newt sur le PC.

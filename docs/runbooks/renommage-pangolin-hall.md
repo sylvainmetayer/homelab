@@ -66,9 +66,9 @@ publique, le mur SSO n'y est pour rien) ; console Hetzner si le SSH ne répond p
    hôtes y sont (`newt_endpoint`, `ansible/group_vars/all/variables.yml`), le
    tunnel OLM de la CI aussi (`deploy-docker-app.yaml` ; `ansible_host` et
    ProxyJump du SSH peuvent garder l'ancien nom), et le Newt du PC
-   (`pc-support.yml -K`). Restent les fiches de support à distance de la famille
-   (`support-a-distance-famille*.md`, poste Windows : endpoint écrit dans un
-   fichier de la famille, à refaire sur place).
+   (`pc-support.yml -K`). Les fiches de support à distance de la famille
+   donnent hall : aucun de ces PC n'est encore installé (relevé le 29/12/2026 :
+   `pc-papa` n'a jamais eu de contact), rien à refaire sur place.
 2. `pangolin_gerbil_endpoint` vers hall seulement quand
    plus rien n'a besoin de l'ancien nom (un déploiement, chaque site Newt
    vérifié en ligne), **puis, dans une PR suivante**, retirer l'ancien :

@@ -14,7 +14,7 @@ navigateur ──HTTPS + SSO (groupe Pocket ID « support », FR/DE)──▶ Pa
 ```
 
 Le PC n'ouvre **aucun** port vers Internet ni vers sa box : Newt sort vers
-`https://pangolin.sylvain.cloud` et le serveur VNC n'écoute (ou n'est joignable)
+`https://hall.sylvain.cloud` et le serveur VNC n'écoute (ou n'est joignable)
 que sur la boucle locale. Le client VNC du navigateur parle l'authentification
 VNC classique (mot de passe, 8 caractères au plus) : chaque serveur ci-dessous
 est réglé pour la lui offrir.
@@ -129,7 +129,7 @@ mise exec -- tofu -chdir=tofu/pangolin_config output -raw pc_papa_newt_secret; e
 ```
 
 Les mettre dans une entrée KeePass « Newt pc-papa » (identifiant = ID,
-mot de passe = secret), avec l'endpoint `https://pangolin.sylvain.cloud`.
+mot de passe = secret), avec l'endpoint `https://hall.sylvain.cloud`.
 Le secret ne se relit nulle part ailleurs : l'interface de Pangolin ne le
 montre qu'à la création, et en régénérer un là-bas désaccorde le state Tofu.
 
@@ -201,7 +201,7 @@ sudo nano /etc/newt/env
 Contenu (valeurs de KeePass, sans guillemets ni espaces) :
 
 ```
-PANGOLIN_ENDPOINT=https://pangolin.sylvain.cloud
+PANGOLIN_ENDPOINT=https://hall.sylvain.cloud
 NEWT_ID=<ID de KeePass>
 NEWT_SECRET=<secret de KeePass>
 ```
@@ -251,7 +251,7 @@ normal (fonction SSH de Newt, inutilisée).
 
 En cas d'échec : `invalid credentials` → ID ou secret mal recopié (refaire
 1.2, puis `sudo systemctl restart newt`) ; pas de connexion du tout → le
-réseau bloque la sortie (tester `curl -I https://pangolin.sylvain.cloud`).
+réseau bloque la sortie (tester `curl -I https://hall.sylvain.cloud`).
 
 ### 1.4 Mise à jour automatique de Newt (PC de la famille)
 
@@ -494,7 +494,7 @@ Premier lancement, pour écrire la configuration du service
 (`%PROGRAMDATA%\newt\newt-client\config.json`) :
 
 ```powershell
-.\newt.exe --id <ID de KeePass> --secret <secret de KeePass> --endpoint https://pangolin.sylvain.cloud
+.\newt.exe --id <ID de KeePass> --secret <secret de KeePass> --endpoint https://hall.sylvain.cloud
 ```
 
 Attendre `Tunnel connection to server established successfully!`, puis
