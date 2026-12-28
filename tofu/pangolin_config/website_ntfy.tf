@@ -132,9 +132,11 @@ resource "uptimekuma_notification_ntfy" "ntfy" {
   topic                 = "uptime-kuma"
   authentication_method = "accessToken"
   access_token          = local.ntfy_uptime_kuma_token
-  # 4 (high): a sound and a heads-up on the phone, without the 5 (max)
-  # that overrides Do Not Disturb.
-  priority = 4
+  # Down: 5, as before (Uptime Kuma added 1 to a priority of 4). Everything
+  # else: 2 (low), no sound. That is the recovery, but also the certificate and
+  # domain expiry notices, for which Telegram still rings.
+  priority      = 2
+  priority_down = 5
 
   # The first line of the message goes in the title, as ntfy shows it in bold.
   use_template   = true

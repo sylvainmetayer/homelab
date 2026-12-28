@@ -3906,11 +3906,13 @@ run "ntfy_topics_match_the_role" {
       uptimekuma_notification_ntfy.ntfy.server_url == "https://ntfy.sylvain.cloud"
       && uptimekuma_notification_ntfy.ntfy.topic == "uptime-kuma"
       && uptimekuma_notification_ntfy.ntfy.authentication_method == "accessToken"
+      && uptimekuma_notification_ntfy.ntfy.priority == 2
+      && uptimekuma_notification_ntfy.ntfy.priority_down == 5
       && uptimekuma_notification_ntfy.ntfy.is_default == false
       && uptimekuma_notification_ntfy.ntfy.apply_existing == false
       && contains(local.ntfy_publish_topics, uptimekuma_notification_ntfy.ntfy.topic)
     )
-    error_message = "La notification ntfy d'Uptime Kuma doit publier sur ntfy.sylvain.cloud/uptime-kuma avec un jeton, sans s'imposer aux moniteurs."
+    error_message = "La notification ntfy d'Uptime Kuma doit publier sur ntfy.sylvain.cloud/uptime-kuma avec un jeton, sans s'imposer aux moniteurs, et ne sonner que pour une panne."
   }
 
   assert {
