@@ -19,6 +19,7 @@ qui restent justes sur GitHub. Tout ce qui est propre au site est ici.
 | `public/tokens.css`, `public/base.css`, `public/style.css` | couleurs, polices et échelles (clair et sombre) ; règles de base ; mise en page. Aucune couleur ni police en dur hors de `tokens.css` |
 | `public/site.js` | thème, sommaire, recherche ; sans lui la page se lit entière |
 | `public/_headers` | en-têtes Cloudflare Pages : `X-Robots-Tag: noindex` |
+| `public/og.png` | image affichée quand on partage un lien (la même pour toutes les pages) |
 | `scripts/check-links.mjs` | après le build : liens internes et ancres du site |
 | `wrangler.toml` | nom du projet Pages, dossier publié, version de Node du build |
 

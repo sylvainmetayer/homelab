@@ -5,7 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
   <meta name="description" content="{{ title }} : une page de la documentation du homelab de Sylvain.">
-  <title>{{ title }} · Homelab</title>
+  <title>{{ title }}{% if page.url != "/" %} · Homelab{% endif %}</title>
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Homelab">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:title" content="{{ title }}">
+  <meta property="og:description" content="{{ title }} : une page de la documentation du homelab de Sylvain.">
+  <meta property="og:url" content="https://docs.sylvain.cloud{{ page.url }}">
+  <meta property="og:image" content="https://docs.sylvain.cloud/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Homelab, la documentation de mes serveurs">
+  <meta name="twitter:card" content="summary_large_image">
   {#- Avant le premier rendu : le thème choisi, pour ne pas clignoter. #}
   <script>document.documentElement.classList.add("js");try{var m=localStorage.getItem("mode");if(m==="dark"||m==="light")document.documentElement.dataset.mode=m}catch(e){}</script>
   <link rel="preload" href="/fonts/literata-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -79,13 +90,21 @@
     <form method="dialog"><button type="submit" class="ctl">Fermer</button></form>
     <div id="search"></div>
   </dialog>
-  <script src="/site.js" defer></script>
+  <script src="/site.js"></script>
   {%- if 'class="mermaid"' in content %}
   <script src="/mermaid.min.js"></script>
   <script>
     mermaid.initialize({ startOnLoad: false, theme: (document.documentElement.dataset.mode ?? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")) === "dark" ? "dark" : "default" });
     // Un schéma plus large que la colonne rétrécit jusqu'à 65 % (texte d'environ 10 px), puis défile dans son cadre.
-    mermaid.run().then(() => document.querySelectorAll("pre.mermaid svg").forEach((svg) => (svg.style.minWidth = Math.round(svg.viewBox.baseVal.width * 0.65) + "px")));
+    mermaid.run().then(() => {
+      let titre = "";
+      for (const el of document.querySelectorAll("main :is(h1, h2, h3), pre.mermaid svg")) {
+        if (el.matches("h1, h2, h3")) { titre = el.textContent; continue; }
+        el.style.minWidth = Math.round(el.viewBox.baseVal.width * 0.65) + "px";
+        el.setAttribute("aria-label", `Schéma : ${titre}`);
+      }
+      scrollableByKeyboard();
+    });
   </script>
   {%- endif %}
 </body>
