@@ -35,6 +35,7 @@ on:
       - .github/scripts/trivy_images.py
       - .github/scripts/trivy_critical.py
       - .github/restore-test/apps.json
+      - ansible/host_vars/nas/variables.yaml
       - .trivyignore.yaml
 
 concurrency:

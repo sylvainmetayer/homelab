@@ -172,14 +172,18 @@ class Names(unittest.TestCase):
                 f"services:\n  app:\n    image: quay.io/maxdorninger/mediamanager:master@{D1}\n"
                 f"  vpn:\n    image: docker.io/qmcgaw/gluetun:v3@{D2}\n"
                 f"  prowlarr:\n    image: lscr.io/linuxserver/prowlarr:3@{D3}\n"
+                f"  db:\n    image: docker.io/library/postgres:17@{D4}\n"
             ),
+            # Another role's database stays scanned.
+            "ansible/roles/a/templates/compose.yaml": f"    image: postgres:19@sha256:{'5' * 64}\n",
         }
         flag = "ansible/host_vars/nas/variables.yaml"
         trial = scan({**files, flag: "mediamanager_holyarrs_enabled: true\n"})
         back = scan({**files, flag: "mediamanager_holyarrs_enabled: false\n"})
-        self.assertEqual([e["name"] for e in trial], ["qmcgaw-gluetun"])
+        self.assertEqual([e["name"] for e in trial], ["postgres-a", "qmcgaw-gluetun"])
         self.assertEqual([e["name"] for e in back],
-                         ["linuxserver-prowlarr", "maxdorninger-mediamanager", "qmcgaw-gluetun"])
+                         ["linuxserver-prowlarr", "maxdorninger-mediamanager", "postgres-a",
+                          "postgres-mediamanager", "qmcgaw-gluetun"])
 
     def test_registry_with_port_is_dropped(self):
         self.assertEqual(ti.split_ref(f"registry:5000/org/app:1@{D1}"), ("org-app", "1", D1))
