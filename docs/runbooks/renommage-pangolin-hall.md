@@ -7,9 +7,8 @@ problème) et « La suite » (migrer les clients, retirer l'ancien nom).
 `pangolin.sylvain.cloud` devient `hall.sylvain.cloud`
 pour le **tableau de bord** (pages, connexion, lien de retour de Pocket ID).
 `pangolin-api.sylvain.cloud` ne change pas. L'**ancien nom reste servi** pour
-l'API et le WebSocket que les Newt et OLM déjà installés utilisent, et pour le
-SSH (`ssh sylvain@pangolin.sylvain.cloud`, `ansible/known_hosts`, CI) : les
-tunnels migrent plus tard, un par un.
+l'API et le WebSocket des clients pas encore migrés (« La suite »), et pour le
+SSH (`ssh sylvain@pangolin.sylvain.cloud`, `ansible/known_hosts`, CI).
 
 Ce qui a été éprouvé sur un banc (podman, mêmes images que le rôle, Newt 1.20.0)
 et ce qui ne l'a pas été : voir [README du rôle](../../ansible/roles/pangolin/README.md), section « Renommage du tableau de bord ».
@@ -24,8 +23,14 @@ publique, le mur SSO n'y est pour rien) ; console Hetzner si le SSH ne répond p
 
 - **Propre** (un déploiement du rôle `pangolin`, qui recrée toute la pile :
   tous les accès publics, tableau de bord compris, coupés le temps que Pangolin
-  redevienne sain ; les Newt se reconnectent seuls, environ 30 s après) : PR de
-  revert de celle du renommage (ou, dans
+  redevienne sain ; les Newt se reconnectent seuls, environ 30 s après).
+  **D'abord ramener les clients sur l'ancien nom**, sinon le garde-fou du rôle
+  refuse et ceux restés sur hall perdent leur serveur : dans la PR,
+  `newt_endpoint` à `https://pangolin.sylvain.cloud` et `pangolin-endpoint` de
+  même dans `deploy-docker-app.yaml` ; avant le merge, à la main, les playbooks
+  que la CI ne lance jamais (`lxc.yml`, par lequel la CI joint la maison,
+  `nas.yml`, `demo-planning.yml`, et `pc-support.yml -K` si le PC a migré).
+  Puis PR de revert de celle du renommage (ou, dans
   `host_vars/pangolin/variables.yaml`, `pangolin_dashboard_url` de nouveau
   `pangolin.…`, `pangolin_dashboard_legacy_url: ""`, `pangolin_gerbil_endpoint`
   retiré), merge, `workflow_dispatch` si on est hors fenêtre. Le moniteur et le
@@ -60,8 +65,8 @@ publique, le mur SSO n'y est pour rien) ; console Hetzner si le SSH ne répond p
 1. Migrer les clients vers hall, en vérifiant chaque site en ligne. Les Newt des
    hôtes y sont (`newt_endpoint`, `ansible/group_vars/all/variables.yml`), le
    tunnel OLM de la CI aussi (`deploy-docker-app.yaml` ; `ansible_host` et
-   ProxyJump du SSH peuvent garder l'ancien nom). Restent : le Newt du PC
-   (`pc-support.yml -K`), et les fiches de support à distance de la famille
+   ProxyJump du SSH peuvent garder l'ancien nom), et le Newt du PC
+   (`pc-support.yml -K`). Restent les fiches de support à distance de la famille
    (`support-a-distance-famille*.md`, poste Windows : endpoint écrit dans un
    fichier de la famille, à refaire sur place).
 2. `pangolin_gerbil_endpoint` vers hall seulement quand

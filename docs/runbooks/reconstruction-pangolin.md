@@ -201,9 +201,8 @@ curl -sSI https://hall.sylvain.cloud | head -1
 ```
 
 - Le tableau de bord montre les ressources et les sites ; chaque Newt
-  (docker, pi, flip, LXC) se reconnecte seul (même endpoint, l'ancien nom
-  `https://pangolin.sylvain.cloud`, mêmes identifiants, puisque la base est
-  restaurée).
+  (docker, pi, flip, LXC) se reconnecte seul (même endpoint, `newt_endpoint`, mêmes
+  identifiants, puisque la base est restaurée).
 - Pocket ID a retrouvé ses comptes : `https://id.sylvain.cloud` ouvre la
   connexion par passkey (pas l'écran de création du premier compte), et une
   appli derrière le mur s'ouvre après cette connexion
