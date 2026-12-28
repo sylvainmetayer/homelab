@@ -191,7 +191,7 @@
     - name: Assert nothing is listed, the monitor gets up
       ansible.builtin.assert:
         that:
-          - update_notify_case_run.stdout_lines == ['up: à jour']
+          - "update_notify_case_run.stdout_lines == ['up: à jour']"
           - update_notify_case_requests | length == 1
           - update_notify_case_requests[0].path is search('\?status=up&msg=%C3%A0\+jour&')
         fail_msg: "{{ update_notify_case_requests | to_json }}"
