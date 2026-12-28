@@ -64,7 +64,7 @@ document.addEventListener("keydown", (event) => {
 });
 
 // « Copier » au-dessus de chaque bloc de code : sur un téléphone, sélectionner une longue commande est pénible.
-document.querySelectorAll('main pre[class^="language-"]').forEach((pre) => {
+document.querySelectorAll("main pre:not(.mermaid)").forEach((pre) => {
   const button = Object.assign(document.createElement("button"), { type: "button", className: "copy", textContent: "Copier" });
   button.setAttribute("aria-live", "polite");
   button.addEventListener("click", async () => {
