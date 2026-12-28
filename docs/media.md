@@ -49,7 +49,7 @@ media/
 ├── musique/
 ├── livres/
 ├── livres-audio/
-└── mediamanager/   (MediaManager, à l'essai : n'y rien déposer à la main)
+└── mediamanager/   (HolyArrs, à l'essai : n'y rien déposer à la main)
 ```
 
 Une bibliothèque Jellyfin par dossier ; `mediamanager/films` et

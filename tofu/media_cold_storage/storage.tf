@@ -1,5 +1,5 @@
-# Copie froide, hors de la maison, des films et séries du NAS (rôle Ansible
-# media_cold, ADR 0043). Un bucket ordinaire : la classe Cold Archive est celle
+# Copie froide, hors de la maison, des médias (partage media) du NAS, rôle Ansible
+# media_cold (ADR 0043). Un bucket ordinaire : la classe Cold Archive est celle
 # des objets, que rclone envoie en DEEP_ARCHIVE (storage_class du remote). Aucun
 # cycle de vie : les objets partent directement dans la classe, et la ressource
 # demanderait un jeton OVH renouvelé (LIFECYCLE_BUCKETS de ovh_credentials.py).

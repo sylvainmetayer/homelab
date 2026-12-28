@@ -1,4 +1,4 @@
-# Copie chiffrée des films et séries du NAS vers OVH Cold Archive
+# Copie chiffrée des médias du NAS (partage media) vers OVH Cold Archive
 # (media-cold.timer, rôle media_cold, nas.yml), chaque nuit : le NAS pousse up
 # quand l'envoi est fini, ou down avec le code de sortie de rclone et sa
 # dernière erreur (ADR 0043). Pas une sauvegarde borg
