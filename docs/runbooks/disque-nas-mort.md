@@ -21,7 +21,7 @@ Les noms de menus d'UGOS et le matériel ne sont pas décrits dans le dépôt : 
   - **Films et séries : hors Borg.** Copie chiffrée complète chez OVH Cold Archive ([restaurer-films-froids.md](restaurer-films-froids.md)) ; kDrive, `Videos/`, n'en a qu'une partie (502 Go sur 1,13 To, copie figée au 26/12/2026).
 - **Copie de kDrive** (`/volume1/kdrive`) : le miroir et `versions/` disparaissent. Copie : kDrive lui-même (hors films et séries exclus, `host_vars/nas`).
 - **Miroir des dépôts GitHub** (`git_mirror`, 01:30) et **envoi des médias vers OVH** (`media_cold`) : arrêtés, reposés par `nas.yml`. Le miroir est aussi dans Borg ; les dépôts restent chez GitHub.
-- **HolyArrs** (essai, MediaManager en pause) : tombe. Configuration et dernier dump de MediaManager dans Borg ([README du rôle](../../ansible/roles/mediamanager/README.md)).
+- **HolyArrs** (essai, MediaManager en pause) : tombe. Configurations (base de HolyArrs comprise) et dernier dump de MediaManager dans Borg ([README du rôle](../../ansible/roles/mediamanager/README.md)).
 - **Machine learning d'Immich** (`immich_ml`, [README](../../ansible/roles/immich_ml/README.md)) : Immich retombe sur le ML du Pi, plus lent. Rien à sauver : modèles retéléchargés ; l'URL du NAS vit dans les réglages d'Immich.
 - **Traefik du NAS** (`nas_proxy`) et Newt du site `nas` : `media.`, `nas.` et `holyarrs.sylvain.cloud` tombent. Rien à sauver : certificats redemandés, identifiants Newt dans le state de `pangolin_config`.
 - **Configuration d'UGOS** (exports, `smb.conf`, `smbshare.conf`, `crontab`, `sshd_config`) : à relire dans l'archive avant de refaire les partages. Copie : Borg, `backup/nas/ugos_config`. **Pas** les comptes, droits et règles d'instantanés d'UGOS (base interne), ni la config de la Bbox : à refaire à la main.
@@ -94,7 +94,7 @@ flowchart TD
    vzdump 100 200 --storage nas-backup --mode snapshot --compress zstd
    ```
 7. **kDrive** : la première copie se refait à la main ([kdrive-nas.md](kdrive-nas.md), `kdrive_sync_timer_enabled`). L'historique `versions/` est perdu.
-8. **HolyArrs** (rôle `mediamanager`) : extraire configuration et dump comme Jellyfin à l'étape 5 (`mediamanager.yaml`, avec `--cap-add CHOWN --cap-add FOWNER` pour garder les propriétaires), pour revenir à MediaManager seulement, rejouer sa base depuis le dump (README du rôle, « Sauvegarde »). La clé WireGuard vient de SOPS (`mediamanager_wireguard_private_key`). Voir [mediamanager-nas.md](mediamanager-nas.md).
+8. **HolyArrs** (rôle `mediamanager`) : `sudo systemctl stop dc@mediamanager`, extraire comme Jellyfin à l'étape 5 (`mediamanager.yaml`, avec `--cap-add CHOWN --cap-add FOWNER` pour garder les propriétaires) et recopier sous `/volume1/docker/mediamanager/`. Puis remettre les copies SQLite, sans quoi HolyArrs repart vide (la base vivante n'est pas archivée) : sous `var/lib/borgmatic-sqlite/mediamanager/`, `volume1_docker_mediamanager_holyarrs_config_<nom>.db` va en `holyarrs/config/<nom>.db`, avec le propriétaire du dossier (la copie sort en `root:root`, [sauvegarde-et-restauration.md](sauvegarde-et-restauration.md)). Pour revenir à MediaManager seulement : de même pour les copies `_prowlarr_` vers `prowlarr/`, et rejouer sa base depuis le dump (README du rôle, « Sauvegarde »). La clé WireGuard vient de SOPS (`mediamanager_wireguard_private_key`). Voir [mediamanager-nas.md](mediamanager-nas.md).
 
 ## Vérification
 

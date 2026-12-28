@@ -2,7 +2,7 @@
 
 Essai de MediaManager (rôle `mediamanager`), projet Compose sous `dc@mediamanager` (**unité système** du NAS), dossier `/volume1/docker/mediamanager`. Servi par le Traefik du NAS (rôle `nas_proxy`, `dc@nas_proxy`, conteneur `nas-proxy`) sur `https://mediamanager.sylvain.cloud` (ou `:8443`). **`nas.yml` ne passe jamais par la CI** : tout déploiement est à la main. Détail : [README du rôle](../../ansible/roles/mediamanager/README.md), [README de nas_proxy](../../ansible/roles/nas_proxy/README.md).
 
-> Depuis le 28/12/2026, HolyArrs (conteneur `holyarrs`, `https://holyarrs.sylvain.cloud`, dans le réseau de gluetun) remplace `mediamanager`, `mediamanager-db` et `mediamanager-prowlarr`, en pause : le reste de cette page (accès, VPN, port, liens physiques) vaut pour lui, avec le rôle Pangolin `mediamanager-admin` dehors et `holyarrs` dans le message du moniteur « Healthcheck NAS ». Journal : `sudo docker logs --tail 100 holyarrs` ; diagnostic : `sudo docker exec holyarrs /holyarrs doctor`.
+> Depuis le 28/12/2026, HolyArrs (conteneur `holyarrs`, `https://holyarrs.sylvain.cloud`, dans le réseau de gluetun) remplace `mediamanager`, `mediamanager-db` et `mediamanager-prowlarr`, en pause : le reste de cette page (accès, VPN, port, liens physiques) vaut pour lui, avec le rôle Pangolin `mediamanager-admin` dehors et `holyarrs` dans le message du moniteur « Healthcheck NAS ». Là où la page dit `mediamanager.sylvain.cloud` (adresse, `dig`, vérification), lire `holyarrs.sylvain.cloud` ; Prowlarr ne tourne plus. Journal : `sudo docker logs --tail 100 holyarrs` ; diagnostic : `sudo docker exec holyarrs /holyarrs doctor`.
 
 Conteneurs :
 
