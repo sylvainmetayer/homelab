@@ -115,13 +115,13 @@
         name: media-cold.service
       register: media_cold_verify_unit
 
-    # Timer coupé tant que le premier envoi n'est pas fait à la main ; le
-    # service n'est jamais lancé par Ansible.
-    - name: Assert the timer is off and the service is low priority
+    # Timer selon media_cold_timer_enabled ; le service n'est jamais lancé par
+    # Ansible.
+    - name: Assert the timer follows its switch and the service is low priority
       ansible.builtin.assert:
         that:
-          - media_cold_verify_timer.status.UnitFileState == 'disabled'
-          - media_cold_verify_timer.status.ActiveState == 'inactive'
+          - media_cold_verify_timer.status.UnitFileState == ('enabled' if media_cold_timer_enabled else 'disabled')
+          - media_cold_verify_timer.status.ActiveState == ('active' if media_cold_timer_enabled else 'inactive')
           - media_cold_verify_unit.status.ActiveState == 'inactive'
           - media_cold_verify_unit.status.Nice == '19'
           - media_cold_verify_unit.status.IOSchedulingClass == '3'
