@@ -72,7 +72,7 @@ jobs:
         run: |
           images=$(python3 -I .github/scripts/trivy_images.py)
           echo "$images" | jq -r '.[] | "\(.name)  \(.ref)"'
-          # Huit groupes d'images voisines : un job par image (56) encombrait
+          # Huit groupes d'images voisines : un job par image (70) encombrait
           # la file des runners de tout le compte. Voisines par nom, donc les
           # lscr.io d'un même job se suivent au lieu de se lire ensemble.
           groups=$(echo "$images" | jq -c '((length + 7) / 8 | floor) as $n
@@ -196,6 +196,10 @@ jobs:
       # reste celle d'avant les groupes, une par image : en changer laisserait
       # les alertes de l'ancienne ouvertes.
       - name: Run trivy image
+        id: scan
+        # Plus court que le job : au dépassement, seul le pas échoue et les
+        # rapports des images déjà analysées partent quand même.
+        timeout-minutes: 75
         env:
           IMAGES: ${{ toJSON(matrix.group.images) }}
         run: |
@@ -233,11 +237,9 @@ jobs:
             fi
             echo "::endgroup::"
           done < <(jq -r '.[] | [.name, .ref] | @tsv' <<< "$IMAGES")
+          [ "${#failed[@]}" -eq 0 ] || echo "::error::Not scanned: ${failed[*]}"
           python3 -I .github/scripts/trivy_critical.py --dry-run reports
-          if [ "${#failed[@]}" -gt 0 ]; then
-            echo "::error::Not scanned: ${failed[*]}"
-            exit 1
-          fi
+          [ "${#failed[@]}" -eq 0 ]
 
       # Lu par le job notify (main seulement, comme lui), puis jeté. Sept
       # jours, comme le cache des bases : un « Re-run failed jobs » relance
@@ -245,7 +247,7 @@ jobs:
       # overwrite : le job relancé après un échec de l'envoi SARIF a déjà
       # déposé le sien, et un nom pris refuserait le dépôt.
       - name: Keep the report for the notification
-        if: ${{ !cancelled() && github.ref == 'refs/heads/main' }}
+        if: ${{ !cancelled() && steps.scan.outcome != 'skipped' && github.ref == 'refs/heads/main' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: trivy-report-${{ matrix.group.number }}
@@ -255,7 +257,7 @@ jobs:
           if-no-files-found: error
 
       - name: Upload to code scanning
-        if: ${{ !cancelled() && github.event_name != 'pull_request' }}
+        if: ${{ !cancelled() && steps.scan.outcome != 'skipped' && github.event_name != 'pull_request' }}
         uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
           sarif_file: sarif
