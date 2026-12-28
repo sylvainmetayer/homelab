@@ -333,7 +333,9 @@
           - mm_verify_holy.volumes | selectattr('target', 'equalto', '/data') | map(attribute='source') | list == [mm_verify_sandbox]
           - mm_verify_holy.volumes | map(attribute='source') | select('equalto', '/volume1/media') | list | length == 0
           # La collection : lue, jamais écrite.
-          - mm_verify_holy.volumes | selectattr('target', 'match', '/collection/') | map(attribute='target') | sort == ['/collection/films', '/collection/series']
+          - >-
+            mm_verify_holy.volumes | selectattr('target', 'match', '/collection/') | items2dict(key_name='target', value_name='source')
+            == {'/collection/films': '/volume1/media/films', '/collection/series': '/volume1/media/series'}
           - mm_verify_holy.volumes | rejectattr('read_only', 'defined') | map(attribute='target') | sort == ['/config', '/data']
           - mm_verify_holy.environment.HOLYARRS_UPDATES == 'off'
           - mm_verify_holy.environment.HOLYARRS_OIDC_ENABLED == 'true'
@@ -371,7 +373,9 @@
       ansible.builtin.assert:
         that:
           - mm_verify_setup.library_folders | rejectattr('look_only', 'defined') | map(attribute='path') | list == ['/data/films', '/data/series']
-          - mm_verify_setup.library_folders | selectattr('look_only', 'defined') | selectattr('look_only') | map(attribute='path') | list == ['/collection/films', '/collection/series']
+          - mm_verify_setup.library_folders | selectattr('look_only', 'defined') | map(attribute='path') | list == ['/collection/films', '/collection/series']
+          - mm_verify_setup.library_folders | selectattr('look_only', 'defined') | map(attribute='look_only') | unique | list == [true]
+          - mm_verify_setup.library_folders | map(attribute='default_pick_rules_id.id_of_pick_rules') | list == ['Maison', 'Maison', 'Maison', 'Maison']
           - mm_verify_setup.downloaders | map(attribute='url') | list == ['http://127.0.0.1:8080'] # NOSONAR
           - mm_verify_rules.good_enough_at == (mm_verify_rules.steps | selectattr('allowed') | first).quality
           - mm_verify_rules.proper_policy.mode == 'prefer_only'
