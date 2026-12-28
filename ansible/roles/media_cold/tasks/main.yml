@@ -7,24 +7,20 @@
     fail_msg: "media_cold ne tourne que sur le NAS (docker_service_scope: system, host_vars/nas)."
     quiet: true
 
-# Un dossier partagé ou une clé absents donneraient un échec chaque nuit sans
-# dire pourquoi : rien n'est déployé avant.
-- name: Check the media folders
+# Un dossier partagé absent serait créé vide par Docker, et la copie passerait
+# au vert sans rien envoyer ; une clé absente échouerait chaque nuit.
+- name: Check the media folder
   become: true
   ansible.builtin.stat:
-    path: "{{ media_cold_source_path }}/{{ item }}"
-  loop: "{{ media_cold_folders }}"
-  register: media_cold_dirs
+    path: "{{ media_cold_source_path }}"
+  register: media_cold_source
 
-- name: Assert the media folders exist
+- name: Assert the media folder exists
   ansible.builtin.assert:
     that:
-      - item.stat.isdir | default(false)
-    fail_msg: "{{ item.item }} absent de {{ media_cold_source_path }} (dossier partagé media d'UGOS, rôle jellyfin)."
+      - media_cold_source.stat.isdir | default(false)
+    fail_msg: "{{ media_cold_source_path }} absent (dossier partagé media d'UGOS, rôle jellyfin)."
     quiet: true
-  loop: "{{ media_cold_dirs.results }}"
-  loop_control:
-    label: "{{ item.item }}"
 
 - name: Assert the OVH keys and the crypt secrets are set
   no_log: true
