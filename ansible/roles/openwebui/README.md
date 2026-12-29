@@ -28,7 +28,8 @@ recherche de version).
   depuis le 2026-11-25 ceux d'Infomaniak AI Tools (Mistral Small 4, Ministral 3,
   Gemma 4, Qwen 3.5 et 3.8, Kimi K2.6, Apertus ; même clé, même passerelle,
   plafond de 5 € par mois partagé sur tout Infomaniak, runbook
-  `passerelle-ia.md`) (`openwebui_ai_models`) : déclarés à la main dans `OPENAI_API_CONFIGS`
+  `passerelle-ia.md`), et `maison` (Ollama sur le PC de Sylvain, à l'essai, même
+  runbook) (`openwebui_ai_models`) : déclarés à la main dans `OPENAI_API_CONFIGS`
   (`model_ids`, dans `compose.yaml`: un JSON dans un `.env` dépend du lecteur).
   Open WebUI ne demande alors pas `/v1/models`, que la passerelle ne liste pas
   forcément. Modèle par défaut Sonnet ; titres des conversations par Haiku
