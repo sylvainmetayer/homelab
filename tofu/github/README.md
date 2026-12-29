@@ -1,6 +1,6 @@
 # tofu/github
 
-Ce module porte six choses sans rapport entre elles :
+Ce module porte sept choses sans rapport entre elles :
 
 - les **environnements Actions du dépôt `homelab`** et leurs secrets (clé
   Age SOPS, clé SSH de déploiement, identifiants OLM lus dans l'état de
@@ -22,7 +22,9 @@ Ce module porte six choses sans rapport entre elles :
 - le **dépôt privé `homelab-secrets`** (fichiers SOPS et inventaire de
   rotation, [ADR 0018](../../docs/adr/0018-secrets-depot-prive.md)), sa clé
   de déploiement en lecture seule et le secret `HOMELAB_SECRETS_SSH_KEY` de
-  `homelab` — voir [plus bas](#dépôt-homelab-secrets).
+  `homelab` — voir [plus bas](#dépôt-homelab-secrets) ;
+- les **réglages du dépôt `homelab`** lui-même — voir
+  [plus bas](#dépôt-homelab).
 
 La branche `main` du dépôt `homelab` porte un ruleset
 (`ruleset_homelab.tf`), `main` : PR obligatoire, checks requis, ni
@@ -33,6 +35,12 @@ Les environnements Actions du dépôt (`production`, `restore-test`,
 sortent tous d'une seule table, `local.environments` d'`environments.tf`
 (nom de l'environnement → nom du secret → valeur) : un environnement de plus
 est une entrée de plus, lisible depuis `main` seulement comme les autres.
+
+L'environnement **`restore-test`** (workflow `restore-test.yaml`) reçoit la clé
+du sous-compte en lecture seule de la Storage Box (état de `tofu/pangolin`),
+la passphrase borg (`backup_passphrase` de `secrets/ansible.sops.yaml`) et l'URL
+push du moniteur `Restore test` (état de `tofu/pangolin_config`) : appliquer ces
+deux modules avant le plan d'ici. Ni la clé age ni la clé de déploiement.
 
 L'environnement **`storage-box-quota`** (workflow `storage-box-quota.yaml`)
 lit la clé SOPS `hcloud_readonly_token` de `secrets/ansible.sops.yaml`, qui
