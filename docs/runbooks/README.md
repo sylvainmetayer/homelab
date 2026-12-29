@@ -34,6 +34,7 @@ choix dans [../adr/](../adr/README.md).
 | Reconstruction du VPS demo-planning (démos publiques de Flip Planning et d'Ardoise, Guestroll) : base de Guestroll depuis Borg, bucket S3 intact, dump de référence de la démo à refaire, SMTP netcup : joué en partie sur une copie jetable | [reconstruction-demo-planning.md](reconstruction-demo-planning.md) |
 | Un hôte a changé de clé d'hôte SSH | [cle-hote-ssh-changee.md](cle-hote-ssh-changee.md) |
 | Bascule de Cospend (Nextcloud) vers Ardoise : export, import contrôlé par les soldes, gel de Cospend, retour arrière (procédure, pas un incident) | [bascule-cospend-ardoise.md](bascule-cospend-ardoise.md) |
+| Quitter Nextcloud : téléphones chez Infomaniak, page d'accueil, Cospend, archive vérifiée, pause puis retrait (procédure, pas un incident) | [quitter-nextcloud.md](quitter-nextcloud.md) |
 | Mettre une appli en pause durablement, la reprendre (procédure, pas un incident) | [app-en-pause.md](app-en-pause.md) |
 | Renommage du tableau de bord Pangolin en hall.sylvain.cloud (fait) : retour arrière, suite (retirer l'ancien nom) (procédure, pas un incident) | [renommage-pangolin-hall.md](renommage-pangolin-hall.md) |
 | Compacter la base SQLite de Pangolin (`VACUUM`) après une baisse de la rétention des journaux : mesurer d'abord, coupure de près de deux minutes, copie d'avant, retour arrière (procédure, pas un incident) | [vacuum-base-pangolin.md](vacuum-base-pangolin.md) |
