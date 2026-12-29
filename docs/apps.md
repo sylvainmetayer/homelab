@@ -40,7 +40,7 @@ Each app is an Ansible role (`ansible/roles/<role>`) deployed by the playbook of
 |---|---|---|
 | [Pocket ID](https://pocket-id.org/) | `pocket_id` | OIDC identity provider, passkeys only (ADR 0030), on `id.sylvain.cloud`, **outside the SSO wall**; never a Pangolin resource. [Detail](#pocket-id-detail). |
 | [ntfy](https://ntfy.sh/) | `ntfy` | Push notifications of the homelab on `ntfy.sylvain.cloud`, off the house since ADR 0037; nothing without an account. [Detail](#ntfy-detail). |
-| [Pangolin](https://pangolin.net/) | `pangolin` | The reverse proxy itself and its dashboard (`hall.sylvain.cloud`; `pangolin.sylvain.cloud` stays for the API of the Newt and OLM already installed, and for SSH: [runbook](runbooks/renommage-pangolin-hall.md)) |
+| [Pangolin](https://pangolin.net/) | `pangolin` | The reverse proxy itself and its dashboard (`hall.sylvain.cloud`; `pangolin.sylvain.cloud`, the old name, stays for SSH and until its retirement: [runbook](runbooks/renommage-pangolin-hall.md)) |
 
 ## Raspberry Pi (`ansible/pi.yml`) and newt LXC
 
