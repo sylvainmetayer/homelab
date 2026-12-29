@@ -1,11 +1,3 @@
-# Type renommé par le provider (0.118 : proxmox_virtual_environment_download_file
-# déprécié, retiré en 1.0) ; le provider sait déplacer l'état d'un type à
-# l'autre, sans retélécharger ni toucher au fichier.
-moved {
-  from = proxmox_virtual_environment_download_file.debian_13
-  to   = proxmox_download_file.debian_13
-}
-
 # Téléchargement de l'image Debian 13 Trixie cloud
 resource "proxmox_download_file" "debian_13" {
   content_type        = "iso"

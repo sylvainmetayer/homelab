@@ -1,7 +1,5 @@
 # CI (GitHub Actions) and Renovate
 
-Moved from `AGENTS.md` (agent-facing notes, kept in English); the index there links here.
-
 Two rules to keep in mind before the detail:
 
 - A merge to `main` that touches the deployed paths **deploys to the real hosts** ([Deploy on merge](#deploy-on-merge-deploy-docker-appyaml)). A change under `docs/` deploys nothing: the docs site is built by Cloudflare Pages ([Docs site](#docs-site)).

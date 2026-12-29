@@ -1,7 +1,5 @@
 # App lifecycle: second environment, pause, removal
 
-Moved from `AGENTS.md` (agent-facing notes, kept in English); the index there links here.
-
 ```mermaid
 stateDiagram-v2
     [*] --> Running: new-app skill

@@ -1,22 +1,10 @@
 # Données des applis sur le NAS — Ugreen DXP2800 + VM docker
 
-**État au 2026-11-04 : rien n'est en place.** Aucune appli ne s'en sert,
-l'export de l'essai est retiré de `host_vars/nas` et son montage de la VM
-(`ansible/roles/nas_storage/README.md`, « Removing the mount »). Le dossier
-partagé `/volume1/nas-test` et ses archives (26 Mo) restent sur le NAS.
-Ce document décrit le modèle à suivre pour la première appli sur le NAS.
-
-**Export `nas-test`, relevé du 2026-11-18** : le dossier était encore exporté
-vers le Pi (`192.168.1.96`, `rw`, `no_root_squash`) par une règle de
-l'interface d'UGOS, que le dépôt ne gère pas (`/etc/exports` est à UGOS,
-`/etc/exports.d/homelab.exports` au rôle `nas`). Aucun client, rien ne le
-montait. La ligne a été retirée de `/etc/exports` à la main le 18/11 (copie
-dans `/etc/exports.avant-retrait-nas-test-1118`, puis `exportfs -ra`), comme
-une première fois le 05/11 ; UGOS avait réécrit le fichier au redémarrage du
-17/11, et la règle était revenue. Tant que la règle n'est pas supprimée dans l'interface
-(dossier partagé `nas-test`, permissions NFS, règle du Pi), elle revient au
-redémarrage suivant. Pour vérifier : `sudo exportfs -v` sur le NAS ne doit
-montrer que `/volume1/pve-backup`.
+**Aucune appli ne s'en sert encore** : ce document décrit le modèle à suivre
+pour la première. L'essai d'octobre 2026 (dossier `nas-test`) est retiré ; ses
+mesures sont plus bas. Si `sudo exportfs -v` montre encore `/volume1/nas-test`
+sur le NAS, la règle est restée dans l'interface d'UGOS, qui réécrit
+`/etc/exports` à chaque redémarrage : c'est là qu'elle se supprime.
 
 ## Besoin
 
@@ -100,24 +88,12 @@ donc sa base sur le disque local et peut quand même mettre ses fichiers sur le
 NAS. Vérifier le moteur avant de migrer une appli : Gramps Web, par exemple,
 est en SQLite par défaut.
 
-### Pourquoi pas iSCSI (le plan initial de la PR)
+### Pourquoi ni iSCSI ni SMB
 
-iSCSI donne à la base un vrai disque bloc. C'est son seul avantage, et NFS
-`hard` + export `sync` couvre déjà l'exigence de Postgres. En face :
-
-- **Panne du NAS** : NFS `hard` gèle puis reprend tout seul. iSCSI, après le
-  timeout de session, renvoie des erreurs d'I/O à la VM : ext4 se remonte en
-  lecture seule ou Postgres s'arrête en `PANIC`, et il faut intervenir à la
-  main (fsck, remontage, redémarrage).
-- **Exploitation** : iSCSI demande une étape manuelle sur Proxmox (`pvesm add
-  iscsi` + `lvm`), un disque Tofu par appli et, dans Ansible, mkfs, UUID et
-  ordre `/dev/sdX`. Le LVM sur LUN partagé est thick (pas de thin, pas de
-  snapshot Proxmox), et le LUN est opaque côté NAS : impossible d'y parcourir
-  les fichiers. NFS, c'est une ligne dans fstab et un dossier par appli, créé
-  par Ansible.
-- **Sauvegarde** : borg a de toute façon besoin d'un dump logique, car copier
-  les fichiers d'une base en marche ne donne pas une copie cohérente. Le
-  disque bloc n'apporte donc rien à la sauvegarde.
+iSCSI donne un vrai disque bloc, mais une panne du NAS y finit en erreurs
+d'I/O et en intervention à la main (fsck, redémarrage de Postgres), là où NFS
+`hard` gèle puis reprend seul ; il ajoute aussi une étape manuelle sur Proxmox
+et un disque par appli. La sauvegarde, un dump logique, n'y gagne rien.
 
 SMB est écarté pour la même raison que SQLite sur NFS : pas de sémantique
 POSIX (propriétaires, permissions, verrous) pour les conteneurs.
@@ -273,8 +249,8 @@ la main.
 
 ### Applis lancées sur le NAS lui-même (`dc@` système)
 
-Quelques applis tournent sur le NAS plutôt que sur la VM (Beszel, Jellyfin
-à venir), avec le Docker qu'installe l'appli Docker d'UGOS (Docker 29,
+Quelques applis tournent sur le NAS plutôt que sur la VM (Jellyfin, l'agent
+Beszel…, `docs/apps.md`), avec le Docker qu'installe l'appli Docker d'UGOS (Docker 29,
 `data-root` `/volume1/@docker`). Elles suivent le même modèle `dc@<service>`
 que les autres hôtes, mais en **unité système** exécutée en root
 (`docker_service_scope: system` dans `host_vars/nas`,

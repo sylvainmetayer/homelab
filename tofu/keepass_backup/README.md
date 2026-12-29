@@ -24,35 +24,11 @@ Deux limites de l'API OVH, reprises dans le code : elle refuse `s3:DeleteObjectV
 une policy (`DeleteObject` et `GetObject` couvrent les versions), et `expired_object_delete_marker` dans une règle de
 cycle de vie filtrée. Une policy toute neuve peut mettre quelques minutes à s'appliquer.
 
-## Migration du cycle de vie vers l'API v2 (ovh 2.26.0)
+## Cycle de vie : deux pièges de l'API v2
 
-**Faite le 02/12/2026** (#1724, #1733, #1734) ; gardée pour mémoire : les étapes ci-dessous ne sont plus à jouer (sans le bloc `removed`, un `state rm` oublié
-ferait détruire les règles du bucket au plan suivant). Deux pièges vus en route : une règle d'accès OVH
-ne porte pas `/v2` (sinon 403), et un filtre `prefix = ""` n'est pas renvoyé par l'API (différence permanente au plan).
-
-`ovh_cloud_project_storage_object_bucket_lifecycle_configuration` (API v1) est dépréciée ; la ressource
-`ovh_cloud_storage_object_bucket_lifecycle` (API v2) la remplace avec les mêmes règles (statuts en majuscules). Un bloc
-`moved` ne peut pas changer de type de ressource ici, et `import` fait paniquer `tofu test` : la migration se fait au
-CLI, dans cet ordre. Le bucket n'est pas touché ; il reste sur `ovh_cloud_project_storage`, déprécié lui aussi et
-volontairement laissé de côté (Object Lock : une erreur de traduction le recréerait).
-
-1. Régénérer le jeton de Tofu, dont les règles couvrent maintenant `GET`/`PUT /publicCloud/project/<projet>/storage/object/bucket/<REGION>_<nom>/lifecycle` (la règle ne porte pas `/v2` : écrite avec `/v2`, elle n'accorde rien)
-   (`mise exec -- python3 -I .github/scripts/ovh_credentials.py renew`, puis la procédure
-   « OVH » de [rotation-des-secrets.md](../../docs/runbooks/rotation-des-secrets.md)).
-2. Oublier l'ancienne ressource : sa destruction supprimerait les règles du bucket. Pendant la migration, un bloc
-   `removed` (`destroy = false`) dans `storage.tf` l'empêchait même si un apply passait avant cette étape ; retiré une
-   fois la migration faite (02/12/2026).
-   ```bash
-   cd tofu/keepass_backup
-   mise exec -- tofu init -upgrade=false
-   mise exec -- tofu state rm ovh_cloud_project_storage_object_bucket_lifecycle_configuration.keepass_backup
-   ```
-3. Importer la nouvelle (`<projet>` = `OVH_CLOUD_PROJECT_ID`). L'identifiant du bucket est supposé `<REGION>_<nom>`
-   (`EU-WEST-PAR_keepass-backup-sylvain`) ; s'il est refusé (404), essayer le nom seul, puis corriger `bucket_id`.
-   ```bash
-   mise exec -- tofu import ovh_cloud_storage_object_bucket_lifecycle.keepass_backup "<projet>/EU-WEST-PAR_keepass-backup-sylvain"
-   ```
-4. `mise exec -- tofu plan` doit être vide (sinon, ne rien appliquer : lire la différence des règles).
+Une règle d'accès du jeton OVH ne porte pas `/v2` (écrite avec, elle n'accorde rien : 403), et un filtre `prefix = ""`
+n'est pas renvoyé par l'API (différence permanente au plan). Le bucket reste volontairement sur
+`ovh_cloud_project_storage`, déprécié : avec Object Lock, une erreur de traduction le recréerait.
 
 ## Apply
 

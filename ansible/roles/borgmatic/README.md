@@ -1,7 +1,5 @@
 # Role `borgmatic`
 
-Moved from `AGENTS.md` (agent-facing notes, kept in English); the index there links here.
-
 ## Conventions
 
 Wiring a new app: the `borgmatic-backup` skill.

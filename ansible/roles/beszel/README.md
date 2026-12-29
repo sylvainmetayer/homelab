@@ -1,7 +1,5 @@
 # Role `beszel`
 
-Moved from `AGENTS.md` (agent-facing notes, kept in English); the index there links here.
-
 ## Monitoring (hub and agents)
 
 The agent role is `beszel_agent`, whose README points here.

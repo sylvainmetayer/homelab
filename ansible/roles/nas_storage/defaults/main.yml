@@ -1,6 +1,6 @@
 ---
 # Export NFS du NAS Ugreen DXP2800 (UGOS Pro), un sous-dossier par appli.
-# Voir nas-storage-docker/homelab-storage-architecture.md.
+# Voir docs/stockage-nas.md.
 nas_storage_server: 192.168.1.137
 # Dossier partagé exporté vers la VM par nas.yml (host_vars/nas). Aucun
 # aujourd'hui : à renseigner avec la première appli sur le NAS (partage `apps`),

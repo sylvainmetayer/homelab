@@ -1,7 +1,5 @@
 # Secrets (SOPS + Age)
 
-Moved from `AGENTS.md` (agent-facing notes, kept in English); the index there links here.
-
 Rules first:
 
 - Secrets live in the private `secrets/` submodule: `git submodule update --init` in every clone and worktree; a secret change is a commit pushed there, then the submodule bump here in a PR.

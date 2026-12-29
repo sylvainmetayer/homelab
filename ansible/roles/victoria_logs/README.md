@@ -1,7 +1,5 @@
 # Role `victoria_logs`
 
-Moved from `AGENTS.md` (agent-facing notes, kept in English); the index there links here.
-
 ## Logs (VictoriaLogs + Vector agents)
 
 The agent role is `log_agent`, whose README points here.

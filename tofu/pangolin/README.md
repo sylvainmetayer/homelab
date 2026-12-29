@@ -1,7 +1,5 @@
 # tofu/pangolin
 
-Moved from `AGENTS.md` (agent-facing notes, kept in English); the index there links here.
-
 `tofu/pangolin/` — Hetzner Cloud provider: the Pangolin VM, the flip VM (private network only) and the network route that makes Pangolin its NAT gateway, and the Hetzner Storage Box with its per-host and read-only subaccounts (`STORAGE_BOX_SETUP.md`: accounts, keys, repositories). The state bucket is not here but in `tofu/s3_state/` (OVH Object Storage).
 
 flip stays without a public IPv4 on purpose (NAT and SSH jump through Pangolin, Pangolin as its single point of failure): [ADR 0019](../../docs/adr/0019-flip-sans-ipv4-publique.md).

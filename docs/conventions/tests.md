@@ -1,7 +1,5 @@
 # Tests
 
-Moved from `AGENTS.md` (agent-facing notes, kept in English); the index there links here.
-
 Two kinds of tests: Molecule for the Ansible roles, `tofu test` for the modules. What CI runs on a PR, and how it picks it: [ci.md](ci.md#tests-testyaml-and-molecule-imageyaml).
 
 ## Molecule
