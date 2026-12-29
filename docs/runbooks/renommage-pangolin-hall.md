@@ -2,7 +2,7 @@
 
 Le renommage est fait : le tableau de bord est sur `hall.sylvain.cloud`.
 Restent le retour arrière (utile si la redirection ou la connexion pose
-problème) et « La suite » (migrer les clients, retirer l'ancien nom).
+problème) et « La suite » (retirer l'ancien nom).
 
 `pangolin.sylvain.cloud` devient `hall.sylvain.cloud`
 pour le **tableau de bord** (pages, connexion, lien de retour de Pocket ID).
@@ -50,7 +50,7 @@ publique, le mur SSO n'y est pour rien) ; console Hetzner si le SSH ne répond p
   fichier invalide est refusé en entier, certificats compris : regex en guillemets
   simples). Sans ce routeur, la connexion boucle de nouveau sur l'ancien nom :
   n'ouvrir les pages que par hall, le revert propre est le vrai correctif. Vider `pangolin_dashboard_legacy_url` n'est **pas** le bon geste :
-  il retire aussi l'accès des Newt par l'ancien nom.
+  le rôle refuse tant que `pangolin_gerbil_endpoint` vise l'ancien nom.
 - Pocket ID : rien à défaire, les deux URL de retour y restent. Les sessions
   ouvertes sous hall ne servent plus sur l'ancien nom (cookie d'un autre
   domaine) : tout le monde se reconnecte, rien d'autre ne se perd.
@@ -66,7 +66,7 @@ publique, le mur SSO n'y est pour rien) ; console Hetzner si le SSH ne répond p
 
 ## La suite (autres PR, au calme)
 
-1. Migrer les clients vers hall, en vérifiant chaque site en ligne. Les Newt des
+1. Clients vers hall : **fait**. Les Newt des
    hôtes y sont (`newt_endpoint`, `ansible/group_vars/all/variables.yml`), le
    tunnel OLM de la CI aussi (`deploy-docker-app.yaml` ; `ansible_host` et
    ProxyJump du SSH peuvent garder l'ancien nom), et le Newt du PC
@@ -79,7 +79,9 @@ publique, le mur SSO n'y est pour rien) ; console Hetzner si le SSH ne répond p
    `pangolin_dashboard_legacy_url` vidé. Dans cet ordre : le rôle `pangolin`
    refuse de tourner (avant les écritures du rôle) si l'endpoint WireGuard ou
    `newt_endpoint` vise un nom qu'il ne sert plus. Retirer aussi : le
-   moniteur `pangolin_dashboard_legacy_api`, la seconde URL de
+   moniteur `pangolin_dashboard_legacy_api` (à reporter sur
+   `https://hall.sylvain.cloud/api/v1/` : seul moniteur d'`api-router`, que
+   l'alerte 5xx exclut), la seconde URL de
    `callback_urls` et `pangolin_dashboard_legacy_host` (`pocket_id.tf`). Un
    enregistrement DNS suffit à garder `pangolin.` pour le SSH et `known_hosts`.
 3. `tofu/pangolin` : `terraform.tfvars` `dashboard_url` vaut déjà `hall.sylvain.cloud`

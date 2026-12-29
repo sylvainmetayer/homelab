@@ -35,7 +35,7 @@ choix dans [../adr/](../adr/README.md).
 | Un hôte a changé de clé d'hôte SSH | [cle-hote-ssh-changee.md](cle-hote-ssh-changee.md) |
 | Bascule de Cospend (Nextcloud) vers Ardoise : export, import contrôlé par les soldes, gel de Cospend, retour arrière (procédure, pas un incident) | [bascule-cospend-ardoise.md](bascule-cospend-ardoise.md) |
 | Mettre une appli en pause durablement, la reprendre (procédure, pas un incident) | [app-en-pause.md](app-en-pause.md) |
-| Renommage du tableau de bord Pangolin en hall.sylvain.cloud (fait) : retour arrière, suite (migrer les clients, retirer l'ancien nom) (procédure, pas un incident) | [renommage-pangolin-hall.md](renommage-pangolin-hall.md) |
+| Renommage du tableau de bord Pangolin en hall.sylvain.cloud (fait) : retour arrière, suite (retirer l'ancien nom) (procédure, pas un incident) | [renommage-pangolin-hall.md](renommage-pangolin-hall.md) |
 | Compacter la base SQLite de Pangolin (`VACUUM`) après une baisse de la rétention des journaux : mesurer d'abord, coupure de près de deux minutes, copie d'avant, retour arrière (procédure, pas un incident) | [vacuum-base-pangolin.md](vacuum-base-pangolin.md) |
 | Connexion SSH refusée après durcissement (« no matching key exchange ») | [ssh-refuse-apres-durcissement.md](ssh-refuse-apres-durcissement.md) |
 | Proxmox injoignable après durcissement (SSH par clé seulement, pare-feu PVE, SDN supprimé) : console physique, `pve-firewall stop`, retour de la config sshd | [proxmox-injoignable-apres-durcissement.md](proxmox-injoignable-apres-durcissement.md) |
