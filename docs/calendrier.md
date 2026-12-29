@@ -48,7 +48,7 @@ Les moteurs de ces horaires : les crons de `.github/workflows/`, et les `*_sched
 
 | Date | Quoi | Ce qu'il y a à faire |
 |---|---|---|
-| **Fin décembre 2026 / début janvier 2027** | `dav_copy`, copie Nextcloud vers Infomaniak | Rôle temporaire (« parallèle » avant la bascule des téléphones) : fin prévue, date exacte **à fixer**. Puis `remove-app`, et révoquer les mots de passe d'application. Détail : [hôtes et capacité](hotes-et-capacite.md#essais). |
+| **Fin décembre 2026 / début janvier 2027** | `dav_copy`, copie Nextcloud vers Infomaniak | Rôle temporaire (« parallèle » avant la bascule des téléphones) : fin prévue, date exacte **à fixer**. Marche à suivre : [quitter Nextcloud](runbooks/quitter-nextcloud.md). |
 | Samedi 06/02/2027 | Exercices « jamais joués » | Datés dans [la liste des runbooks](runbooks/README.md#jamais-joues) : perte totale « sur table ». Les autres exercices y sont « non planifié ». |
 | **Début février 2027** | HolyArrs (à l'essai depuis le 28/12/2026, MediaManager en pause) | Garder ou retirer l'essai (« Retirer l'essai » dans le [README du rôle](../ansible/roles/mediamanager/README.md)). Voir [hôtes et capacité](hotes-et-capacite.md#essais). |
 | **Fin mars 2027** | Archives de Monica 3.7 (supprimée le 26/12/2026) | Garder ou détruire le dépôt Borg `monica_v4` : figé, seule copie, plus testé. Voir le [README de Monica 6](../ansible/roles/monica_crm/README.md). |
