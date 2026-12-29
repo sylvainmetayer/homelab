@@ -111,10 +111,12 @@
         # customDNS (hôtes à IP fixe) et conditional (la Bbox, domaine lan).
         - { name: pve.lan, expected: [192.168.1.26] }
         - { name: pve.sylvain.cloud, expected: [192.168.1.26] }
+        # Inconnu de l'amont : servi d'ici, donc encore là Internet coupé.
+        - { name: media.sylvain.cloud, expected: [192.168.1.137] }
         - { name: pi.lan, expected: [192.168.1.96] }
         # Rebinding : vidé, sauf un nom de blocky_rebinding_allowed_domains.
         - { name: rebind.molecule-homelab.net, expected: [] }
-        - { name: nas.sylvain.cloud, expected: [192.168.1.137] }
+        - { name: prowlarr.sylvain.cloud, expected: [192.168.1.137] }
       vars:
         dig_name: "{{ item.name }}"
         dig_expected: "{{ item.expected }}"

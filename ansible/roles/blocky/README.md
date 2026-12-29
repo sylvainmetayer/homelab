@@ -26,7 +26,9 @@ version doit changer aussi) sont suivis par Renovate (groupe `blocky`).
   NAS : `media`, `nas`, `mediamanager`, `holyarrs`, `prowlarr`, `qbittorrent`) doit être dans
   `blocky_rebinding_allowed_domains`, sinon il ne résout plus à la maison.
 - **Noms locaux** : la Bbox sert `lan` et la zone inverse (`blocky_conditional_mapping`) ;
-  les hôtes à IP fixe qu'elle ne nomme pas sont dans `blocky_custom_dns`.
+  les hôtes à IP fixe qu'elle ne nomme pas sont dans `blocky_custom_dns`, avec
+  `media`, `nas` et `holyarrs.sylvain.cloud`, pour les ouvrir encore quand
+  Internet est coupé (`docs/runbooks/internet-coupe.md`).
 - **Mémoire** : `blocky_mem_limit` 384m, `GOMEMLIMIT` 160 MiB (mesures dans
   `defaults/main.yml`).
 - **Supervision** : `blocky-check.timer` interroge Blocky et pousse sur le
