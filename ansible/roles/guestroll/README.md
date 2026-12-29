@@ -35,7 +35,7 @@ arrêtent le serveur au démarrage : relire le `.env` rendu avant de merger.
 
 | Qui | Chemin | Ce qui garde |
 |---|---|---|
-| Invités | `/e/<slug>` (QR code), `/g/<token>` (lien de galerie) et leurs appels | **sans SSO, de tout pays** : ACCEPT de `website_guestroll.tf` (`guestroll_guest_paths`). Le slug (8 caractères au hasard, ~40 bits) est la clé de l'événement ; code d'accès en option ; chaque photo revérifie le cookie de l'invité |
+| Invités | `/e/<slug>` (QR code), `/g/<token>` (lien de galerie), `/unsubscribe/<token>` (désinscription des courriels) et leurs appels | **sans SSO, de tout pays** : ACCEPT de `website_guestroll.tf` (`guestroll_guest_paths`). Le slug (8 caractères au hasard, ~40 bits) est la clé de l'événement ; code d'accès en option ; chaque photo revérifie le cookie de l'invité |
 | Le foyer | `/admin` et `/api/admin/*` | mur SSO de Pangolin (rôle `guestroll`, FR et DE), puis le login de Guestroll : bouton « Pocket ID » ou compte local |
 
 Un QR code qui a fuité : Admin, événement, « Nouveau lien » (`rotate`) donne
@@ -99,6 +99,28 @@ clés du bucket, `demo-planning.yml` déploie la démo seule et le dit
    `log_alerts_borgmatic_hosts` (`ansible/roles/log_alerts/README.md` : un
    nouvel hôte sauvegardé s'y ajoute). Pas avant : la règle `borgmatic-absent`
    sonnerait tant que l'hôte n'a pas écrit une ligne.
+
+## Avant un événement : les réglages à vérifier
+
+Dans l'admin, sur la page de l'événement :
+
+1. **« Fermer les envois automatiquement le »** : mettre une date, un ou deux
+   jours après la fête. Rien d'autre ne borne la place : Guestroll limite le
+   débit (300 envois par minute et par événement) mais pas le total, et le
+   nombre de photos par invité ne compte qu'un cookie. Avec le bucket, qui a
+   le QR code peut donc faire grossir la facture OVH tant que les envois sont
+   ouverts, et la sauvegarde de nuit recopie tout l'album.
+2. **« Accepter les vidéos »** : laisser éteint, sauf besoin. Une vidéo pèse
+   autant que des dizaines de photos et garde la position GPS du téléphone
+   (celle des photos est retirée). Allumé, prévenir les invités, et éviter de
+   partager l'album.
+3. **Adresses e-mail des invités** : ne les demander que pour s'en servir. Un
+   invité peut saisir l'adresse de quelqu'un d'autre, qui recevrait alors un
+   courriel parti du compte Infomaniak ; le lien en bas du message la retire.
+4. **QR code qui a fuité** : « Nouveau lien » ferme l'ancien, mais qui est
+   déjà entré le reste. Pour repartir de zéro, créer un autre événement.
+
+Après la fête : exporter l'album (zip), puis supprimer l'événement.
 
 ## Le jour d'un événement : couper la démo
 
