@@ -64,7 +64,7 @@ Les tâches planifiées de GitHub (lundi) restent actives : ce sont elles qui al
   - « Rotation des secrets » vert et aucune rotation due dans les 30 jours qui suivent le retour ([rotation-des-secrets.md](rotation-des-secrets.md)) ;
   - `dernier_test` de [test-cle-secours.md](test-cle-secours.md) à moins de 100 jours **à la date du retour**, sinon refaire le test avant de partir ;
   - Storage Box sous les 80 % ([../conventions/ci.md](../conventions/ci.md)).
-- **Les alertes arrivent** : ntfy reçoit un message de test, et Telegram celui d'un moniteur essentiel (le tri : [supervision.md](../supervision.md)) ; l'alerte « aucun abonné » de ntfy est muette (le téléphone est abonné, [ntfy-topic-retire.md](../incidents/ntfy-topic-retire.md)).
+- **Les alertes arrivent** : ntfy et Telegram reçoivent chacun un message de test (bouton « Test » de la notification dans Uptime Kuma ; le tri : [supervision.md](../supervision.md)) ; l'alerte « aucun abonné » de ntfy est muette (le téléphone est abonné, [ntfy-topic-retire.md](../incidents/ntfy-topic-retire.md)).
 - **L'accès à distance marche** : le client Pangolin du poste emporté ouvre l'hôte Proxmox ou une ressource privée ; une clé SSH autorisée est sur le poste emporté ; la console Hetzner (Pangolin, flip) est atteignable avec ses seconds facteurs ([pangolin-injoignable.md](pangolin-injoignable.md) dit quand l'ouvrir ; ce que le dépôt ne dit pas : où sont ces seconds facteurs).
 - **Copies à jour** : lancer `restore-test.yaml` à la main s'il date de plus d'une semaine (`gh workflow run restore-test.yaml` : `restore-test.yaml` déclare `workflow_dispatch`, et `gh workflow view restore-test.yaml` le retrouve).
 
@@ -89,7 +89,7 @@ Le foyer ne gère pas le homelab. Il est les yeux et les mains sur place, et ne 
 - Supprimer des photos sur les téléphones pour « libérer de la place » : la sauvegarde d'Immich n'a lieu qu'une fois par nuit ([pi-mort.md](pi-mort.md)).
 - Réparer par tâtonnement : mieux vaut un service tombé quelques jours qu'un disque ou une base abîmés.
 
-**Que dire à Sylvain, et par où** (à fixer avant le départ) : le canal, et qui prévient qui si Sylvain ne répond pas. Les alertes, elles, lui arrivent déjà : toutes sur ntfy, l'essentiel aussi sur Telegram.
+**Que dire à Sylvain, et par où** (à fixer avant le départ) : le canal, et qui prévient qui si Sylvain ne répond pas. Les alertes, elles, lui arrivent déjà, sur ntfy et sur Telegram (le tri : [supervision.md](../supervision.md)).
 
 **Si Sylvain reste injoignable plusieurs jours** : patienter, rien d'autre. Les services publics (Pangolin, Flip Planning) sont hors de la maison et tiennent ; ce qui dépend de la maison attend.
 
