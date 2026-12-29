@@ -83,6 +83,14 @@ locals {
     # /api/messages.
     "/api/messages/*/audio" = 4
 
+    # The "delete my email address" link at the foot of the mails sent to
+    # guests who left theirs: a page with one button (opening it deletes
+    # nothing) and the POST behind it. The token is the contact's id signed
+    # with SESSION_SECRET (HMAC, 192 bits, src/lib/contacts.ts), and only ever
+    # removes that one address from that one event.
+    "/unsubscribe/*"     = 4
+    "/api/unsubscribe/*" = 4
+
     # Next.js build output (JS/CSS chunks, the font): the same bytes for every
     # Guestroll install. /_next/image is not opened: no page uses next/image.
     "/_next/static/*" = 5

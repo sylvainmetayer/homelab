@@ -1826,6 +1826,8 @@ run "path_bypasses_open_exactly_the_reviewed_paths" {
       "Guestroll /api/g/*",
       "Guestroll /api/media/*",
       "Guestroll /api/messages/*/audio",
+      "Guestroll /unsubscribe/*",
+      "Guestroll /api/unsubscribe/*",
       "Guestroll /_next/static/*",
       "Guestroll /favicon.ico",
       "Guestroll /icon.svg",
