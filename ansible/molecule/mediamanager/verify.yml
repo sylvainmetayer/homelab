@@ -234,6 +234,7 @@
           - mm_verify_gluetun.environment.SERVER_COUNTRIES == 'Switzerland'
           - mm_verify_gluetun.environment.WIREGUARD_ADDRESSES is not defined
           - mm_verify_gluetun.environment.FIREWALL_VPN_INPUT_PORTS is not defined
+          - mm_verify_gluetun.environment.FIREWALL_OUTBOUND_SUBNETS is not defined
           # Les jetons de gluetun restent pour gluetun (ni Jinja ni Compose).
           - mm_verify_up is search('listen_port.{1,3}\{\{PORT\}\},')
           - mm_verify_up is search('\{\{VPN_INTERFACE\}\}')
@@ -327,6 +328,8 @@
           - mm_verify_holy.networks is not defined
           - mm_verify_holy.ports is not defined
           - mm_verify_model.services.gluetun.ports | map(attribute='published') | map('string') | list == ['8080']
+          # Hors du tunnel : Jellyfin sur le NAS, une seule adresse.
+          - mm_verify_model.services.gluetun.environment.FIREWALL_OUTBOUND_SUBNETS == '192.168.1.137/32'
           - mm_verify_holy.user == ansible_facts['getent_passwd']['sylvain'][1] ~ ':' ~ ansible_facts['getent_passwd']['sylvain'][2]
           - mm_verify_holy.read_only
           - mm_verify_holy.cap_drop == ['ALL']

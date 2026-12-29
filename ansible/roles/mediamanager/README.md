@@ -43,6 +43,12 @@ PR de Renovate, ne jamais l'ouvrir sur Internet.
   reste (site français : « What MULTi means » à `fr`). Règle « Maison » : piste
   française exigée, 720p ou 1080p, un fichier rangé n'est jamais remplacé tout
   seul.
+- **Jellyfin prévenu de ce qui est rangé** (Settings → Media Servers, à la
+  main) : adresse `http://192.168.1.137:8096`, la seule du LAN que gluetun
+  laisse joindre (`FIREWALL_OUTBOUND_SUBNETS`) ; clé créée dans Jellyfin,
+  Tableau de bord → Clés d'API. Dans « Paths », `/data` côté HolyArrs et
+  `/media/mediamanager` côté serveur : sans cette paire, Jellyfin ne trouve
+  rien de nouveau.
 - **Comptes** : le propriétaire `sylvain` est créé au premier démarrage, mot de
   passe dérivé de `app_secrets_seed`
   (`ssh sylvain@192.168.1.137 sudo cat /volume1/docker/mediamanager/holyarrs/setup/owner_password`).
