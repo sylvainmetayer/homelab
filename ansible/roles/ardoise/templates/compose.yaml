@@ -7,7 +7,7 @@ services:
     # Image de notre propre dépôt (sylvainmetayer/ardoise), publiée par sa CI à
     # chaque push sur main. Renovate épingle et met à jour le digest
     # (renovate.json) : dc@ ne retélécharge jamais un tag déjà présent.
-    image: ghcr.io/sylvainmetayer/ardoise:main@sha256:7c8d5949483628634ceb4225a08440a27e9239ccc32330cf48859c4151187362
+    image: ghcr.io/sylvainmetayer/ardoise:main@sha256:d770461d791cd94eb2c4f95dad7c9cff03cfe41b89a0734aa333c4f2c204de5a
     container_name: ardoise
     # L'image (distroless, sans shell) n'écrit que sa base : aucune capacité,
     # racine en lecture seule, et l'utilisateur de déploiement plutôt que le
