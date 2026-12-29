@@ -175,7 +175,6 @@ git (`git show c945b564:ansible/roles/nginx_demo/tasks/main.yml`).
      **sans** le data directory de la base, qui passe par
      `borgmatic_app_postgresql_databases` / `borgmatic_app_mysql_databases`
      (dump par le client du conteneur de la base) ;
-   - `source_directories_must_exist: true`, via `borgmatic_app_extra_options` ;
    - `nas-storage-wait 30` dans `borgmatic_app_before_commands`, lancé avant
      que borg ne lise le NAS. Il n'y a
      qu'un `borgmatic.service` pour toutes les applis : sur un NAS tombé, un
