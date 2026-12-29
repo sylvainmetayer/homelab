@@ -13,7 +13,7 @@ aucune vraie coupure n'a été jouée.
 |---|---|---|
 | Films, musique, livres (Jellyfin) | `http://192.168.1.137:8096` | mot de passe Jellyfin ou Quick Connect ; le bouton Pocket ID ne répond pas. Pas de diffusion vers une Chromecast. |
 | Photos (Immich) | `http://192.168.1.96:2283` | l'appli déjà connectée le reste ; sinon mot de passe Immich |
-| Fichiers du NAS, copie de kDrive | partage `smb://192.168.1.137/kdrive` (copie de la nuit ; `\\192.168.1.137\kdrive` sous Windows) | compte du NAS |
+| Fichiers du NAS, copie de kDrive | partage `smb://192.168.1.137/kdrive` (copie de la nuit ; `\\192.168.1.137\kdrive` sous Windows) | compte `sylvain` du NAS, le seul à lire cette copie |
 | Notes, mots de passe | sur l'appareil lui-même (Obsidian, KeePass) | la synchronisation reprend au retour |
 | Dépenses (appli Ardoise du téléphone) | saisir comme d'habitude | l'envoi attend le retour du réseau |
 | Administration | `https://192.168.1.26:8006` (Proxmox), `http://192.168.1.137:9999` (NAS), `ssh docker.lan`, `ssh pi.lan` | comptes locaux |
@@ -21,15 +21,16 @@ aucune vraie coupure n'a été jouée.
 Sur le poste, `https://media.sylvain.cloud`, `nas.sylvain.cloud` et
 `holyarrs.sylvain.cloud` marchent aussi : Blocky connaît leurs adresses
 (`blocky_custom_dns`). Ailleurs, le nom meurt cinq minutes après la coupure
-(durée de vie du DNS public), d'où les adresses ci-dessus.
+(durée de vie du DNS public), d'où les adresses ci-dessus. Client Pangolin
+connecté sur le poste : le couper, il prend ces noms à son compte.
 
 ## Ce qui ne marche plus, même en 4G
 
 Toutes les applis de la VM docker (Homepage, Papra, wiki, Monica, TREK,
 Karakeep, FreshRSS, HealthLog, Dawarich, Ardoise sur le site…), Immich et
 Gazette par leur adresse publique : Pangolin est debout, mais la maison ne
-peut plus le joindre. La VM docker ne publie aucun port sur le réseau local,
-exprès.
+peut plus le joindre. La VM docker ne publie pas ces applis sur le réseau
+local, exprès.
 
 Un papier urgent : le chercher dans la copie de kDrive sur le NAS, ou dans
 kDrive en 4G.
@@ -61,5 +62,5 @@ pannes.
   précise : sans elle, une appli ne peut pas lire le nom du Wi-Fi.
 - **Télé, appli Jellyfin** : l'adresse `http://192.168.1.137:8096` au lieu du
   nom.
-- **Mots de passe Jellyfin et Immich** connus de chacun : Pocket ID n'est pas à
-  la maison.
+- **Mots de passe Jellyfin et Immich** posés et connus de chacun : un compte créé
+  par Pocket ID n'en a pas, et Pocket ID n'est pas à la maison.
