@@ -494,7 +494,7 @@ override_resource {
 # et leurs cibles.
 override_resource {
   target = pangolin_site.pc_sylvain
-  values = { id = 7, newt_id = "newt-pc-sylvain", newt_secret = "secret-pc-sylvain" }
+  values = { id = 9, newt_id = "newt-pc-sylvain", newt_secret = "secret-pc-sylvain" }
 }
 
 override_resource {
