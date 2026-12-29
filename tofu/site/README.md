@@ -4,7 +4,9 @@ Infra du site personnel [sylvain.dev](https://sylvain.dev) (code : dépôt `sylv
 
 | Ressource | Rôle |
 |---|---|
-| `data.github_repository.site` | Dépôt existant, lu seulement (pas géré ici) |
+| `github_repository.site` | Le dépôt `sylvainmetayer/site`, antérieur au module et importé (pas créé) : réglages, scan de secrets et protection à la poussée |
+| `github_repository_vulnerability_alerts.site`, `github_repository_dependabot_security_updates.site` | Alertes Dependabot actives, PR automatiques désactivées au profit de Renovate |
+| `github_repository_ruleset.site_main` | `main` : PR obligatoire et checks verts (`var.required_checks`), ni force-push ni suppression, aucun bypass |
 | `github_app_installation_repository.cloudflare` | Accès de l'app GitHub Cloudflare au dépôt (si `cloudflare_github_installation_id` est renseigné) |
 | `github_actions_secret.pages_deploy_hook` | Secret `CLOUDFLARE_PAGES_DEPLOY_HOOK` du dépôt site, pour le build quotidien (si `SITE_PAGES_DEPLOY_HOOK` est dans `secrets/secrets.sops.yaml`) |
 | `github_actions_secret.sonar_token` | Secret `SONAR_TOKEN` du dépôt site, pour le workflow SonarCloud (si `SITE_SONAR_TOKEN` est dans `secrets/secrets.sops.yaml`) |
