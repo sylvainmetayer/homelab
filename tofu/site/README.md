@@ -26,7 +26,7 @@ Cloudflare Pages n'accepte un domaine apex que si la zone DNS est chez Cloudflar
 
 - le site est servi sur `www.sylvain.dev`, par un CNAME comme `ref.sylvain.dev` ;
 - l'apex `sylvain.dev` pointe vers Pangolin, qui répond par une redirection permanente vers `https://www.sylvain.dev` en gardant le chemin (`pangolin_redirect` dans `tofu/pangolin_config/redirects.tf`) ;
-- sur l'apex, `/service-worker.js` n'est pas redirigé : Traefik sert à la place `/service-worker-retired.js` de www, qui désinstalle le service worker cache-first de l'ancien site. Un navigateur refuse de mettre à jour un service worker derrière une redirection, l'ancien resterait actif et servirait son cache.
+- sur l'apex, `/service-worker.js` n'est pas redirigé : Traefik sert à la place `/service-worker-retired.js` de www, qui désinstalle le service worker cache-first de l'ancien site. Un navigateur refuse de mettre à jour un service worker derrière une redirection, l'ancien resterait actif et servirait son cache. Prévu jusqu'au 04/01/2027 (`pangolin_service_worker_retirements` dans `ansible/host_vars/pangolin/variables.yaml`).
 
 Le certificat de l'apex est obtenu par Let's Encrypt (défi HTTP) : il faut que l'apex pointe déjà vers Pangolin quand Traefik charge le routeur (étape 5).
 
@@ -172,7 +172,3 @@ curl -sI https://sylvain.dev/service-worker.js | head -1                   # 200
 curl -s https://sylvain.dev/service-worker.js | head -1                    # « Retires the service worker… »
 curl -sI https://www.sylvain.dev/blog/ | grep -i location                  # _redirects du site : /articles/
 ```
-
-## Summary
-
-`tofu/site/` — the personal site sylvain.dev (repo `sylvainmetayer/site`, 11ty on Cloudflare Pages, same pattern as `tofu/ref`, the pre-existing repository imported once, its `import` block since removed): the GitHub repository (secret scanning, Dependabot alerts without Dependabot PRs, a `main` ruleset requiring a PR and green checks, no bypass), its Actions secrets (Pages deploy hook for the daily build, SonarCloud token), Pages project `sylvain-dev` + custom domain `www.sylvain.dev` (production-only variables: the webmention.io token and, when `SITE_CF_ANALYTICS_TOKEN` is in the root SOPS file, `CF_ANALYTICS_TOKEN`/`CF_ACCOUNT_ID`/`CF_ANALYTICS_SITE_TAG` for the « les plus lus » list), the pre-existing Web Analytics site (imported), the OVH CNAME for `www` and, when `bluesky_did` is set, the `_atproto` TXT record of the Bluesky handle. Pages only accepts an apex inside a Cloudflare zone, so the apex A record lives in `tofu/dns/pangolin.tf` (`sylvain_dev_root`, behind `sylvain_dev_apex_to_pangolin`) and Pangolin answers it with a permanent redirect to www (`pangolin_redirect` in `tofu/pangolin_config/redirects.tf`); Traefik still serves a self-unregistering service worker in place of the old site's (`pangolin_service_worker_retirements` in `ansible/host_vars/pangolin/variables.yaml`, until 2027-01-04). Its README holds the Netlify cut-over order.

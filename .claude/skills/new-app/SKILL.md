@@ -6,7 +6,7 @@ description: Scaffold and wire up a new self-hosted application on the Proxmox d
 # Deploy a new app on the homelab
 
 Every app added to this repo touches the same ~7 files (verified against the
-`gramps`, `homelable` and `flip_planning` additions). Skipping one is
+`trek`, `wishlist` and `flip_planning` additions). Skipping one is
 the most common source of a "works but isn't backed up" or "deployed but
 unreachable" app. Use `ansible/roles/trek` and
 `ansible/roles/wishlist` as your primary reference implementations — they're

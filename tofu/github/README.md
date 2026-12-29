@@ -13,7 +13,7 @@ Ce module porte six choses sans rapport entre elles :
   l'image `ghcr.io/sylvainmetayer/promptoramix:main` est déployée sur flip par
   `ansible/roles/promptoramix` — voir [plus bas](#dépôt-promptoramix) ;
 - le **dépôt `ardoise`**, le partage de dépenses maison (Go) qui remplace
-  Cospend, dont l'image `ghcr.io/sylvainmetayer/ardoise:main` sera déployée
+  Cospend, dont l'image `ghcr.io/sylvainmetayer/ardoise:main` est déployée
   sur la VM docker par `ansible/roles/ardoise` — voir
   [plus bas](#dépôt-ardoise) ;
 - le **dépôt privé `gazette`**, la page de partage vers Famileo, dont l'image
@@ -307,8 +307,3 @@ Rotation de la clé : `tofu apply -replace=tls_private_key.homelab_secrets_deplo
    bascule et `docs/conventions/secrets.md`).
 3. Fusionner la PR de bascule de `homelab` (sous-module `secrets/`, chemins,
    workflows), puis `git submodule update --init` sur chaque poste.
-
-
-## Summary
-
-`tofu/github/` — GitHub-side config: the Actions secrets of this repo (SOPS Age key, CI deploy key, OLM credentials read from `pangolin_config`'s state; the `restore-test` environment's secrets, from `tofu/pangolin`'s and `pangolin_config`'s states and `backup_passphrase`; the `storage-box-quota` environment's, `hcloud_readonly_token` and `pangolin_config`'s `uptime_storage_box_quota_url`; the `secrets-rotation` environment's, `pangolin_config`'s `uptime_secrets_rotation_url` only; the `ntfy-github` environment's (Trivy's `notify` job), the ntfy token `ntfy_github_token` only as `NTFY_GITHUB_TOKEN`: every CI publisher uses the `github` producer, never the hosts' `scripts`; every environment, its `main`-only branch policy and its secrets come from one table, `local.environments` in `environments.tf`, through `for_each`) and the `planning-equipes`, `promptoramix` and `ardoise` repositories themselves — creation, visibility, `main` branch protection; plus the private `homelab-secrets` repository (ADR 0018: SOPS files and rotation inventory, submodule `secrets/`), Actions disabled, its read-only deploy key whose private key is the **repository** (not environment) secret `HOMELAB_SECRETS_SSH_KEY`, so PR Lint can clone it. This repo's `main` has one ruleset (`ruleset_homelab.tf`): PR, required checks, admin bypass. The settings the provider can't reach (fork PR approval, private vulnerability reporting, GHCR package visibility, Renovate/GitGuardian) are a checklist in `tofu/github/README.md`.
