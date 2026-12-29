@@ -150,7 +150,7 @@ essai, en lecture d'abord (`find_duplicate_albums`, `assets_without_album`) :
 ## Sortie trop longue
 
 Une sortie d'outil de plus de 100 000 caractères est coupée et finit par
-` [... tronqué]` (comme papra-mcp et grocy-mcp) : le JSON n'est alors plus
+` [... tronqué]` (comme papra-mcp) : le JSON n'est alors plus
 valide, mais le modèle est prévenu. Restent à risque : `search_*` et
 `assets_without_album` avec un grand `size`, `list_people` sur une grande
 bibliothèque ; réduire `size` ou paginer.

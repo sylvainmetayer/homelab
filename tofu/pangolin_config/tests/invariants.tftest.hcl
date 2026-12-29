@@ -262,11 +262,6 @@ override_resource {
 }
 
 override_resource {
-  target = pangolin_resource_access_token.homebox_clients
-  values = { id = "tok-homebox", token = "jeton-homebox" }
-}
-
-override_resource {
   target = pangolin_resource_access_token.openpost_clients
   values = { id = "tok-openpost", token = "jeton-openpost" }
 }
@@ -274,11 +269,6 @@ override_resource {
 override_resource {
   target = pangolin_resource_access_token.openwebui_clients
   values = { id = "tok-openwebui", token = "jeton-openwebui" }
-}
-
-override_resource {
-  target = pangolin_resource_access_token.grocy_clients
-  values = { id = "tok-grocy", token = "jeton-grocy" }
 }
 
 override_resource {
@@ -2165,10 +2155,8 @@ run "access_token_outputs_follow_their_reader" {
       for family in [
         { website = "karakeep", tokens = values(pangolin_resource_access_token.karakeep_clients) },
         { website = "immich", tokens = values(pangolin_resource_access_token.immich_clients) },
-        { website = "homebox", tokens = values(pangolin_resource_access_token.homebox_clients) },
         { website = "openpost", tokens = values(pangolin_resource_access_token.openpost_clients) },
         { website = "openwebui", tokens = values(pangolin_resource_access_token.openwebui_clients) },
-        { website = "grocy", tokens = values(pangolin_resource_access_token.grocy_clients) },
         { website = "papra", tokens = values(pangolin_resource_access_token.papra_clients) },
         { website = "trek", tokens = values(pangolin_resource_access_token.trek_mcp_clients) },
         { website = "monica_crm", tokens = values(pangolin_resource_access_token.monica_crm_mcp_clients) },
@@ -2179,7 +2167,7 @@ run "access_token_outputs_follow_their_reader" {
         for token in family.tokens : token.resource_id == pangolin_resource.website[family.website].id
       ]
     ]))
-    error_message = "Un jeton d'accès client (Karakeep, Immich, Homebox, OpenPost, Open WebUI, Grocy, Papra, MCP de TREK, de Monica et de HealthLog, agents Beszel ou de journaux) vise une autre ressource que la sienne."
+    error_message = "Un jeton d'accès client (Karakeep, Immich, OpenPost, Open WebUI, Papra, MCP de TREK, de Monica et de HealthLog, agents Beszel ou de journaux) vise une autre ressource que la sienne."
   }
 
   # `?p_token=<id>.<jeton>` : Pangolin le découpe sur le point

@@ -381,7 +381,7 @@ def handle(msg, call, write=False):
         try:
             out = LOCAL[name][2](call, args) if name in LOCAL else call(TOOLS[name][2], TOOLS[name][3], args)
             text = json.dumps(out, ensure_ascii=False)
-            if len(text) > 100000:  # signalé, comme papra-mcp et grocy-mcp : jamais coupé en silence
+            if len(text) > 100000:  # signalé, comme papra-mcp : jamais coupé en silence
                 text = text[:100000] + " [... tronqué]"
             result = {"content": [{"type": "text", "text": text}]}
         except Exception as e:  # erreur d'outil : renvoyée au modèle, pas fatale
