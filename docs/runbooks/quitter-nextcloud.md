@@ -23,7 +23,12 @@ Infomaniak, sinon son passage suivant y verrait des conflits.
    quoi le prochain déploiement rallume le timer) :
 
    ```bash
-   sudo systemctl start dav-copy && sudo journalctl -u dav-copy -n 40 --no-pager
+   sudo systemctl start dav-copy; sudo journalctl -u dav-copy -n 40 --no-pager
+   ```
+
+   En échec, s'arrêter là. Sinon :
+
+   ```bash
    sudo systemctl disable --now dav-copy.timer
    sudo mv /var/lib/dav-copy/state.json /root/dav-copy-state.json
    ```
@@ -40,17 +45,25 @@ Infomaniak, sinon son passage suivant y verrait des conflits.
 Retour arrière : recocher Nextcloud dans DAVx5, remettre l'état
 (`sudo install -o sylvain -g sylvain -m 0600 /root/dav-copy-state.json /var/lib/dav-copy/state.json`)
 et le timer. Ce qui a été écrit chez Infomaniak entre-temps se reprend à la main.
+Après la fusion (point 4), le rôle n'existe plus : annuler d'abord la PR de
+retrait (avec les clés `dav_copy_*`), puis `docker.yml --tags dav_copy`.
 
 ## 2. La page d'accueil
 
 Remplacer `homepage_calendar_ics_url` et `homepage_calendar_top_nous_ics_url`
 (SOPS) par deux liens publics `.ics` d'Infomaniak, puis
 `docker.yml --tags homepage`. La carte doit montrer des événements à venir.
+Retirer aussi « (Nextcloud) » de sa description (`homepage_calendar_card`, rôle
+`homepage`).
 
 ## 3. Cospend
 
-Quand plus personne n'y écrit : rejouer la reprise des dépenses manquantes, puis
-l'étape 5 de [bascule-cospend-ardoise.md](bascule-cospend-ardoise.md). L'appli
+Quand plus personne n'y écrit : rejouer la reprise des dépenses manquantes
+(script hors dépôt `cospend-vers-ardoise.sh`, sur la VM docker en root : `essai`
+puis `vrai`), puis l'étape 5 de
+[bascule-cospend-ardoise.md](bascule-cospend-ardoise.md). **Jamais**
+`import-cospend -replace` ici : il efface pièces jointes, plafonds, liens
+d'invité et tout ce qui a été saisi dans Ardoise depuis l'import. L'appli
 MoneyBuster change de compte, elle garde le reste.
 
 ## 4. L'archive
@@ -66,12 +79,22 @@ Quatre lignes, toutes `OK` : événements, contacts, fichiers, base. Essayée le
 Les `.ics`, `.vcf` et fichiers se lisent sans Nextcloud ; `base.sql.gz` contient
 tout le reste, Cospend compris. Le dossier `/root/archive-nextcloud-<date>` part
 ensuite dans les archives du kDrive (données de tout le foyer : jamais dans un
-dossier partagé).
+dossier partagé). Le sortir de la VM, depuis le poste :
+
+```bash
+(umask 077; ssh sylvain@192.168.1.216 'sudo tar -C /root -cz archive-nextcloud-<date>' > archive-nextcloud.tar.gz)
+```
+
+Le script refuse d'écrire sur un dossier existant : après un échec, ou pour
+rejouer le même jour, écarter d'abord l'ancien (`sudo mv`).
 
 ## 5. Arrêter, attendre, retirer
 
 1. Mettre l'appli en pause ([app-en-pause.md](app-en-pause.md)) : elle ne tourne
    plus, ses données et sa sauvegarde restent. Reprise en quelques minutes.
+   Le rôle `nextcloud` n'a pas encore d'interrupteur `nextcloud_enabled` :
+   l'ajouter dans la même PR (« Une autre appli » de ce runbook-là), sinon le
+   déploiement relance `dc@nextcloud` et la sauvegarde continue.
 2. Attendre un mois sans que rien ne manque.
 3. Skill `remove-app`. Le dépôt Borg reste, sauf demande expresse.
    À ne pas oublier, propre à Nextcloud : l'adresse `sylvain.cloud` sans

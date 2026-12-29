@@ -26,8 +26,9 @@ def safe(name):
 
 
 def verdict(what, got, want):
-    print("%-8s %s : %d sur %d" % ("OK" if got == want else "ÉCART", what, got, want))
-    return got == want
+    ok = got == want > 0  # zéro sur zéro : rien n'a été lu, pas un succès
+    print("%-8s %s : %d sur %d" % ("OK" if ok else "ÉCART", what, got, want))
+    return ok
 
 
 os.umask(0o077)
