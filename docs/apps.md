@@ -127,11 +127,11 @@ A Traefik router of the `pangolin` role straight to the container, **outside the
 
 ### Homebox detail
 
-Home inventory (items, locations, receipts, warranties) on `homebox.sylvain.cloud`, behind the SSO with no path opened (the local MCP server of `scripts/homebox-mcp` passes it with a Pangolin access token). Pocket ID sign-in (pilot, local login kept) once its two client keys exist. Sign-up closed (`homebox_allow_registration: false`): the first account is made by reopening it for one run (`-e homebox_allow_registration=true`), the next ones by a group invitation
+Home inventory (items, locations, receipts, warranties) on `homebox.sylvain.cloud`, behind the SSO with no path opened. Pocket ID sign-in (pilot, local login kept) once its two client keys exist. Sign-up closed (`homebox_allow_registration: false`): the first account is made by reopening it for one run (`-e homebox_allow_registration=true`), the next ones by a group invitation
 
 ### Grocy detail
 
-Groceries and household ERP on `grocy.sylvain.cloud`: stock (best-before and opened tracking, Open Food Facts barcode lookup), shopping lists, recipes and meal plan, chores, batteries, equipment (tasks off). Settings in `GROCY_*` variables (`grocy_settings`), SQLite under `config/data/`. Behind the SSO with no path opened, then no login form of its own: Grocy trusts the `Remote-User` header that Pangolin's badger sets after its check (and strips from clients), and creates the account on first sight (`grocy_proxy_auth_enabled`, role defaults for the break glass). The Android app passes the SSO with Pangolin header authentication (HTTP Basic credentials in its server URL, `tofu output -raw grocy_mobile_server_url`), then a Grocy API key ([acces-mobile.md](acces-mobile.md)); the local MCP server of `scripts/grocy-mcp` passes the SSO with a Pangolin access token instead
+Groceries and household ERP on `grocy.sylvain.cloud`: stock (best-before and opened tracking, Open Food Facts barcode lookup), shopping lists, recipes and meal plan, chores, batteries, equipment (tasks off). Settings in `GROCY_*` variables (`grocy_settings`), SQLite under `config/data/`. Behind the SSO with no path opened, then no login form of its own: Grocy trusts the `Remote-User` header that Pangolin's badger sets after its check (and strips from clients), and creates the account on first sight (`grocy_proxy_auth_enabled`, role defaults for the break glass). The Android app passes the SSO with Pangolin header authentication (HTTP Basic credentials in its server URL, `tofu output -raw grocy_mobile_server_url`), then a Grocy API key ([acces-mobile.md](acces-mobile.md))
 
 ### Speedtest Tracker detail
 

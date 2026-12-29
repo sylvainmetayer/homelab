@@ -1,7 +1,7 @@
 # MCP Papra (lecture, tags)
 
 Serveur MCP stdio d'environ 200 lignes (bibliothèque standard, aucune
-dépendance), lancé par Claude Code sur le poste, comme `scripts/homebox-mcp/`.
+dépendance), lancé par Claude Code sur le poste, comme `scripts/immich-mcp/`.
 Rien n'est ouvert de plus, pas d'OAuth.
 
 Outils : `list_organizations`, `search_documents` (texte libre, sans le texte

@@ -303,11 +303,6 @@ override_resource {
 }
 
 override_resource {
-  target = pangolin_resource_access_token.homebox_clients
-  values = { id = "tok-homebox", token = "jeton-homebox" }
-}
-
-override_resource {
   target = pangolin_resource_access_token.openpost_clients
   values = { id = "tok-openpost", token = "jeton-openpost" }
 }
@@ -315,11 +310,6 @@ override_resource {
 override_resource {
   target = pangolin_resource_access_token.openwebui_clients
   values = { id = "tok-openwebui", token = "jeton-openwebui" }
-}
-
-override_resource {
-  target = pangolin_resource_access_token.grocy_clients
-  values = { id = "tok-grocy", token = "jeton-grocy" }
 }
 
 override_resource {
