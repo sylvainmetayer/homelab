@@ -55,6 +55,9 @@ flags:
     disable_user_create_org: true
     allow_raw_resources: true
     enable_integration_api: true
+    # 1.29 la sert aussi sous /api/v1/integration du tableau de bord, hors de la
+    # liste d'adresses permises (int-api-allowlist) de pangolin-api.
+    disable_integration_api_on_dashboard: true
     disable_config_managed_domains: false
 
 rate_limits:
@@ -64,3 +67,7 @@ rate_limits:
   auth:
     window_minutes: 1
     max_requests: 20
+
+# Serveur MCP et son OAuth, ouverts par défaut depuis la 1.29 : sans usage ici.
+mcp:
+  enabled: false
