@@ -131,7 +131,9 @@ disparaître de Jellyfin.
 qBittorrent et Prowlarr n'ont **pas de réseau à eux** (`network_mode:
 service:gluetun`) : tout ce qu'ils envoient passe par l'espace réseau de
 gluetun, dont le pare-feu ne laisse sortir que par le tunnel (et vers le
-réseau du projet). Tunnel tombé : plus rien ne sort. qBittorrent est en plus
+réseau du projet ; avec HolyArrs, aussi vers le NAS, `192.168.1.137`, tous
+ports, pour HolyArrs comme pour qBittorrent). Tunnel tombé : plus rien ne sort
+vers Internet. qBittorrent est en plus
 lié à l'interface du tunnel (`Session\Interface=tun0`). Ils démarrent après
 gluetun (`depends_on: service_started`, `restart: true`), sans attendre qu'il
 soit sain : un VPN injoignable ferait sinon échouer le `compose up` de `dc@`,
