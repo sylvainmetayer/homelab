@@ -52,6 +52,14 @@
 # (identifiant du produit AI Tools, GET /1/ai), interrupteur
 # var.ai_infomaniak_enabled.
 #
+# Quatrième fournisseur, « maison » (essai, 2026-12-29) : Ollama sur le PC de
+# Sylvain, joint par le Newt de ce PC (site pc-sylvain, remote_support.tf), donc
+# sans adresse publique ni clé amont. Un seul nom, `maison`, bloqué chez
+# Infomaniak : sans cela son joker `*` prendrait la question dès que ce
+# fournisseur manque. PC éteint ou IA arrêtée (le cas normal) : une erreur,
+# aucune bascule, et pas de sonde (Pangolin écarterait une cible en panne, et une
+# alerte partirait chaque soir). Le journal garde ces prompts comme les autres.
+#
 # Tous les attributs optionnels+calculés sont déclarés (AGENTS.md), budgets
 # compris (enabled, enforcement, period) : non déclarés, un changement fait dans
 # l'interface passerait inaperçu au plan.
@@ -280,7 +288,7 @@ resource "pangolin_resource" "ai_gateway" {
   sso             = true
   skip_to_idp_id  = pangolin_idp.pocket_id.id
   apply_rules     = true
-  ai_provider_ids = concat([pangolin_ai_provider.anthropic[each.key].id], [for p in pangolin_ai_provider.openrouter : p.id], [for p in pangolin_ai_provider.infomaniak : p.id])
+  ai_provider_ids = concat([pangolin_ai_provider.anthropic[each.key].id], [for p in pangolin_ai_provider.openrouter : p.id], [for p in pangolin_ai_provider.infomaniak : p.id], [pangolin_ai_provider.maison[each.key].id])
 
   # Mêmes épingles que pangolin_resource.website (resource_defaults.tf), sauf
   # `mode`.
@@ -351,6 +359,66 @@ resource "pangolin_ai_model" "infomaniak_no_claude" {
   model_key   = "claude*"
   name        = "Claude (jamais par Infomaniak)"
   list_type   = "block"
+  enabled     = true
+}
+
+# De même pour l'IA du PC : éteinte, sa question ne part jamais chez Infomaniak.
+resource "pangolin_ai_model" "infomaniak_no_maison" {
+  for_each = local.ai_infomaniak
+
+  provider_id = pangolin_ai_provider.infomaniak[each.key].id
+  model_key   = "maison*"
+  name        = "IA maison (jamais par Infomaniak)"
+  list_type   = "block"
+  enabled     = true
+}
+
+resource "pangolin_ai_provider" "maison" {
+  for_each = local.ai_gateway
+
+  name                  = "maison"
+  type                  = "custom"
+  auth_type             = "none"
+  capabilities          = ["openai_chat"]
+  routing_mode          = "target"
+  enabled               = true
+  skip_tls_verification = false
+}
+
+# 127.0.0.1, et pas un nom : Pangolin l'envoie en en-tête Host, et Ollama refuse
+# tout autre hôte que la boucle locale.
+resource "pangolin_target" "ai_maison" {
+  for_each = local.ai_gateway
+
+  ai_provider_id = pangolin_ai_provider.maison[each.key].id
+  site_id        = pangolin_site.pc_sylvain.id
+  ip             = "127.0.0.1"
+  port           = 11434
+  method         = "http"
+  enabled        = true
+
+  hc_enabled             = false
+  hc_scheme              = "http"
+  hc_mode                = "http"
+  hc_port                = 11434
+  hc_hostname            = "127.0.0.1"
+  hc_path                = "/"
+  hc_method              = "GET"
+  hc_status              = 200
+  hc_interval            = 60
+  hc_unhealthy_interval  = 10
+  hc_timeout             = 5
+  hc_healthy_threshold   = 2
+  hc_unhealthy_threshold = 3
+}
+
+resource "pangolin_ai_model" "maison" {
+  for_each = local.ai_gateway
+
+  provider_id = pangolin_ai_provider.maison[each.key].id
+  model_key   = "maison"
+  name        = "IA maison (PC allumé seulement)"
+  list_type   = "allow"
   enabled     = true
 }
 

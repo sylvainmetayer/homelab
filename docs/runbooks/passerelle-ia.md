@@ -1,7 +1,7 @@
 # Passerelle IA (ia.sylvain.cloud)
 
 Procédure, pas un incident. La passerelle IA de Pangolin relaie les appels des
-applis vers Anthropic (et OpenRouter, Infomaniak), une clé virtuelle par appli, chacune avec deux budgets (voir « Budgets »). Tout est en
+applis vers Anthropic (et OpenRouter, Infomaniak, le PC de Sylvain), une clé virtuelle par appli, chacune avec deux budgets (voir « Budgets »). Tout est en
 Tofu : `tofu/pangolin_config/ai_gateway.tf` (détail dans le README du module).
 
 ## Tester une clé
@@ -118,6 +118,24 @@ curl https://ia.sylvain.cloud/v1/chat/completions -H "Authorization: Bearer $K" 
 - Clés SOPS : `pangolin_ai_infomaniak_api_key` (jeton de l'API, manager
   Infomaniak, portée AI Tools) et `pangolin_ai_infomaniak_product_id` (GET
   `https://api.infomaniak.com/1/ai` avec ce jeton, champ `product_id`).
+
+## IA maison (le PC de Sylvain)
+
+Essai du 29/12/2026 : le modèle `maison` est servi par Ollama sur le PC, joint par
+le Newt de ce PC (site `pc-sylvain`). Format OpenAI, chat seulement.
+
+- Le modèle existe sous ce nom dans Ollama (`ollama cp gemma3:4b-it-qat maison`) :
+  changer de modèle ne touche ni Pangolin ni les applis.
+- Ollama est arrêté par défaut. Arrêté, ou PC éteint : une erreur, sans bascule ;
+  `maison*` est bloqué chez Infomaniak, dont le joker `*` prendrait la question.
+  Aucune sonde, c'est l'état normal.
+- **Rien de sensible** : le journal garde les questions comme pour les autres
+  modèles. Un papier privé se traite sur le PC, avec `anonymise`.
+- Toute clé virtuelle peut demander ce modèle ; seul Open WebUI y sera réglé.
+- Une machine dédiée un jour : changer `site_id` et l'adresse de
+  `pangolin_target.ai_maison`, rien d'autre.
+- Tout retirer : le fournisseur, sa cible et son modèle ; garder le blocage chez
+  Infomaniak tant qu'une appli connaît le nom.
 
 ## Brancher une appli
 

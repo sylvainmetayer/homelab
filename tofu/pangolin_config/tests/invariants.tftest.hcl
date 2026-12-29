@@ -524,6 +524,11 @@ override_resource {
 }
 
 override_resource {
+  target = pangolin_ai_provider.maison["ia"]
+  values = { id = 44 }
+}
+
+override_resource {
   target = pangolin_resource.ai_gateway["ia"]
   values = { id = 3201, full_domain = "ia.sylvain.cloud" }
 }
@@ -4344,7 +4349,7 @@ run "ai_gateway_keys_are_scoped_and_capped" {
       && pangolin_resource.ai_gateway["ia"].subdomain == "ia"
       && !contains(keys(local.managed_resources), pangolin_resource.ai_gateway["ia"].name)
       && contains(local.unruled_resources, pangolin_resource.ai_gateway["ia"].name)
-      && toset(pangolin_resource.ai_gateway["ia"].ai_provider_ids) == toset([pangolin_ai_provider.anthropic["ia"].id, pangolin_ai_provider.openrouter["ia"].id, pangolin_ai_provider.infomaniak["ia"].id])
+      && toset(pangolin_resource.ai_gateway["ia"].ai_provider_ids) == toset([pangolin_ai_provider.anthropic["ia"].id, pangolin_ai_provider.openrouter["ia"].id, pangolin_ai_provider.infomaniak["ia"].id, pangolin_ai_provider.maison["ia"].id])
       && pangolin_ai_provider.anthropic["ia"].type == "anthropic"
       && pangolin_ai_provider.anthropic["ia"].upstream_url == "https://api.anthropic.com"
       && contains(pangolin_ai_provider.anthropic["ia"].capabilities, "openai_chat")
@@ -4388,6 +4393,25 @@ run "ai_gateway_keys_are_scoped_and_capped" {
       && pangolin_ai_budget.infomaniak_tokens["ia"].amount <= 1400000
     )
     error_message = "Infomaniak doit rester un fournisseur custom sur /2/ai/<produit>/openai/v1, tous modèles autorisés, Claude bloqué chez lui, Claude en clés exactes chez Anthropic, plafonné à 5 € par mois (≤ 6 $ et ≤ 1,4 M tokens, bloquants) sur le fournisseur."
+  }
+
+  # L'IA du PC : jointe par sa seule boucle locale, sans sonde, un nom exact que
+  # le joker d'Infomaniak ne peut pas prendre.
+  assert {
+    condition = (
+      pangolin_ai_provider.maison["ia"].type == "custom"
+      && pangolin_ai_provider.maison["ia"].routing_mode == "target"
+      && pangolin_target.ai_maison["ia"].ai_provider_id == pangolin_ai_provider.maison["ia"].id
+      && pangolin_target.ai_maison["ia"].site_id == pangolin_site.pc_sylvain.id
+      && pangolin_target.ai_maison["ia"].ip == "127.0.0.1"
+      && !pangolin_target.ai_maison["ia"].hc_enabled
+      && pangolin_ai_model.maison["ia"].model_key == "maison"
+      && pangolin_ai_model.maison["ia"].provider_id == pangolin_ai_provider.maison["ia"].id
+      && pangolin_ai_model.infomaniak_no_maison["ia"].model_key == "maison*"
+      && pangolin_ai_model.infomaniak_no_maison["ia"].list_type == "block"
+      && pangolin_ai_model.infomaniak_no_maison["ia"].provider_id == pangolin_ai_provider.infomaniak["ia"].id
+    )
+    error_message = "L'IA maison doit rester sur 127.0.0.1 du site pc-sylvain, sans sonde, sous le nom exact « maison », bloqué chez Infomaniak : sinon une question part chez eux quand le PC est éteint."
   }
 
   assert {
