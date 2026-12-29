@@ -75,6 +75,11 @@ blocky_custom_dns:
   docker.lan: 192.168.1.216
   nas.lan: 192.168.1.137
   newt-lxc.lan: 192.168.1.200
+  # Servis aussi d'ici : leurs A publics (tofu/dns) ne répondent plus cinq
+  # minutes après une coupure d'Internet, le NAS si (runbook internet-coupe).
+  media.sylvain.cloud: 192.168.1.137
+  nas.sylvain.cloud: 192.168.1.137
+  holyarrs.sylvain.cloud: 192.168.1.137
 
 # --- Protection contre le DNS rebinding ---------------------------------------
 # Une réponse des résolveurs amont qui pointe dans le LAN est vidée. Sauf les
