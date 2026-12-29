@@ -126,12 +126,19 @@ le Newt de ce PC (site `pc-sylvain`). Format OpenAI, chat seulement.
 
 - Le modèle existe sous ce nom dans Ollama (`ollama cp gemma3:4b-it-qat maison`) :
   changer de modèle ne touche ni Pangolin ni les applis.
+- L'API OpenAI ne règle pas la taille du contexte : au-delà du défaut d'Ollama,
+  le début d'une longue conversation est coupé sans message. Pour plus, un
+  `Modelfile` avec `PARAMETER num_ctx` au lieu de `ollama cp`.
 - Ollama est arrêté par défaut. Arrêté, ou PC éteint : une erreur, sans bascule ;
   `maison*` est bloqué chez Infomaniak, dont le joker `*` prendrait la question.
   Aucune sonde, c'est l'état normal.
+- Écrire `maison` en minuscules : la casse compte, `Maison` échappe au blocage
+  et la question part chez Infomaniak.
 - **Rien de sensible** : le journal garde les questions comme pour les autres
   modèles. Un papier privé se traite sur le PC, avec `anonymise`.
 - Toute clé virtuelle peut demander ce modèle ; seul Open WebUI y sera réglé.
+  Ses tokens comptent dans les budgets de la clé et de l'organisation : il
+  consomme la part de Claude, et une clé épuisée bloque aussi `maison`.
 - Une machine dédiée un jour : changer `site_id` et l'adresse de
   `pangolin_target.ai_maison`, rien d'autre.
 - Tout retirer : le fournisseur, sa cible et son modèle ; garder le blocage chez

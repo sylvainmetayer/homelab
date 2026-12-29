@@ -60,6 +60,11 @@ démarré, relancer avec `--tags firewall`.
 
 Le poste d'abord : sinon Newt réessaie en boucle de joindre un site supprimé.
 
+L'[IA maison](passerelle-ia.md) passe par le même Newt, le même site et le même
+playbook. Tant qu'elle reste : garder Newt, le site `pc_sylvain`, ses sorties et
+`ansible/pc-support.yml`, et ne démonter que VNC et RDP. Sinon, la retirer
+d'abord (ou dans la même PR).
+
 ### 1. Sur le poste
 
 ```bash
