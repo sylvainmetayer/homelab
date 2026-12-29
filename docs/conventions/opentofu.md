@@ -1,7 +1,5 @@
 # OpenTofu: backends and state encryption
 
-Moved from `AGENTS.md` (agent-facing notes, kept in English); the index there links here.
-
 Per-module notes live in each `tofu/<module>/README.md`; tests in [tests.md](tests.md).
 
 Rules first:

@@ -202,18 +202,3 @@ resource "keycloak_realm_client_registration_policy" "max_clients" {
     "max-clients" = "20"
   }
 }
-
-# moved et removed : utiles au seul apply du 25/11/2026, à retirer ensuite.
-moved {
-  from = keycloak_realm_client_registration_policy.max_clients[0]
-  to   = keycloak_realm_client_registration_policy.max_clients
-}
-
-# Sortie de Tofu sans la détruire : elle porte les hôtes de confiance.
-removed {
-  from = keycloak_realm_client_registration_policy.trusted_hosts
-
-  lifecycle {
-    destroy = false
-  }
-}

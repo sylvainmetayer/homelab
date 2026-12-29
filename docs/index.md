@@ -12,7 +12,7 @@ publiée depuis son dossier `docs/` à chaque merge sur `main`.
   leur hôte.
 - **Les hôtes** : [hôtes, coûts et capacité](hotes-et-capacite.md) (type, coût,
   sauvegarde, où ça coince, quoi couper, Storage Box à 80 %).
-- **Aussi** : la [matrice des données](matrice-des-donnees.md), les
+- **Aussi** : la [matrice des données](matrice-des-donnees.md), le [stockage sur le NAS](stockage-nas.md), les
   [sauvegardes et restaurations](backup-restore.md), l'[accès mobile](acces-mobile.md),
   les [médias](media.md), le [login unifié des applis](login-unifie-applis.md) et
   [créer son compte](creer-son-compte.md).

@@ -1,7 +1,5 @@
 # Ansible: playbooks, inventory, config layering
 
-Moved from `AGENTS.md` (agent-facing notes, kept in English); the index there links here.
-
 Rules first:
 
 - There is no `site.yml`: run the playbook of the host group you change, from `ansible/`, **without `-i`**.

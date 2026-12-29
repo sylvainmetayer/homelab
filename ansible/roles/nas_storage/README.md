@@ -1,12 +1,10 @@
 # Role `nas_storage`
 
-Moved from `AGENTS.md` (agent-facing notes, kept in English); the index there links here.
-
 ## App data on the NAS
 
 Apps can keep their data on the Ugreen NAS (NFSv3 export mounted on the
 docker VM) while running on the VM; borg still backs everything up. Full
-rationale and NAS-side setup: `nas-storage-docker/homelab-storage-architecture.md`.
+rationale and NAS-side setup: `docs/stockage-nas.md`.
 No app uses it today: the pilot `nginx_demo` (nginx + an unused Postgres on
 the export, removed on 2026-10-29) was its only consumer. Its last version
 is in git history (`git show c945b564:ansible/roles/nginx_demo/tasks/main.yml`,

@@ -16,8 +16,8 @@ ExecStart=/usr/bin/python3 -I {{ nas_proxy_base_path }}/cert_check.py --host {{ 
 TimeoutStartSec=5min
 # Root pour lire son script (dossier 0700 root), avec la seule capacité de
 # lecture et de traversée : UGOS présente à root des modes de dossiers
-# partagés qui ne sont pas les vrais (nas-storage-docker/
-# homelab-storage-architecture.md), /volume1/docker compris. Rien à écrire.
+# partagés qui ne sont pas les vrais (docs/stockage-nas.md),
+# /volume1/docker compris. Rien à écrire.
 NoNewPrivileges=yes
 CapabilityBoundingSet=CAP_DAC_READ_SEARCH
 ProtectSystem=strict

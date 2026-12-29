@@ -44,13 +44,6 @@ resource "uptimekuma_monitor_push" "cron_updates" {
   notification_ids = local.app_notification_ids
 }
 
-# Le moniteur de Proxmox, d'abord seul : déplacé, pas recréé, il garde son
-# jeton push (celui que l'update-notify.env de pve contient déjà).
-moved {
-  from = uptimekuma_monitor_push.cron_pve_updates
-  to   = uptimekuma_monitor_push.cron_updates["pve"]
-}
-
 output "uptime_cron_pve_updates_url" {
   description = "Proxmox - URL push du vérificateur des mises à jour en attente (update_notify, pve.yml)"
   value       = "${local.uptimekuma_endpoint}/api/push/${uptimekuma_monitor_push.cron_updates["pve"].push_token}"

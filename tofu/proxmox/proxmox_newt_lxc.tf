@@ -1,12 +1,6 @@
 # Doit être joué en premier avec pve.sylvain.cloud ou la connexion directe au PVE en local (IP en dur)
 # avant de pouvoir utiliser l'alias interne via Pangolin
 
-# Même renommage de type que debian_13 (proxmox_docker_vm.tf).
-moved {
-  from = proxmox_virtual_environment_download_file.debian
-  to   = proxmox_download_file.debian
-}
-
 # http assumé : aucun hôte officiel ne sert ce fichier en https (certificat de
 # download.proxmox.com sans ce nom, 404 sur les *.cdn.proxmox.com). L'intégrité
 # vient de la somme, relevée dans l'index signé par Proxmox (voir le README).

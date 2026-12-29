@@ -1,7 +1,5 @@
 # Resource limits doctrine
 
-Moved from `AGENTS.md` (agent-facing notes, kept in English); the index there links here.
-
 Applies to every service of every compose (Docker VM first; the other hosts follow the same rules).
 
 Rules first: a `mem_limit` of ~2× the measured peak on every service, `mem_reservation` on DBs, no `cpus:` except on batch workers, no blanket `pids_limit`.

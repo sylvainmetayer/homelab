@@ -38,4 +38,4 @@ nginx tient les ports 80 et 443.
 ## Liens
 
 PR #412 (NFS), #860 (Jellyfin), #893 (`nas_proxy`), #904 (relais du 443) ;
-`nas-storage-docker/homelab-storage-architecture.md`, [media.md](../media.md).
+[stockage-nas.md](../stockage-nas.md), [media.md](../media.md).

@@ -1,7 +1,5 @@
 # Role `docker_service`
 
-Moved from `AGENTS.md` (agent-facing notes, kept in English); the index there links here.
-
 ## The systemd pattern
 
 Every containerized app runs as a **systemd user service** (a system service on the NAS, see below) via a shared template instantiated per-service:

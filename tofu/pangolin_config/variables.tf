@@ -1,9 +1,3 @@
-variable "s3_endpoint" {
-  description = "Endpoint S3 Hetzner"
-  type        = string
-  default     = "https://s3.eu-west-par.io.cloud.ovh.net"
-}
-
 # Countries opened on top of local.allowed_countries for a trip, each until a
 # date. The filter only moves when someone runs `tofu apply`: an entry whose
 # date has passed stops producing rules at the next plan, so the first apply
