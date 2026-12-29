@@ -1,9 +1,9 @@
 # Resource, target and monitors: local.websites (websites.tf).
 #
 # Grocy: stock, shopping lists, recipes and meal plan, chores, batteries and
-# equipment of the house. Behind the SSO, then Grocy's own login; no path
-# opened around it. The Android app gets through with HTTP Basic credentials
-# (below).
+# equipment of the house. Behind the SSO, with no login form of its own (it
+# trusts Pangolin's Remote-User); no path opened around it. The Android app
+# gets through with HTTP Basic credentials (below).
 locals {
   grocy_website = {
     name      = "Grocy"
