@@ -1,6 +1,6 @@
 # openwebui
 
-[Open WebUI](https://github.com/open-webui/open-webui) (0.14.0, variante
+[Open WebUI](https://github.com/open-webui/open-webui) (0.14.3, variante
 `-slim`) sur **https://openwebui.sylvain.cloud** :
 interface de chat pour le foyer. VM docker, `dc@openwebui`, un seul conteneur
 `openwebui` (réseau `newt`). Derrière le SSO de Pangolin (rôle `openwebui`,
@@ -39,6 +39,11 @@ recherche de version).
   atteints, le chat s'arrête jusqu'à ce que la fenêtre se vide ou qu'on
   relève le plafond par PR, `ai_gateway.tf`).
   Un dépassement se voit côté appli comme une erreur 429 de la passerelle.
+- **`maison`** (Ollama du PC) : Open WebUI joint ses outils à chaque message ;
+  `ia-maison on` (dotfiles, rôle `ollama`) crée un modèle qui les accepte et les
+  ignore, sans quoi Ollama refuse (`does not support tools`). Les titres de ces
+  conversations passent par Haiku (`TASK_MODEL_EXTERNAL`) : le début de
+  l'échange part donc aussi chez Anthropic.
 - `ENABLE_PERSISTENT_CONFIG=false` : le `.env` est la source de vérité. Sans lui,
   Open WebUI garde en base ce qu'il a lu au premier démarrage (clé, modèles,
   OIDC) et ignore ensuite le fichier. Conséquence : un réglage fait dans
