@@ -52,6 +52,9 @@ openwebui_ai_models:
   - Qwen/Qwen3.8-27B-FP8
   - moonshotai/Kimi-K2.6
   - swiss-ai/Apertus-v1.5-70B
+  # Ollama sur le PC de Sylvain, à l'essai : répond seulement PC allumé et
+  # `ia-maison on` ; rien de privé (docs/runbooks/passerelle-ia.md).
+  - maison
 openwebui_default_model: claude-sonnet-5-5
 # Titres des conversations : le plus petit modèle (chaque appel compte dans le
 # plafond en tokens de la clé).
