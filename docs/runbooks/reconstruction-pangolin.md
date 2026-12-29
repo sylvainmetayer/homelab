@@ -189,7 +189,7 @@ la seule VM Pangolin, un poste normal les a déjà.
    ansible-playbook pangolin.yaml
    ```
 
-7. **CI** : la CI joint Pangolin par `pangolin.sylvain.cloud` et vérifie sa
+7. **CI** : la CI joint la VM en SSH par `pangolin.sylvain.cloud` et vérifie sa
    clé contre `ansible/known_hosts` : committer la nouvelle ligne (étape 3)
    par PR avant le prochain déploiement.
 

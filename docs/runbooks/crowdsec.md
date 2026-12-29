@@ -5,7 +5,7 @@ Toutes les commandes `cscli` se lancent sur Pangolin (`ssh sylvain@pangolin.sylv
 ## Symptôme
 
 - Quelqu'un reçoit un **403 vide** sur une ressource publique, ou sur le tableau de bord de Pangolin : son IP est bannie.
-- `deploy-docker-app` échoue à l'enregistrement OLM sur `pangolin.sylvain.cloud` : l'IP d'un runner GitHub est bannie.
+- `deploy-docker-app` échoue à l'enregistrement OLM sur `hall.sylvain.cloud` : l'IP d'un runner GitHub est bannie.
 - Toutes les routes répondent 403 ou 404 : voir « Pannes connues ».
 
 ## Diagnostic
@@ -26,7 +26,7 @@ flowchart TD
    ```
 2. Victimes probables, toutes sur des IP de cloud partagées que la liste communautaire peut contenir :
    - le moniteur Uptime Kuma (PikaPods, IP qui peut changer) ;
-   - un runner GitHub (enregistrement OLM sur `pangolin.sylvain.cloud` : `deploy-docker-app` échoue) ;
+   - un runner GitHub (enregistrement OLM sur `hall.sylvain.cloud` : `deploy-docker-app` échoue) ;
    - les fonctions Supabase du tournoi Linkx qui appellent Promptoramix.
 3. Rien n'alerte : le symptôme est un 403 vide.
 

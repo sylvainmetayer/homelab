@@ -6,8 +6,8 @@ problème) et « La suite » (migrer les clients, retirer l'ancien nom).
 
 `pangolin.sylvain.cloud` devient `hall.sylvain.cloud`
 pour le **tableau de bord** (pages, connexion, lien de retour de Pocket ID).
-`pangolin-api.sylvain.cloud` ne change pas. L'**ancien nom reste servi** pour
-l'API et le WebSocket des clients pas encore migrés (« La suite »), et pour le
+`pangolin-api.sylvain.cloud` ne change pas. L'**ancien nom reste servi** jusqu'à
+son retrait (« La suite » ; plus aucun Newt ni OLM ne s'en sert), et pour le
 SSH (`ssh sylvain@pangolin.sylvain.cloud`, `ansible/known_hosts`, CI).
 
 Ce qui a été éprouvé sur un banc (podman, mêmes images que le rôle, Newt 1.20.0)
