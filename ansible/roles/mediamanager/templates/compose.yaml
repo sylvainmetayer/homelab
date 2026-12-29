@@ -155,6 +155,11 @@ services:
       # Port fixe réservé chez le fournisseur (AirVPN), posé dans qBittorrent.
       FIREWALL_VPN_INPUT_PORTS: "{{ mediamanager_vpn_static_port }}"
 {% endif %}
+{% if mediamanager_holyarrs_enabled | bool %}
+      # HolyArrs prévient Jellyfin de ce qu'il range : le NAS seul, hors du
+      # tunnel. Le reste du LAN et Internet restent fermés.
+      FIREWALL_OUTBOUND_SUBNETS: {{ mediamanager_jellyfin_host }}/32
+{% endif %}
       # Serveur de contrôle sur la boucle locale de l'espace réseau partagé
       # seulement : ni MediaManager ni le LAN ne le joignent.
       HTTP_CONTROL_SERVER_ADDRESS: "127.0.0.1:8000"
