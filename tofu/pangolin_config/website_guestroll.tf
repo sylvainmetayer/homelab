@@ -32,8 +32,8 @@ locals {
 # code (https://guestroll.sylvain.cloud/e/<slug>), often from a phone abroad,
 # and later open the gallery link the organiser sends them (/g/<token>). These
 # ACCEPTs, made by local.path_bypasses (rules.tf), sit in the 2 - 9 band in
-# front of the country rules and skip the SSO wall. Each path is one the guest
-# and gallery pages actually request, read off the Guestroll v0.6.2 sources (unchanged through v1.1.0, reread on 28/12)
+# front of the country rules and skip the SSO wall. Each path is one the guest,
+# gallery and unsubscribe pages actually request, read off the Guestroll v0.6.2 sources (unchanged through v1.1.0, reread on 28/12)
 # (src/app, src/proxy.ts, src/components/guest, src/lib/policy.ts).
 #
 # What protects the content behind them is Guestroll itself:
@@ -83,8 +83,8 @@ locals {
     # /api/messages.
     "/api/messages/*/audio" = 4
 
-    # The "delete my email address" link at the foot of the mails sent to
-    # guests who left theirs: a page with one button (opening it deletes
+    # The "delete my email address" link at the foot of the souvenir album
+    # mail (the gallery mail has none): a page with one button (opening it deletes
     # nothing) and the POST behind it. The token is the contact's id signed
     # with SESSION_SECRET (HMAC, 192 bits, src/lib/contacts.ts), and only ever
     # removes that one address from that one event.
