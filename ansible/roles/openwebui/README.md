@@ -244,6 +244,16 @@ les recettes et la liste, et n'écrit que des ajouts à la liste. Clé dérivée
 (`popote_api_key`, rôle `popote`), rien à ranger. Administrateurs seulement. Menu
 « + » → « Repas et courses (Popote) ».
 
+## Outil « Tes procédures » : docs.sylvain.cloud
+
+« Comment je restaure une photo ? » : deux lectures sur le site public de la doc
+(`files/docs-openapi.json`), `index.json` pour la liste des guides puis
+`<id>.json` pour le texte et l'adresse à citer. Ces fichiers sont écrits par le
+build du site (`chatFiches`, `docs-site/lib.js`) : la doc est à jour à chaque
+fusion, rien à redéployer ici. Les ADR et les conventions n'y sont pas. Sans clé ;
+menu « + » → « Tes procédures (docs) ». Une panne d'Internet à la maison coupe
+l'outil comme le chat lui-même : les runbooks restent dans le dépôt cloné.
+
 ## Sauvegarde
 
 Borgmatic par le modèle partagé : `data/` (uploads ; `cache/` exclu, il se

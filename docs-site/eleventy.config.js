@@ -5,7 +5,7 @@ import fs from "node:fs";
 import path from "node:path";
 import syntaxHighlight from "@11ty/eleventy-plugin-syntaxhighlight";
 import anchor from "markdown-it-anchor";
-import { headings, navTree, rewriteUrl, slugify } from "./lib.js";
+import { chatFiches, headings, navTree, rewriteUrl, slugify, titleOf } from "./lib.js";
 
 const here = import.meta.dirname;
 const docsDir = path.resolve(here, "../docs");
@@ -58,6 +58,21 @@ export default function (eleventyConfig) {
   ]) eleventyConfig.addPassthroughCopy({ [`node_modules/${font}`]: `fonts/${path.basename(font)}` });
   // Mermaid servi par le site lui-même, chargé par les seules pages qui ont un diagramme.
   eleventyConfig.addPassthroughCopy({ "node_modules/mermaid/dist/mermaid.min.js": "mermaid.min.js" });
+
+  // Pour le chat : les guides et procédures en JSON (chatFiches), sans les ADR
+  // ni les conventions, écrits pour qui modifie le dépôt.
+  eleventyConfig.on("eleventy.after", ({ dir }) => {
+    const pages = fs
+      .readdirSync(docsDir, { recursive: true })
+      .filter((rel) => /^(runbooks\/|incidents\/)?[^/]+\.md$/.test(rel))
+      .sort()
+      .map((rel) => ({ rel, title: titleOf(path.join(docsDir, rel)), text: fs.readFileSync(path.join(docsDir, rel), "utf8") }));
+    const { index, fiches } = chatFiches(pages, "https://docs.sylvain.cloud");
+    const out = path.resolve(here, dir.output, "chat");
+    fs.mkdirSync(out, { recursive: true });
+    fs.writeFileSync(path.join(out, "index.json"), JSON.stringify(index));
+    for (const [id, fiche] of fiches) fs.writeFileSync(path.join(out, `${id}.json`), JSON.stringify(fiche));
+  });
 
   return {
     dir: { input: "../docs", output: "_site", includes: "../docs-site/_includes", data: "../docs-site/_data" },

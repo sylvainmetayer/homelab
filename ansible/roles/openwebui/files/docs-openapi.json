@@ -1,0 +1,42 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Procédures du homelab (lecture)",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/index.json": {
+      "get": {
+        "operationId": "lister_procedures",
+        "description": "Liste les guides et procédures du homelab (docs.sylvain.cloud) : restaurer une sauvegarde, une photo ou un fichier, panne d'un serveur ou d'Internet, téléphone ou clé perdus, renouveler un secret, où tourne quelle application. À appeler en premier. Chaque entrée a un titre et ses sujets, avec un id à passer à lire_procedure ; un guide long est donné en parties, chacune avec son id.",
+        "responses": {
+          "200": {
+            "description": "Les guides et leurs id"
+          }
+        }
+      }
+    },
+    "/{id}.json": {
+      "get": {
+        "operationId": "lire_procedure",
+        "description": "Lit un guide, ou une partie, trouvé par lister_procedures. En lire un ou deux, pas toute la liste. Répondre avec les étapes du texte, sans en inventer, recopier les commandes telles quelles, et donner l'adresse du champ url. Ne citer aucun autre lien : ceux du texte sont relatifs. Si aucun guide ne répond à la question, le dire.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Un id rendu par lister_procedures, recopié tel quel.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Le texte du guide, en Markdown, et son adresse"
+          }
+        }
+      }
+    }
+  }
+}
