@@ -215,6 +215,26 @@ réseau interne `victoria-logs-mcp`, créé par le compose de `victoria_logs`
 - À faire une fois : dans un chat, menu « + » (outils) → activer « Journaux
   (VictoriaLogs) » ; un modèle à appel d'outils fiable (Sonnet ou Opus).
 
+## Outil « Tes liens » : Karakeep, en lecture seule
+
+Dans une conversation, « qu'est-ce que j'avais gardé sur tel sujet ? » cherche
+dans Karakeep. Ni conteneur ni MCP (celui de Karakeep est en stdio et sait
+effacer) : Open WebUI appelle l'API de Karakeep par le réseau `newt`
+(`http://karakeep:3000/api/v1`), décrite par `files/karakeep-openapi.json`, qui
+ne déclare que trois lectures : chercher, lire un article, lister les étiquettes.
+
+- **Le texte des liens trouvés part vers le modèle de la conversation**, donc en
+  ligne par la passerelle IA (sauf le modèle `maison`).
+- Clé Karakeep à part, à créer une fois : Karakeep → Réglages → Clés API, nom
+  `openwebui`, droits **Bookmarks : lecture** et **Tags : lecture**, rien
+  d'autre. La ranger dans le SOPS sous `openwebui_karakeep_api_key` (avec son
+  entrée dans `secrets-rotation.yaml`), puis `docker.yml --tags openwebui`.
+  Sans clé, l'outil n'est pas déclaré.
+- Administrateurs seulement, comme les autres outils : c'est la bibliothèque du
+  compte Karakeep de la clé.
+- Dans un chat : menu « + » (outils) → « Tes liens (Karakeep) ».
+- À relire à une montée de version de Karakeep : les trois adresses du fichier.
+
 ## Sauvegarde
 
 Borgmatic par le modèle partagé : `data/` (uploads ; `cache/` exclu, il se

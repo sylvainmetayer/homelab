@@ -112,12 +112,29 @@
         openwebui_tool_servers: "{{ openwebui_compose.services.openwebui.environment.TOOL_SERVER_CONNECTIONS | from_json }}"
       ansible.builtin.assert:
         that:
-          - openwebui_tool_servers | length == 1
+          - openwebui_tool_servers | length == 2
           - openwebui_tool_servers[0].type == 'mcp'
           - openwebui_tool_servers[0].url == 'http://mcp-victorialogs:8081/mcp'
           - openwebui_tool_servers[0].auth_type == 'none'
           - openwebui_tool_servers[0].config.access_grants == []
         fail_msg: "Connexion MCP des journaux inattendue : {{ openwebui_tool_servers }}"
+
+    # L'outil « Tes liens » : l'API de Karakeep par le réseau interne, en lecture
+    # (que des GET), pour les administrateurs seulement.
+    - name: Assert the Karakeep tool only reads and is declared for administrators only
+      vars:
+        openwebui_karakeep_tool: "{{ (openwebui_compose.services.openwebui.environment.TOOL_SERVER_CONNECTIONS | from_json)[1] }}"
+        openwebui_karakeep_paths: "{{ (openwebui_karakeep_tool.spec | from_json).paths }}"
+      ansible.builtin.assert:
+        that:
+          - openwebui_karakeep_tool.type == 'openapi'
+          - openwebui_karakeep_tool.spec_type == 'json'
+          - openwebui_karakeep_tool.url == 'http://karakeep:3000/api/v1'
+          - openwebui_karakeep_tool.auth_type == 'bearer'
+          - openwebui_karakeep_tool.config.access_grants == []
+          - openwebui_karakeep_paths | length == 3
+          - openwebui_karakeep_paths.values() | map('list') | flatten | unique == ['get']
+        fail_msg: "Outil Karakeep inattendu : {{ openwebui_karakeep_paths }}"
 
     # SearXNG : privé, jamais exposé (ni port, ni newt), seul à sortir sur Internet
     # par son réseau de sortie ; le lien avec Open WebUI est un réseau interne.
