@@ -30,6 +30,10 @@ popote_url: https://popote.sylvain.cloud
 popote_ntfy_url: https://ntfy.sylvain.cloud/scripts
 popote_ntfy_token: "{{ '' if drill_mode | default(false) | bool else ntfy_scripts_token | default('') }}"
 
+# Température des jours à venir (Open-Meteo, sans compte), pour ne pas proposer
+# une salade quand il gèle. Le centre de la ville, jamais l'adresse du foyer.
+popote_weather_position: "44.84,-0.58"
+
 # Clé de l'API de Popote, pour l'outil du chat (rôle openwebui) et la carte de la
 # page d'accueil (rôle homepage), qui la lisent ici. Dérivée : pas d'entrée SOPS.
 popote_api_key: "{{ (app_secrets_seed ~ '-popote-api') | hash('sha256') }}"

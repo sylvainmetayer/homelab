@@ -45,6 +45,7 @@
           - popote_app.environment.POPOTE_IA_CLE == 'molecule'
           - popote_app.environment.POPOTE_NTFY_JETON == ntfy_scripts_token
           - popote_app.environment.POPOTE_API_CLE is match('^[0-9a-f]{64}$')
+          - popote_app.environment.POPOTE_METEO == '44.84,-0.58'
         fail_msg: "Service popote inattendu"
 
     # Paquet GHCR privé : l'identifiant ne sert qu'à dc@popote.
