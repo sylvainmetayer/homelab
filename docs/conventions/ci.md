@@ -131,7 +131,7 @@ Triggers: a push to `main` touching `ansible/roles/**`, a host playbook (`docker
 | `ansible/roles/<role>/README.md` | nothing: documentation, never read by Ansible |
 | a host playbook | compared as YAML with the diff base (`--base`): the `roles:` entries added or changed (their `vars:`, e.g. one `flip_planning` instance) deploy their own tags (not one other entries share, like `monitoring`, when they have another); a comment or a removed entry deploys nothing; anything else (pre_tasks, tasks, play keys, an untagged entry, no readable base) runs the whole playbook (`--tags all`, which still skips `never`) |
 | `ansible/host_vars/<host>/` | that host's whole playbook (which role reads which variable is not derived; an idempotent run restarts nothing) |
-| `ansible/group_vars/all/**`, `ansible/tasks/**` (the shared pre_tasks, `pangolin_config_outputs.yml`), `ansible/requirements.yml` (galaxy roles and collections) | all four playbooks, whole: heavy, but no change is lost |
+| `ansible/group_vars/all/**`, `ansible/tasks/**` (the shared pre_tasks, `pangolin_config_outputs.yml`), `ansible/requirements.yml` (third-party roles and collections) | all four playbooks, whole: heavy, but no change is lost |
 | `docs/**`, `docs-site/**` | nothing: not a trigger, see [Docs site](#docs-site) |
 
 Left out on purpose: a bump of the `secrets/` submodule (a rotation is applied by hand, in the runbook's order), and the files that change no host: `ansible.cfg`, `known_hosts`, `inventory/` (the CI writes its own `ci-inventory.ini`), `ansible/mise.toml`, `molecule/`, `uv.lock`. `nas.yml`, `pve.yml`, `lxc.yml`, `pc-support.yml`, `demo-planning.yml` and `00-setup.yaml` are never run by CI (`MANUAL_PLAYBOOKS` of `resolve_docker_tags.py`).
