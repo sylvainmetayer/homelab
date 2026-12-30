@@ -259,7 +259,7 @@
           - homepage_card_names['Documents'] == ['Archives', 'BookStack', 'Papra']
           - homepage_card_names['Lecture'] == ['FreshRSS', 'Karakeep']
           - homepage_card_names['Photos et médias'] == ['HolyArrs', 'Immich', 'Jellyfin']
-          - homepage_card_names['Vie perso'] == ['Agenda', 'Bus 31 à CREPS', 'Dawarich', 'Grocy', 'Homebox']
+          - homepage_card_names['Vie perso'] == ['Agenda', 'Bus 31 à CREPS', 'Dawarich', 'Grocy', 'Homebox', 'Popote']
           - >-
             homepage_card_names['Administration'] ==
             ['Beszel', 'Coûts', 'Documentation', 'Pangolin', 'Pocket ID', 'Proxmox', 'Speedtest Tracker', 'sylvain.dev']
@@ -430,6 +430,8 @@
             homepage_cards['Administration']['Coûts'].widget.mappings | map(attribute='field') | list
             == ['previous_total', 'current_total', 'missing', 'updated']
           - homepage_bus.widget.display == 'dynamic-list'
+          - homepage_cards['Vie perso']['Popote'].widget.url == 'http://popote:8080/api/v1/ce-soir' # NOSONAR
+          - homepage_cards['Vie perso']['Popote'].widget.headers.Authorization == 'Bearer molecule-popote'
           - homepage_bus.href is not defined
           - homepage_grocy_api_key not in homepage_services_text
           - homepage_papra_api_key not in homepage_services_text
@@ -497,7 +499,7 @@
         that:
           - "'Hôtes' not in homepage_group_names"
           # Le bus TBM, sans clé, reste ; aucun autre widget.
-          - homepage_card_names['Vie perso'] == ['Bus 31 à CREPS', 'Dawarich', 'Grocy', 'Homebox']
+          - homepage_card_names['Vie perso'] == ['Bus 31 à CREPS', 'Dawarich', 'Grocy', 'Homebox', 'Popote']
           - homepage_card_names['Administration'] == ['Beszel', 'Documentation', 'Pangolin', 'Pocket ID', 'Proxmox', 'Speedtest Tracker']
           - >-
             homepage_all_cards | selectattr('widget', 'defined') | map(attribute='widget.url') | list
@@ -537,7 +539,7 @@
         homepage_agenda: "{{ homepage_cards['Vie perso']['Agenda'] }}"
       ansible.builtin.assert:
         that:
-          - homepage_card_names['Vie perso'] == ['Agenda', 'Bus 31 à CREPS', 'Dawarich', 'Grocy', 'Homebox']
+          - homepage_card_names['Vie perso'] == ['Agenda', 'Bus 31 à CREPS', 'Dawarich', 'Grocy', 'Homebox', 'Popote']
           - homepage_agenda.description == 'Top nous (Nextcloud)'
           - homepage_agenda.widget.integrations | map(attribute='name') | list == ['Top nous']
           - homepage_agenda.widget.integrations | map(attribute='url') | list == ['http://ical-filter:8080/top-nous.ics'] # NOSONAR
@@ -576,7 +578,7 @@
       ansible.builtin.assert:
         that:
           - homepage_card_names['Supervision'] == ['Blocky', 'CrowdSec']
-          - homepage_card_names['Vie perso'] == ['Dawarich', 'Grocy', 'Homebox']
+          - homepage_card_names['Vie perso'] == ['Dawarich', 'Grocy', 'Homebox', 'Popote']
           - (homepage_crowdsec_compose_raw.content | b64decode | from_yaml).services.keys() | list == ['app']
         fail_msg: "Supervision sans URL d'Uptime Kuma inattendue : {{ homepage_cards['Supervision'] | default({}) }}"
 

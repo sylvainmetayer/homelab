@@ -164,7 +164,7 @@ Note : le versioning du bucket de Guestroll rattrape pendant 30 jours une suppre
 | **Bases KeePass** | 1 | poste : `kdrive/keepass/*.kdbx` | copie avant enregistrement, historique horodaté sur le poste ; restic **horaire** vers un bucket OVH (Object Lock 30 jours) | oui : OVH et kDrive | `restic check` + restauration comparée, mensuel ; test à froid trimestriel ([sauvegarde-keepass.md](runbooks/sauvegarde-keepass.md)) | les deux premières couches sont sur le poste ; perte max 1 h |
 | **States Tofu** | 1 | bucket OVH `homelab-tf-state-sylvain`, versionné ([opentofu.md](conventions/opentofu.md)) | versions du bucket | oui | non | tous chiffrés (passphrases dans SOPS), `pangolin_config` avec une passphrase dédiée (migré le 12/11/2026) |
 | **Secrets** (`secrets.sops.yaml`, `ansible.sops.yaml`, inventaire de rotation) | 1 | dépôt privé `homelab-secrets` sur GitHub, sous-module ([ADR 0018](adr/0018-secrets-depot-prive.md)) | clones sur les postes ; chiffré pour 3 clés age (`perso`, `pro`, `secours`) + CI | oui, côté GitHub | à chaque PR : destinataires vérifiés au Lint ; clé `secours` ouverte chaque trimestre ([test-cle-secours.md](runbooks/test-cle-secours.md)) | `pro` sur l'ordinateur du travail ; `secours` en deux copies, hors ligne et dans la base KeePass synchronisée par kDrive ; la seconde survit à la maison ([perte-cle-ou-poste.md](runbooks/perte-cle-ou-poste.md)) |
-| `backup_passphrase` (une seule pour tous les dépôts Borg) | 1 | SOPS ; le runbook demande de la garder aussi dans un gestionnaire de mots de passe | — | à vérifier | — | sans elle, aucun dépôt ne s'ouvre ; les 33 secrets d'appli dérivés suivent la graine `app_secrets_seed` (note) |
+| `backup_passphrase` (une seule pour tous les dépôts Borg) | 1 | SOPS ; le runbook demande de la garder aussi dans un gestionnaire de mots de passe | — | à vérifier | — | sans elle, aucun dépôt ne s'ouvre ; les 34 secrets d'appli dérivés suivent la graine `app_secrets_seed` (note) |
 | Mot de passe du dépôt restic des KeePass | 1 | papier + SOPS des dotfiles | — | lieu du papier non trouvé dans le dépôt | trimestriel (test à froid) | — |
 | Code, runbooks, Tofu, Ansible, et les autres dépôts GitHub | 1 | GitHub ; docs aussi sur `docs.sylvain.cloud` | clones locaux ; miroir nocturne de tous les dépôts sur le NAS (rôle `git_mirror`, toutes les branches, sans les issues ni les PR), dans Borg | oui | CI | le site de docs est servi par Cloudflare Pages (sans Pangolin ni SSO) : il survit à une panne de la maison ou de Pangolin, GitHub reste la source |
 | DNS (`tofu/dns`), sites Pages (Cloudflare) | 3 | enregistrements dans le dépôt ; sites dans leurs dépôts | — | oui | non | — |
@@ -174,7 +174,7 @@ Note : le versioning du bucket de Guestroll rattrape pendant 30 jours une suppre
 Notes :
 
 - **Dépôts Borg** : usage de la Storage Box 51,6 % au 16/11/2026 (529 Gio sur 1024, dont 25 Gio d'instantanés) ; le dépôt `media`, créé le 18/11, y ajoute 17,9 Go après déduplication.
-- **`backup_passphrase`** : les 33 secrets d'appli dérivés (HealthLog, TREK, Dawarich…) suivent la graine `app_secrets_seed`, lue dans la clé SOPS `app_secrets_master` ([ADR 0034](adr/0034-graine-des-secrets-d-appli.md)).
+- **`backup_passphrase`** : les 34 secrets d'appli dérivés (HealthLog, TREK, Dawarich…) suivent la graine `app_secrets_seed`, lue dans la clé SOPS `app_secrets_master` ([ADR 0034](adr/0034-graine-des-secrets-d-appli.md)).
 - **States Tofu** : Ansible lit les sorties de `pangolin_config` par `tofu output`.
 
 ## Par sinistre
