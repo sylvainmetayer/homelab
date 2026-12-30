@@ -1,6 +1,6 @@
 # tofu/github
 
-Ce module porte sept choses sans rapport entre elles :
+Ce module porte huit choses sans rapport entre elles :
 
 - les **environnements Actions du dépôt `homelab`** et leurs secrets (clé
   Age SOPS, clé SSH de déploiement, identifiants OLM lus dans l'état de

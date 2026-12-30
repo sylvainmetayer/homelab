@@ -1007,12 +1007,13 @@ nom de l'image, gardé hors du dépôt public.
 ### Jeton GHCR Neonova
 
 `neonova_ghcr_token` (`secrets/ansible.sops.yaml`) tire l'image privée
-`ghcr.io/neonova-services/neonova-site` sur la VM docker (rôle `neonova`). C'est un
+`ghcr.io/neonova-services/neonova-site` sur la VM docker (rôle `neonova`), et celles
+de `vitrine_asso` et de `popote`. C'est un
 PAT classic du compte `neonova_ghcr_user`, portée `read:packages` seule (les jetons
 fine-grained ne lisent pas les packages) : il lit tous les packages que ce compte
 peut lire, pas seulement celui-là. Nouveau jeton sur GitHub (Settings → Developer
 settings → Personal access tokens → Tokens (classic)), `sops set`, bump du
-sous-module, puis `ansible-playbook docker.yml --tags neonova,vitrine_asso` (ou la fusion) : le
+sous-module, puis `ansible-playbook docker.yml --tags neonova,vitrine_asso,popote` (ou la fusion) : le
 redémarrage de `dc@neonova` retire l'image avec le nouveau jeton. Révoquer l'ancien
 ensuite.
 

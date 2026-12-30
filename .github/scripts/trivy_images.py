@@ -29,8 +29,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 
 # Private GHCR packages: the workflow reads the registry anonymously, so a scan
-# of one would fail the run (ansible/roles/neonova, package of Neonova-services).
-PRIVATE_PREFIXES = ("ghcr.io/neonova-services/",)
+# of one would fail the run (ansible/roles/neonova, package of Neonova-services;
+# ansible/roles/popote, ours).
+PRIVATE_PREFIXES = ("ghcr.io/neonova-services/", "ghcr.io/sylvainmetayer/popote:")
 
 # Not started while HolyArrs is on trial (their role still runs the VPN and
 # qBittorrent, so it is not a paused role): MediaManager, its database and
