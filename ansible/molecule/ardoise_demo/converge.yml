@@ -21,6 +21,7 @@
     - role: docker_service
     - role: ardoise
       vars:
+        ardoise_newt_network: newt # demo-planning n'a pas de newt_app_networks, que les host_vars de docker posent ici
         ardoise_domain: demo-ardoise.sylvain.dev
         ardoise_demo: true
         ardoise_backup_enabled: false
