@@ -1,0 +1,29 @@
+---
+popote_base_path: "{{ docker_base_path }}/popote"
+
+# Qui entre : nom d'utilisateur Pangolin (en-tête Remote-User, posé par badger)
+# et prénom affiché. Le nombre de comptes donne aussi le nombre de personnes à
+# table par défaut (deux au moins). Une personne de plus : son compte ici, et le
+# groupe Pocket ID `popote`.
+popote_accounts:
+  - compte: sylvain
+    nom: Sylvain
+
+# Même jeton que la démo Neonova (clé SOPS neonova_ghcr_token, PAT classic
+# read:packages du compte ci-dessous) : l'image de Popote est un paquet privé du
+# même compte.
+popote_ghcr_user: sylvainmetayer
+popote_ghcr_token: "{{ neonova_ghcr_token }}"
+
+# Lecture des photos de recettes par la passerelle IA de Pangolin, avec la clé
+# virtuelle de Popote (ai_gateway.tf). Vide sur la copie d'exercice
+# (terraform_outputs vide) : Popote cache alors l'ajout par photo.
+popote_ai_url: https://ia.sylvain.cloud
+popote_ai_api_key: "{{ (terraform_outputs.ai_gateway_keys.value | default({})).popote | default('') }}"
+popote_ai_model: claude-sonnet-5-5
+
+# Borgmatic backup configuration
+popote_backup_enabled: true
+popote_backup_borgmatic_target: "{{ backup_storage_box_url }}/popote"
+popote_backup_encryption_passphrase: "{{ backup_passphrase }}"
+popote_backup_healthcheck_url: ""

@@ -134,3 +134,13 @@ run "gazette_reste_privee" {
     error_message = "Le dépôt gazette doit rester privé."
   }
 }
+
+# De même pour Popote.
+run "popote_reste_privee" {
+  command = plan
+
+  assert {
+    condition     = github_repository.popote.name == "popote" && github_repository.popote.visibility == "private"
+    error_message = "Le dépôt popote doit rester privé."
+  }
+}

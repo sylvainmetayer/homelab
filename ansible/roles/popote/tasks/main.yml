@@ -1,0 +1,85 @@
+---
+# no_log masquerait une variable indéfinie : le message dit ce qui manque.
+- name: Check the GHCR token is set
+  ansible.builtin.assert:
+    that: popote_ghcr_token is defined
+    fail_msg: "neonova_ghcr_token (popote_ghcr_token) manque dans secrets/ansible.sops.yaml"
+    quiet: true
+
+- name: Ensure Popote folders exist
+  ansible.builtin.file:
+    mode: "0700"
+    path: "{{ item }}"
+    state: directory
+    owner: "{{ ansible_facts['user_id'] }}"
+    group: "{{ ansible_facts['user_gid'] }}"
+  loop:
+    - "{{ popote_base_path }}"
+    - "{{ popote_base_path }}/data"
+    - "{{ popote_base_path }}/.docker"
+    - "{{ ansible_facts['env']['HOME'] }}/.config/systemd/user/dc@popote.service.d"
+
+# Image privée : identifiant dans un DOCKER_CONFIG propre à dc@popote, pas dans
+# ~/.docker, où un jeton expiré ferait refuser tous les pulls de la VM (même
+# montage que vitrine_asso).
+- name: Write the GHCR credentials of dc@popote
+  diff: false
+  no_log: true
+  ansible.builtin.copy:
+    content: "{{ {'auths': {'ghcr.io': {'auth': (popote_ghcr_user ~ ':' ~ popote_ghcr_token) | b64encode}}} | to_json }}\n"
+    dest: "{{ popote_base_path }}/.docker/config.json"
+    owner: "{{ ansible_facts['user_id'] }}"
+    group: "{{ ansible_facts['user_gid'] }}"
+    mode: "0600"
+
+- name: Point dc@popote at its registry config
+  notify: Restart popote
+  ansible.builtin.copy:
+    content: |
+      [Service]
+      Environment=DOCKER_CONFIG={{ popote_base_path }}/.docker
+    dest: "{{ ansible_facts['env']['HOME'] }}/.config/systemd/user/dc@popote.service.d/registry.conf"
+    owner: "{{ ansible_facts['user_id'] }}"
+    group: "{{ ansible_facts['user_gid'] }}"
+    mode: "0600"
+
+- name: Template compose and environment configuration
+  diff: false
+  notify: Restart popote
+  ansible.builtin.template:
+    src: "{{ item.src }}"
+    dest: "{{ popote_base_path }}/{{ item.dest }}"
+    owner: "{{ ansible_facts['user_id'] }}"
+    group: "{{ ansible_facts['user_gid'] }}"
+    mode: "0600"
+  loop:
+    - {src: compose.yaml, dest: compose.yaml}
+    - {src: env.j2, dest: .env}
+
+# Pas de base : un fichier JSON, remplacé d'un coup à chaque écriture, et les
+# photos de recettes. La copie à chaud est donc toujours entière.
+- name: Configure borgmatic backup for Popote
+  when: popote_backup_enabled
+  tags: backup
+  ansible.builtin.include_role:
+    name: borgmatic
+    tasks_from: app.yml
+    apply:
+      tags: backup
+  vars:
+    borgmatic_app_name: popote
+    borgmatic_app_title: Popote
+    borgmatic_app_target: "{{ popote_backup_borgmatic_target }}"
+    borgmatic_app_passphrase: "{{ popote_backup_encryption_passphrase }}"
+    borgmatic_app_healthcheck_url: "{{ popote_backup_healthcheck_url }}"
+    borgmatic_app_source_directories:
+      - "{{ popote_base_path }}/data"
+      - "{{ popote_base_path }}/compose.yaml"
+
+- name: Make sure popote service is running
+  ansible.builtin.systemd:
+    state: started
+    daemon_reload: true
+    name: dc@popote
+    scope: user
+    enabled: true

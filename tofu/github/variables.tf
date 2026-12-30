@@ -62,6 +62,12 @@ variable "gazette_repository" {
   default     = "gazette"
 }
 
+variable "popote_repository" {
+  description = "Name of the private repository of Popote, the meals and groceries page"
+  type        = string
+  default     = "popote"
+}
+
 # Dépôt privé des secrets SOPS et de l'inventaire de rotation (ADR 0018),
 # monté en sous-module à secrets/ dans ce dépôt (.gitmodules).
 variable "homelab_secrets_repository" {

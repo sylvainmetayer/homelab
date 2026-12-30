@@ -49,6 +49,7 @@
         papra_backup_healthcheck_url: "{{ terraform_outputs.uptime_backup_papra_url.value | default('') }}"
         grocy_backup_healthcheck_url: "{{ terraform_outputs.uptime_backup_grocy_url.value | default('') }}"
         ardoise_backup_healthcheck_url: "{{ terraform_outputs.uptime_backup_ardoise_url.value | default('') }}"
+        popote_backup_healthcheck_url: "{{ terraform_outputs.uptime_backup_popote_url.value | default('') }}"
         jellystat_backup_healthcheck_url: "{{ terraform_outputs.uptime_backup_jellystat_url.value | default('') }}"
         yamtrack_backup_healthcheck_url: "{{ terraform_outputs.uptime_backup_yamtrack_url.value | default('') }}"
         openwebui_backup_healthcheck_url: "{{ terraform_outputs.uptime_backup_openwebui_url.value | default('') }}"
@@ -142,6 +143,10 @@
       tags: grocy,app
     - role: ardoise
       tags: ardoise,app
+    # Repas, courses et recettes (popote.sylvain.cloud), image privée de notre
+    # dépôt (rôle popote, README.md).
+    - role: popote
+      tags: popote,app
     - role: speedtest_tracker
       tags: speedtest_tracker,app
     # Notes chiffrées à usage unique (pwpush.sylvain.cloud). Pas de

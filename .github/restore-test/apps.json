@@ -39,6 +39,7 @@
       "sqlite": {"/app/data": ["pocket-id.db", "francis.db"], "/app/cache": []},
       "env": {"SMTP_ENABLED": "false", "EMAIL_VERIFICATION": "disabled", "SMTP_HOST": "", "SMTP_USER": "", "SMTP_PASSWORD": ""}
     }},
+  "popote": {"host": "docker", "repo": "popote", "role": "popote", "databases": [], "expected_path": "opt/apps/popote/data/popote.json"},
   "pve_config": {"host": "pve", "repo": "pve_config", "role": "pve_config_backup", "databases": ["sqlite"], "expected_tables": {"config.db": ["tree"]}, "expected_path": "etc/network/interfaces"},
   "rss": {"host": "docker", "repo": "rss", "role": "rss", "databases": ["sqlite"], "expected_tables": {"db.sqlite": ["category", "feed"]}, "expected_path": "opt/apps/rss/freshrss_data"},
   "speedtest_tracker": {"host": "docker", "repo": "speedtest_tracker", "role": "speedtest_tracker", "databases": ["sqlite"], "expected_tables": {"database.sqlite": ["users", "results"]}, "expected_path": "opt/apps/speedtest_tracker/config"},

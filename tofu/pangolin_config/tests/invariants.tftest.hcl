@@ -657,6 +657,11 @@ override_resource {
 }
 
 override_resource {
+  target = pangolin_resource.website["popote"]
+  values = { id = 198 }
+}
+
+override_resource {
   target = pangolin_resource.website["ardoise"]
   values = { id = 195 }
 }
@@ -1083,6 +1088,11 @@ override_resource {
 override_resource {
   target = uptimekuma_monitor_push.backup["grocy"]
   values = { push_token = "push-grocy" }
+}
+
+override_resource {
+  target = uptimekuma_monitor_push.backup["popote"]
+  values = { push_token = "push-popote" }
 }
 
 override_resource {
@@ -2699,6 +2709,7 @@ run "outputs_read_by_ansible_point_at_their_own_push_monitor" {
         uptime_backup_papra_url             = output.uptime_backup_papra_url
         uptime_backup_grocy_url             = output.uptime_backup_grocy_url
         uptime_backup_ardoise_url           = output.uptime_backup_ardoise_url
+        uptime_backup_popote_url            = output.uptime_backup_popote_url
         uptime_backup_guestroll_url         = output.uptime_backup_guestroll_url
         uptime_backup_jellystat_url         = output.uptime_backup_jellystat_url
         uptime_backup_yamtrack_url          = output.uptime_backup_yamtrack_url
