@@ -1,6 +1,13 @@
 ---
 popote_base_path: "{{ docker_base_path }}/popote"
 
+# Seul réseau partagé avec Newt : le sien quand `newt_app_networks` nomme l'appli
+# (host_vars/docker, ADR 0045), sinon `newt` (copie d'exercice).
+popote_newt_network: "{{ 'newt-popote' if 'popote' in newt_app_networks | default([]) else 'newt' }}"
+
+# Le conteneur seul cru sur Remote-User. Vide sur la copie d'exercice, sans Newt.
+popote_proxy: "{{ 'newt' if popote_newt_network != 'newt' else '' }}"
+
 # Qui entre : toute personne que Pangolin laisse passer (en-tête Remote-User,
 # posé par badger). Le groupe Pocket ID `popote` est la seule porte : aucun nom
 # dans ce dépôt public. Deux personnes à table par défaut (le nombre d'entrées,

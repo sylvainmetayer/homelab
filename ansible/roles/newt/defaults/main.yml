@@ -19,6 +19,12 @@ newt_mem_limit: 256m
 # sur le drill (docker_drill ne crée que `newt`).
 newt_public_network_enabled: false
 
+# Applis qui croient l'en-tête Remote-User : chacune seule avec Newt sur son
+# réseau `newt-<nom>`, à la place de `newt`, où toute autre appli pourrait écrire
+# cet en-tête. Chaque rôle lit cette liste pour choisir son réseau (ADR 0045) :
+# par hôte (host_vars), jamais sur le drill.
+newt_app_networks: []
+
 # Proxy du socket Docker (wollomatic/socket-proxy, #853) : newt ne voit que
 # son socket unix, qui ne laisse passer que les appels de newt (liste lue dans
 # docker/docker.go de fosrl/newt 1.19.0, client moby v0.6.2 ; sous 1.20.0, les

@@ -48,6 +48,9 @@ services:
 {% endif %}
     networks:
       newt: {}
+{% if popote_api_key | default('') | length > 0 %}
+      popote-api: {}
+{% endif %}
 {% if homepage_calendars_enabled | length > 0 %}
       ical: {}
 {% endif %}
@@ -199,6 +202,11 @@ services:
 networks:
   newt:
     external: true
+{% if popote_api_key | default('') | length > 0 %}
+  # Interne, créé par le compose de popote : son API et sa sonde.
+  popote-api:
+    external: true
+{% endif %}
 {% if homepage_calendars_enabled | length > 0 %}
   ical: {}
 {% endif %}

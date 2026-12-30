@@ -115,3 +115,4 @@ d'écran en visant. Mêmes six rubriques partout. Les alternatives écartées ti
 | [0042](0042-demo-publique-d-ardoise.md) | Démo publique d'Ardoise sur le serveur de démo : sans compte, ouverte au monde, remise à zéro chaque heure | acceptée |
 | [0043](0043-copie-froide-des-films.md) | Copie chiffrée des médias du NAS chez OVH Cold Archive : rclone crypt, jamais de suppression, bucket versionné, une clé qui ne supprime rien | acceptée |
 | [0044](0044-collections-prises-chez-les-auteurs.md) | Collections et rôles Ansible pris dans les dépôts de leurs auteurs, figés par l'empreinte du commit, plus rien d'Ansible Galaxy | acceptée |
+| [0045](0045-un-reseau-par-appli-qui-croit-remote-user.md) | Un réseau Docker par appli qui croit l'en-tête `Remote-User`, avec Newt seul dessus : Popote et Ardoise d'abord | acceptée |

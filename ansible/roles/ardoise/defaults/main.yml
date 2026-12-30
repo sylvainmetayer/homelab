@@ -1,5 +1,9 @@
 ---
 ardoise_base_path: "{{ docker_base_path }}/ardoise"
+
+# Seul réseau partagé avec Newt : le sien quand `newt_app_networks` nomme l'appli
+# (host_vars/docker, ADR 0045), sinon `newt` (copie d'exercice).
+ardoise_newt_network: "{{ 'newt-ardoise' if 'ardoise' in newt_app_networks | default([]) else 'newt' }}"
 ardoise_domain: ardoise.sylvain.cloud
 
 # Fuseau des dates saisies et affichées (l'image embarque sa base de fuseaux).
@@ -9,8 +13,7 @@ ardoise_timezone: Europe/Paris
 # confiance à l'en-tête Remote-User que badger pose après sa vérification (nom
 # d'utilisateur Pangolin = nom Pocket ID = identifiant Nextcloud repris par
 # l'import de Cospend). badger v1.7.0 efface tout Remote-User venu du client.
-# Même réserve que Grocy : tout conteneur du réseau `newt` atteint Ardoise sans
-# passer par badger. MoneyBuster (mot de passe d'appli) et les liens d'invité
+# Aucun autre conteneur ne l'atteint : ardoise_newt_network. MoneyBuster (mot de passe d'appli) et les liens d'invité
 # (/i/<jeton>) n'utilisent pas cet en-tête.
 ardoise_web_user_header: Remote-User
 

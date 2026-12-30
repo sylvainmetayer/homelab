@@ -29,13 +29,17 @@
 
     # Popote croit l'en-tête Remote-User : aucun port publié, et la liste des
     # comptes doit arriver en JSON lisible (guillemets du .env compris).
-    - name: Assert popote only joins newt, runs unprivileged and knows its accounts
+    - name: Assert popote is alone with newt, runs unprivileged and knows its accounts
       vars:
-        popote_app: "{{ (popote_compose_raw.stdout | from_json).services.app }}"
+        popote_compose: "{{ popote_compose_raw.stdout | from_json }}"
+        popote_app: "{{ popote_compose.services.app }}"
       ansible.builtin.assert:
         that:
           - popote_app.container_name == 'popote'
-          - popote_app.networks.keys() | list == ['newt']
+          - popote_app.networks.keys() | list | sort == ['newt-popote', 'popote-api']
+          - popote_compose.networks['newt-popote'].external
+          - popote_compose.networks['popote-api'].internal
+          - popote_app.environment.POPOTE_PROXY == 'newt'
           - popote_app.ports is not defined
           - popote_app.read_only
           - popote_app.cap_drop == ['ALL']

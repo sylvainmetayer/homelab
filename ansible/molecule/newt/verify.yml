@@ -49,6 +49,13 @@
           - newt_compose.networks['newt-public'].name == 'newt-public'
           - not (newt_compose.networks['newt-public'].external | default(false))
           - "'newt-public' in newt_compose.services.newt.networks"
+          # Une appli par réseau (newt_app_networks) : Newt les crée et les rejoint.
+          - newt_app_networks | length > 0
+          - >-
+            newt_compose.services.newt.networks | sort
+            == (['newt', 'newt-public'] + (newt_app_networks | map('regex_replace', '^', 'newt-') | list)) | sort
+          - newt_compose.networks['newt-popote'].name == 'newt-popote'
+          - not (newt_compose.networks['newt-popote'].external | default(false))
           - newt_compose.services.newt.volumes == ['./socket:/run/socket-proxy:ro']
           - newt_compose.services.newt.hostname == 'newt'
           - "'DOCKER_SOCKET=unix:///run/socket-proxy/docker.sock' in newt_env"

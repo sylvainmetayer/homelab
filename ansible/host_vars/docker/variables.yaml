@@ -106,6 +106,12 @@ papra_ovh_since: "2026-01-01"
 # rôles newt et betisier ; jamais sur le drill (host_vars/docker ne s'y applique pas).
 newt_public_network_enabled: true
 
+# Popote et Ardoise croient l'en-tête Remote-User : chacune seule avec Newt sur
+# son réseau (ADR 0045). Lu par les rôles newt, popote et ardoise.
+newt_app_networks:
+  - popote
+  - ardoise
+
 # En pause depuis le 26/12/2026 : pas ouvertes depuis des semaines.
 # docs/runbooks/app-en-pause.md ; égal à `enabled` de leur website_<app>.tf
 # (tofu test de pangolin_config).

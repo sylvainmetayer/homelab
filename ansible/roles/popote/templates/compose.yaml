@@ -29,11 +29,17 @@ services:
       timeout: 10s
       retries: 3
       start_period: 5s
-    # Seul conteneur du projet : pas de réseau privé, newt suffit (il sort par
-    # lui vers les pages de recettes et la passerelle IA).
+    # Le réseau de Newt (l'entrée, et la sortie vers les pages de recettes et la
+    # passerelle IA), et celui de l'API, où sont le chat et la page d'accueil :
+    # POPOTE_PROXY y refuse l'en-tête Remote-User, seule la clé y ouvre.
     networks:
-      - newt
+      - {{ popote_newt_network }}
+      - popote-api
 
 networks:
-  newt:
+  {{ popote_newt_network }}:
     external: true
+  # Interne : aucune sortie. Rejoint par openwebui et homepage (external).
+  popote-api:
+    name: popote-api
+    internal: true

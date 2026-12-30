@@ -61,11 +61,11 @@ services:
     restart: unless-stopped
     # Pas de healthcheck : l'image n'a ni shell ni curl. La sonde de Pangolin
     # (/status.php) et le moniteur Uptime Kuma disent si elle répond.
-    # Seul conteneur du projet : pas de réseau privé, newt suffit (ntfy sort
-    # vers Internet par lui).
+    # Seul conteneur du projet : le réseau de Newt suffit (ntfy sort vers
+    # Internet par lui).
     networks:
-      - newt
+      - {{ ardoise_newt_network }}
 
 networks:
-  newt:
+  {{ ardoise_newt_network }}:
     external: true
