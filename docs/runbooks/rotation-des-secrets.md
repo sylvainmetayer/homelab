@@ -1051,7 +1051,7 @@ Pangolin (`trek_site_build_access_token`) se renouvelle à part : `tofu apply
 
 `SITE_KARAKEEP_API_KEY` (fichier racine, `tofu/site` : secret Pages
 `KARAKEEP_API_KEY` de production, lu par la page `/liens/`) : nouvelle clé dans
-Karakeep (Paramètres > Clés d'API ; elle vaut le compte entier), `sops set`,
+Karakeep (Paramètres > Clés d'API ; un seul droit, « Bookmarks » en lecture), `sops set`,
 `apply` de `tofu/site`, puis un nouveau déploiement Pages, et supprimer
 l'ancienne clé dans Karakeep. Le jeton d'accès Pangolin (sortie
 `karakeep_site_build`) se renouvelle à part : `tofu apply
