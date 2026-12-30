@@ -109,6 +109,7 @@ class SummaryTest(unittest.TestCase):
             "en_ligne": 2,
             "en_panne": ["Backup Nextcloud", "Cron DNS"],
             "en_attente": ["Backup Pangolin"],
+            "en_maintenance": [],
             "autres_sans_nom": {"total": 1, "en_panne": 1},
         })
         self.assertEqual(state["sauvegardes"]["vues"], 3)
@@ -119,13 +120,14 @@ class SummaryTest(unittest.TestCase):
 
     def test_hosts_without_address_nor_account(self):
         hosts = kuma_summary.summarize_hosts({"items": [
-            {"name": "pi", "status": "down", "host": "192.0.2.1", "users": ["x"], "info": {}},
+            {"name": "pi", "status": "down", "host": "192.0.2.1", "users": ["x"], "info": {"cpu": 9.9, "u": 60}},
             {"name": "docker", "status": "up", "host": "192.0.2.2", "users": ["x"],
              "info": {"cpu": 5.1, "mp": 60.2, "dp": 34.5, "la": [1, 2, 3], "u": 172800, "v": "0.21.2"}},
         ]})
         self.assertEqual([host["nom"] for host in hosts], ["docker", "pi"])
         self.assertEqual(hosts[0]["allumee_depuis_jours"], 2.0)
         self.assertEqual(hosts[1]["etat"], "injoignable")
+        self.assertEqual((hosts[1]["processeur_pct"], hosts[1]["allumee_depuis_jours"]), (None, None))
         self.assertNotIn("192.0.2", json.dumps(hosts))
 
     def test_hosts_unreachable(self):
@@ -220,6 +222,8 @@ class ServerTest(unittest.TestCase):
         self.assertEqual((status, json.loads(body)["down"]), (200, 2))
         status, body = self.get("/maintenance.json")
         self.assertEqual((status, json.loads(body)["items"]), (200, [{"name": "Cron DNS", "status": "En défaut"}]))
+        status, body = self.get("/etat.json")
+        self.assertEqual((status, json.loads(body)["releve_il_y_a_s"]), (200, 0))
         self.assertEqual(self.get("/healthz")[0], 200)
         self.assertEqual(self.get("/metrics")[0], 404)
 

@@ -5,9 +5,9 @@ Uptime Kuma n'offre que deux lectures sans session : ses pages de statut,
 publiques par nature (pas de page pour les sauvegardes, par décision), et
 /metrics, au format Prometheus, derrière une clé d'API qui n'ouvre rien
 d'autre. Homepage ne lit pas ce format : ce serveur interroge /metrics (la
-clé ne quitte pas son environnement), ne garde que la jauge monitor_status
+clé ne quitte pas son environnement), garde la jauge monitor_status
 (1 en ligne, 0 en panne, 2 en attente, 3 en maintenance) avec le nom et le
-type de chaque sonde, et sert :
+type de chaque sonde, ses temps de réponse et l'étiquette managedby, et sert :
 
 - /down.json : {"items": [{"name", "status"}], "down", "monitors"}, les
   sondes en panne (ni les dossiers, type group, qui doublent leurs sondes,
@@ -190,6 +190,7 @@ def summarize_state(monitors: list, prefix: str, maintenance: list, hosts: list 
             "en_ligne": sum(m["status"] == STATUS_UP for m in known),
             "en_panne": sorted(m["name"] for m in known if m["status"] == STATUS_DOWN),
             "en_attente": sorted(m["name"] for m in known if m["status"] == STATUS_PENDING),
+            "en_maintenance": sorted(m["name"] for m in known if m["status"] == STATUS_MAINTENANCE),
             "autres_sans_nom": {"total": len(others), "en_panne": sum(m["status"] == STATUS_DOWN for m in others)},
         },
         "sauvegardes": {
@@ -213,7 +214,8 @@ def summarize_hosts(reply: dict) -> list:
     """Les machines de Beszel : rien de leur adresse ni de leurs comptes."""
     hosts = []
     for item in reply["items"]:
-        info = item.get("info") or {}
+        # Éteinte, Beszel garde ses dernières mesures : ne pas les donner pour actuelles.
+        info = (item.get("info") or {}) if item.get("status") == "up" else {}
         hosts.append({
             "nom": item["name"],
             "etat": {"up": "allumée", "down": "injoignable", "paused": "en pause"}.get(item.get("status"), "inconnu"),
@@ -331,7 +333,11 @@ def make_handler(cache: Cache, prefix: str, maintenance: list | None = None, hos
         "/down.json": summarize_down,
         "/backups.json": lambda monitors: summarize_backups(monitors, prefix),
         "/maintenance.json": lambda monitors: summarize_maintenance(monitors, maintenance or []),
-        "/etat.json": lambda monitors: summarize_state(monitors, prefix, maintenance or [], hosts()),
+        "/etat.json": lambda monitors: {
+            **summarize_state(monitors, prefix, maintenance or [], hosts()),
+            # Uptime Kuma en panne, le cache sert sa copie sans limite d'âge.
+            "releve_il_y_a_s": int(cache.clock() - cache.entry[0]),
+        },
     }
 
     class Handler(BaseHTTPRequestHandler):
