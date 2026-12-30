@@ -56,8 +56,8 @@ locals {
   trek_access_token = try(data.terraform_remote_state.pangolin_config.outputs.trek_site_build_access_token, null)
 
   # Page /liens/ du site, lue au build chez Karakeep
-  # (GET /api/v1/lists/<id>/bookmarks) : la clé d'API de Karakeep (SOPS), qui
-  # vaut le compte entier (Karakeep n'a pas de clé à portée réduite), et la
+  # (GET /api/v1/lists/<id>/bookmarks) : la clé d'API de Karakeep (SOPS), à
+  # qui le droit « Bookmarks » en lecture suffit (bookmarks:read), et la
   # sortie de tofu/pangolin_config : identifiant de la liste et en-têtes
   # Pangolin, nulle tant que la liste n'existe pas. L'une des deux absente =
   # pas de variables, la page n'affiche que les liens du CMS (cloudflare.tf).
