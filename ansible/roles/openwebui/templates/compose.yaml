@@ -77,6 +77,9 @@ services:
 {% if openwebui_mcp_victorialogs_enabled | bool %}
       - victoria-logs-mcp
 {% endif %}
+{% if openwebui_popote_enabled | bool %}
+      - popote-api
+{% endif %}
 {% if openwebui_searxng_enabled | bool %}
       - searxng
 
@@ -124,6 +127,12 @@ networks:
 {% if openwebui_mcp_victorialogs_enabled | bool %}
   # Interne, créé par le compose de victoria_logs : lui et le MCP seuls.
   victoria-logs-mcp:
+    external: true
+{% endif %}
+{% if openwebui_popote_enabled | bool %}
+  # Interne, créé par le compose de popote : son API, pour le chat et la page
+  # d'accueil.
+  popote-api:
     external: true
 {% endif %}
 {% if openwebui_searxng_enabled | bool %}

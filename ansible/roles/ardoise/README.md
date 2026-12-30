@@ -23,8 +23,10 @@ Le compte d'une personne est son nom d'utilisateur Pocket ID, qui est aussi son
 identifiant Nextcloud : l'import de Cospend garde les projets et les partages de
 chacun. Un compte apparaît dans les partages dès sa première visite.
 
-Réserve, comme pour Grocy : tout conteneur du réseau `newt` atteint Ardoise
-sans passer par Pangolin et peut écrire `Remote-User` lui-même.
+Ardoise est seule avec Newt sur son réseau, `newt-ardoise` : aucun autre
+conteneur ne l'atteint pour écrire `Remote-User` lui-même
+([ADR 0045](../../../docs/adr/0045-un-reseau-par-appli-qui-croit-remote-user.md)).
+Un outil qui voudrait la joindre de la VM passe par son adresse publique.
 
 ## Connexion de l'appli par Pocket ID
 

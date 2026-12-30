@@ -103,10 +103,10 @@ openwebui_karakeep_url: http://karakeep:3000/api/v1
 openwebui_karakeep_key: "{{ openwebui_karakeep_api_key | default('') }}"
 openwebui_karakeep_enabled: "{{ openwebui_karakeep_key | length > 0 }}"
 
-# Outil « Repas et courses » : l'API de Popote, par le même réseau, décrite par
+# Outil « Repas et courses » : l'API de Popote, par le réseau interne popote-api, décrite par
 # files/popote-openapi.json. Clé dérivée, définie par le rôle popote du même
 # playbook ; sans ce rôle, outil absent.
-openwebui_popote_url: http://popote:8080/api/v1 # NOSONAR (réseau newt, sans TLS)
+openwebui_popote_url: http://popote:8080/api/v1 # NOSONAR (réseau interne, sans TLS)
 openwebui_popote_key: "{{ popote_api_key | default('') }}"
 openwebui_popote_enabled: "{{ openwebui_popote_key | length > 0 }}"
 

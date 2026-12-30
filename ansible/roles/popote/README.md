@@ -4,7 +4,7 @@
 
 ## Accès
 
-- Derrière le SSO de Pangolin (rôle `popote`, sans membre au départ), aucun chemin ouvert. L'appli croit l'en-tête `Remote-User` ; `popote_accounts` vaut `*`, donc toute personne que Pangolin laisse passer entre, et voit et modifie la même liste et les mêmes repas. Même réserve que Grocy et Ardoise : un conteneur du réseau `newt` pourrait forger cet en-tête.
+- Derrière le SSO de Pangolin (rôle `popote`, sans membre au départ), aucun chemin ouvert. L'appli croit l'en-tête `Remote-User` ; `popote_accounts` vaut `*`, donc toute personne que Pangolin laisse passer entre, et voit et modifie la même liste et les mêmes repas. Cet en-tête n'est cru que s'il vient de Newt (`popote_proxy`), et Popote n'est plus sur le réseau commun `newt` ([ADR 0045](../../../docs/adr/0045-un-reseau-par-appli-qui-croit-remote-user.md)).
 - Ouvrir à une autre personne : le groupe Pocket ID `popote`, rien d'autre. La retirer du groupe la ferme à sa prochaine connexion seulement : une session déjà ouverte reste valable, peut-être des semaines. Pour couper tout de suite, retirer aussi son rôle `popote` (ou son compte) dans Pangolin.
 - `/healthz` répond sans compte : c'est la sonde de Pangolin et celle d'Uptime Kuma.
 
@@ -21,7 +21,7 @@ Lues par Claude à travers la passerelle IA, avec la clé virtuelle `popote` (`t
 ## Annonce du dîner et API
 
 - À 17 h 30, une notification sur le sujet ntfy `scripts` : le plat du soir, sa durée et sa recette. Rien sans repas prévu, ni sur la copie d'exercice.
-- `/api/v1`, avec une clé dérivée (`popote_api_key`) : l'outil « Repas et courses » du chat (rôle `openwebui`) et la carte de la page d'accueil (rôle `homepage`) la joignent par le réseau `newt`. Elle lit, et n'écrit que des ajouts à la liste et des repas encore vides. De l'extérieur, elle reste derrière le SSO.
+- `/api/v1`, avec une clé dérivée (`popote_api_key`) : l'outil « Repas et courses » du chat (rôle `openwebui`) et la carte de la page d'accueil (rôle `homepage`) la joignent par le réseau interne `popote-api`, où l'en-tête `Remote-User` est refusé. Elle lit, et n'écrit que des ajouts à la liste et des repas encore vides. De l'extérieur, elle reste derrière le SSO.
 
 ## Météo
 

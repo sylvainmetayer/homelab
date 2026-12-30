@@ -28,8 +28,8 @@
       ansible.builtin.assert:
         that:
           - ardoise_compose.services.app.container_name == 'ardoise'
-          - ardoise_compose.services.app.networks.keys() | list == ['newt']
-          - ardoise_compose.networks.keys() | list == ['newt']
+          - ardoise_compose.services.app.networks.keys() | list == ['newt-ardoise']
+          - ardoise_compose.networks.keys() | list == ['newt-ardoise']
           - ardoise_compose.services.app.ports is not defined
           - ardoise_compose.services.app.read_only
           - ardoise_compose.services.app.cap_drop == ['ALL']

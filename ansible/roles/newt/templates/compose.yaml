@@ -39,6 +39,9 @@ services:
 {% if newt_public_network_enabled %}
       - newt-public
 {% endif %}
+{% for app in newt_app_networks %}
+      - newt-{{ app }}
+{% endfor %}
 
   # Seul à voir le socket Docker. Sortie en socket unix (./socket), aucun
   # réseau : rien d'autre que newt ne peut l'atteindre. Liste blanche dans les
@@ -94,3 +97,9 @@ networks:
     name: newt-public
     driver: bridge
 {% endif %}
+{% for app in newt_app_networks %}
+  # {{ app }} et Newt seuls (ADR 0045).
+  newt-{{ app }}:
+    name: newt-{{ app }}
+    driver: bridge
+{% endfor %}
