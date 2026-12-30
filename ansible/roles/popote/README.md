@@ -18,6 +18,11 @@ Renovate ne voit pas ce paquet : après une fusion dans le dépôt de Popote, re
 
 Lues par Claude à travers la passerelle IA, avec la clé virtuelle `popote` (`tofu/pangolin_config/ai_gateway.tf`, plafonnée). Le journal de la passerelle garde les photos envoyées 90 jours. Sans clé (copie d'exercice), l'ajout par photo disparaît, le reste marche.
 
+## Annonce du dîner et API
+
+- À 17 h 30, une notification sur le sujet ntfy `scripts` : le plat du soir, sa durée et sa recette. Rien sans repas prévu, ni sur la copie d'exercice.
+- `/api/v1`, avec une clé dérivée (`popote_api_key`) : l'outil « Repas et courses » du chat (rôle `openwebui`) et la carte de la page d'accueil (rôle `homepage`) la joignent par le réseau `newt`. Elle lit, et n'écrit que des ajouts à la liste. De l'extérieur, elle reste derrière le SSO.
+
 ## Données
 
 `data/popote.json` (tout : plats, repas, liste) et `data/photos/`, sauvegardés par Borg chaque nuit. Le fichier est remplacé d'un coup à chaque écriture : pas de dump à faire. Restaurer : arrêter `dc@popote`, remettre `data/`, redémarrer.

@@ -112,7 +112,7 @@
         openwebui_tool_servers: "{{ openwebui_compose.services.openwebui.environment.TOOL_SERVER_CONNECTIONS | from_json }}"
       ansible.builtin.assert:
         that:
-          - openwebui_tool_servers | length == 2
+          - openwebui_tool_servers | length == 3
           - openwebui_tool_servers[0].type == 'mcp'
           - openwebui_tool_servers[0].url == 'http://mcp-victorialogs:8081/mcp'
           - openwebui_tool_servers[0].auth_type == 'none'
@@ -136,6 +136,20 @@
           - openwebui_karakeep_paths | length == 3
           - openwebui_karakeep_paths.values() | map('list') | flatten | unique == ['get']
         fail_msg: "Outil Karakeep inattendu : {{ openwebui_karakeep_paths }}"
+
+    # L'outil « Repas et courses » : lire, et ajouter à la liste, rien d'autre.
+    - name: Assert the Popote tool only reads and appends, for administrators only
+      vars:
+        openwebui_popote_tool: "{{ (openwebui_compose.services.openwebui.environment.TOOL_SERVER_CONNECTIONS | from_json)[2] }}"
+        openwebui_popote_paths: "{{ (openwebui_popote_tool.spec | from_json).paths }}"
+      ansible.builtin.assert:
+        that:
+          - openwebui_popote_tool.url == 'http://popote:8080/api/v1'
+          - openwebui_popote_tool.key == 'molecule-popote'
+          - openwebui_popote_tool.config.access_grants == []
+          - openwebui_popote_paths.values() | map('list') | flatten | unique | sort == ['get', 'post']
+          - openwebui_popote_paths | dict2items | selectattr('value.post', 'defined') | map(attribute='key') | list == ['/courses']
+        fail_msg: "Outil Popote inattendu : {{ openwebui_popote_paths }}"
 
     # SearXNG : privé, jamais exposé (ni port, ni newt), seul à sortir sur Internet
     # par son réseau de sortie ; le lien avec Open WebUI est un réseau interne.

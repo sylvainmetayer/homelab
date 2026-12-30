@@ -22,6 +22,18 @@ popote_ai_url: https://ia.sylvain.cloud
 popote_ai_api_key: "{{ (terraform_outputs.ai_gateway_keys.value | default({})).popote | default('') }}"
 popote_ai_model: claude-sonnet-5-5
 
+# Adresse des liens de la notification et de l'API.
+popote_url: https://popote.sylvain.cloud
+
+# Le dîner annoncé à 17 h 30, sur le sujet ntfy des scripts (écriture seule).
+# Jeton vide sur la copie d'exercice : aucune annonce.
+popote_ntfy_url: https://ntfy.sylvain.cloud/scripts
+popote_ntfy_token: "{{ '' if drill_mode | default(false) | bool else ntfy_scripts_token | default('') }}"
+
+# Clé de l'API de Popote, pour l'outil du chat (rôle openwebui) et la carte de la
+# page d'accueil (rôle homepage), qui la lisent ici. Dérivée : pas d'entrée SOPS.
+popote_api_key: "{{ (app_secrets_seed ~ '-popote-api') | hash('sha256') }}"
+
 # Borgmatic backup configuration
 popote_backup_enabled: true
 popote_backup_borgmatic_target: "{{ backup_storage_box_url }}/popote"

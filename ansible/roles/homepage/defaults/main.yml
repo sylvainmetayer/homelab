@@ -648,6 +648,21 @@ homepage_link_widgets_extra:
         - field: untagged
           label: Sans étiquette
           format: number
+  # Clé dérivée, définie par le rôle popote du même playbook.
+  popote:
+    enabled: "{{ popote_api_key | default('') | length > 0 and homepage_websites.popote.internal_url | default('') | length > 0 }}"
+    widget:
+      type: customapi
+      url: "{{ homepage_websites.popote.internal_url | default('') }}/api/v1/ce-soir"
+      headers:
+        Authorization: "Bearer {{ popote_api_key | default('') }}"
+      refreshInterval: 300000
+      mappings:
+        - field: repas
+          label: Ce soir
+        - field: a_prendre
+          label: À acheter
+          format: number
   dawarich:
     enabled: "{{ 'dawarich' in homepage_apps_summary_sources }}"
     widget:

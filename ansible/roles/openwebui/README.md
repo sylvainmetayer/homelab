@@ -236,6 +236,14 @@ ne déclare que trois lectures : chercher, lire un article, lister les étiquett
 - Dans un chat : menu « + » (outils) → « Tes liens (Karakeep) ».
 - À relire à une montée de version de Karakeep : les trois adresses du fichier.
 
+## Outil « Repas et courses » : Popote
+
+« Qu'est-ce qu'on mange ce soir ? », « ajoute du lait à la liste » : même montage
+que Karakeep, sur l'API de Popote (`files/popote-openapi.json`). Il lit les repas,
+les recettes et la liste, et n'écrit que des ajouts à la liste. Clé dérivée
+(`popote_api_key`, rôle `popote`), rien à ranger. Administrateurs seulement. Menu
+« + » → « Repas et courses (Popote) ».
+
 ## Sauvegarde
 
 Borgmatic par le modèle partagé : `data/` (uploads ; `cache/` exclu, il se
