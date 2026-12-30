@@ -23,6 +23,10 @@ Lues par Claude à travers la passerelle IA, avec la clé virtuelle `popote` (`t
 - À 17 h 30, une notification sur le sujet ntfy `scripts` : le plat du soir, sa durée et sa recette. Rien sans repas prévu, ni sur la copie d'exercice.
 - `/api/v1`, avec une clé dérivée (`popote_api_key`) : l'outil « Repas et courses » du chat (rôle `openwebui`) et la carte de la page d'accueil (rôle `homepage`) la joignent par le réseau `newt`. Elle lit, et n'écrit que des ajouts à la liste et des repas encore vides. De l'extérieur, elle reste derrière le SSO.
 
+## Notifications sur le téléphone
+
+Minuteurs et départs aux courses partent en Web Push, sans passer par ntfy : Popote joint en HTTPS le service du navigateur (Google, Mozilla, Apple, Microsoft), le contenu est chiffré pour le téléphone. Les abonnements et la clé d'envoi sont dans `data/popote.json` : restaurer ce fichier les rend, le perdre oblige chacun à réactiver les notifications. Une copie d'exercice garde les abonnements : ne pas y lancer de minuteur.
+
 ## Données
 
 `data/popote.json` (tout : plats, repas, liste) et `data/photos/`, sauvegardés par Borg chaque nuit. Le fichier est remplacé d'un coup à chaque écriture : pas de dump à faire. Restaurer : arrêter `dc@popote`, remettre `data/`, redémarrer.
