@@ -1,13 +1,12 @@
 ---
 popote_base_path: "{{ docker_base_path }}/popote"
 
-# Qui entre : nom d'utilisateur Pangolin (en-tête Remote-User, posé par badger)
-# et prénom affiché. Le nombre de comptes donne aussi le nombre de personnes à
-# table par défaut (deux au moins). Une personne de plus : son compte ici, et le
-# groupe Pocket ID `popote`.
+# Qui entre : toute personne que Pangolin laisse passer (en-tête Remote-User,
+# posé par badger). Le groupe Pocket ID `popote` est la seule porte : aucun nom
+# dans ce dépôt public. Deux personnes à table par défaut ; au-delà, nommer les
+# comptes ici (leur nombre fait foi).
 popote_accounts:
-  - compte: sylvain
-    nom: Sylvain
+  - compte: "*"
 
 # Même jeton que la démo Neonova (clé SOPS neonova_ghcr_token, PAT classic
 # read:packages du compte ci-dessous) : l'image de Popote est un paquet privé du
