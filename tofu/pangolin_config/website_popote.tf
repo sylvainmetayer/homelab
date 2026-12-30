@@ -1,9 +1,9 @@
 # Resource, target and monitors: local.websites (websites.tf).
 #
 # Popote (role popote, our own image): meals, shopping list and recipes of the
-# household, on the phone. No path bypass: it trusts Remote-User, and refuses
-# any account missing from popote_accounts. Its role is created with no member
-# (join the Pocket ID group `popote`).
+# household, on the phone. No path bypass: it trusts Remote-User and lets in
+# whoever Pangolin does, so the Pocket ID group `popote` is the only door. Its
+# role is created with no member.
 locals {
   popote_website = {
     name      = "Popote"
