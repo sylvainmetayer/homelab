@@ -1,0 +1,39 @@
+---
+services:
+  app:
+    # Image de notre propre dépôt privé (sylvainmetayer/popote), publiée par sa
+    # CI à chaque push sur main. Renovate ne lit pas un paquet privé
+    # (renovate.json) : le digest se relève à la main, voir le README du rôle.
+    image: ghcr.io/sylvainmetayer/popote:main@sha256:65a55d5503d672228b769b3aa65028e57b94b3c660e834ba7918f9c2462143bf
+    container_name: popote
+    # Un binaire Go : 11 Mio au repos, 26 au pic pendant la lecture d'une photo.
+    mem_limit: 128m
+    # L'utilisateur de déploiement plutôt que le 65532 de l'image, pour que
+    # data/ lui appartienne.
+    user: "{{ ansible_facts['user_uid'] }}:{{ ansible_facts['user_gid'] }}"
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    tmpfs:
+      - /tmp
+    env_file:
+      - .env
+    volumes:
+      - ./data:/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "/popote", "-sante"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 5s
+    # Seul conteneur du projet : pas de réseau privé, newt suffit (il sort par
+    # lui vers les pages de recettes et la passerelle IA).
+    networks:
+      - newt
+
+networks:
+  newt:
+    external: true

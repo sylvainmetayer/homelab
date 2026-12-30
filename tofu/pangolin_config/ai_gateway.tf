@@ -188,6 +188,14 @@ locals {
       budget_tokens = 1000000
       budget_usd    = 2
     }
+    # Lecture d'une page de livre de cuisine en photo, Messages API, Sonnet
+    # (rôle popote, docker.yml) : ~5 k tokens par photo (estimation). 100 k
+    # tokens tout en sortie de Sonnet font 1 $, le plafond voulu.
+    popote = {
+      description   = "Popote : recettes en photo"
+      budget_tokens = 100000
+      budget_usd    = 1
+    }
     # Essais des modèles d'OpenRouter (comparaison avec Haiku, modèles
     # gratuits). Dollars approximatifs : Pangolin estime le prix d'un modèle
     # OpenRouter par son catalogue, et ne connaît pas les `:free`.

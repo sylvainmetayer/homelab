@@ -19,6 +19,9 @@ Ce module porte sept choses sans rapport entre elles :
 - le **dépôt privé `gazette`**, la page de partage vers Famileo, dont l'image
   est déployée sur le Pi par `ansible/roles/immich` — voir
   [plus bas](#dépôt-gazette) ;
+- le **dépôt privé `popote`**, les repas et les courses de la maison, dont
+  l'image, privée aussi, est déployée sur la VM docker par
+  `ansible/roles/popote` — voir [plus bas](#dépôt-popote) ;
 - le **dépôt privé `homelab-secrets`** (fichiers SOPS et inventaire de
   rotation, [ADR 0018](../../docs/adr/0018-secrets-depot-prive.md)), sa clé
   de déploiement en lecture seule et le secret `HOMELAB_SECRETS_SSH_KEY` de
@@ -241,6 +244,17 @@ tofu -chdir=tofu/github import github_workflow_repository_permissions.gazette ga
 ```
 
 Reste à la main : la visibilité publique de l'image sur GHCR (faite).
+
+## Dépôt `popote`
+
+`repository_popote.tf`, comme `gazette` : créé à la main, importé une fois, puis
+appliqué. Son image reste privée : la VM docker la tire avec un jeton (rôle
+`popote`).
+
+```bash
+tofu -chdir=tofu/github import github_repository.popote popote
+tofu -chdir=tofu/github import github_workflow_repository_permissions.popote popote
+```
 
 ## Dépôt `homelab`
 

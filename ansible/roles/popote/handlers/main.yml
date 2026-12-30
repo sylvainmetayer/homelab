@@ -1,0 +1,7 @@
+---
+- name: Restart popote
+  ansible.builtin.systemd:
+    name: dc@popote
+    scope: user
+    state: restarted
+    daemon_reload: true

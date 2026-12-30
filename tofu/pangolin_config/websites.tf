@@ -89,6 +89,7 @@ locals {
     pairdrop                = local.pairdrop_website
     papra                   = local.papra_website
     openpost                = local.openpost_website
+    popote                  = local.popote_website
     promptoramix            = local.promptoramix_website
     rss                     = local.rss_website
     vitrine_asso            = local.vitrine_asso_website
