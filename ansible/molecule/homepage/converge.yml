@@ -5,6 +5,9 @@
     - ../../group_vars/all/variables.yml
     - ../../host_vars/docker/variables.yaml
     - vars/links.yml
+  vars:
+    # Définie par le rôle popote dans docker.yml.
+    popote_api_key: molecule-popote
   pre_tasks:
     # Toutes les clés homepage_* de fake_secrets.yml : chaque widget à clé
     # est rendu (verify.yml rend aussi la configuration sans elles).
@@ -35,5 +38,3 @@
         homepage_freshrss_username: molecule
         # Ce que docker.yml donne : le StateDirectory de cost_report.
         homepage_costs_dir: /var/lib/cost-report
-        # Définie par le rôle popote dans docker.yml.
-        popote_api_key: molecule-popote
