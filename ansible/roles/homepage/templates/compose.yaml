@@ -104,8 +104,8 @@ services:
 
   # Cartes Sondes en panne et Sauvegardes : lit /metrics d'Uptime Kuma avec la
   # clé d'API (ici seulement), n'en garde que le nom et l'état des sondes et
-  # les sert en JSON. Même confinement qu'ical-filter : réseau privé du
-  # projet (sortie vers Uptime Kuma), sans port publié.
+  # les sert en JSON. Même confinement qu'ical-filter, sans port publié : réseau
+  # privé du projet (sortie vers Uptime Kuma), et newt pour l'outil du chat.
   kuma-summary:
     # Pas encore mesuré : une liste de sondes en mémoire. À recaler sur
     # memory.peak après quelques jours (rapport mem_report du lundi).
@@ -126,6 +126,9 @@ services:
       KUMA_SUMMARY_CACHE_SECONDS: "{{ homepage_kuma_summary_cache_seconds }}"
       KUMA_METRICS_URL: {{ (homepage_uptimekuma_url | regex_replace('/+$', '') ~ '/metrics') | replace('$', '$$') | to_json }}
       KUMA_API_KEY: {{ homepage_uptimekuma_widget_key | replace('$', '$$') | to_json }}
+{% if homepage_beszel_enabled | bool and homepage_beszel_systems | length > 0 %}
+      HOMEPAGE_HOST_CARD: {{ (homepage_hosts_group ~ '/' ~ homepage_beszel_systems[0]) | to_json(ensure_ascii=False) }}
+{% endif %}
       KUMA_MAINTENANCE_MONITORS: {{ homepage_kuma_maintenance_monitors | to_json(ensure_ascii=False) | replace('$', '$$') | to_json(ensure_ascii=False) }}
     volumes:
       - ./kuma_summary.py:/app/kuma_summary.py:ro
@@ -136,8 +139,11 @@ services:
       timeout: 10s
       retries: 3
       start_period: 10s
+    # newt : Open WebUI y lit /etat.json (outil « Ton homelab » du chat). Les
+    # mêmes données y sont déjà, par le proxy des widgets de Homepage.
     networks:
       - kuma
+      - newt
 {% endif %}
 {% if homepage_apps_summary_sources | length > 0 %}
 

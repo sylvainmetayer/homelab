@@ -83,14 +83,14 @@
         fail_msg: "Service ical-filter inattendu : {{ homepage_filter }}"
 
     # kuma-summary : même confinement qu'ical-filter, sur son propre réseau
-    # privé ; la clé d'API d'Uptime Kuma dans son environnement seulement.
-    - name: Assert kuma-summary is confined to the project network
+    # privé, et newt pour l'outil « Ton homelab » du chat ; la clé d'API d'Uptime Kuma dans son environnement seulement.
+    - name: Assert kuma-summary is confined to its two networks
       vars:
         homepage_compose: "{{ homepage_compose_raw.stdout | from_json }}"
         homepage_kuma: "{{ homepage_compose.services['kuma-summary'] }}"
       ansible.builtin.assert:
         that:
-          - homepage_kuma.networks.keys() | list == ['kuma']
+          - homepage_kuma.networks.keys() | list | sort == ['kuma', 'newt']
           - homepage_kuma.ports | default([]) == []
           - homepage_kuma.read_only
           - homepage_kuma.user == '65534:65534'
@@ -105,6 +105,7 @@
           - homepage_kuma.volumes[0].read_only | default(false)
           - homepage_kuma.environment.KUMA_METRICS_URL == 'https://uptime.example.invalid/metrics'
           - homepage_kuma.environment.KUMA_API_KEY == homepage_uptimekuma_api_key
+          - homepage_kuma.environment.HOMEPAGE_HOST_CARD is match('Hôtes/.+')
           # Carte Maintenance : les noms exacts des sondes, accents compris.
           - (homepage_kuma.environment.KUMA_MAINTENANCE_MONITORS | from_json)[0] == 'Mises à jour Proxmox'
           - (homepage_kuma.environment.KUMA_MAINTENANCE_MONITORS | from_json) | length == 10

@@ -22,12 +22,17 @@ type de chaque sonde, et sert :
   vérificateurs apt, quota de la Storage Box, tests de restauration,
   rotation des secrets), celles qui ne sont pas « OK » d'abord, puis dans
   l'ordre de la liste ; une sonde absente de /metrics (renommée, supprimée
-  ou en pause) est « Absente ».
+  ou en pause) est « Absente » ;
+- /etat.json : le tout en une réponse pour l'outil « Ton homelab » du chat
+  (rôle openwebui), avec les sondes les plus lentes et, par Homepage, les
+  machines de Beszel. Le nom d'une sonde sans l'étiquette managedby (créée à
+  la main dans l'interface) n'en sort pas : elle est seulement comptée.
 
 Configuration, par variables d'environnement : KUMA_METRICS_URL (https://…
 /metrics), KUMA_API_KEY, KUMA_SUMMARY_PORT (8080),
 KUMA_SUMMARY_CACHE_SECONDS (60), KUMA_BACKUP_PREFIX (« Backup »),
-KUMA_MAINTENANCE_MONITORS ([]).
+KUMA_MAINTENANCE_MONITORS ([]), HOMEPAGE_URL (http://homepage:3000) et
+HOMEPAGE_HOST_CARD (« groupe/nom » d'une carte Beszel ; vide, pas de machines).
 
 /healthz répond 200 sans toucher à Uptime Kuma. Sans dépendance hors de la
 bibliothèque standard.
@@ -44,6 +49,7 @@ import sys
 import threading
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
@@ -61,6 +67,7 @@ BACKUP_LABELS = {
 }
 
 SAMPLE = re.compile(r"^monitor_status\{(?P<labels>.*)\}\s+(?P<value>\S+)(?:\s+\d+)?$")
+TIME = re.compile(r"^monitor_response_time(?P<average>_seconds)?\{(?P<labels>.*)\}\s+(?P<value>\S+)$")
 LABEL = re.compile(r'(?P<name>[A-Za-z_]\w*)="(?P<value>(?:[^"\\]|\\.)*)"\s*,?\s*')
 ESCAPES = {"\\\\": "\\", '\\"': '"', "\\n": "\n"}
 
@@ -83,8 +90,9 @@ def parse_labels(text: str) -> dict:
 
 
 def parse_monitors(text: str) -> list:
-    """[{name, type, status}] des jauges monitor_status de text ; les lignes illisibles sont ignorées."""
+    """[{name, type, status, managed, ms, usual_ms}] des jauges de text ; les lignes illisibles sont ignorées."""
     monitors = []
+    times = parse_times(text)
     for line in text.splitlines():
         match = SAMPLE.match(line.strip())
         if not match:
@@ -96,8 +104,33 @@ def parse_monitors(text: str) -> list:
             continue
         name = labels.get("monitor_name", "")
         if name:
-            monitors.append({"name": name, "type": labels.get("monitor_type", ""), "status": status})
+            monitors.append({"name": name, "type": labels.get("monitor_type", ""), "status": status,
+                             "managed": labels.get("managedby", "") not in ("", "null"),
+                             **times.get(labels.get("monitor_id"), {})})
     return monitors
+
+
+def parse_times(text: str) -> dict:
+    """{monitor_id: {ms, usual_ms}} : la dernière réponse et la moyenne sur 30 jours."""
+    times = {}
+    for line in text.splitlines():
+        match = TIME.match(line.strip())
+        if not match:
+            continue
+        try:
+            labels = parse_labels(match.group("labels"))
+            value = float(match.group("value"))
+            if match.group("average"):
+                if labels.get("window") != "30d":
+                    continue
+                key, value = "usual_ms", round(value * 1000)
+            else:
+                key, value = "ms", round(value)
+        except (ValueError, OverflowError):
+            continue
+        if value > 0:
+            times.setdefault(labels.get("monitor_id"), {})[key] = value
+    return times
 
 
 def summarize_down(monitors: list) -> dict:
@@ -143,6 +176,69 @@ def summarize_maintenance(monitors: list, names: list) -> dict:
         "items": [{"name": name, "status": label} for _, _, name, label in rows],
         "failing": sum(1 for failing, *_ in rows if failing),
     }
+
+
+def summarize_state(monitors: list, prefix: str, maintenance: list, hosts: list | None) -> dict:
+    """Tout l'état en une réponse, pour un modèle en ligne : aucun nom de sonde créée à la main."""
+    probes = [monitor for monitor in monitors if monitor["type"] != "group"]
+    known = [monitor for monitor in probes if monitor.get("managed")]
+    others = [monitor for monitor in probes if not monitor.get("managed")]
+    backups = summarize_backups(known, prefix)["items"]
+    slowest = sorted((monitor for monitor in known if monitor.get("ms")), key=lambda m: -m["ms"])[:5]
+    return {
+        "sondes": {
+            "en_ligne": sum(m["status"] == STATUS_UP for m in known),
+            "en_panne": sorted(m["name"] for m in known if m["status"] == STATUS_DOWN),
+            "en_attente": sorted(m["name"] for m in known if m["status"] == STATUS_PENDING),
+            "autres_sans_nom": {"total": len(others), "en_panne": sum(m["status"] == STATUS_DOWN for m in others)},
+        },
+        "sauvegardes": {
+            "vues": len(backups),
+            "a_regarder": [item for item in backups if item["status"] != "OK"],
+        },
+        "controles_a_regarder": [
+            item for item in summarize_maintenance(known, maintenance)["items"] if item["status"] != "OK"
+        ],
+        "reponses_les_plus_lentes": [
+            {"nom": m["name"], "ms": m["ms"], "habituel_ms": m.get("usual_ms")} for m in slowest
+        ],
+        "machines": hosts if hosts is not None else "illisibles pour le moment",
+        "a_savoir": "Uptime Kuma oublie ses sondes poussées (sauvegardes, contrôles) quand il redémarre : "
+                    "chacune revient à son prochain signal, souvent la nuit suivante. Peu de sauvegardes vues, ou "
+                    "un contrôle « Absente », ne veut donc pas dire qu'elles ont échoué.",
+    }
+
+
+def summarize_hosts(reply: dict) -> list:
+    """Les machines de Beszel : rien de leur adresse ni de leurs comptes."""
+    hosts = []
+    for item in reply["items"]:
+        info = item.get("info") or {}
+        hosts.append({
+            "nom": item["name"],
+            "etat": {"up": "allumée", "down": "injoignable", "paused": "en pause"}.get(item.get("status"), "inconnu"),
+            "processeur_pct": info.get("cpu"),
+            "memoire_pct": info.get("mp"),
+            "disque_pct": info.get("dp"),
+            "charge_1_5_15_min": info.get("la"),
+            "allumee_depuis_jours": round(info["u"] / 86400, 1) if "u" in info else None,
+        })
+    return sorted(hosts, key=lambda host: host["nom"])
+
+
+def fetch_hosts(url: str, card: str) -> list | None:
+    """Par la carte Beszel de Homepage, qui garde le mot de passe ; None si elle ne répond pas."""
+    group, _, service = card.partition("/")
+    if not service:
+        return None
+    query = urllib.parse.urlencode({"group": group, "service": service, "index": 0, "endpoint": "systems"})
+    try:
+        # http:// : le réseau privé du projet, sans secret dans la demande.
+        with _OPENER.open(f"{url}/api/services/proxy?{query}", timeout=10) as response:  # noqa: S310
+            return summarize_hosts(json.loads(response.read(MAX_BYTES)))
+    except (OSError, http.client.HTTPException, ValueError, KeyError, TypeError, AttributeError) as err:
+        log(f"machines : {type(err).__name__}")
+        return None
 
 
 def parse_names(value: str) -> list:
@@ -230,11 +326,12 @@ def log(message: str) -> None:
     print(message, file=sys.stderr, flush=True)
 
 
-def make_handler(cache: Cache, prefix: str, maintenance: list | None = None):
+def make_handler(cache: Cache, prefix: str, maintenance: list | None = None, hosts=lambda: None):
     routes = {
         "/down.json": summarize_down,
         "/backups.json": lambda monitors: summarize_backups(monitors, prefix),
         "/maintenance.json": lambda monitors: summarize_maintenance(monitors, maintenance or []),
+        "/etat.json": lambda monitors: summarize_state(monitors, prefix, maintenance or [], hosts()),
     }
 
     class Handler(BaseHTTPRequestHandler):
@@ -286,9 +383,12 @@ def main() -> None:
     port = int(os.environ.get("KUMA_SUMMARY_PORT", "8080"))
     ttl = float(os.environ.get("KUMA_SUMMARY_CACHE_SECONDS", "60"))
     cache = Cache(url, key, ttl)
-    server = ThreadingHTTPServer(("", port), make_handler(cache, prefix, maintenance))
+    homepage = os.environ.get("HOMEPAGE_URL", "http://homepage:3000")  # NOSONAR
+    card = os.environ.get("HOMEPAGE_HOST_CARD", "")
+    handler = make_handler(cache, prefix, maintenance, lambda: fetch_hosts(homepage, card))
+    server = ThreadingHTTPServer(("", port), handler)
     log(f"kuma-summary sur le port {port}")
-    # HTTP sans TLS : sur le seul réseau privé du projet, sans port publié.
+    # HTTP sans TLS : réseaux privés de l'hôte, sans port publié.
     server.serve_forever()  # NOSONAR
 
 
