@@ -16,4 +16,6 @@
 
 Autre copie des films : kDrive, `Videos/` (502 Go sur 1,13 To, faite une fois, pas tenue à jour).
 
-Non vérifié sur OVH : la restauration elle-même.
+**Essayé le 28/12/2026** sur une chanson de 4 Mo : restauration demandée dans la console OVH (Object Storage → `media-froid-sylvain` → Objets → Restaurer) vers 11 h 25, fichier lisible le 30/12 vers 5 h, soit environ 42 h ; téléchargé et déchiffré depuis le NAS avec la clé de la copie nocturne, empreinte SHA-256 identique à l'original.
+
+Non essayé : la demande par `aws s3api restore-object`, un gros fichier, tout récupérer, et déchiffrer sans le NAS, avec le mot de passe et le sel gardés dans KeePass.
