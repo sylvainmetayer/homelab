@@ -3,8 +3,9 @@ popote_base_path: "{{ docker_base_path }}/popote"
 
 # Qui entre : toute personne que Pangolin laisse passer (en-tête Remote-User,
 # posé par badger). Le groupe Pocket ID `popote` est la seule porte : aucun nom
-# dans ce dépôt public. Deux personnes à table par défaut ; au-delà, nommer les
-# comptes ici (leur nombre fait foi).
+# dans ce dépôt public. Deux personnes à table par défaut (le nombre d'entrées,
+# deux au moins) : nommer des comptes à la place de « * » le changerait, mais
+# fermerait Popote aux autres et publierait leurs noms.
 popote_accounts:
   - compte: "*"
 

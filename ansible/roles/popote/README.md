@@ -5,7 +5,7 @@
 ## Accès
 
 - Derrière le SSO de Pangolin (rôle `popote`, sans membre au départ), aucun chemin ouvert. L'appli croit l'en-tête `Remote-User` ; `popote_accounts` vaut `*`, donc toute personne que Pangolin laisse passer entre, et voit et modifie la même liste et les mêmes repas. Même réserve que Grocy et Ardoise : un conteneur du réseau `newt` pourrait forger cet en-tête.
-- Ouvrir à une autre personne : le groupe Pocket ID `popote`, rien d'autre. La retirer du groupe la ferme à sa prochaine connexion.
+- Ouvrir à une autre personne : le groupe Pocket ID `popote`, rien d'autre. La retirer du groupe la ferme à sa prochaine connexion seulement : une session déjà ouverte reste valable, peut-être des semaines. Pour couper tout de suite, retirer aussi son rôle `popote` (ou son compte) dans Pangolin.
 - `/healthz` répond sans compte : c'est la sonde de Pangolin et celle d'Uptime Kuma.
 
 ## Image
