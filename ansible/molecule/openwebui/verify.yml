@@ -112,7 +112,7 @@
         openwebui_tool_servers: "{{ openwebui_compose.services.openwebui.environment.TOOL_SERVER_CONNECTIONS | from_json }}"
       ansible.builtin.assert:
         that:
-          - openwebui_tool_servers | length == 4
+          - openwebui_tool_servers | length == 5
           - openwebui_tool_servers[0].type == 'mcp'
           - openwebui_tool_servers[0].url == 'http://mcp-victorialogs:8081/mcp'
           - openwebui_tool_servers[0].auth_type == 'none'
