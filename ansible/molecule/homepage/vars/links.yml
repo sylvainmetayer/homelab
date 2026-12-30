@@ -3,7 +3,7 @@
 # partagé par converge.yml et verify.yml : deux liens d'un même groupe et un
 # d'un groupe que homepage_groups ne connaît pas, qui doit venir après les
 # autres ; ceux qui portent un widget (Beszel, Speedtest Tracker,
-# Karakeep, Immich, FreshRSS, Grocy, Papra, Dawarich) ; des liens de la VM docker (internal_url et
+# Karakeep, Immich, FreshRSS, Grocy, Papra, Dawarich, Popote) ; des liens de la VM docker (internal_url et
 # site_monitor remplis), un sans adresse interne (Archives) et l'Immich du
 # Pi (vide dans l'output, pastille du rôle).
 homepage_molecule_links:
@@ -103,3 +103,11 @@ homepage_molecule_links:
     icon: mdi-map-marker-path
     internal_url: http://dawarich-app:3000 # NOSONAR
     site_monitor: http://dawarich-app:3000/api/v1/health # NOSONAR
+  popote:
+    name: Popote
+    href: https://popote.sylvain.cloud
+    group: Vie perso
+    description: Repas de la semaine, courses et recettes
+    icon: mdi-pot-steam-outline
+    internal_url: http://popote:8080 # NOSONAR
+    site_monitor: http://popote:8080/healthz # NOSONAR

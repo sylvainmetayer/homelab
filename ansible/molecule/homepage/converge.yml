@@ -35,3 +35,5 @@
         homepage_freshrss_username: molecule
         # Ce que docker.yml donne : le StateDirectory de cost_report.
         homepage_costs_dir: /var/lib/cost-report
+        # Définie par le rôle popote dans docker.yml.
+        popote_api_key: molecule-popote
