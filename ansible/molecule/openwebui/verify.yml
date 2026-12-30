@@ -137,7 +137,7 @@
           - openwebui_karakeep_paths.values() | map('list') | flatten | unique == ['get']
         fail_msg: "Outil Karakeep inattendu : {{ openwebui_karakeep_paths }}"
 
-    # L'outil « Repas et courses » : lire, et ajouter à la liste, rien d'autre.
+    # L'outil « Repas et courses » : lire, ajouter à la liste, remplir un repas vide, rien d'autre.
     - name: Assert the Popote tool only reads and appends, for administrators only
       vars:
         openwebui_popote_tool: "{{ (openwebui_compose.services.openwebui.environment.TOOL_SERVER_CONNECTIONS | from_json)[2] }}"
@@ -148,7 +148,7 @@
           - openwebui_popote_tool.key == 'molecule-popote'
           - openwebui_popote_tool.config.access_grants == []
           - openwebui_popote_paths.values() | map('list') | flatten | unique | sort == ['get', 'post']
-          - openwebui_popote_paths | dict2items | selectattr('value.post', 'defined') | map(attribute='key') | list == ['/courses']
+          - openwebui_popote_paths | dict2items | selectattr('value.post', 'defined') | map(attribute='key') | sort == ['/courses', '/repas']
         fail_msg: "Outil Popote inattendu : {{ openwebui_popote_paths }}"
 
     # L'outil « Tes procédures » : le site public de la doc, en lecture, sans clé.

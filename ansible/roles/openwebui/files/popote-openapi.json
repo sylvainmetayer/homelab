@@ -8,10 +8,76 @@
     "/repas": {
       "get": {
         "operationId": "repas_prevus",
-        "description": "Les repas prévus du foyer, d'aujourd'hui aux six jours suivants (midi et soir). Un repas absent n'est pas décidé. recette est l'identifiant à donner à lire_recette ; restes_de dit de quel plat viennent les restes. Popote ne permet pas de changer un repas d'ici : le dire, avec l'adresse https://popote.sylvain.cloud/repas.",
+        "description": "Les midis et soirs du foyer, d'aujourd'hui (premier de la liste) aux six jours suivants. quoi vide : rien n'est décidé. recette est l'identifiant à donner à lire_recette ; restes_de dit de quel plat viennent les restes. Pour changer ou vider un repas déjà prévu : https://popote.sylvain.cloud/repas, impossible d'ici.",
         "responses": {
           "200": {
             "description": "Les repas prévus"
+          }
+        }
+      },
+      "post": {
+        "operationId": "prevoir_des_repas",
+        "description": "Remplit des repas encore vides des sept jours à venir, seulement quand la personne le demande. Appeler d'abord repas_prevus pour les dates et les repas vides. Pour « remplis ma semaine », ne prévoir que les soirs, sauf demande contraire, avec quoi « hasard » : Popote choisit un plat de saison, de 30 minutes au plus en semaine et pas mangé depuis deux semaines. Pour une contrainte (rapide, un ingrédient, sans viande), choisir avec chercher_recettes et envoyer « recette ». Tout envoyer en un seul appel. Un repas déjà prévu n'est jamais remplacé : la réponse le met dans refuses, avec la raison. Dire à la personne ce qui a été rempli, et que l'on corrige sur https://popote.sylvain.cloud/repas.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "repas"
+                ],
+                "properties": {
+                  "repas": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 14,
+                    "description": "Les repas à remplir.",
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "date",
+                        "moment",
+                        "quoi"
+                      ],
+                      "properties": {
+                        "date": {
+                          "type": "string",
+                          "description": "La date rendue par repas_prevus (AAAA-MM-JJ)."
+                        },
+                        "moment": {
+                          "type": "string",
+                          "enum": [
+                            "midi",
+                            "soir"
+                          ]
+                        },
+                        "quoi": {
+                          "type": "string",
+                          "enum": [
+                            "recette",
+                            "hasard",
+                            "restes",
+                            "dehors",
+                            "placard"
+                          ],
+                          "description": "recette : celle du champ recette ; hasard : Popote choisit ; restes : ceux du repas d'avant ; dehors : pas de repas à la maison ; placard : ce qu'on a déjà."
+                        },
+                        "recette": {
+                          "type": "integer",
+                          "description": "L'identifiant rendu par chercher_recettes, avec quoi « recette » seulement."
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Ce qui est rempli, et ce qui est refusé avec la raison"
           }
         }
       }
@@ -64,7 +130,7 @@
     "/recettes": {
       "get": {
         "operationId": "chercher_recettes",
-        "description": "Cherche dans les recettes du foyer, par nom ou par ingrédient. Tous les mots doivent s'y trouver : en donner un ou deux, au singulier. Sans mot, toutes les recettes.",
+        "description": "Cherche dans les recettes du foyer, par nom ou par ingrédient. Tous les mots doivent s'y trouver : en donner un ou deux, au singulier. Sans mot, toutes les recettes. minutes, hors_saison et bon_rechauffe aident à choisir.",
         "parameters": [
           {
             "name": "q",
