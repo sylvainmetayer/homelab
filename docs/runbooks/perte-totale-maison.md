@@ -345,8 +345,9 @@ de la matrice) :
 - Rejouer la feuille ci-dessous une fois, puis chaque année.
 - Mesurer, une fois, la durée d'extraction d'Immich et de restauration de la
   VM : la matrice n'a que des estimations.
-- Récupérer un fichier depuis OVH Cold Archive, jamais essayé
-  ([restaurer-films-froids.md](restaurer-films-froids.md)).
+- Récupérer un film depuis OVH Cold Archive sans le NAS, avec les secrets de
+  KeePass : seule une chanson l'a été, depuis le NAS (30/12/2026,
+  [restaurer-films-froids.md](restaurer-films-froids.md)).
 
 ---
 
