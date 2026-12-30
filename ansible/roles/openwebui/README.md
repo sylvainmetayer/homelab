@@ -224,7 +224,8 @@ effacer) : Open WebUI appelle l'API de Karakeep par le réseau `newt`
 ne déclare que trois lectures : chercher, lire un article, lister les étiquettes.
 
 - **Le texte des liens trouvés part vers le modèle de la conversation**, donc en
-  ligne par la passerelle IA (sauf le modèle `maison`).
+  ligne par la passerelle IA. Le modèle `maison` ignore les outils : la
+  recherche n'y marche pas.
 - Clé Karakeep à part, à créer une fois : Karakeep → Réglages → Clés API, nom
   `openwebui`, droits **Bookmarks : lecture** et **Tags : lecture**, rien
   d'autre. La ranger dans le SOPS sous `openwebui_karakeep_api_key` (avec son
