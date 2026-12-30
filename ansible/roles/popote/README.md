@@ -16,7 +16,7 @@ Renovate ne voit pas ce paquet : après une fusion dans le dépôt de Popote, re
 
 ## Photos de recettes
 
-Lues par Claude à travers la passerelle IA, avec la clé virtuelle `popote` (`tofu/pangolin_config/ai_gateway.tf`, plafonnée). Environ 5 000 jetons par lecture, donc une vingtaine sur les 30 jours glissants du plafond ; au-delà, les pages envoyées à la suite attendent. Le code-barres d'un produit est cherché chez Open Food Facts, qui ne reçoit que le code. Le journal de la passerelle garde les photos envoyées 90 jours. Sans clé (copie d'exercice), l'ajout par photo disparaît, le reste marche.
+Lues par Claude à travers la passerelle IA, avec la clé virtuelle `popote` (`tofu/pangolin_config/ai_gateway.tf`, plafonnée). Environ 5 000 jetons par lecture, donc une centaine sur les 30 jours glissants du plafond (500 000 jetons, 5 $ au plus) ; au-delà, les pages envoyées à la suite attendent. Le code-barres d'un produit est cherché chez Open Food Facts, qui ne reçoit que le code. Le journal de la passerelle garde les photos envoyées 90 jours. Sans clé (copie d'exercice), l'ajout par photo disparaît, le reste marche.
 
 ## Annonce du dîner et API
 
