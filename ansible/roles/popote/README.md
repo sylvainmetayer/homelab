@@ -25,7 +25,7 @@ Lues par Claude à travers la passerelle IA, avec la clé virtuelle `popote` (`t
 
 ## Météo
 
-« Proposer la semaine » évite les salades par grand froid et les soupes en pleine chaleur. Popote lit toutes les six heures la prévision d'[Open-Meteo](https://open-meteo.com/) (gratuit, sans compte) pour `popote_weather_position` : le centre de la ville, deux décimales au plus (Popote refuse mieux), rien d'autre ne part. Vide, ou service en panne : il propose sans en tenir compte.
+« Proposer la semaine » évite les salades par grand froid et les soupes en pleine chaleur. Popote lit toutes les six heures la prévision d'[Open-Meteo](https://open-meteo.com/) (gratuit, sans compte) pour `popote_weather_position` : le centre de la ville, deux décimales au plus (Popote refuse mieux), rien d'autre ne part. Service en panne : la dernière prévision lue sert encore pour les jours qu'elle couvre. Vide, ou redémarré pendant la panne : il propose sans en tenir compte.
 
 ## Notifications sur le téléphone
 
