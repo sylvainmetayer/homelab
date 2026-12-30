@@ -5,6 +5,8 @@
     - ../../group_vars/all/variables.yml
     - ../../host_vars/docker/variables.yaml
   vars:
+    # Définie par le rôle popote dans docker.yml.
+    popote_api_key: molecule-popote
     # Sorties de tofu/pangolin_config : le client OIDC d'Open WebUI (pocket_id.tf)
     # et sa clé virtuelle de la passerelle IA (ai_gateway.tf), factice : jamais
     # une vraie forme de clé.
