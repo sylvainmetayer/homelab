@@ -65,7 +65,9 @@ choix dans [../adr/](../adr/README.md).
 | L'hôte Proxmox est mort : réinstaller, restaurer la VM docker et le LXC newt depuis vzdump, ordre, conséquences (Blocky, Newt `proxmox-lxc`) | [hote-proxmox-mort.md](hote-proxmox-mort.md) |
 | Santé des disques : alertes S.M.A.R.T. de Beszel, alerte hebdomadaire sur l'usure et les secteurs (`smart_check`), contrôle trimestriel, scrub Btrfs du NAS | [sante-des-disques.md](sante-des-disques.md) |
 | Coupure de courant : exercice de démarrage à froid, réglages BIOS à vérifier, retour du secteur | [coupure-de-courant.md](coupure-de-courant.md) |
+| Quelque chose effacé par erreur : où est la corbeille de chaque appli, combien de temps, et sinon la sauvegarde | [efface-par-erreur.md](efface-par-erreur.md) |
 | Une photo effacée par erreur (corbeille d'Immich, puis sauvegarde Borg du Pi), un fichier de kDrive | [photo-effacee.md](photo-effacee.md) |
+| La télé ne lit plus un film, ou ne trouve plus Jellyfin | [tele-ne-lit-pas.md](tele-ne-lit-pas.md) |
 | Le Raspberry Pi ou son SSD est mort : Immich depuis Borg, Blocky, IP et réservation | [pi-mort.md](pi-mort.md) |
 | Internet coupé à la maison : ce qui marche encore (films, photos, fichiers) et à quelle adresse, réglages à faire à l'avance | [internet-coupe.md](internet-coupe.md) |
 | La Bbox est remplacée : DHCP, DNS, réservations d'adresses, IP publique (`home_ip`), Wi-Fi | [bbox-remplacee.md](bbox-remplacee.md) |
