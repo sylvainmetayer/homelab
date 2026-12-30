@@ -103,8 +103,8 @@ services:
 {% if homepage_kuma_summary_enabled | bool %}
 
   # Cartes Sondes en panne et Sauvegardes : lit /metrics d'Uptime Kuma avec la
-  # clé d'API (ici seulement), n'en garde que le nom et l'état des sondes et
-  # les sert en JSON. Même confinement qu'ical-filter, sans port publié : réseau
+  # clé d'API (ici seulement), n'en garde que le nom, l'état et les temps de
+  # réponse des sondes et les sert en JSON. Même confinement qu'ical-filter, sans port publié : réseau
   # privé du projet (sortie vers Uptime Kuma), et newt pour l'outil du chat.
   kuma-summary:
     # Pas encore mesuré : une liste de sondes en mémoire. À recaler sur
