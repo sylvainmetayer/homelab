@@ -21,7 +21,7 @@ Lues par Claude à travers la passerelle IA, avec la clé virtuelle `popote` (`t
 ## Annonce du dîner et API
 
 - À 17 h 30, une notification sur le sujet ntfy `scripts` : le plat du soir, sa durée et sa recette. Rien sans repas prévu, ni sur la copie d'exercice.
-- `/api/v1`, avec une clé dérivée (`popote_api_key`) : l'outil « Repas et courses » du chat (rôle `openwebui`) et la carte de la page d'accueil (rôle `homepage`) la joignent par le réseau `newt`. Elle lit, et n'écrit que des ajouts à la liste. De l'extérieur, elle reste derrière le SSO.
+- `/api/v1`, avec une clé dérivée (`popote_api_key`) : l'outil « Repas et courses » du chat (rôle `openwebui`) et la carte de la page d'accueil (rôle `homepage`) la joignent par le réseau `newt`. Elle lit, et n'écrit que des ajouts à la liste et des repas encore vides. De l'extérieur, elle reste derrière le SSO.
 
 ## Données
 
