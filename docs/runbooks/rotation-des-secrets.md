@@ -161,7 +161,7 @@ tournée.
 
 ### OVH
 
-Trois applications d'API distinctes, chacune un triplet
+Quatre applications d'API distinctes, chacune un triplet
 application key / application secret / consumer key :
 
 | Clés (fichier) | Sert à | Après la bascule |
@@ -217,8 +217,8 @@ application de Tofu, elle, se supprime une fois la nouvelle validée.
     puis « invalid domain ») : la clé existait mais ne voyait plus la zone. Le
     plugin (acme.sh) cherche la zone par `GET /domain/zone/<zone>` ; une clé
     limitée à `record` ne suffit pas, et les droits d'une consumer key ne se
-    modifient pas. Remède, joué le 28/12/2026 : créer une clé, validité
-    illimitée, par
+    modifient pas. Remède, joué le 28/12/2026 : créer une application
+    (« proxmox-certificat ») et sa clé, validité illimitée, par
     `https://eu.api.ovh.com/createToken/?GET=/auth/time&GET=/domain&GET=/domain/zone/*&POST=/domain/zone/sylvain.cloud/record&DELETE=/domain/zone/sylvain.cloud/record/*&POST=/domain/zone/sylvain.cloud/refresh`,
     puis reporter `OVH_AK`, `OVH_AS` et `OVH_CK` dans le plugin (Datacenter →
     ACME → Challenge Plugins). Relancer par Nœud → Système → Certificats →
@@ -290,8 +290,7 @@ sans modification (`git -C secrets status`) :
    ```
 
    Valider l'identifiant temporaire (avec `DELETE`), puis taper l'id pour
-   confirmer (`--yes` saute cette confirmation). Si l'application de Proxmox
-   est celle de Tofu, ne rien révoquer (voir plus haut).
+   confirmer (`--yes` saute cette confirmation).
 8. Mettre la date de `OVH_CONSUMER_KEY` dans `secrets-rotation.yaml`, puis
    faire le commit et le bump comme dans « Règles communes ».
 

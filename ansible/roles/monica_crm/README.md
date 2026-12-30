@@ -5,7 +5,8 @@ la version en cours (6.x, image `ghcr.io/monicahq/monica:main-apache`),
 installée d'après
 <https://my.monicahq.com/docs/en/run-your-own-instance>. Elle a repris tous les
 contacts de la Monica 3.7 (`crm.sylvain.dev`), supprimée le 26/12/2026 ; son
-dépôt Borg `monica_v4` l'a été le 28/12/2026. Il n'en reste rien.
+dépôt Borg `monica_v4` l'a été le 28/12/2026. Seuls les instantanés de la
+Storage Box le gardent encore, jusqu'au 06/01/2027 environ.
 
 ## Ce qui tourne
 
