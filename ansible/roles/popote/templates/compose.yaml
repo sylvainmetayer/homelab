@@ -4,7 +4,7 @@ services:
     # Image de notre propre dépôt privé (sylvainmetayer/popote), publiée par sa
     # CI à chaque push sur main. Renovate ne lit pas un paquet privé
     # (renovate.json) : le digest se relève à la main, voir le README du rôle.
-    image: ghcr.io/sylvainmetayer/popote:main@sha256:f3a2df6b8dcd725ee2f0e2aea8233e7bdae632ee0250bb314fd48f795ee5c145
+    image: ghcr.io/sylvainmetayer/popote:main@sha256:ee64f89eec0a410af9d79b820f89a2c628dbaf714fd8c4af55c96ae512b50024
     container_name: popote
     # Un binaire Go : 11 Mio au repos, 26 au pic pendant la lecture d'une photo.
     mem_limit: 128m
