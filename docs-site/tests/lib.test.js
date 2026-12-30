@@ -65,3 +65,16 @@ test("chatFiches : une page courte entière, une longue coupée à ses titres, j
   assert.match(fiches.get("longue.cle-a").texte, /## commentaire/);
   assert.equal([...fiches.values()].slice(1).map((f) => f.texte).join("\n"), longue);
 });
+
+test("chatFiches : l'accueil n'écrase pas l'index, ancres des titres avec lien ou répétés", () => {
+  const texte = `# P\n### Suite\n\`\`\`\`md\n\`\`\`\n## cité\n\`\`\`\`\n## [Voir](x.md)\n${"x".repeat(17_000)}\n## Suite`;
+  const { index, fiches } = chatFiches(
+    [
+      { rel: "index.md", title: "Accueil", text: "# Accueil" },
+      { rel: "p.md", title: "P", text: texte },
+    ],
+    "https://d.test",
+  );
+  assert.equal(fiches.has("index"), false);
+  assert.deepEqual(index, [{ titre: "P", parties: [{ id: "p", titre: "Introduction" }, { id: "p.voir", titre: "Voir" }, { id: "p.suite-1", titre: "Suite" }] }]);
+});

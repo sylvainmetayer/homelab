@@ -83,13 +83,27 @@ export function chatFiches(pages, siteUrl) {
   const index = [];
   const fiches = new Map();
   for (const { rel, title, text } of pages) {
+    // Le sommaire d'accueil n'est pas un guide, et sa fiche index.json écraserait l'index.
+    if (rel === "index.md") continue;
     const url = siteUrl + pageUrl(rel);
     const id = rel.replace(/\.md$/, "").replaceAll("/", "-");
     const parts = [{ title, lines: [] }];
-    let fence = false;
+    let fence = "";
+    const seen = new Set();
     for (const line of text.split("\n")) {
-      if (/^\s*(```|~~~)/.test(line)) fence = !fence;
-      if (!fence && line.startsWith("## ")) parts.push({ title: line.slice(3).replace(/[`*]/g, "").trim(), anchor: slugify(line.slice(3)), lines: [] });
+      // Seul un marqueur au moins aussi long, du même caractère, ferme le bloc.
+      const mark = /^\s*(`{3,}|~{3,})/.exec(line)?.[1];
+      if (mark) fence = !fence ? mark : mark.startsWith(fence) ? "" : fence;
+      const heading = !fence && /^(#{1,6}) (.*)/.exec(line);
+      if (heading) {
+        // L'ancre du site : texte d'un lien sans son adresse, -1, -2 aux titres répétés.
+        const text = heading[2].replace(/\[([^\]]*)\]\([^)]*\)/g, "$1");
+        const base = slugify(text);
+        let anchor = base;
+        for (let n = 1; seen.has(anchor); n++) anchor = `${base}-${n}`;
+        seen.add(anchor);
+        if (heading[1] === "##") parts.push({ title: text.replace(/[`*]/g, "").trim(), anchor, lines: [] });
+      }
       parts.at(-1).lines.push(line);
     }
     const sections = parts.slice(1);
