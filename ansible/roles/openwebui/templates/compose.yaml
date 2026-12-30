@@ -25,7 +25,7 @@ services:
       - ALL
     env_file:
       - .env
-{% if openwebui_ai_api_key | length > 0 or openwebui_mcp_victorialogs_enabled | bool or openwebui_mcp_monica_enabled | bool or openwebui_mcp_healthlog_enabled | bool or openwebui_karakeep_enabled | bool or openwebui_popote_enabled | bool or openwebui_docs_enabled | bool %}
+{% if openwebui_ai_api_key | length > 0 or openwebui_mcp_victorialogs_enabled | bool or openwebui_mcp_monica_enabled | bool or openwebui_mcp_healthlog_enabled | bool or openwebui_karakeep_enabled | bool or openwebui_popote_enabled | bool or openwebui_docs_enabled | bool or openwebui_etat_enabled | bool %}
     environment:
 {% endif %}
 {% if openwebui_ai_api_key | length > 0 %}
@@ -35,7 +35,7 @@ services:
       # les apostrophes, podman non) : ici, en chaîne YAML.
       OPENAI_API_CONFIGS: {{ {'0': {'enable': true, 'model_ids': openwebui_ai_models}} | to_json | to_json }}
 {% endif %}
-{% if openwebui_mcp_victorialogs_enabled | bool or openwebui_mcp_monica_enabled | bool or openwebui_mcp_healthlog_enabled | bool or openwebui_karakeep_enabled | bool or openwebui_popote_enabled | bool or openwebui_docs_enabled | bool %}
+{% if openwebui_mcp_victorialogs_enabled | bool or openwebui_mcp_monica_enabled | bool or openwebui_mcp_healthlog_enabled | bool or openwebui_karakeep_enabled | bool or openwebui_popote_enabled | bool or openwebui_docs_enabled | bool or openwebui_etat_enabled | bool %}
       # Outils MCP, réservés aux administrateurs : sans access_grants,
       # has_connection_access refuse tout compte non admin. Ici et non dans le
       # .env, comme les modèles (un JSON dépend du lecteur de .env).
@@ -46,6 +46,7 @@ services:
       # files/karakeep-openapi.json (trois lectures). Popote : de même
       # (files/popote-openapi.json, lectures, ajout aux courses, repas encore vides).
       # Procédures : les JSON du site public (files/docs-openapi.json).
+      # État : le résumé du rôle homepage (files/etat-openapi.json).
       TOOL_SERVER_CONNECTIONS: {{ (
         ([{'type': 'mcp', 'url': openwebui_mcp_victorialogs_url, 'path': '', 'auth_type': 'none', 'key': '', 'config': {'enable': true, 'access_grants': []}, 'info': {'id': 'victorialogs', 'name': 'Journaux (VictoriaLogs)', 'description': 'Interroger les journaux du homelab en LogsQL'}}] if openwebui_mcp_victorialogs_enabled | bool else [])
         + ([{'type': 'mcp', 'url': openwebui_mcp_monica_url, 'path': '', 'auth_type': 'oauth_2.1', 'key': '', 'config': {'enable': true, 'access_grants': []}, 'info': {'id': 'monica', 'name': 'Monica', 'description': 'Contacts et coffres de Monica (crm.sylvain.cloud)', 'oauth_client_info': openwebui_mcp_monica_oauth_client_info}}] if openwebui_mcp_monica_enabled | bool else [])
@@ -53,6 +54,7 @@ services:
         + ([{'type': 'openapi', 'url': openwebui_karakeep_url, 'path': '', 'spec_type': 'json', 'spec': lookup('ansible.builtin.file', 'karakeep-openapi.json'), 'auth_type': 'bearer', 'key': openwebui_karakeep_key, 'config': {'enable': true, 'access_grants': []}, 'info': {'id': 'karakeep', 'name': 'Tes liens (Karakeep)', 'description': 'Chercher et lire dans les liens gardés, lecture seule'}}] if openwebui_karakeep_enabled | bool else [])
         + ([{'type': 'openapi', 'url': openwebui_popote_url, 'path': '', 'spec_type': 'json', 'spec': lookup('ansible.builtin.file', 'popote-openapi.json'), 'auth_type': 'bearer', 'key': openwebui_popote_key, 'config': {'enable': true, 'access_grants': []}, 'info': {'id': 'popote', 'name': 'Repas et courses (Popote)', 'description': 'Lire et prévoir les repas, lire les recettes et la liste de courses, y ajouter des articles'}}] if openwebui_popote_enabled | bool else [])
         + ([{'type': 'openapi', 'url': openwebui_docs_url, 'path': '', 'spec_type': 'json', 'spec': lookup('ansible.builtin.file', 'docs-openapi.json'), 'auth_type': 'none', 'key': '', 'config': {'enable': true, 'access_grants': []}, 'info': {'id': 'procedures', 'name': 'Tes procédures (docs)', 'description': 'Trouver et lire les guides et procédures du homelab, lecture seule'}}] if openwebui_docs_enabled | bool else [])
+        + ([{'type': 'openapi', 'url': openwebui_etat_url, 'path': '', 'spec_type': 'json', 'spec': lookup('ansible.builtin.file', 'etat-openapi.json'), 'auth_type': 'none', 'key': '', 'config': {'enable': true, 'access_grants': []}, 'info': {'id': 'etat', 'name': 'Ton homelab (état)', 'description': 'Ce qui est en panne, en retard, lent ou plein, lecture seule'}}] if openwebui_etat_enabled | bool else [])
         ) | to_json | to_json }}
 {% endif %}
     volumes:

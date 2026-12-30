@@ -165,6 +165,19 @@
           - openwebui_docs_paths.values() | map('list') | flatten | unique == ['get']
         fail_msg: "Outil des procédures inattendu : {{ openwebui_docs_paths }}"
 
+    # L'outil « Ton homelab » : une seule lecture, sans clé.
+    - name: Assert the state tool only reads, for administrators only
+      vars:
+        openwebui_etat_tool: "{{ (openwebui_compose.services.openwebui.environment.TOOL_SERVER_CONNECTIONS | from_json)[4] }}"
+        openwebui_etat_paths: "{{ (openwebui_etat_tool.spec | from_json).paths }}"
+      ansible.builtin.assert:
+        that:
+          - openwebui_etat_tool.url == 'http://homepage-kuma-summary:8080'
+          - openwebui_etat_tool.config.access_grants == []
+          - openwebui_etat_paths | list == ['/etat.json']
+          - openwebui_etat_paths['/etat.json'] | list == ['get']
+        fail_msg: "Outil d'état inattendu : {{ openwebui_etat_paths }}"
+
     # SearXNG : privé, jamais exposé (ni port, ni newt), seul à sortir sur Internet
     # par son réseau de sortie ; le lien avec Open WebUI est un réseau interne.
     - name: Slurp the SearXNG settings

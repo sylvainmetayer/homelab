@@ -255,6 +255,16 @@ fusion, rien à redéployer ici. Les ADR et les conventions n'y sont pas. Sans c
 menu « + » → « Tes procédures (docs) ». Une panne d'Internet à la maison coupe
 l'outil comme le chat lui-même : les runbooks restent dans le dépôt cloné.
 
+## Outil « Ton homelab » : l'état, en lecture seule
+
+« Tout va bien ? », « pourquoi c'est lent ? » : une seule lecture,
+`/etat.json`, servie par `homepage-kuma-summary` (rôle `homepage`) sur `newt` :
+sondes en panne, sauvegardes et contrôles à regarder, réponses les plus lentes,
+processeur, mémoire et disque de chaque machine. Ces chiffres et les noms de nos
+applications partent vers le modèle en ligne ; ni adresse, ni clé, ni nom d'une
+sonde créée à la main (seulement leur nombre). Sans clé ; menu « + » → « Ton
+homelab (état) ». Pour la cause d'une panne, l'outil des journaux.
+
 ## Sauvegarde
 
 Borgmatic par le modèle partagé : `data/` (uploads ; `cache/` exclu, il se

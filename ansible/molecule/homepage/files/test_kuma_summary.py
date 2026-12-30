@@ -16,19 +16,21 @@ from http.server import ThreadingHTTPServer
 import kuma_summary
 
 # Extrait de /metrics d'Uptime Kuma 2.x : une étiquette par tag (backup,
-# managed_by), des valeurs échappées, les autres jauges ignorées, un dossier
+# managedby), des valeurs échappées, les autres jauges ignorées, un dossier
 # (group) en panne qui double sa sonde, une sauvegarde en retard, une en
 # attente, une sonde push hors sauvegardes et une ligne illisible.
 METRICS = """\
 # HELP monitor_status Monitor Status (1 = UP, 0= DOWN, 2= PENDING, 3= MAINTENANCE)
 # TYPE monitor_status gauge
-monitor_status{backup="",managed_by="tofu",monitor_id="1",monitor_name="Backup",monitor_type="group",monitor_url="https://",monitor_hostname="null",monitor_port="null"} 0
-monitor_status{backup="",managed_by="tofu",monitor_id="2",monitor_name="Backup Nextcloud",monitor_type="push",monitor_url="https://",monitor_hostname="null",monitor_port="null"} 0
-monitor_status{backup="",managed_by="tofu",monitor_id="3",monitor_name="Backup BookStack",monitor_type="push",monitor_url="https://",monitor_hostname="null",monitor_port="null"} 1
-monitor_status{backup="",managed_by="tofu",monitor_id="4",monitor_name="Backup Pangolin",monitor_type="push",monitor_url="https://",monitor_hostname="null",monitor_port="null"} 2
-monitor_status{managed_by="tofu",monitor_id="5",monitor_name="Wiki \\"BookStack\\" \\\\ prod",monitor_type="http",monitor_url="https://wiki.example.invalid",monitor_hostname="null",monitor_port="null"} 1
-monitor_status{managed_by="tofu",monitor_id="6",monitor_name="Cron DNS",monitor_type="push",monitor_url="https://",monitor_hostname="null",monitor_port="null"} 0
+monitor_status{backup="",managedby="tofu",monitor_id="1",monitor_name="Backup",monitor_type="group",monitor_url="https://",monitor_hostname="null",monitor_port="null"} 0
+monitor_status{backup="",managedby="tofu",monitor_id="2",monitor_name="Backup Nextcloud",monitor_type="push",monitor_url="https://",monitor_hostname="null",monitor_port="null"} 0
+monitor_status{backup="",managedby="tofu",monitor_id="3",monitor_name="Backup BookStack",monitor_type="push",monitor_url="https://",monitor_hostname="null",monitor_port="null"} 1
+monitor_status{backup="",managedby="tofu",monitor_id="4",monitor_name="Backup Pangolin",monitor_type="push",monitor_url="https://",monitor_hostname="null",monitor_port="null"} 2
+monitor_status{managedby="tofu",monitor_id="5",monitor_name="Wiki \\"BookStack\\" \\\\ prod",monitor_type="http",monitor_url="https://wiki.example.invalid",monitor_hostname="null",monitor_port="null"} 1
+monitor_status{managedby="tofu",monitor_id="6",monitor_name="Cron DNS",monitor_type="push",monitor_url="https://",monitor_hostname="null",monitor_port="null"} 0
 monitor_status{monitor_id="7",monitor_name="Pas fermé} 1
+monitor_response_time_seconds{window="30d",managedby="tofu",monitor_id="5",monitor_name="Wiki",monitor_type="http"} 0.0204
+monitor_response_time{managedby="tofu",monitor_id="6",monitor_name="Cron DNS",monitor_type="push"} -1
 monitor_response_time{monitor_id="5",monitor_name="Wiki",monitor_type="http",monitor_url="https://",monitor_hostname="null",monitor_port="null"} 42
 monitor_uptime_ratio{window="1d",monitor_id="5",monitor_name="Wiki",monitor_type="http",monitor_url="https://",monitor_hostname="null",monitor_port="null"} 1
 """
@@ -41,7 +43,9 @@ class ParseTest(unittest.TestCase):
             "Backup", "Backup Nextcloud", "Backup BookStack", "Backup Pangolin",
             'Wiki "BookStack" \\ prod', "Cron DNS",
         ])
-        self.assertEqual(monitors[0], {"name": "Backup", "type": "group", "status": 0})
+        self.assertEqual(monitors[0], {"name": "Backup", "type": "group", "status": 0, "managed": True})
+        self.assertEqual((monitors[4]["ms"], monitors[4]["usual_ms"]), (42, 20))
+        self.assertNotIn("ms", monitors[5])
 
     def test_non_finite_value_is_skipped(self):
         text = (
@@ -96,6 +100,37 @@ class SummaryTest(unittest.TestCase):
             ],
             "failing": 3,
         })
+
+    def test_state_for_the_chat(self):
+        by_hand = [{"name": "Client secret", "type": "http", "status": 0, "managed": False, "ms": 9000}]
+        state = kuma_summary.summarize_state(self.monitors + by_hand, "Backup ", ["Cron DNS"], None)
+        self.assertNotIn("Client secret", json.dumps(state))
+        self.assertEqual(state["sondes"], {
+            "en_ligne": 2,
+            "en_panne": ["Backup Nextcloud", "Cron DNS"],
+            "en_attente": ["Backup Pangolin"],
+            "autres_sans_nom": {"total": 1, "en_panne": 1},
+        })
+        self.assertEqual(state["sauvegardes"]["vues"], 3)
+        self.assertEqual([item["name"] for item in state["sauvegardes"]["a_regarder"]], ["Nextcloud", "Pangolin"])
+        self.assertEqual(state["controles_a_regarder"], [{"name": "Cron DNS", "status": "En défaut"}])
+        self.assertEqual(state["reponses_les_plus_lentes"][0]["habituel_ms"], 20)
+        self.assertEqual(state["machines"], "illisibles pour le moment")
+
+    def test_hosts_without_address_nor_account(self):
+        hosts = kuma_summary.summarize_hosts({"items": [
+            {"name": "pi", "status": "down", "host": "192.0.2.1", "users": ["x"], "info": {}},
+            {"name": "docker", "status": "up", "host": "192.0.2.2", "users": ["x"],
+             "info": {"cpu": 5.1, "mp": 60.2, "dp": 34.5, "la": [1, 2, 3], "u": 172800, "v": "0.21.2"}},
+        ]})
+        self.assertEqual([host["nom"] for host in hosts], ["docker", "pi"])
+        self.assertEqual(hosts[0]["allumee_depuis_jours"], 2.0)
+        self.assertEqual(hosts[1]["etat"], "injoignable")
+        self.assertNotIn("192.0.2", json.dumps(hosts))
+
+    def test_hosts_unreachable(self):
+        self.assertIsNone(kuma_summary.fetch_hosts("http://127.0.0.1:9", "Hôtes/docker"))
+        self.assertIsNone(kuma_summary.fetch_hosts("http://127.0.0.1:9", ""))
 
     def test_maintenance_names_from_json(self):
         self.assertEqual(kuma_summary.parse_names('["Mises à jour Proxmox", 3]'), ["Mises à jour Proxmox"])

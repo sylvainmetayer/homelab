@@ -115,6 +115,12 @@ openwebui_popote_enabled: "{{ openwebui_popote_key | length > 0 }}"
 openwebui_docs_url: https://docs.sylvain.cloud/chat
 openwebui_docs_enabled: true
 
+# Outil « Ton homelab » : l'état des sondes, des sauvegardes et des machines,
+# résumé par le conteneur kuma-summary du rôle homepage (même playbook), par le
+# réseau newt, sans clé ; sans lui, outil absent. files/etat-openapi.json.
+openwebui_etat_url: "http://homepage-kuma-summary:{{ homepage_kuma_summary_port | default(8080) }}" # NOSONAR (réseau newt, sans TLS)
+openwebui_etat_enabled: "{{ homepage_kuma_summary_enabled | default(false) }}"
+
 # Recherche web : un SearXNG privé dans le compose d'Open WebUI, sans aucune
 # exposition (ni ressource Pangolin, ni port publié, ni réseau newt) : il ne
 # sert qu'à Open WebUI, par un réseau interne partagé avec lui seul. Sans état :
