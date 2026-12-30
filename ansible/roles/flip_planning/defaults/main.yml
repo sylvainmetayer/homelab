@@ -64,7 +64,7 @@ flip_planning_domain: flip-planning.sylvain.cloud
 # It lives here rather than in flip.yml because the deploy workflow only maps
 # ansible/roles/** changes to tags.
 # renovate: datasource=docker depName=ghcr.io/sylvainmetayer/planning-equipes
-flip_planning_image_release: "ghcr.io/sylvainmetayer/planning-equipes:7.1.3@sha256:f06342c5b94ffce71445cbc5e88060715f0f70c03323e969371aabf742e75f0d"
+flip_planning_image_release: "ghcr.io/sylvainmetayer/planning-equipes:7.1.4@sha256:be682e34da266de97e22cf4f21de6d5159291913f6c02bc1d8b5abfdfa73a335"
 # The image this instance runs.
 flip_planning_image: "{{ flip_planning_image_release }}"
 # When compose pulls this instance's images (application and Keycloak). The
