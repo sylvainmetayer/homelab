@@ -138,6 +138,7 @@ class Names(unittest.TestCase):
             "ansible/roles/a/templates/compose.yaml": (
                 "services:\n"
                 "  app:\n    image: ghcr.io/neonova-services/neonova-site:main\n"
+                "  own:\n    image: ghcr.io/sylvainmetayer/popote:main@sha256:0\n"
                 "  web:\n    image: nginx:1.0\n"
             ),
         })
