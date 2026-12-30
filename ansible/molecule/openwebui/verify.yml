@@ -131,6 +131,7 @@
           - openwebui_karakeep_tool.spec_type == 'json'
           - openwebui_karakeep_tool.url == 'http://karakeep:3000/api/v1'
           - openwebui_karakeep_tool.auth_type == 'bearer'
+          - openwebui_karakeep_tool.key == openwebui_karakeep_api_key
           - openwebui_karakeep_tool.config.access_grants == []
           - openwebui_karakeep_paths | length == 3
           - openwebui_karakeep_paths.values() | map('list') | flatten | unique == ['get']
