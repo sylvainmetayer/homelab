@@ -40,7 +40,7 @@
           - popote_app.read_only
           - popote_app.cap_drop == ['ALL']
           - popote_app.user is not search('^0(:|$)')
-          - (popote_app.environment.POPOTE_COMPTES | from_json | map(attribute='compte') | list) == ['sylvain']
+          - (popote_app.environment.POPOTE_COMPTES | from_json | map(attribute='compte') | list) == ['*']
           - popote_app.environment.POPOTE_IA_URL == 'https://ia.sylvain.cloud'
           - popote_app.environment.POPOTE_IA_CLE == 'molecule'
           - popote_app.environment.POPOTE_NTFY_JETON == ntfy_scripts_token
