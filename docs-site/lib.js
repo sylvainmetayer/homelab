@@ -74,3 +74,37 @@ export function headings(html) {
     text: inner.replace(/<[^>]+>/g, "").trim(),
   }));
 }
+
+// Les fiches que le chat (Open WebUI, outil « Tes procédures ») liste puis lit :
+// une par page, ou une par titre de niveau 2 quand la page est longue, pour ne
+// pas envoyer 80 Ko au modèle. L'index ne porte que titres et sujets.
+const LONGUE = 16_000;
+export function chatFiches(pages, siteUrl) {
+  const index = [];
+  const fiches = new Map();
+  for (const { rel, title, text } of pages) {
+    const url = siteUrl + pageUrl(rel);
+    const id = rel.replace(/\.md$/, "").replaceAll("/", "-");
+    const parts = [{ title, lines: [] }];
+    let fence = false;
+    for (const line of text.split("\n")) {
+      if (/^\s*(```|~~~)/.test(line)) fence = !fence;
+      if (!fence && line.startsWith("## ")) parts.push({ title: line.slice(3).replace(/[`*]/g, "").trim(), anchor: slugify(line.slice(3)), lines: [] });
+      parts.at(-1).lines.push(line);
+    }
+    const sections = parts.slice(1);
+    if (text.length <= LONGUE || !sections.length) {
+      fiches.set(id, { titre: title, url, texte: text });
+      index.push({ id, titre: title, sujets: sections.map((s) => s.title).join(" ; ").slice(0, 200) });
+      continue;
+    }
+    const parties = parts.map((p) => {
+      let partId = p.anchor ? `${id}.${p.anchor}` : id;
+      while (fiches.has(partId)) partId += "-bis";
+      fiches.set(partId, { titre: p.anchor ? `${title} : ${p.title}` : title, url: p.anchor ? `${url}#${p.anchor}` : url, texte: p.lines.join("\n") });
+      return { id: partId, titre: p.anchor ? p.title : "Introduction" };
+    });
+    index.push({ titre: title, parties });
+  }
+  return { index, fiches };
+}

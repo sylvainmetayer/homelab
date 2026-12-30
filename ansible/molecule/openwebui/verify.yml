@@ -112,7 +112,7 @@
         openwebui_tool_servers: "{{ openwebui_compose.services.openwebui.environment.TOOL_SERVER_CONNECTIONS | from_json }}"
       ansible.builtin.assert:
         that:
-          - openwebui_tool_servers | length == 3
+          - openwebui_tool_servers | length == 4
           - openwebui_tool_servers[0].type == 'mcp'
           - openwebui_tool_servers[0].url == 'http://mcp-victorialogs:8081/mcp'
           - openwebui_tool_servers[0].auth_type == 'none'
@@ -150,6 +150,20 @@
           - openwebui_popote_paths.values() | map('list') | flatten | unique | sort == ['get', 'post']
           - openwebui_popote_paths | dict2items | selectattr('value.post', 'defined') | map(attribute='key') | list == ['/courses']
         fail_msg: "Outil Popote inattendu : {{ openwebui_popote_paths }}"
+
+    # L'outil « Tes procédures » : le site public de la doc, en lecture, sans clé.
+    - name: Assert the procedures tool only reads, without a key, for administrators only
+      vars:
+        openwebui_docs_tool: "{{ (openwebui_compose.services.openwebui.environment.TOOL_SERVER_CONNECTIONS | from_json)[3] }}"
+        openwebui_docs_paths: "{{ (openwebui_docs_tool.spec | from_json).paths }}"
+      ansible.builtin.assert:
+        that:
+          - openwebui_docs_tool.url == 'https://docs.sylvain.cloud/chat'
+          - openwebui_docs_tool.auth_type == 'none'
+          - openwebui_docs_tool.config.access_grants == []
+          - openwebui_docs_paths | list | sort == ['/index.json', '/{id}.json']
+          - openwebui_docs_paths.values() | map('list') | flatten | unique == ['get']
+        fail_msg: "Outil des procédures inattendu : {{ openwebui_docs_paths }}"
 
     # SearXNG : privé, jamais exposé (ni port, ni newt), seul à sortir sur Internet
     # par son réseau de sortie ; le lien avec Open WebUI est un réseau interne.

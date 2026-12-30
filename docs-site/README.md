@@ -13,7 +13,7 @@ qui restent justes sur GitHub. Tout ce qui est propre au site est ici.
 | Fichier | Rôle |
 |---|---|
 | `eleventy.config.js` | entrée `../docs`, sortie `_site` ; Markdown sans moteur de gabarit (`docs/` est plein de `{{ … }}`), blocs `mermaid`, coloration du code au build (Prism), polices et fichiers non Markdown (schémas SVG, scripts) copiés tels quels |
-| `lib.js` | ancres des titres (celles de python-markdown, que visent les liens existants), URL des pages (`x.md` → `/x/`, `README.md` et `index.md` → le dossier), réécriture des liens, menu, sommaire d'une page (ses titres de niveau 2 et 3) |
+| `lib.js` | ancres des titres (celles de python-markdown, que visent les liens existants), URL des pages (`x.md` → `/x/`, `README.md` et `index.md` → le dossier), réécriture des liens, menu, sommaire d'une page (ses titres de niveau 2 et 3), fiches JSON du chat (`/chat/index.json` et `/chat/<id>.json`, lues par l'outil « Tes procédures » d'Open WebUI : guides, runbooks et incidents, un long guide coupé à ses titres) |
 | `_data/eleventyComputed.js` | gabarit, titre (premier `# ` du fichier) et URL de chaque page |
 | `_includes/base.njk` | la coquille : barre, table des pages, fil d'Ariane, sommaire, page, fenêtre de recherche |
 | `public/tokens.css`, `public/base.css`, `public/style.css` | couleurs, polices et échelles (clair et sombre) ; règles de base ; mise en page. Aucune couleur ni police en dur hors de `tokens.css` |

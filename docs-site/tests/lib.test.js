@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import path from "node:path";
 import test from "node:test";
-import { headings, navTree, pageUrl, rewriteUrl, slugify } from "../lib.js";
+import { chatFiches, headings, navTree, pageUrl, rewriteUrl, slugify } from "../lib.js";
 
 const repoDir = path.resolve(import.meta.dirname, "../..");
 const opts = { docsDir: path.join(repoDir, "docs"), repoDir, repoUrl: "https://example.test/r" };
@@ -45,4 +45,23 @@ test("headings liste les titres 2 et 3 avec leur id, sans balises", () => {
     { level: 2, id: "b", text: "B x" },
     { level: 3, id: "c", text: "C" },
   ]);
+});
+
+test("chatFiches : une page courte entière, une longue coupée à ses titres, jamais dans un bloc de code", () => {
+  const longue = `# Longue\n\nDébut\n\n## Clé \`a\`\n\`\`\`bash\n## commentaire\n\`\`\`\n${"x".repeat(17_000)}\n## Fin\nla fin`;
+  const { index, fiches } = chatFiches(
+    [
+      { rel: "runbooks/courte.md", title: "Courte", text: "# Courte\n## Un\n## Deux" },
+      { rel: "longue.md", title: "Longue", text: longue },
+    ],
+    "https://d.test",
+  );
+  assert.deepEqual(index, [
+    { id: "runbooks-courte", titre: "Courte", sujets: "Un ; Deux" },
+    { titre: "Longue", parties: [{ id: "longue", titre: "Introduction" }, { id: "longue.cle-a", titre: "Clé a" }, { id: "longue.fin", titre: "Fin" }] },
+  ]);
+  assert.equal(fiches.get("runbooks-courte").url, "https://d.test/runbooks/courte/");
+  assert.deepEqual(fiches.get("longue.fin"), { titre: "Longue : Fin", url: "https://d.test/longue/#fin", texte: "## Fin\nla fin" });
+  assert.match(fiches.get("longue.cle-a").texte, /## commentaire/);
+  assert.equal([...fiches.values()].slice(1).map((f) => f.texte).join("\n"), longue);
 });
