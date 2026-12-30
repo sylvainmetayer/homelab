@@ -17,7 +17,7 @@
       },
       "post": {
         "operationId": "prevoir_des_repas",
-        "description": "Remplit des repas encore vides des sept jours à venir, seulement quand la personne le demande. Appeler d'abord repas_prevus pour les dates et les repas vides. Pour « remplis ma semaine », ne prévoir que les soirs, sauf demande contraire, avec quoi « hasard » : Popote choisit un plat de saison, de 30 minutes au plus en semaine et pas mangé depuis deux semaines. Pour une contrainte (rapide, un ingrédient, sans viande), choisir avec chercher_recettes et envoyer « recette ». Tout envoyer en un seul appel. Un repas déjà prévu n'est jamais remplacé : la réponse le met dans refuses, avec la raison. Dire à la personne ce qui a été rempli, et que l'on corrige sur https://popote.sylvain.cloud/repas.",
+        "description": "Remplit des repas encore vides des sept jours à venir, seulement quand la personne le demande. Appeler d'abord repas_prevus pour les dates et les repas vides. Pour « remplis ma semaine », ne prévoir que les soirs, sauf demande contraire, avec quoi « hasard » : Popote choisit, de préférence un plat de saison, de 30 minutes au plus en semaine et pas mangé depuis deux semaines. Pour une contrainte (rapide, un ingrédient, sans viande), choisir avec chercher_recettes et envoyer « recette ». Tout envoyer en un seul appel. Un repas déjà prévu n'est jamais remplacé : la réponse le met dans refuses, avec la raison. Dire à la personne ce qui a été rempli, et que l'on corrige sur https://popote.sylvain.cloud/repas.",
         "requestBody": {
           "required": true,
           "content": {
@@ -61,7 +61,7 @@
                             "dehors",
                             "placard"
                           ],
-                          "description": "recette : celle du champ recette ; hasard : Popote choisit ; restes : ceux du repas d'avant ; dehors : pas de repas à la maison ; placard : ce qu'on a déjà."
+                          "description": "recette : celle du champ recette ; hasard : Popote choisit ; restes : ceux du dernier plat cuisiné dans les deux jours d'avant, à ne choisir que s'il y en a un ; dehors : pas de repas à la maison ; placard : ce qu'on a déjà."
                         },
                         "recette": {
                           "type": "integer",

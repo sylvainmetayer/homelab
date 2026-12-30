@@ -138,7 +138,7 @@
         fail_msg: "Outil Karakeep inattendu : {{ openwebui_karakeep_paths }}"
 
     # L'outil « Repas et courses » : lire, ajouter à la liste, remplir un repas vide, rien d'autre.
-    - name: Assert the Popote tool only reads and appends, for administrators only
+    - name: Assert the Popote tool only reads, appends and fills empty meals, for administrators only
       vars:
         openwebui_popote_tool: "{{ (openwebui_compose.services.openwebui.environment.TOOL_SERVER_CONNECTIONS | from_json)[2] }}"
         openwebui_popote_paths: "{{ (openwebui_popote_tool.spec | from_json).paths }}"
