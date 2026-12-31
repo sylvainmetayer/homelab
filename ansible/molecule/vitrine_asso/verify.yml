@@ -18,6 +18,14 @@
         verify_compose_healthchecks:
           - app
 
+    - name: Assert vitrine_asso only joins its own network with Newt
+      vars:
+        vitrine_asso_compose: "{{ verify_compose_raw.stdout | from_json }}"
+      ansible.builtin.assert:
+        that:
+          - vitrine_asso_compose.services.app.networks.keys() | list == ['newt-vitrine_asso']
+          - vitrine_asso_compose.networks.keys() | list == ['newt-vitrine_asso']
+
     # Paquet GHCR privé : l'identifiant ne sert qu'à dc@vitrine_asso.
     - name: Stat the registry config of vitrine_asso
       ansible.builtin.stat:

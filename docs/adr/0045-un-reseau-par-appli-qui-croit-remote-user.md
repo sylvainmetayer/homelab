@@ -30,8 +30,8 @@ cet en-tête : une appli piratée lisait et modifiait les dépenses du foyer.
 - **Puis aux applis sans lien avec les autres** : BentoPDF, Enclosed, Neonova,
   PairDrop, Speedtest Tracker (lu par la page d'accueil), la vitrine et la liste de
   souhaits. Elles ne gardent presque rien, mais n'atteignent plus la page d'accueil
-  ni le chat. Restent sur `newt` ceux qui se parlent (page d'accueil, chat, journaux),
-  Beszel (son compte administrateur n'est admis que depuis l'IP de passerelle de ce
+  (sauf Speedtest Tracker, qu'elle rejoint) ni le chat. Restent sur `newt` ceux qui
+  se parlent (page d'accueil, chat, journaux), Beszel (son compte administrateur n'est admis que depuis l'IP de passerelle de ce
   réseau) et Nextcloud.
 
 ## Écarté
@@ -48,7 +48,8 @@ cet en-tête : une appli piratée lisait et modifiait les dépenses du foyer.
   par une clé d'API : `homepage-apps-summary` lit Papra et Dawarich, le chat et la page
   d'accueil lisent Popote et Karakeep, la page d'accueil lit FreshRSS. FreshRSS
   étant sur `newt-karakeep`, le chat et Karakeep l'atteignent aussi.
-- Grocy (en pause) garde la réserve : à ajouter à la liste avant de la rouvrir.
+- Grocy, Homebox et Yamtrack (en pause) sont encore sur `newt` : à ajouter à la liste
+  avant de les rouvrir.
 - Docker ne donnait qu'une trentaine de réseaux : `default-address-pools`
   (`host_vars/docker`) en ouvre 128 de plus.
 - Ajouter une appli recrée Newt : quelques secondes de coupure pour toutes.

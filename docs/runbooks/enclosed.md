@@ -1,6 +1,6 @@
 # Enclosed (pwpush.sylvain.cloud) : lien qui n'ouvre rien, création refusée, `enclosed-share` en échec
 
-Rôle `enclosed`, VM docker, `dc@enclosed`, un conteneur `enclosed` (port 8787) sur `newt` et sur le réseau interne `enclosed-cli`. Notes chiffrées chez le client, clé dans le fragment du lien (`#dar:<clé>`), jamais envoyée au serveur. Pas de sauvegarde, exprès. Détail : [README du rôle](../../ansible/roles/enclosed/README.md).
+Rôle `enclosed`, VM docker, `dc@enclosed`, un conteneur `enclosed` (port 8787) sur `newt-enclosed` et sur le réseau interne `enclosed-cli`. Notes chiffrées chez le client, clé dans le fragment du lien (`#dar:<clé>`), jamais envoyée au serveur. Pas de sauvegarde, exprès. Détail : [README du rôle](../../ansible/roles/enclosed/README.md).
 
 ## Symptôme
 
