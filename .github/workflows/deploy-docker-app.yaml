@@ -203,6 +203,8 @@ jobs:
             echo "::warning::no usable last successful push run: deploying this push only, earlier cancelled or failed runs are not caught up"
           fi
 
+          # Un nom accentué sort sinon entre guillemets, échappé : aucun rôle reconnu.
+          git config core.quotePath false
           if [ -n "$base" ]; then
             echo "Changes since the last successful deployment ($base):"
             git log --oneline "$base..$AFTER_SHA"
