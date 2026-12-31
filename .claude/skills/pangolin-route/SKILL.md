@@ -19,7 +19,7 @@ The container must join its own `newt-<service>` Docker network, alone with
 Newt (declared `external: true` in its `compose.yaml`, created by the `newt`
 Ansible role from `newt_app_networks`, ADR 0045). The shared `newt` network is
 left to the services that talk to each other and to the hosts without that list
-(flip, demo-planning).
+(flip, demo-planning, NAS).
 Pangolin/Newt reaches containers by name over that network — it does not
 matter whether the container also sits on an internal network for a database.
 
