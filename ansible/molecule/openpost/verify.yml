@@ -102,14 +102,14 @@
           - openpost_env.OPENPOST_WORKFLOWS_AI_ENABLED == 'true'
         fail_msg: "Environnement d'openpost inattendu : {{ openpost_env.keys() | list }}"
 
-    # Cible Pangolin : conteneur `openpost`, port 8080, sur newt seulement.
-    - name: Assert the openpost container joins newt and stays hardened
+    # Cible Pangolin : conteneur `openpost`, port 8080, seul avec Newt.
+    - name: Assert the openpost container is alone with Newt and stays hardened
       ansible.builtin.assert:
         that:
-          - openpost_compose.networks.newt.external
+          - openpost_compose.networks['newt-openpost'].external
           - openpost_compose.services.openpost.container_name == 'openpost'
           - openpost_compose.services.openpost.environment.TZ == 'Europe/Paris'
-          - openpost_compose.services.openpost.networks == ['newt']
+          - openpost_compose.services.openpost.networks == ['newt-openpost']
           - openpost_compose.services.openpost.user == '1000:1000'
           - openpost_compose.services.openpost.cap_drop == ['ALL']
           - "'@sha256:' in openpost_compose.services.openpost.image"

@@ -58,10 +58,10 @@
       # démarrage, un registre en panne ne doit pas empêcher l'appli de repartir.
       - flip_planning_compose.services.app.pull_policy | default('missing') == 'missing'
       - flip_instance.prefix in flip_planning_compose.networks
-      - flip_planning_compose.networks.newt.external | default(false) | bool
-      # La base ne rejoint jamais newt.
-      - "'newt' not in flip_planning_compose.services.postgres.networks"
-      - "'newt' in flip_planning_compose.services.app.networks"
+      - flip_planning_compose.networks['newt-flip_planning'].external | default(false) | bool
+      # La base ne rejoint jamais Newt.
+      - flip_planning_compose.services.postgres.networks.keys() | list == [flip_instance.prefix]
+      - flip_planning_compose.services.app.networks.keys() | sort | list == [flip_instance.prefix, 'newt-flip_planning'] | sort
     fail_msg: >-
       Compose de {{ flip_instance.service }} inattendu :
       {{ flip_planning_compose.services | dict2items | map(attribute='value.container_name') | list }}

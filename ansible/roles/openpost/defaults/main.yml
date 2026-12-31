@@ -45,8 +45,12 @@ openpost_ai_model: claude-haiku-5-5
 # atteint la page d'inscription.
 openpost_disable_registrations: false
 
+# Seul réseau partagé avec Newt : le sien quand `newt_app_networks` nomme l'appli
+# (ADR 0045), `newt` sinon.
+openpost_newt_network: "{{ 'newt-openpost' if 'openpost' in newt_app_networks | default([]) else 'newt' }}"
+
 # Réseaux d'où Traefik (par Newt) joint le conteneur : le pool d'adresses par
-# défaut de Docker, dont le bridge `newt`. Sans lui, OpenPost ignore
+# défaut de Docker, dont celui de Newt. Sans lui, OpenPost ignore
 # X-Forwarded-Proto et croit servir en http.
 openpost_trusted_proxy_cidrs: 172.16.0.0/12
 

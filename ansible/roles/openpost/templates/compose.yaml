@@ -45,8 +45,8 @@ services:
       start_period: 2m
     # Seul conteneur du projet : pas de réseau privé, le réseau de newt suffit.
     networks:
-      - newt
+      - {{ openpost_newt_network }}
 
 networks:
-  newt:
+  {{ openpost_newt_network }}:
     external: true

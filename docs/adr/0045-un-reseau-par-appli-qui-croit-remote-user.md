@@ -36,6 +36,8 @@ cet en-tête : une appli piratée lisait et modifiait les dépenses du foyer.
 - **Puis au Pi** (`host_vars/pi`) : Gazette, qui croit `Remote-User`, le timelapse,
   sans connexion, et Power Tools. Immich rejoint le réseau de Gazette et de Power
   Tools, qui l'appellent ; le timelapse passe par l'adresse publique.
+- **Puis à Flip** (`host_vars/flip`) : Flip Planning, son Keycloak et OpenPost. Flip
+  Planning joint Keycloak par l'adresse publique.
 
 ## Écarté
 

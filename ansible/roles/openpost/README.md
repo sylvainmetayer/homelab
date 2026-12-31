@@ -4,7 +4,7 @@
 **https://posts.sylvain.cloud** : planification de publications sur les réseaux
 sociaux, pour le foyer. Hôte **flip**, `dc@openpost`, un seul conteneur
 `openpost` (binaire Go, PostgreSQL 17 embarqué depuis la v8 et médias sous
-`./data`, réseau `newt`).
+`./data`, réseau `newt-openpost`).
 Derrière le SSO de Pangolin (rôle `openpost`, groupe Pocket ID du même nom),
 puis le login d'OpenPost.
 

@@ -55,7 +55,7 @@
         keycloak: false
   tasks:
     - name: Read the newt network definition
-      ansible.builtin.command: docker network inspect newt
+      ansible.builtin.command: docker network inspect newt-flip_planning
       register: flip_planning_newt_network
       changed_when: false
 
@@ -134,11 +134,11 @@
           - prod_compose.services.keycloak.container_name == 'flip-planning-keycloak'
           - prod_compose.services['keycloak-db'].container_name == 'flip-planning-keycloak-db'
           - prod_compose.services.keycloak.image is match('^quay\.io/keycloak/keycloak:[0-9.]+@sha256:[0-9a-f]{64}$')
-          # Son propre réseau interne ; Keycloak sort par newt, sa base nulle part ailleurs.
+          # Son propre réseau interne ; Keycloak sort par le réseau qu'il partage avec Newt, sa base nulle part ailleurs.
           - prod_compose.networks['flip-planning-keycloak'].internal
           - prod_compose.networks['flip-planning-keycloak'].name not in flip_planning_private_networks.values() | list
           - prod_compose.services['keycloak-db'].networks.keys() | list == ['flip-planning-keycloak']
-          - prod_compose.services.keycloak.networks.keys() | sort | list == ['flip-planning-keycloak', 'newt']
+          - prod_compose.services.keycloak.networks.keys() | sort | list == ['flip-planning-keycloak', 'newt-flip_planning_keycloak']
           - "'flip-planning-keycloak' not in prod_compose.services.app.networks"
           - "'flip-planning' not in prod_compose.services.keycloak.networks"
           - prod_compose.services | length == 7
