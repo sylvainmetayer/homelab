@@ -117,21 +117,22 @@
     # Nom du conteneur = cible de Pangolin (website_healthlog.tf) ; la base
     # reste sur le réseau interne. L'appli tourne en lecture seule, /tmp sur
     # disque (l'import Health Connect y écrit des centaines de Mo).
-    - name: Assert only the app joins the newt network
+    - name: Assert only the app joins Newt's network, its own
       ansible.builtin.assert:
         that:
-          - healthlog_compose.networks.newt.external
+          - healthlog_compose.networks['newt-healthlog'].external
           - healthlog_compose.services.app.container_name == 'healthlog'
           - healthlog_compose.services.app.read_only
           - healthlog_compose.services.app.tmpfs is not defined
           - healthlog_compose.services.app.volumes | selectattr('target', 'equalto', '/tmp') | map(attribute='type') | list == ['volume']
           - healthlog_newt_services == ['app']
+          - healthlog_compose.networks.keys() | list | sort == ['healthlog', 'newt-healthlog']
           - healthlog_compose.services['healthlog-db'].networks.keys() | list == ['healthlog']
         fail_msg: "Services sur newt : {{ healthlog_newt_services }}"
       vars:
         healthlog_newt_services: >-
           {{ healthlog_compose.services | dict2items
-             | selectattr('value.networks', 'contains', 'newt')
+             | selectattr('value.networks', 'contains', 'newt-healthlog')
              | map(attribute='key') | list }}
 
     # Le dump borgmatic doit viser la base du compose avec ses identifiants ;

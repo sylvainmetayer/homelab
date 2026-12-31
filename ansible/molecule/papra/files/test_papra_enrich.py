@@ -120,7 +120,7 @@ class EnrichTest(unittest.TestCase):
         patcher.start()
         self.addCleanup(patcher.stop)
         self.config = {
-            "container": "papra", "organization_id": "org_test",
+            "container": "papra", "network": "newt", "organization_id": "org_test",
             "papra_api_key": "papra-test-key", "ai_api_key": "gateway-test-key",
             "ai_base_url": f"{url}/v1", "model": "claude-haiku-5-5",
             "excluded_tags": ["Sante", "Identite", "Banque-Finances", "Impots", "Travail-RH"],

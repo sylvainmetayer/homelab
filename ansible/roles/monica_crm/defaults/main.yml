@@ -3,6 +3,8 @@ monica_crm_base_path: "{{ docker_base_path }}/monica_crm"
 # APP_URL du .env ; doit suivre la ressource Pangolin crm.sylvain.cloud
 # (tofu/pangolin_config/website_monica_crm.tf).
 monica_crm_domain: crm.sylvain.cloud
+# Seul réseau partagé avec Newt (host_vars/docker, ADR 0045) ; `newt` sur la copie d'exercice.
+monica_crm_newt_network: "{{ 'newt-monica_crm' if 'monica_crm' in newt_app_networks | default([]) else 'newt' }}"
 
 # Dérivés de app_secrets_seed comme ceux d'openpost : pas d'entrée SOPS.
 # APP_KEY au format de la doc amont (« base64: » + 32 octets) : elle chiffre
@@ -17,8 +19,8 @@ monica_crm_db_password: "{{ (app_secrets_seed ~ '-monica-crm-db') | hash('sha256
 # d'une plage privée. Laravel ne voit donc jamais l'adresse de Newt : avec une
 # liste de plages il ignorait X-Forwarded-Proto, croyait la requête en http et
 # refusait tout lien signé (« Invalid signature » sur le mail de vérification,
-# 07/12/2026). Limite acceptée : tout conteneur du réseau `newt` peut donc
-# forger ces en-têtes ; de l'extérieur, Traefik écrase ceux du client.
+# 07/12/2026). Seul Newt atteint l'appli
+# (monica_crm_newt_network) ; de l'extérieur, Traefik écrase ces en-têtes.
 monica_crm_trusted_proxies: "*"
 
 # Connexion par Pocket ID (tofu/pangolin_config/pocket_id.tf, client

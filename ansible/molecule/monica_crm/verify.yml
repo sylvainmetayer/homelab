@@ -45,6 +45,7 @@
           - monica_crm_apps[0].image is search('^ghcr.io/monicahq/monica:main-apache@sha256:[0-9a-f]{64}$')
           - monica_crm_apps | map(attribute='cap_drop') | unique == [['ALL']]
           - monica_crm_compose.services.monica_crm_db.networks.keys() | list == ['monica_crm']
+          - monica_crm_compose.networks.keys() | list | sort == ['monica_crm', 'newt-monica_crm']
         fail_msg: "Compose de monica_crm inattendu : {{ monica_crm_compose.services }}"
 
     # L'image écrit son stockage en uid 33 (USER www-data).

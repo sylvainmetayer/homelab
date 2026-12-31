@@ -443,6 +443,7 @@
           - papra_enrich_config.ai_api_key == 'molecule-papra-ai-gateway-key'
           - papra_enrich_config.excluded_tags == ['Sante', 'Identite', 'Banque-Finances', 'Impots', 'Travail-RH']
           - papra_enrich_config.batch_size == 20
+          - papra_enrich_config.network == 'newt-papra'
 
     - name: Verify the papra enrichment units
       become: true

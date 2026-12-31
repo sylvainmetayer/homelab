@@ -49,16 +49,16 @@ def log(message):
     print(message, flush=True)
 
 
-def papra_url(container):
-    """Papra par l'IP de son conteneur sur le réseau newt : aucun port publié
+def papra_url(container, network):
+    """Papra par l'IP de son conteneur sur le réseau de Newt : aucun port publié
     sur l'hôte, et l'URL publique passe par le mur SSO."""
-    # container : configuration 0600 écrite par Ansible, pas une entrée extérieure.
+    # container, network : configuration 0600 écrite par Ansible, pas une entrée extérieure.
     out = subprocess.run(  # NOSONAR
-        ["docker", "inspect", "-f", '{{(index .NetworkSettings.Networks "newt").IPAddress}}', container],
+        ["docker", "inspect", "-f", '{{(index .NetworkSettings.Networks "%s").IPAddress}}' % network, container],
         capture_output=True, text=True, check=True,
     )
     if not out.stdout.strip():
-        raise RuntimeError(f"conteneur {container} sans adresse sur le réseau newt")
+        raise RuntimeError(f"conteneur {container} sans adresse sur le réseau {network}")
     # IP d'un conteneur du réseau Docker local : pas de TLS à vérifier.
     return f"http://{out.stdout.strip()}:{PAPRA_PORT}"  # NOSONAR
 
@@ -177,7 +177,7 @@ def enrich(ctx, doc_id):
 
 
 def run(config, dry_run, limit):
-    base = f"{papra_url(config['container'])}/api/organizations/{config['organization_id']}"
+    base = f"{papra_url(config['container'], config['network'])}/api/organizations/{config['organization_id']}"
     key = config["papra_api_key"]
     tags = {tag["name"].casefold(): tag for tag in call(f"{base}/tags", key)["tags"]}
     guarded = config["excluded_tags"] + [config["done_tag"]]

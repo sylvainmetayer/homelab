@@ -76,10 +76,14 @@ homepage_extra_links:
 # l'adresse : l'Immich du Pi, publié sur le LAN. Ni immich_selfie_timelapse
 # ni immich_power_tools (ports non publiés) ni les applications de flip
 # (réseau privé de Hetzner, que la VM docker ne joint pas) : pas de pastille.
-# Passe avant l'adresse de l'output : Ardoise est seule avec Newt sur son réseau
-# (ADR 0045), la pastille lit sa sonde publique (chemin ouvert, rules.tf).
+# Passe avant l'adresse de l'output : ces applis sont seules avec Newt sur leur
+# réseau (ADR 0045), la pastille lit une adresse publique (chemin ouvert,
+# rules.tf). Papra n'en a pas : vide, donc sans pastille.
 homepage_link_site_monitors:
   ardoise: https://ardoise.sylvain.cloud/status.php
+  healthlog: https://sante.sylvain.cloud/api/version
+  monica_crm: https://crm.sylvain.cloud/.well-known/oauth-authorization-server
+  papra: ""
   immich: "{{ homepage_immich_url }}/api/server/ping"
 
 # Ordre des groupes sur la page. Chaque groupe de homepage_links doit y être :
