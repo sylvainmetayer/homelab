@@ -81,6 +81,17 @@ class CronTest(unittest.TestCase):
         self.assertIn('"$EVENT_NAME" = "workflow_dispatch" ] && [ -n "$INPUT_TAGS"', step["run"])
         self.assertIn('"$EVENT_NAME" != "push"', step["run"])
 
+    def test_a_crash_is_not_a_closed_window(self):
+        # An uncaught exception exits 1: "closed" has a code of its own.
+        script = Path(__file__).parent / "deploy_window.py"
+        self.assertIn("sys.exit(0 if ok else 3)", script.read_text())
+        self.assertIn('[ "$rc" -eq 3 ] ||', WORKFLOW.read_text())
+
+    def test_a_moved_file_also_redeploys_what_it_left(self):
+        for line in WORKFLOW.read_text().splitlines():
+            if "--name-only" in line:
+                self.assertEqual(line.count("--name-only"), line.count("--no-renames"), line)
+
     def test_jobs_have_a_timeout(self):
         for name, job in yaml.safe_load(WORKFLOW.read_text())["jobs"].items():
             self.assertIn("timeout-minutes", job, name)
