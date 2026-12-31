@@ -732,11 +732,6 @@ override_resource {
 }
 
 override_resource {
-  target = pangolin_resource.website["jellystat"]
-  values = { id = 191 }
-}
-
-override_resource {
   target = pangolin_resource.website["yamtrack"]
   values = { id = 192 }
 }
@@ -1123,11 +1118,6 @@ override_resource {
 override_resource {
   target = uptimekuma_monitor_push.backup["healthlog"]
   values = { push_token = "push-healthlog" }
-}
-
-override_resource {
-  target = uptimekuma_monitor_push.backup["jellystat"]
-  values = { push_token = "push-jellystat" }
 }
 
 override_resource {
@@ -2422,7 +2412,7 @@ run "every_resource_declares_the_pinned_attributes" {
   # Les apps en pause, en toutes lettres (docs/runbooks/app-en-pause.md) : en
   # mettre une en pause ou la reprendre est une décision, pas un effet de bord.
   assert {
-    condition     = [for key, r in pangolin_resource.website : key if !r.enabled] == ["grocy", "homebox", "jellystat", "yamtrack"]
+    condition     = [for key, r in pangolin_resource.website : key if !r.enabled] == ["grocy", "homebox", "yamtrack"]
     error_message = "Les apps en pause (enabled = false) ont changé : relire docs/runbooks/app-en-pause.md, puis cette liste."
   }
 
@@ -2436,7 +2426,7 @@ run "every_resource_declares_the_pinned_attributes" {
   # Les applis de la VM docker qui ont un interrupteur : il est dans host_vars/docker.
   assert {
     condition = alltrue([
-      for key in ["grocy", "homebox", "jellystat", "yamtrack"] :
+      for key in ["grocy", "homebox", "yamtrack"] :
       lookup(yamldecode(file("${path.module}/../../ansible/host_vars/docker/variables.yaml")), "${key}_enabled", true) == pangolin_resource.website[key].enabled
     ])
     error_message = "<app>_enabled (ansible/host_vars/docker/variables.yaml) et enabled de l'entrée (website_<app>.tf) doivent être égaux."
@@ -2711,7 +2701,6 @@ run "outputs_read_by_ansible_point_at_their_own_push_monitor" {
         uptime_backup_ardoise_url           = output.uptime_backup_ardoise_url
         uptime_backup_popote_url            = output.uptime_backup_popote_url
         uptime_backup_guestroll_url         = output.uptime_backup_guestroll_url
-        uptime_backup_jellystat_url         = output.uptime_backup_jellystat_url
         uptime_backup_yamtrack_url          = output.uptime_backup_yamtrack_url
         uptime_backup_openwebui_url         = output.uptime_backup_openwebui_url
         uptime_cron_ci_key_audit_url        = output.uptime_cron_ci_key_audit_url

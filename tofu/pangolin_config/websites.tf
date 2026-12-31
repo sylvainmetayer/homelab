@@ -77,7 +77,6 @@ locals {
     immich_power_tools      = local.immich_power_tools_website
     immich_selfie_timelapse = local.immich_selfie_timelapse_website
     gazette                 = local.gazette_website
-    jellystat               = local.jellystat_website
     karakeep                = local.karakeep_website
     monica_crm              = local.monica_crm_website
     neonova                 = local.neonova_website

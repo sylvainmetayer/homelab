@@ -43,7 +43,7 @@ yamtrack_oidc_enabled: "{{ yamtrack_oidc_client_id | length > 0 and yamtrack_oid
 yamtrack_webhook_enabled: false
 yamtrack_webhook_port: 8787
 yamtrack_webhook_bind_address: "{{ ansible_facts['default_ipv4']['address'] }}"
-# IP LAN du NAS, d'où part le POST du greffon (comme jellystat_jellyfin_url).
+# IP LAN du NAS, d'où part le POST du greffon.
 yamtrack_webhook_allowed_ip: 192.168.1.137 # NOSONAR (LAN)
 
 # Borgmatic backup configuration

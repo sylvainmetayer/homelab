@@ -117,5 +117,4 @@ newt_app_networks:
 # (tofu test de pangolin_config).
 grocy_enabled: false
 homebox_enabled: false
-jellystat_enabled: false
 yamtrack_enabled: false

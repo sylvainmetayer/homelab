@@ -50,7 +50,6 @@
         grocy_backup_healthcheck_url: "{{ terraform_outputs.uptime_backup_grocy_url.value | default('') }}"
         ardoise_backup_healthcheck_url: "{{ terraform_outputs.uptime_backup_ardoise_url.value | default('') }}"
         popote_backup_healthcheck_url: "{{ terraform_outputs.uptime_backup_popote_url.value | default('') }}"
-        jellystat_backup_healthcheck_url: "{{ terraform_outputs.uptime_backup_jellystat_url.value | default('') }}"
         yamtrack_backup_healthcheck_url: "{{ terraform_outputs.uptime_backup_yamtrack_url.value | default('') }}"
         openwebui_backup_healthcheck_url: "{{ terraform_outputs.uptime_backup_openwebui_url.value | default('') }}"
         speedtest_tracker_backup_healthcheck_url: "{{ terraform_outputs.uptime_backup_speedtest_tracker_url.value | default('') }}"
@@ -161,11 +160,6 @@
     # sauvegarde (rôle bentopdf, README.md).
     - role: bentopdf
       tags: bentopdf,app
-    # Statistiques de lecture de Jellyfin (NAS), jellystat.sylvain.cloud.
-    # Ne déploie rien tant que la clé SOPS jellystat_jellyfin_api_key manque
-    # (rôle jellystat, README.md).
-    - role: jellystat
-      tags: jellystat,app
     # Suivi de films, séries, jeux et livres (yamtrack.sylvain.cloud), base
     # SQLite sauvegardée (rôle yamtrack, README.md).
     - role: yamtrack

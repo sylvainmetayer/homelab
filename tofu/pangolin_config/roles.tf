@@ -33,7 +33,6 @@ locals {
     "enclosed",
     "pairdrop",
     "bentopdf",
-    "jellystat",
     "yamtrack",
     "openwebui",
     "healthlog",

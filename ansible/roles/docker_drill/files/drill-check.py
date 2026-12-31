@@ -47,7 +47,6 @@ HTTP = {
     # premier appel, et le second passage --tags app doit la trouver.
     "grocy": ("grocy", 80, "/", None),
     "homebox": ("homebox", 7745, "/api/v1/status", None),
-    "jellystat": ("jellystat", 3000, "/auth/isconfigured", None),
     "karakeep": ("karakeep", 3000, HEALTH, None),
     "monica_crm": ("monica_crm", 80, "/up", None),
     # Nextcloud répond 400 (« Trusted domain error ») à une IP : « nextcloud »

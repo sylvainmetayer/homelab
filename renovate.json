@@ -542,11 +542,10 @@
       ]
     },
     {
-      "description": "Paused apps (docs/runbooks/app-en-pause.md): no update PR for an app that does not run. Grocy, Homebox, Jellystat and Yamtrack, paused on 2026-12-26. Resuming an app removes it from this rule in the same PR",
+      "description": "Paused apps (docs/runbooks/app-en-pause.md): no update PR for an app that does not run. Grocy, Homebox and Yamtrack, paused on 2026-12-26. Resuming an app removes it from this rule in the same PR",
       "matchFileNames": [
         "ansible/roles/grocy/**",
         "ansible/roles/homebox/**",
-        "ansible/roles/jellystat/**",
         "ansible/roles/yamtrack/**"
       ],
       "enabled": false
