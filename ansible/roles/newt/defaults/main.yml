@@ -25,6 +25,11 @@ newt_public_network_enabled: false
 # par hôte (host_vars), jamais sur le drill.
 newt_app_networks: []
 
+# Celles de `newt_app_networks` qui n'ont rien à demander à Internet : leur
+# réseau est `internal`, sans sortie. Newt garde la sienne par `newt`. Changer la
+# liste sur un hôte en marche : arrêter d'abord les applis touchées (README).
+newt_internal_app_networks: []
+
 # Proxy du socket Docker (wollomatic/socket-proxy, #853) : newt ne voit que
 # son socket unix, qui ne laisse passer que les appels de newt (liste lue dans
 # docker/docker.go de fosrl/newt 1.19.0, client moby v0.6.2 ; sous 1.20.0, les

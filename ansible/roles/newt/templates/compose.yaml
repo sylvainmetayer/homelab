@@ -102,4 +102,7 @@ networks:
   newt-{{ app }}:
     name: newt-{{ app }}
     driver: bridge
+{% if app in newt_internal_app_networks %}
+    internal: true
+{% endif %}
 {% endfor %}
