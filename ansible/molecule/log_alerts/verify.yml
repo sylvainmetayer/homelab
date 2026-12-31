@@ -26,6 +26,7 @@
         # Avant 'Failed with result' et session.scope, que leurs requêtes citent
         # aussi (le premier gagne) : chaque règle d'échec d'unité reçoit sa ligne.
         'borgmatic.service: Failed with result': [{host: docker, n: "1"}]
+        'identifier:="canary"': [{host: pi, n: "2"}]
         '| extract': [{host: docker, u: papra-ovh.service, n: "1"}]
         'Failed with result': []
         session.scope: [{host: docker, unit: dc@trek.service, n: "1"}]
@@ -152,13 +153,15 @@
           - "borgmatic : aucune ligne en 26 h"
           - "borgmatic : échec de l'unité"
           - "Unité systemd en échec"
-        log_alerts_verify_expected_priorities: [3, 4, 5, 5, 4]
+          - "Jeton piège : une alerte n'était pas partie"
+        log_alerts_verify_expected_priorities: [3, 4, 5, 5, 4, 5]
         log_alerts_verify_expected_messages:
-          - "a-router@file : 12 en 5 min"
+          - "a-router@file : 12 en 6 min"
           - "docker, dc@trek.service : 1 en 15 min"
           - "pi : aucune ligne en 26 h"
           - "docker : 1 en 1560 min"
           - "docker, papra-ovh.service : 1 en 15 min"
+          - "pi : 2 en 1440 min"
 
     - name: The same alerts again, inside their repeat delay
       ansible.builtin.include_tasks: tasks/run.yml
