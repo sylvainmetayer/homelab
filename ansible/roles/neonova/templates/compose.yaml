@@ -26,9 +26,9 @@ services:
       timeout: 5s
       retries: 3
       start_period: 5s
-    # Sites statiques sans base : pas de réseau privé, newt suffit.
+    # Sites statiques sans base : pas de réseau privé, celui de Newt suffit.
     networks:
-      - newt
+      - {{ neonova_newt_network }}
 
   # Aperçu de production (même site que app, brouillons exclus), publié par le même build.
   apercu:
@@ -53,7 +53,7 @@ services:
       retries: 3
       start_period: 5s
     networks:
-      - newt
+      - {{ neonova_newt_network }}
 
   # Site d'outils de Neonova, publié par le même build (tag outils).
   outils:
@@ -78,8 +78,8 @@ services:
       retries: 3
       start_period: 5s
     networks:
-      - newt
+      - {{ neonova_newt_network }}
 
 networks:
-  newt:
+  {{ neonova_newt_network }}:
     external: true

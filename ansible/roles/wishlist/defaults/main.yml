@@ -1,5 +1,7 @@
 ---
 wishlist_base_path: "{{ docker_base_path }}/wishlist"
+# Seul réseau partagé avec Newt (host_vars/docker, ADR 0045) ; `newt` sur la copie d'exercice.
+wishlist_newt_network: "{{ 'newt-wishlist' if 'wishlist' in newt_app_networks | default([]) else 'newt' }}"
 wishlist_domain: cadeaux.sylvain.cloud
 wishlist_default_currency: EUR
 # Durée de validité (heures) des liens d'invitation et de réinitialisation.

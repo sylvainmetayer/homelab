@@ -24,17 +24,17 @@
       register: speedtest_tracker_compose_raw
       changed_when: false
 
-    # Un seul conteneur : rien à isoler sur un réseau privé, newt suffit. Son
+    # Un seul conteneur : rien à isoler sur un réseau privé, celui de Newt suffit. Son
     # nom est la cible de Pangolin (website_speedtest_tracker.tf). Molecule ne
     # démarre pas les images : seul le compose peut prouver no-new-privileges.
-    - name: Assert speedtest_tracker only joins newt, publishes no port and stays hardened
+    - name: Assert speedtest_tracker only joins its own network with Newt, publishes no port and stays hardened
       vars:
         speedtest_tracker_compose: "{{ speedtest_tracker_compose_raw.stdout | from_json }}"
       ansible.builtin.assert:
         that:
           - speedtest_tracker_compose.services.app.container_name == 'speedtest-tracker'
-          - speedtest_tracker_compose.services.app.networks.keys() | list == ['newt']
-          - speedtest_tracker_compose.networks.keys() | list == ['newt']
+          - speedtest_tracker_compose.services.app.networks.keys() | list == ['newt-speedtest_tracker']
+          - speedtest_tracker_compose.networks.keys() | list == ['newt-speedtest_tracker']
           - speedtest_tracker_compose.services.app.ports is not defined
           - "'no-new-privileges:true' in speedtest_tracker_compose.services.app.security_opt"
         fail_msg: "Service speedtest_tracker inattendu : {{ speedtest_tracker_compose.services.app }}"

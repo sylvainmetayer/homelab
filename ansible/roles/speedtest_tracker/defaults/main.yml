@@ -1,5 +1,7 @@
 ---
 speedtest_tracker_base_path: "{{ docker_base_path }}/speedtest_tracker"
+# Seul réseau partagé avec Newt (host_vars/docker, ADR 0045) ; `newt` sur la copie d'exercice.
+speedtest_tracker_newt_network: "{{ 'newt-speedtest_tracker' if 'speedtest_tracker' in newt_app_networks | default([]) else 'newt' }}"
 speedtest_tracker_domain: speedtest.sylvain.cloud
 
 # Quatre tests par jour, en cron. Speedtest Tracker l'évalue dans

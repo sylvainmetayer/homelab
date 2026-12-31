@@ -6,7 +6,7 @@ expirées au bout de quelques jours. Elles servent à remettre un jeton ou une
 clé renouvelés (jeton d'accès Pangolin, clé d'API Immich...) sous forme d'un
 lien, sans que la valeur ne s'affiche nulle part ailleurs. VM docker,
 `dc@enclosed`, un conteneur `enclosed` (image `-rootless`, système de fichiers
-en lecture seule, aucune capacité) sur `newt` et sur le réseau interne
+en lecture seule, aucune capacité) sur `newt-enclosed` et sur le réseau interne
 `enclosed-cli`.
 
 Le chiffrement se fait chez le client (navigateur ou `enclosed-share`), la clé

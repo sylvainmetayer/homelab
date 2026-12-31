@@ -36,7 +36,7 @@
         pairdrop_app: "{{ pairdrop_compose.services.app }}"
       ansible.builtin.assert:
         that:
-          - pairdrop_app.networks.keys() | list == ['newt']
+          - pairdrop_app.networks.keys() | list == ['newt-pairdrop']
           - pairdrop_app.read_only
           - pairdrop_app.user == ansible_facts['user_uid'] ~ ':' ~ ansible_facts['user_gid']
           - pairdrop_app.cap_drop == ['ALL']

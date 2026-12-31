@@ -1,5 +1,7 @@
 ---
 bentopdf_base_path: "{{ docker_base_path }}/bentopdf"
+# Seul réseau partagé avec Newt (host_vars/docker, ADR 0045) ; `newt` sur la copie d'exercice.
+bentopdf_newt_network: "{{ 'newt-bentopdf' if 'bentopdf' in newt_app_networks | default([]) else 'newt' }}"
 bentopdf_container_name: bentopdf
 bentopdf_port: 8080
 

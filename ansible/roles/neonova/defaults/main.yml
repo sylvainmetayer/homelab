@@ -1,4 +1,6 @@
 ---
 neonova_base_path: "{{ docker_base_path }}/neonova"
+# Seul réseau partagé avec Newt (host_vars/docker, ADR 0045) ; `newt` sur la copie d'exercice.
+neonova_newt_network: "{{ 'newt-neonova' if 'neonova' in newt_app_networks | default([]) else 'newt' }}"
 # Compte du jeton neonova_ghcr_token (clé SOPS, read:packages).
 neonova_ghcr_user: sylvainmetayer

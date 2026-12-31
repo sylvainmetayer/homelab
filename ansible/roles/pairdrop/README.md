@@ -3,7 +3,7 @@
 [PairDrop](https://github.com/schlagmichdoch/PairDrop) sur
 **https://pairdrop.sylvain.cloud** : envoi de fichiers et de texte d'un
 appareil à l'autre, en WebRTC pair à pair. VM docker, `dc@pairdrop`, un
-conteneur `pairdrop` sur `newt`, derrière le SSO de Pangolin (rôle `pairdrop`,
+conteneur `pairdrop` sur `newt-pairdrop`, derrière le SSO de Pangolin (rôle `pairdrop`,
 sans membre direct : l'accès vient du groupe Pocket ID `pairdrop`, donné par défaut
 à tout nouveau compte).
 
@@ -25,7 +25,7 @@ Sans état : aucun volume, pas de sauvegarde, pas dans le test de restauration.
   /64 ; sans lui, chaque appareil du foyer a sa propre adresse publique
   (extensions de confidentialité) et PairDrop les range dans des groupes
   différents.
-- **Port** 3000 ; le serveur n'est publié nulle part (réseau `newt`).
+- **Port** 3000 ; le serveur n'est publié nulle part (réseau `newt-pairdrop`).
 
 ## Limite : pas de serveur TURN
 
