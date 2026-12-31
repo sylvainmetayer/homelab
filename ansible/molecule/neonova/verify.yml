@@ -20,6 +20,16 @@
           - apercu
           - outils
 
+    - name: Assert every neonova site only joins its own network with Newt
+      vars:
+        neonova_compose: "{{ verify_compose_raw.stdout | from_json }}"
+      ansible.builtin.assert:
+        that:
+          - neonova_compose.services.app.networks.keys() | list == ['newt-neonova']
+          - neonova_compose.services.apercu.networks.keys() | list == ['newt-neonova']
+          - neonova_compose.services.outils.networks.keys() | list == ['newt-neonova']
+          - neonova_compose.networks.keys() | list == ['newt-neonova']
+
     # Paquet GHCR privé : l'identifiant ne sert qu'à dc@neonova.
     - name: Stat the registry config of neonova
       ansible.builtin.stat:

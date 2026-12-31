@@ -25,7 +25,7 @@ flowchart TD
     D -->|non| E[Lire le journal : image, compose, conteneur qui sort]
     D -->|oui| F{Conteneurs healthy ?}
     F -->|non| G[Logs, base pas healthy, mémoire]
-    F -->|oui| H{Conteneur sur le réseau newt ?}
+    F -->|oui| H{Conteneur sur son réseau Newt ?}
     H -->|non| I[Redéployer le rôle]
     H -->|oui| J[Côté Pangolin : cible, healthcheck, tofu plan]
 ```
@@ -45,9 +45,9 @@ flowchart TD
    docker inspect --format '{{json .State.Health}}' <conteneur>
    ```
    Un conteneur `unhealthy` ou `restarting` ; une base qui n'est pas `healthy` bloque les services qui en dépendent (`depends_on: condition: service_healthy`).
-3. Le conteneur exposé est-il sur le réseau `newt` ?
+3. Le conteneur exposé est-il sur le réseau qu'il partage avec Newt ? `newt-<nom>` si `newt_app_networks` (`ansible/host_vars/docker`) nomme l'appli, comme `rss` ici, `newt-public` pour le Bêtisier, `newt` sinon.
    ```bash
-   docker network inspect newt --format '{{range .Containers}}{{.Name}} {{end}}'
+   docker network inspect newt-rss --format '{{range .Containers}}{{.Name}} {{end}}'
    ```
    Le nom attendu est `target.ip` de `website_<app>.tf`. Absent : Newt ne peut pas le joindre.
 4. Newt tourne-t-il sur l'hôte ?
