@@ -43,7 +43,9 @@
           # Rien de publié : nas-proxy le joint par ce nom et ce réseau.
           - immich_ml_verify_service.ports is not defined
           - immich_ml_verify_service.container_name == 'immich_machine_learning'
-          - immich_ml_verify_model.networks.default.name == 'immich_ml_default'
+          - immich_ml_verify_service.networks.keys() | sort | list == ['default', 'proxy']
+          - immich_ml_verify_model.networks.proxy.name == 'immich_ml_proxy'
+          - immich_ml_verify_model.networks.proxy.internal
           - immich_ml_verify_service.volumes | map(attribute='target') | list == ['/cache']
         fail_msg: "Service immich-machine-learning inattendu : {{ immich_ml_verify_service }}"
 

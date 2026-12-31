@@ -7,7 +7,7 @@ calls this container first over the LAN, and its own `immich-machine-learning`
 container stays as the fallback when the NAS is off.
 
 - The API has no authentication, so this container publishes no port:
-  `nas-proxy` joins its network (`immich_ml_default`) and serves it on `3003` of
+  `nas-proxy` joins its network (`immich_ml_proxy`, internal) and serves it on `3003` of
   the NAS's LAN IP to the Pi alone (`nas_proxy_immich_ml_clients`), 403 for
   anyone else. Never a Pangolin resource. `nas-proxy` down, or the Pi on another
   IP: Immich falls back to the Pi's own machine learning.
@@ -24,7 +24,9 @@ container stays as the fallback when the NAS is off.
 
 ## Turning it on (once, by hand)
 
-1. `ansible-playbook nas.yml --tags immich_ml,nas_proxy` (from `ansible/`).
+1. `ansible-playbook nas.yml --tags immich_ml`, then `--tags nas_proxy` (from
+   `ansible/`): `nas-proxy` needs the network, and the port if an older version
+   of this container still publishes it.
 2. From the Pi: `curl -fsS http://192.168.1.137:3003/ping` answers `pong`
    (403 from any other device).
 3. Immich, Administration → Settings → Machine Learning → URL: add
