@@ -45,7 +45,7 @@ flowchart TD
    docker inspect --format '{{json .State.Health}}' <conteneur>
    ```
    Un conteneur `unhealthy` ou `restarting` ; une base qui n'est pas `healthy` bloque les services qui en dépendent (`depends_on: condition: service_healthy`).
-3. Le conteneur exposé est-il sur le réseau qu'il partage avec Newt ? `newt-<nom>` si `newt_app_networks` (`ansible/host_vars/docker`) nomme l'appli, comme `rss` ici, `newt-public` pour le Bêtisier, `newt` sinon.
+3. Le conteneur exposé est-il sur le réseau qu'il partage avec Newt ? `newt-<nom>` si `newt_app_networks` (`ansible/host_vars/docker` ou `pi`) nomme l'appli, comme `rss` ici, `newt-public` pour le Bêtisier, `newt` sinon.
    ```bash
    docker network inspect newt-rss --format '{{range .Containers}}{{.Name}} {{end}}'
    ```

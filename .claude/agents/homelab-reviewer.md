@@ -23,7 +23,7 @@ For any new or modified app role (`ansible/roles/<service>/`):
 - [ ] Compose file is named `compose.yaml`, never `docker-compose.yml`.
 - [ ] The container meant to be publicly reachable is on its own **external**
       network, alone with Newt (`newt-<service>`, `newt_app_networks`,
-      ADR 0045), or on `newt` on flip and demo-planning; any
+      ADR 0045), or on `newt` on flip, demo-planning and the NAS; any
       database/backend-only container is on an internal, service-named network
       only — never on one shared with Newt.
 - [ ] No Docker labels of the form `pangolin.public-resources.*` — that
