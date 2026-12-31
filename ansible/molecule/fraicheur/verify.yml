@@ -22,7 +22,7 @@
 
     # Fraîcheur croit l'en-tête Remote-User de quiconque l'atteint : seule avec
     # Newt, aucun port. Le compte d'essai (converge.yml) porte « $ » et « ' » :
-    # Compose doit le rendre tel quel, comme le mot de passe, écrit pareil.
+    # Compose doit le rendre tel quel (`config` affiche « $$ » pour « $ »).
     - name: Assert fraicheur is alone with newt, runs unprivileged and gets its secrets whole
       vars:
         fraicheur_compose: "{{ fraicheur_compose_raw.stdout | from_json }}"
@@ -40,7 +40,7 @@
           - "'-dev' not in fraicheur_app.command"
           - "'-tapo-hub=192.168.1.29' in fraicheur_app.command" # NOSONAR
           - "'-ntfy-url=https://ntfy.sylvain.cloud/fraicheur' in fraicheur_app.command"
-          - fraicheur_app.environment.FRAICHEUR_TAPO_USER == "molecule$HOME-l'essai"
+          - fraicheur_app.environment.FRAICHEUR_TAPO_USER | replace('$$', '$') == "molecule$HOME-l'essai"
           - fraicheur_app.environment.FRAICHEUR_TAPO_PASSWORD == fraicheur_tapo_password
           - fraicheur_app.environment.FRAICHEUR_NTFY_TOKEN == ntfy_fraicheur_token
         fail_msg: "Service fraicheur inattendu"
