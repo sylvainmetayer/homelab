@@ -17,6 +17,8 @@
           - {host: pi, n: "9"}
           - {host: flip, n: "9"}
           - {host: nas, n: "9"}
+          - {host: pve, n: "9"}
+          - {host: demo-planning, n: "9"}
     # Une rafale (et un routeur sous le seuil), un kill, pi muet.
     log_alerts_verify_noisy:
       vl:
@@ -35,6 +37,8 @@
           - {host: pangolin, n: "9"}
           - {host: flip, n: "9"}
           - {host: nas, n: "9"}
+          - {host: pve, n: "9"}
+          - {host: demo-planning, n: "9"}
     # Lignes brutes d'update-notify : pi à jour, flip en échec, et pour pve la
     # dernière des deux.
     log_alerts_verify_update_lines:

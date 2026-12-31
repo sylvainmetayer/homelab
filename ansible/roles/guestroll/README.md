@@ -95,10 +95,9 @@ clés du bucket, `demo-planning.yml` déploie la démo seule et le dit
    (`OIDC_AUTO_CREATE`) : le propriétaire lui confie des événements, ou la
    passe propriétaire, dans Réglages, Équipe.
 8. `ansible-playbook docker.yml --tags homepage` pour le lien sur Homepage.
-9. Après la première sauvegarde de la nuit : ajouter `demo-planning` à
-   `log_alerts_borgmatic_hosts` (`ansible/roles/log_alerts/README.md` : un
-   nouvel hôte sauvegardé s'y ajoute). Pas avant : la règle `borgmatic-absent`
-   sonnerait tant que l'hôte n'a pas écrit une ligne.
+9. `demo-planning` est dans `log_alerts_borgmatic_hosts` (rôle `log_alerts`) :
+   sur un hôte neuf, la règle `borgmatic-absent` sonne jusqu'à la première
+   sauvegarde de la nuit.
 
 ## Avant un événement : les réglages à vérifier
 
