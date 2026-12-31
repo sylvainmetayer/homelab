@@ -1928,6 +1928,7 @@ run "path_bypasses_open_exactly_the_reviewed_paths" {
       "Open WebUI /api/config",
       "Open WebUI /api/v1/chats/share/*-*",
       "OpenPost /media/*",
+      "Popote /agenda/*.ics",
       "Promptoramix /coup",
       "Promptoramix /health",
       "TREK /.well-known/oauth-protected-resource/mcp",
@@ -2247,7 +2248,7 @@ run "path_bypasses_follow_their_image" {
   }
 
   # Toute ressource ouverte par chemin est gardée, ou écartée ici avec sa
-  # raison : nos propres images (planning-equipes, promptoramix, ardoise), dont les
+  # raison : nos propres images (planning-equipes, promptoramix, ardoise, popote), dont les
   # chemins suivent le code que nous écrivons. Flip Planning y compte aussi
   # pour son Keycloak (website_flip_planning.tf) : l'image officielle, mais
   # deux préfixes fixes de son realm `planning` et de ses ressources
@@ -2255,7 +2256,7 @@ run "path_bypasses_follow_their_image" {
   assert {
     condition = setunion(
       keys(jsondecode(file("${path.module}/path_bypass_images.json"))),
-      ["Ardoise", "Demo Planning", "Flip Planning", "Promptoramix"],
+      ["Ardoise", "Demo Planning", "Flip Planning", "Popote", "Promptoramix"],
     ) == toset(keys(local.path_bypasses))
     error_message = "Une ressource de local.path_bypasses n'a pas d'entrée dans path_bypass_images.json (ou une entrée n'y correspond à aucune) : sa version relue ne serait pas gardée."
   }
