@@ -180,6 +180,15 @@ class FeaturesTest(unittest.TestCase):
             "    devices:\n      - {{ d | default('/dev/dri') }}\n": {"devices: - {{ d | default('/dev/dri') }}"},
             "    environment:\n      - S=unix:///run/socket-proxy/docker.sock\n": set(),
             "    volumes:\n      - /run/app:/run/app\n": set(),
+            "    volumes:\n      - type: bind\n        source: /\n        target: /host\n": {"docker.sock"},
+            "    volumes: [\n      /var/run:/x ]\n": {"docker.sock"},
+            "    volumes:\n        - /:/host:ro\n": {"docker.sock"},
+            "    security_opt: [\n      seccomp:unconfined ]\n": {"security_opt: seccomp:unconfined"},
+            "    security_opt:\n        - apparmor=unconfined\n": {"security_opt: apparmor=unconfined"},
+            # La cible d'un montage et l'adresse d'une prise filtrée ne donnent aucun accès.
+            "    volumes:\n      - /run/socket-proxy/docker.sock:/var/run/docker.sock\n": set(),
+            "    environment:\n      DOCKER_HOST: unix:///var/run/docker.sock\n": set(),
+            "    volumes:\n      - \"{{ base }}/run:/run\"\n      - ./var/run:/x\n": set(),
         }
         for body, expected in cases.items():
             with self.subTest(body=body):
@@ -191,6 +200,10 @@ class FeaturesTest(unittest.TestCase):
         for service, risky in hardening.features(text):
             found.setdefault(("r", service), set()).update(risky)
         self.assertEqual(len(hardening.check_features(found, {})), 2)
+        for line in ("volumes: ['/var/run:/var/run']", "security_opt: [seccomp:unconfined]"):
+            self.assertEqual(len(hardening.features(f"x-a: &a\n  {line}\nservices:\n  a:\n    <<: *a\n")), 2, line)
+        harmless = "x-a: &a\n  privileged: false\n  note: y  # /var/run/docker.sock\nservices:\n  a:\n    <<: *a\n"
+        self.assertEqual(hardening.features(harmless), [("a", set())])
 
     def test_check_features(self):
         found = {("a", "x"): {"docker.sock", "privileged"}}
