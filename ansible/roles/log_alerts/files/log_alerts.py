@@ -27,6 +27,7 @@ import urllib.request
 CONFIG_FILE = os.environ.get("LOG_ALERTS_CONFIG", "/etc/log-alerts/config.json")
 # Sans pièces jointes (rôle ntfy), ntfy refuse en 400 un message de plus de 4 096 octets.
 MAX_ALERT_LINES = 20
+MAX_ALERT_BYTES = 3500  # ntfy refuse un message de plus de 4 096 octets
 
 
 class CheckError(Exception):
@@ -108,11 +109,23 @@ def judge(rule, rows):
     return found
 
 
+def bounded(lines):
+    """Le message, coupé en lignes et en octets : ce qui manque est compté."""
+    shown, size = [], 0
+    for text in lines[:MAX_ALERT_LINES]:
+        size += len(text.encode()) + 1
+        if size > MAX_ALERT_BYTES:
+            break
+        shown.append(text)
+    hidden = len(lines) - len(shown)
+    return "\n".join(shown + ([f"… et {hidden} de plus"] if hidden else []))
+
+
 def publish(config, secrets, rule, lines):
     body = json.dumps({
         "topic": config["ntfy_topic"],
         "title": rule["title"],
-        "message": "\n".join(lines[:MAX_ALERT_LINES]),
+        "message": bounded(lines),
         "priority": rule["priority"],
         "tags": ["rotating_light"],
     }).encode()

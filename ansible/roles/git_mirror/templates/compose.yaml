@@ -24,8 +24,16 @@ services:
         if [ -d "$$dir" ]; then
           # Sans --prune : une branche supprimée sur GitHub reste. Seul cas où
           # il faut élaguer : `a` supprimée puis `a/b` créée, que git refuse
-          # tant que l'ancienne référence est là.
-          git -C "$$dir" remote update || git -C "$$dir" remote update --prune
+          # tant que l'ancienne référence est là, en conseillant lui-même
+          # `git remote prune`. Un échec du réseau, lui, se retente sans élaguer.
+          if ! git -C "$$dir" remote update 2>/tmp/update.err; then
+            cat /tmp/update.err >&2
+            if grep -q 'git remote prune' /tmp/update.err; then
+              git -C "$$dir" remote update --prune
+            else
+              git -C "$$dir" remote update
+            fi
+          fi
         else
           rm -rf "$$dir.tmp"
           mkdir -p "$$(dirname "$$dir")"

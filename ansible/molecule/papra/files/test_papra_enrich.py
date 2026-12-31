@@ -157,12 +157,13 @@ class EnrichTest(unittest.TestCase):
         allowed = json.loads(self.ai_calls()[0][2]["messages"][1]["content"].split("\n")[0].split(" : ", 1)[1])
         self.assertEqual(allowed, ["Energie", "Facture"])
 
-    def test_empty_answer_stops_the_pass_and_marks_nothing(self):
+    def test_empty_answer_marks_nothing_and_fails_the_pass(self):
         # Réflexion qui mange max_tokens : contenu vide, rien ne doit être marqué IA-faite.
         self.server.state["ai_content"] = ""
-        with self.assertRaisesRegex(RuntimeError, "sans objet JSON"):
+        with self.assertRaisesRegex(RuntimeError, "2 document.s. sans réponse"):
             self.run_pass()
-        self.assertEqual(len(self.ai_calls()), 1)
+        # Les deux documents éligibles sont essayés : le premier ne bloque pas le second.
+        self.assertEqual(len(self.ai_calls()), 2)
         self.assertEqual([r for r in self.requests() if r[0] != "GET" and r[1].startswith(ORG)], [])
 
     def test_request_has_no_temperature(self):

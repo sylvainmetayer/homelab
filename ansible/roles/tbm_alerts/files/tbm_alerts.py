@@ -56,21 +56,34 @@ def expired(until, now):
     return bool(until) and datetime.datetime.fromisoformat(until).timestamp() < now
 
 
+def disruption(message, lines, now):
+    """(clé, noms des lignes, titre, détail), ou None si le message ne concerne pas les lignes suivies."""
+    content = message["Content"]
+    touched = {ref["value"] for ref in content.get("LineRef") or []}
+    names = [name for ref, name in lines.items() if ref in touched]
+    if (not names or message["InfoChannelRef"]["value"] != "Perturbation"
+            or expired(message.get("ValidUntilTime"), now)):
+        return None
+    title, detail = text_of(content, "shortMessage"), text_of(content, "longMessage")
+    digest = hashlib.sha256("\n".join([*names, title, detail]).encode()).hexdigest()[:16]
+    return f"{message['InfoMessageIdentifier']['value']}|{digest}", names, title or "Perturbation", detail
+
+
 def disruptions(payload, lines, now):
-    """[(clé, noms des lignes, titre, détail)] des perturbations en cours des lignes suivies."""
-    found = []
+    """Les perturbations en cours des lignes suivies."""
+    found, broken, error = [], 0, None
     for delivery in payload["Siri"]["ServiceDelivery"]["GeneralMessageDelivery"]:
         for message in delivery.get("GeneralMessage") or []:
-            content = message["Content"]
-            touched = {ref["value"] for ref in content.get("LineRef") or []}
-            names = [name for ref, name in lines.items() if ref in touched]
-            if (not names or message["InfoChannelRef"]["value"] != "Perturbation"
-                    or expired(message.get("ValidUntilTime"), now)):
-                continue
-            title, detail = text_of(content, "shortMessage"), text_of(content, "longMessage")
-            digest = hashlib.sha256("\n".join([*names, title, detail]).encode()).hexdigest()[:16]
-            found.append((f"{message['InfoMessageIdentifier']['value']}|{digest}", names, title or "Perturbation", detail))
-    return found
+            try:
+                found.append(disruption(message, lines, now))
+            except (KeyError, TypeError, ValueError, AttributeError) as failure:
+                broken, error = broken + 1, failure
+    # Un message mal formé ne cache pas les autres ; tous mal formés, le flux a changé.
+    if broken and broken > len(found):
+        raise error
+    if broken:
+        print(f"{broken} message(s) TBM illisible(s), sauté(s)", file=sys.stderr)
+    return [item for item in found if item]
 
 
 def notification(news):

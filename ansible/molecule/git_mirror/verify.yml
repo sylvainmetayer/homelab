@@ -31,8 +31,9 @@
           - git_mirror_verify_git.image is match('docker.io/alpine/git:v[0-9.]+@sha256:[0-9a-f]{64}$')
           - git_mirror_verify_git.entrypoint[:2] == ['/bin/sh', '-c']
           - "'git clone --mirror' in git_mirror_verify_script"
-          # --prune seulement en repli d'une mise à jour refusée.
-          - "'remote update || git -C \"$dir\" remote update --prune\n' in (git_mirror_verify_script | replace('$$', '$'))"
+          # --prune seulement quand git le conseille lui-même (référence en conflit).
+          - >-
+            git_mirror_verify_script is search("grep -q 'git remote prune' /tmp/update.err; then\n +git -C .* remote update --prune\n")
           - git_mirror_verify_script | regex_findall('update --prune') | length == 1
           - "'fsck --connectivity-only' in git_mirror_verify_script"
           - "'unset GIT_MIRROR_TOKEN' in git_mirror_verify_script"

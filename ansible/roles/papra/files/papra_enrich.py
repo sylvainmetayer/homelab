@@ -107,8 +107,12 @@ def expiry(value):
         return None
 
 
+class NoAnswer(RuntimeError):
+    """Le modèle a répondu sans objet JSON."""
+
+
 def ask(config, allowed, text):
-    """Réponse du modèle (dict ; RuntimeError si elle n'en contient pas) et tokens consommés."""
+    """Réponse du modèle (dict ; NoAnswer si elle n'en contient pas) et tokens consommés."""
     body = {
         "model": config["model"],
         # Large : les modèles Claude 5 réfléchissent avant de répondre, et cette
@@ -127,10 +131,9 @@ def ask(config, allowed, text):
     except ValueError:
         answer = None
     if not isinstance(answer, dict):
-        # Arrête le passage : continuer marquerait « traité » un document resté
-        # vide, et le renverrait au modèle pour rien s'il ne l'était pas.
+        # Pas marqué « traité » : il repart au passage suivant, sans bloquer les autres (run).
         reason = reply["choices"][0].get("finish_reason")
-        raise RuntimeError(f"réponse du modèle sans objet JSON (fin : {reason}, {tokens} tokens)")
+        raise NoAnswer(f"réponse du modèle sans objet JSON (fin : {reason}, {tokens} tokens)")
     return answer, tokens
 
 
@@ -193,7 +196,7 @@ def run(config, dry_run, limit):
         "allowed": sorted(tag["name"] for name, tag in tags.items() if name not in excluded),
         "now": datetime.datetime.now(datetime.timezone.utc),
     }
-    sent, page = 0, 0
+    sent, page, unanswered = 0, 0, 0
     # Les plus anciens d'abord : l'arriéré, puis les nouveaux au fil de l'eau.
     # limit : batch_size de la configuration (Ansible) ou --limit ; la boucle s'arrête à la page vide.
     while sent < limit:  # NOSONAR
@@ -206,6 +209,10 @@ def run(config, dry_run, limit):
                 continue
             try:
                 sent += enrich(ctx, doc["id"])
+            except NoAnswer as e:
+                # Compté dans limit : ses tokens sont dépensés.
+                sent, unanswered = sent + 1, unanswered + 1
+                log(f"Document {doc['id']} : {e}, laissé")
             except urllib.error.HTTPError as e:
                 # Un document que Papra refuse (404, 400) ne bloque pas les suivants ;
                 # la passerelle, un 429 ou un 5xx arrêtent le passage.
@@ -214,6 +221,8 @@ def run(config, dry_run, limit):
                 log(f"Document {doc['id']} : HTTP {e.code} de Papra, laissé")
         page += 1
     log(f"Passage terminé : {sent} document(s) envoyé(s) au modèle")
+    if unanswered:
+        raise RuntimeError(f"{unanswered} document(s) sans réponse exploitable du modèle")
 
 
 def main():

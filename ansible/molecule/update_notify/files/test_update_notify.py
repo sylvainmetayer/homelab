@@ -243,6 +243,8 @@ class AptUpdateTest(unittest.TestCase):
         with mock.patch.object(un, "run", side_effect=results) as run, mock.patch.object(un.time, "sleep"):
             un.apt_update(1)
         self.assertEqual(run.call_count, 3)
+        # Sans lui, un miroir muet donne « à jour » sur de vieilles listes.
+        self.assertIn("--error-on=any", run.call_args.args[0])
 
     def test_three_failures_raise_the_last_error(self):
         failed = types.SimpleNamespace(returncode=100, stderr="E: verrou\n")

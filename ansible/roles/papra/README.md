@@ -357,6 +357,8 @@ l'arriéré (~400) en une vingtaine d'heures, puis les nouveaux au fil de l'eau.
 Un document sans texte ou trop long n'est pas marqué (un OCR refait le
 reprendra) et ne compte pas dans le lot. Une erreur de la passerelle, un 429
 ou un 5xx arrête le passage, sans nouvel essai : le suivant reprend. Une
+réponse du modèle sans JSON laisse le document pour le passage suivant et
+continue ; l'unité finit alors en échec. Une
 redirection (3xx) de Papra ou de la passerelle est une erreur, jamais suivie :
 les clés ne partent pas vers la cible.
 

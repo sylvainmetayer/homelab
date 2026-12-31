@@ -56,7 +56,9 @@ log_alerts_rules:
     title: "Traefik : rafale de 5xx"
     priority: 3
     query: 'source:traefik status:in(502,503,504) -router:="api-router@file" | stats by (router) count() n'
-    window_seconds: 300
+    # Une minute de plus que la période : deux passages peuvent être séparés de
+    # 5 min 30 (RandomizedDelaySec), et une rafale tomber dans le trou.
+    window_seconds: 360
     threshold: 10
     repeat_seconds: 3600
   # Un conteneur tué par sa limite mémoire (cgroup) ou par SIGKILL. homepage,
@@ -148,6 +150,17 @@ log_alerts_rules:
     expect_hosts: "{{ log_alerts_updates_hosts }}"
     weekly_from: "{{ log_alerts_updates_weekly_from }}"
     repeat_seconds: 518400
+
+  # Le piège a sonné mais ntfy n'a pas répondu (canary-watch) : la règle
+  # insiste jusqu'à ce qu'un message parte. Chaque envoi réussi vaut un jour.
+  - name: canary-unsent
+    title: "Jeton piège : une alerte n'était pas partie"
+    priority: 5
+    query: >-
+      identifier:="canary" _msg:"échec de l'envoi à ntfy" | stats by (host) count() n
+    window_seconds: 86400
+    threshold: 1
+    repeat_seconds: 86400
 
 log_alerts_script: /usr/local/libexec/log_alerts.py
 log_alerts_config_dir: /etc/log-alerts

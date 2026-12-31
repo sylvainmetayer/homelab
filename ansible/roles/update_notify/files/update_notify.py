@@ -128,9 +128,10 @@ def last_error(result):
 
 def apt_update(retry_delay):
     """apt-get update, deux nouvelles tentatives : les listes verrouillées
-    par pve-daily-update ou apt-daily, un miroir indisponible."""
+    par pve-daily-update ou apt-daily, un miroir indisponible. --error-on=any :
+    sans lui, apt sort en 0 quand un miroir ne répond pas, sur ses vieilles listes."""
     for attempt in range(3):
-        update = run(["apt-get", "update", "-q"])
+        update = run(["apt-get", "update", "-q", "--error-on=any"])
         if update.returncode == 0:
             return
         if attempt < 2:

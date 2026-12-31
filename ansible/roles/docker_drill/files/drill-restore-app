@@ -119,6 +119,18 @@ while read -r kind path; do
   chown "${q_owner[$path]}" "$path"
   [ "${q_wal[$path]}" != wal ] || sqlite3 "$path" 'PRAGMA journal_mode=WAL' >/dev/null
 done <<<"$plan"
+# Une copie que la configuration ne connaît pas (deuxième compte de FreshRSS :
+# une base par compte) : tout le reste est remis, puis le script sort en échec.
+orphans=()
+for copy in "$staging"/*; do
+  [ -f "$copy" ] || continue
+  known=no
+  while read -r kind path; do
+    name=${path#/}
+    [ "$kind" != Q ] || [ "$staging/${name//\//_}" != "$copy" ] || known=yes
+  done <<<"$plan"
+  [ "$known" = yes ] || orphans+=("$copy")
+done
 lap "bases SQLite remises"
 
 db_s=0
@@ -153,3 +165,7 @@ fi
 rm -rf "$work"
 sctl start "dc@$app"
 echo "RESTORE-RESULT app=$app total_s=$(($(now) - t0)) extract_s=$extract_s db_s=$db_s"
+if [ "${#orphans[@]}" -gt 0 ]; then
+  echo "bases SQLite de l'archive PAS remises, absentes de $cfg : ${orphans[*]}. Les copier à leur place à la main (appli arrêtée) avant la prochaine sauvegarde, qui vide ce dossier." >&2
+  exit 1
+fi

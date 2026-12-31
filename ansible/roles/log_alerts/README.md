@@ -8,7 +8,7 @@ Chaque règle est une requête LogsQL finissant par `stats by (...) count() n`, 
 
 | Règle | Requête (extrait) | Fenêtre | Seuil | ntfy | Répétition |
 |---|---|---|---|---|---|
-| `traefik-5xx` | `source:traefik status:in(502,503,504)`, par `router`, hors `api-router@file` (redémarrage de Pangolin chaque mercredi par `geoipupdate` ; le moniteur « API Pangolin (ancien nom) » couvre une vraie panne, à reporter sur le nom courant au retrait de l'ancien) | 5 min | >= 10 | 3 | 1 h par routeur |
+| `traefik-5xx` | `source:traefik status:in(502,503,504)`, par `router`, hors `api-router@file` (redémarrage de Pangolin chaque mercredi par `geoipupdate` ; le moniteur « API Pangolin (ancien nom) » couvre une vraie panne, à reporter sur le nom courant au retrait de l'ancien) | 6 min | >= 10 | 3 | 1 h par routeur |
 | `oom-kill` | `OOMKilled`, `exited with code 137`, `status=9/KILL` ou la ligne du noyau `out of memory: Killed process` (seule trace sous `compose up -d`, Pangolin ; `unit` vide), hors `session.scope` et `dc@homepage.service`, par `host, unit` | 15 min | >= 1 | 4 | 1 h |
 | `oom-kill-homepage` | idem pour `dc@homepage.service` (sa limite mémoire est déjà un sujet connu : 37 kills en 10 jours) | 1 h | >= 3 | 3 | 6 h |
 | `borgmatic-absent` | `unit:"borgmatic.service"`, par `host` ; alerte pour chaque hôte de `log_alerts_borgmatic_hosts` (docker, pangolin, pi, flip, nas) sans aucune ligne | 26 h | absence | 5 | 24 h |
@@ -16,6 +16,7 @@ Chaque règle est une requête LogsQL finissant par `stats by (...) count() n`, 
 | `unit-failed` | `_msg:"Failed with result"`, nom de l'unité extrait du message, par `host, u`, hors borgmatic (règle ci-dessus), `log-alerts.service` (push qui expire vers 03:15, son moniteur le couvre), `ci-key-audit.service` (échecs passagers, repasse toutes les 10 min, son moniteur le couvre), `tmp.mount` (le LXC l'échoue toutes les 5 min), `dc@*.service` (échec à chaque redémarrage de déploiement), le NAS (unités UGOS bruyantes) et `session.scope` | 15 min | >= 1 | 4 | 6 h par unité |
 | `log-flood` | `source:docker`, par `host, container` : un conteneur au plafond de l'agent, qui viderait l'historique | 30 min | >= 30 000 | 3 | 6 h |
 | `updates-pending` | `unit:"update-notify.service"`, lignes `up:` et `down:` ; un message pour tous les hôtes, une ligne par hôte dont la dernière est `up:` autre que « à jour », et « aucun bilan reçu » pour un hôte de `log_alerts_updates_hosts` sans ligne (éteint, ou agent de journaux arrêté). Le lundi seulement, à partir de 10:15 (`log_alerts_updates_weekly_from`, `weekly_from`) | 16 h | - | 3 | 6 jours par hôte |
+| `canary-unsent` | `identifier:="canary"`, « échec de l'envoi à ntfy », par `host` : un piège a sonné pendant que ntfy ne répondait pas ; la règle insiste jusqu'à ce qu'un message parte | 24 h | >= 1 | 5 | 24 h |
 
 - `updates-pending` : une VM éteinte à 10:15 rattrape dans la journée ; éteinte tout le lundi, pas de message cette semaine-là. Un hôte signalé « aucun bilan reçu » qui passe ensuite (rattrapage du timer) n'a pas de second message : son moniteur et son journal ont le détail. `down:` est laissé au moniteur « Mises à jour <hôte> ».
 - `session.scope` est exclu : les commandes tapées en SSH (une requête comme celle-ci) citent les mots cherchés.

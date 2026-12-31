@@ -67,6 +67,16 @@ class Tbm(unittest.TestCase):
                          [("TBM : Bus 31, Tram B", "Bus 31 : Travaux\nDéviée\n\nTram B : Fête", "scripts")])
         self.assertEqual(self.play(reply, NOW + 600), (0, []))
 
+    def test_one_malformed_message_does_not_hide_the_others(self):
+        broken = message(2)
+        del broken["InfoMessageIdentifier"]
+        code, sent = self.play(feed(message(1), broken, message(3, title="Grève")))
+        self.assertEqual(code, 0)
+        self.assertEqual(len(sent), 1)
+        self.assertIn("Grève", sent[0]["message"])
+        # Tous illisibles : c'est le flux qui a changé, comme avant.
+        self.assertEqual(self.play(feed(broken), NOW + 90000), (1, []))
+
     def test_changed_text_rings_again(self):
         self.play(feed(message(1)))
         self.assertEqual(self.play(feed(message(1, detail="Fin avancée")))[1][0]["message"], "Bus 31 : Travaux\nFin avancée")

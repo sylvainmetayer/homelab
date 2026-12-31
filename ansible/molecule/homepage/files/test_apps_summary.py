@@ -162,6 +162,16 @@ class TbmTest(unittest.TestCase):
         self.assertEqual(apps_summary.summarize_tbm({"stops": [[]]}, NOW)["items"],
                          [{"name": "Aucun passage prévu", "status": ""}])
 
+    def test_an_outage_is_not_shown_as_nothing_planned(self):
+        # Copie servie depuis une panne, dont tous les bus sont partis.
+        with self.assertRaises(apps_summary.FetchError):
+            apps_summary.summarize_tbm({"stops": [[(NOW - 3600, "Cenon")], []]}, NOW)
+        # Clé refusée : réponse 200 sans passage.
+        refused = {"Siri": {"ServiceDelivery": {"StopMonitoringDelivery": [
+            {"Status": "false", "ErrorCondition": {"ErrorInformation": {"ErrorText": "x"}}}]}}}
+        with self.assertRaises(apps_summary.FetchError):
+            apps_summary.parse_departures(refused)
+
     def test_fetch_is_https_only(self):
         with self.assertRaises(apps_summary.FetchError):
             apps_summary.fetch_tbm({"TBM_URL": "http://tbm.invalid/sm.json", "TBM_STOPS": "a"})
