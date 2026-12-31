@@ -137,9 +137,9 @@ provider "registry.opentofu.org/pocket-id/pocketid" {
 }
 
 provider "registry.opentofu.org/stackopshq/pangolin" {
-  version     = "1.7.0-sylvain.8"
-  constraints = "1.7.0-sylvain.8"
+  version     = "1.7.0-sylvain.9"
+  constraints = "1.7.0-sylvain.9"
   hashes = [
-    "h1:/TXyQOcn5Uu4OzoAZ0yHXZHTVUpGwZ23uRiRjYDekMg=",
+    "h1:P0Xxenf7opnidkyhT4AagZZekD6R9+F4WV1+aJDsSvo=",
   ]
 }

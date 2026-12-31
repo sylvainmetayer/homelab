@@ -2832,7 +2832,7 @@ run "pangolin_alerts_publish_to_a_known_topic" {
     condition = (
       contains(local.ntfy_publish_topics, local.alert_ntfy_topic)
       && alltrue([for rule in pangolin_alert_rule.ntfy : rule.enabled && length(rule.webhook_actions) == 1])
-      && length(pangolin_alert_rule.ntfy) == 3
+      && length(pangolin_alert_rule.ntfy) == 4
       && alltrue([for rule in pangolin_alert_rule.ntfy : jsondecode(rule.webhook_actions[0].body_template).topic == local.alert_ntfy_topic])
       && alltrue([for rule in pangolin_alert_rule.ntfy : rule.webhook_actions[0].url == "https://${pangolin_resource.website["ntfy"].full_domain}/"])
     )

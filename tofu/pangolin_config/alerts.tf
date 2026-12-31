@@ -27,22 +27,27 @@ locals {
   # met pas dans une chaîne JSON, il casserait le corps (renderTemplate).
   alert_rules = {
     site_offline = {
-      name  = "Site hors ligne"
-      field = "siteName"
-      text  = "ne répond plus : ses applis sont coupées."
-      page  = "runbooks/"
+      name    = "Site hors ligne"
+      message = "{{siteName}} ne répond plus : ses applis sont coupées."
+      page    = "runbooks/"
     }
     resource_unhealthy = {
-      name  = "Ressource en panne"
-      field = "resourceName"
-      text  = "ne répond plus."
-      page  = "runbooks/appli-en-panne/"
+      name    = "Ressource en panne"
+      message = "{{resourceName}} ne répond plus."
+      page    = "runbooks/appli-en-panne/"
     }
     health_check_unhealthy = {
-      name  = "Sonde en échec"
-      field = "healthCheckName"
-      text  = "ne répond plus sur le réseau de la maison."
-      page  = "supervision/#alertes-quoi-faire"
+      name    = "Sonde en échec"
+      message = "{{healthCheckName}} ne répond plus sur le réseau de la maison."
+      page    = "supervision/#alertes-quoi-faire"
+    }
+    # Au moment où un budget est atteint, pas avant, et une seule fois par budget
+    # en 30 jours. Budget commun ou d'un fournisseur : Pangolin n'envoie pas
+    # apiKeyName, le message garde alors {{apiKeyName}} tel quel.
+    ai_budget_exceeded = {
+      name    = "Budget IA atteint"
+      message = "{{amount}} {{unit}} sur 30 jours ({{budgetScope}}, {{apiKeyName}}). « hard » bloque les appels, « soft » prévient seulement : {{enforcement}}."
+      page    = "runbooks/passerelle-ia/#budgets"
     }
   }
 
@@ -99,10 +104,12 @@ resource "pangolin_health_check" "lan" {
 resource "pangolin_alert_rule" "ntfy" {
   for_each = local.alert_rules
 
-  name             = each.value.name
-  event_type       = each.key
-  enabled          = true
-  cooldown_seconds = 300
+  name       = each.value.name
+  event_type = each.key
+  enabled    = true
+  # Aucun délai pour les budgets : celui de l'appli et le budget commun peuvent
+  # tomber ensemble, et une alerte perdue ne revient pas avant 30 jours.
+  cooldown_seconds = each.key == "ai_budget_exceeded" ? 0 : 300
 
   # Une seule famille par événement : le provider refuse les autres drapeaux.
   site_ids      = each.key == "site_offline" ? local.alert_infra_sites : null
@@ -119,7 +126,7 @@ resource "pangolin_alert_rule" "ntfy" {
     body_template = jsonencode({
       topic   = local.alert_ntfy_topic
       title   = "Pangolin : ${each.value.name}"
-      message = "{{${each.value.field}}} ${each.value.text}\nQuoi faire : ${local.alert_docs_url}${each.value.page}"
+      message = "${each.value.message}\nQuoi faire : ${local.alert_docs_url}${each.value.page}"
       tags    = ["warning"]
       # Comme le canal ntfy d'Uptime Kuma (website_ntfy.tf) : un son, sans passer
       # outre le mode Ne pas déranger.

@@ -26,8 +26,8 @@ fetch() {
   fi
 }
 
-version="1.7.0-sylvain.8"
-sha256="7a4aecee96525d9518f37dfa07cadc710ef07ac18e61b091a60e94f11930e5a3"
+version="1.7.0-sylvain.9"
+sha256="42500b73d2145412e20204acee3f34089376c5ac534ee2c6fe7a5df6adcc28e8"
 zip="terraform-provider-pangolin_${version}_linux_amd64.zip"
 fetch stackopshq/pangolin "$zip" "$sha256" \
   "https://github.com/sylvainmetayer/terraform-provider-pangolin/releases/download/v$version/$zip"

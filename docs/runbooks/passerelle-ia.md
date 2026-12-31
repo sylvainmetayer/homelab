@@ -169,8 +169,7 @@ version masquée. L'IA ne peut donc pas réécrire l'adresse qu'on lui donne.
 
 - Pas vu : les noms, les adresses postales, les IBAN britanniques, italiens et
   néerlandais, un numéro écrit avec des tirets ou des barres, les images, les PDF
-  joints, la
-  consigne système, les réponses de l'IA.
+  joints, la consigne système, les réponses de l'IA.
 - Un réglage prend effet en une dizaine de secondes.
 - Une valeur à laisser passer : `allowed_values` de la règle. Une appli gênée :
   un `pangolin_ai_guardrail` à elle ne l'assouplit pas, la règle la plus stricte
@@ -233,6 +232,10 @@ elle sert à vérifier le refus. `karakeep` est à 5 M tokens (40 M jusqu'au
 11/12/2026, le temps que son rattrapage du 9-10/11, ~30 M, sorte de la fenêtre). Un budget qui bloque à tort :
 relever le montant par PR. Le plafond de dépense du workspace Anthropic reste le
 dernier filet.
+
+Un budget atteint envoie « Budget IA atteint » sur ntfy (`alerts.tf`) : au moment où
+il est atteint, pas avant, et une fois par budget en 30 jours. Un budget commun ou
+d'un fournisseur affiche `{{apiKeyName}}` tel quel, Pangolin n'envoyant pas de nom.
 
 Lire la consommation (clé d'API Pangolin, lecture) :
 
