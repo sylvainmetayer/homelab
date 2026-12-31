@@ -276,6 +276,31 @@ tests:
               assert_eq!(.message, "POST sante.sylvain.cloud/api/withings/webhook/*** 200")
               assert!(!contains(encode_json(.), "moleculewebhooksecret"))
 
+  # Le jeton d'un bouton du rappel d'humeur de HealthLog, dans le chemin aussi.
+  - name: traefik masks notification action tokens
+    inputs:
+      - insert_at: traefik_fields
+        type: log
+        log_fields:
+          message: >-
+            {"StartUTC":"2026-10-28T10:00:00.123456789Z",
+            "ClientHost":"198.51.100.7",
+            "RequestMethod":"POST",
+            "RequestHost":"sante.sylvain.cloud",
+            "RequestPath":"/api/notifications/action/na1.molecule.mood-good.1.nonce.tag",
+            "DownstreamStatus":200,
+            "Duration":1500000,
+            "RouterName":"r@file",
+            "ServiceName":"s@file",
+            "request_User-Agent":"ntfy/1"}
+    outputs:
+      - extract_from: traefik_fields
+        conditions:
+          - type: vrl
+            source: |
+              assert_eq!(.path, "/api/notifications/action/***")
+              assert_eq!(.message, "POST sante.sylvain.cloud/api/notifications/action/*** 200")
+
   # Le code de connexion de Pocket ID (/lc/<code>) ouvre un compte.
   - name: traefik masks pocket id login codes
     inputs:

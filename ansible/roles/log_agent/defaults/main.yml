@@ -54,6 +54,10 @@ log_agent_redactions:
   # (website_healthlog.tf) : une ligne de Traefik par notification.
   - pattern: '/api/withings/webhook/[^/?&#\s"]+'
     replacement: /api/withings/webhook/***
+  # Jeton signé d'un bouton du rappel d'humeur de HealthLog, ouvert sans SSO lui
+  # aussi (website_healthlog.tf).
+  - pattern: '/api/notifications/action/[^/?&#\s"]+'
+    replacement: /api/notifications/action/***
   # Code de connexion Pocket ID (/lc/<code>, rôle pocket_id) : un lien qui
   # ouvre le compte, créé par l'admin ou la CLI de secours.
   - pattern: '/lc/[^/?&#\s"]+'
