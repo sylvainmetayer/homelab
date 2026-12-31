@@ -9,7 +9,7 @@ l'album privé de l'organisateur. Ni appli ni compte pour eux.
 Sur le VPS **demo-planning** (netcup, 2 vCPU, 4 Go), à côté de la démo
 publique de Flip Planning ([ADR 0039](../../../docs/adr/0039-guestroll-sur-demo-planning.md)) :
 un événement ne dépend ni du courant ni de la fibre de la maison. `dc@guestroll`,
-un seul conteneur `guestroll` (Next.js, Node 22, sharp), réseau `newt` de
+un seul conteneur `guestroll` (Next.js, Node 22, sharp), réseau `newt-guestroll` de
 l'hôte (site Pangolin `demo-planning`). La base SQLite est sous `./data`, les
 fichiers (photos, vidéos, logos, messages vocaux) dans un bucket S3 privé
 d'OVH (`tofu/guestroll_storage`). Il tourne sous l'utilisateur du déploiement,
@@ -229,8 +229,8 @@ journaux) jusqu'au prochain passage.
   `demo_planning_https_hosts` et rejouer `--tags egress`).
 - Les adresses privées sont refusées par l'appli (`WEBHOOK_ALLOW_PRIVATE` et
   `CLOUD_ALLOW_PRIVATE` à false par défaut, `LIBRARY_ALLOW_LAN=false` posé par
-  le rôle ; le filtre de l'hôte ne l'arrêterait pas) : rien ne vise les autres conteneurs du
-  réseau `newt`, où tourne une démo publique sans compte.
+  le rôle ; le filtre de l'hôte ne l'arrêterait pas) : rien ne vise les autres conteneurs, et
+  les deux démos publiques sont sur d'autres réseaux (ADR 0045).
 
 ## Limites et place
 

@@ -1,6 +1,9 @@
 ---
 guestroll_base_path: "{{ docker_base_path }}/guestroll"
 guestroll_domain: guestroll.sylvain.cloud
+# Seul réseau partagé avec Newt : le sien quand `newt_app_networks` nomme l'appli
+# (host_vars/demo-planning, ADR 0045), sinon `newt` (copie d'exercice).
+guestroll_newt_network: "{{ 'newt-guestroll' if 'guestroll' in newt_app_networks | default([]) else 'newt' }}"
 # Langue des pages quand le navigateur de l'invité n'en annonce aucune de
 # connue (en, fr, it, es, de) ; chaque album peut fixer la sienne.
 guestroll_default_locale: fr

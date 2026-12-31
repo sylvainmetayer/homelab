@@ -21,6 +21,11 @@
     - name: Load the fake secrets as the playbooks load secrets/ansible.sops.yaml
       ansible.builtin.import_tasks: ../_shared/tasks/load_fake_secrets.yml
 
+    # Comme host_vars/demo-planning, non chargées ici.
+    - name: Give Guestroll its own network
+      ansible.builtin.set_fact:
+        newt_app_networks: [guestroll]
+
   roles:
     - role: docker_service
     - role: guestroll

@@ -32,7 +32,7 @@
           - "'-ntfy-url' not in ardoise_command"
           - "'-oidc-issuer' not in ardoise_command"
           - ardoise_compose.services.app.environment.ARDOISE_NTFY_TOKEN | default('') == ''
-          - ardoise_compose.services.app.networks.keys() | list == ['newt']
+          - ardoise_compose.services.app.networks.keys() | list == ['newt-ardoise']
           - ardoise_compose.services.app.read_only
           - ardoise_compose.services.app.cap_drop == ['ALL']
         fail_msg: "Service ardoise de démonstration inattendu : {{ ardoise_command }}"

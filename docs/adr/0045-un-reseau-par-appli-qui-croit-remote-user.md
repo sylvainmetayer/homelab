@@ -38,6 +38,8 @@ cet en-tête : une appli piratée lisait et modifiait les dépenses du foyer.
   Tools, qui l'appellent ; le timelapse passe par l'adresse publique.
 - **Puis à Flip** (`host_vars/flip`) : Flip Planning, son Keycloak et OpenPost. Flip
   Planning joint Keycloak par l'adresse publique.
+- **Puis au serveur des démos** (`host_vars/demo-planning`) : Guestroll et la démo
+  d'Ardoise ; celle de Flip Planning reste sur `newt`, seule.
 
 ## Écarté
 
