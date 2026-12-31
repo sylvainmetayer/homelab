@@ -78,8 +78,8 @@ def disruptions(payload, lines, now):
                 found.append(disruption(message, lines, now))
             except (KeyError, TypeError, ValueError, AttributeError) as failure:
                 broken, error = broken + 1, failure
-    # Un message mal formé ne cache pas les autres ; tous mal formés, le flux a changé.
-    if broken and broken > len(found):
+    # Un message mal formé ne cache pas les autres ; aucun de suivi lisible à côté, le flux a changé.
+    if broken and not any(found):
         raise error
     if broken:
         print(f"{broken} message(s) TBM illisible(s), sauté(s)", file=sys.stderr)

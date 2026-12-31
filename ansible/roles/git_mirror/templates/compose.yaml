@@ -26,8 +26,11 @@ services:
           # il faut élaguer : `a` supprimée puis `a/b` créée, que git refuse
           # tant que l'ancienne référence est là, en conseillant lui-même
           # `git remote prune`. Un échec du réseau, lui, se retente sans élaguer.
-          if ! git -C "$$dir" remote update 2>/tmp/update.err; then
-            cat /tmp/update.err >&2
+          ok=1
+          git -C "$$dir" remote update 2>/tmp/update.err || ok=0
+          # Recopié même en succès : les références forcées sortent par là.
+          cat /tmp/update.err >&2
+          if [ "$$ok" = 0 ]; then
             if grep -q 'git remote prune' /tmp/update.err; then
               git -C "$$dir" remote update --prune
             else

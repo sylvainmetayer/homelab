@@ -128,7 +128,8 @@ def publish(config, secrets, rule, lines):
         "message": bounded(lines),
         "priority": rule["priority"],
         "tags": ["rotating_light"],
-    }).encode()
+        # ensure_ascii=False : ntfy refuse un corps JSON de plus de 8 192 octets, « é » en ferait 6.
+    }, ensure_ascii=False).encode()
     post(
         "ntfy",
         config["ntfy_url"].rstrip("/") + "/",
