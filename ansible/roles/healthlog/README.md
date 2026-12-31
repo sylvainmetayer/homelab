@@ -240,8 +240,11 @@ sauvegardes (`docs/runbooks/passerelle-ia.md`).
 ## Connecteur MCP (Claude.ai, Open WebUI)
 
 Décision du 08/12/2026 (revient sur celle du 02/11, qui gardait `/mcp` fermé) :
-le serveur MCP de HealthLog est branché à Claude.ai et à Open WebUI, en lecture
-seule, comme celui de Monica (`tofu/pangolin_config/website_healthlog.tf`) :
+le serveur MCP de HealthLog est branché à Claude.ai et à Open WebUI, comme celui
+de Monica (`tofu/pangolin_config/website_healthlog.tf`). Les deux connexions
+lisent et peuvent ajouter une mesure (poids, tension, humeur), jamais modifier
+ni supprimer : portée `health:write` relevée le 31/12/2026, gardée par choix le
+01/01/2027.
 
 - `/mcp` : `PASS` (saute le filtre pays, Claude.ai appelle des États-Unis), le
   jeton d'accès Pangolin exigé (`claude-ai`, `openwebui` : sortie
@@ -259,9 +262,9 @@ seule, comme celui de Monica (`tofu/pangolin_config/website_healthlog.tf`) :
 - Module **MCP** coupé pour le compte (Réglages → Modules) : `/mcp` répond
   404. La découverte, `register` et `token` répondent toujours (seuls
   l'interrupteur global de l'API et `APP_URL` les tiennent), sans rien
-  donner sans un code d'autorisation accordé. Jeton `health:read` seulement,
-  refusé sur toute route REST ; l'administration (cookie seul) est hors
-  d'atteinte par MCP.
+  donner sans un code d'autorisation accordé. Jeton `health:read` et
+  `health:write`, refusé sur toute route REST ; l'administration (cookie
+  seul) est hors d'atteinte par MCP.
 - Branchement : Claude.ai, Réglages → Connecteurs → connecteur personnalisé,
   URL `connector_url` de `claude-ai`, puis accord dans HealthLog ; Open WebUI :
   README du rôle `openwebui`, « Outil Santé ». Révoquer : Réglages → Connecteur
