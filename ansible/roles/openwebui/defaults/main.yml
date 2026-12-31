@@ -100,6 +100,8 @@ openwebui_mcp_healthlog_enabled: "{{ openwebui_mcp_healthlog_url | length > 0 an
 # part, en lecture seule (README) : clé SOPS openwebui_karakeep_api_key, vide =
 # outil absent. Le texte des liens trouvés part vers le modèle de la conversation.
 openwebui_karakeep_url: http://karakeep:3000/api/v1
+# Karakeep est à part sur son réseau (ADR 0045), que le chat rejoint.
+openwebui_karakeep_network: "{{ 'newt-karakeep' if 'karakeep' in newt_app_networks | default([]) else 'newt' }}"
 openwebui_karakeep_key: "{{ openwebui_karakeep_api_key | default('') }}"
 openwebui_karakeep_enabled: "{{ openwebui_karakeep_key | length > 0 }}"
 

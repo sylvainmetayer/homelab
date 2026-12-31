@@ -1,5 +1,9 @@
 ---
 rss_base_path: "{{ docker_base_path }}/rss"
+# Seul réseau partagé avec Newt (host_vars/docker, ADR 0045) ; `newt` sur la copie d'exercice.
+rss_newt_network: "{{ 'newt-rss' if 'rss' in newt_app_networks | default([]) else 'newt' }}"
+# Celui de Karakeep, pour le bouton d'envoi (ci-dessous).
+rss_karakeep_network: "{{ 'newt-karakeep' if 'karakeep' in newt_app_networks | default([]) else 'newt' }}"
 
 # Compte FreshRSS créé à l'installation (FRESHRSS_INSTALL / FRESHRSS_USER du
 # compose), le preferred_username Pocket ID de Sylvain : sa base
@@ -15,8 +19,8 @@ rss_default_user: sylvain
 # refuse tout autre fichier) et passe par une lecture du diff.
 # Réglage, par utilisateur (Configuration > Extensions > Karakeep Button) :
 # l'appel à Karakeep part du serveur FreshRSS (curl en PHP), pas du
-# navigateur. URL de l'instance http://karakeep:3000, le conteneur sur le
-# réseau newt : l'URL publique passerait par le SSO de Pangolin, qu'un
+# navigateur. URL de l'instance http://karakeep:3000, le conteneur sur
+# rss_karakeep_network : l'URL publique passerait par le SSO de Pangolin, qu'un
 # jeton Bearer ne franchit pas. La clé d'API Karakeep est rangée en clair
 # dans data/users/<utilisateur>/config.php (sauvegardé par borg).
 rss_karakeep_button_commit: "8ccdace7266aa94a4795a97d311a8b494d779785"

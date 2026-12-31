@@ -126,7 +126,8 @@ newt_public_network_enabled: true
 
 # Chacune seule avec Newt sur son réseau (ADR 0045) : Popote et Ardoise croient
 # l'en-tête Remote-User ; HealthLog, Monica, Papra, Dawarich et TREK gardent la
-# santé, les contacts, les documents, les positions et les voyages. Lu par le rôle newt et celui de chaque appli.
+# santé, les contacts, les documents, les positions et les voyages ; Karakeep,
+# FreshRSS et le wiki, les lectures et les notes. Lu par le rôle newt et celui de chaque appli.
 newt_app_networks:
   - popote
   - ardoise
@@ -135,6 +136,9 @@ newt_app_networks:
   - papra
   - dawarich
   - trek
+  - karakeep
+  - rss
+  - wiki
 
 # En pause depuis le 26/12/2026 : pas ouvertes depuis des semaines.
 # docs/runbooks/app-en-pause.md ; égal à `enabled` de leur website_<app>.tf

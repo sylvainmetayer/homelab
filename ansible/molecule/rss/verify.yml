@@ -66,7 +66,7 @@
       register: rss_compose_raw
 
     # Molecule ne démarre pas les images : seul le compose peut être vérifié.
-    - name: Assert the rss container is on newt under its Pangolin target name and stays hardened
+    - name: Assert the rss container is on its own network and Karakeep's under its Pangolin target name and stays hardened
       vars:
         rss_compose: "{{ rss_compose_raw.content | b64decode | from_yaml }}"
       ansible.builtin.assert:
@@ -75,7 +75,8 @@
           - "'no-new-privileges:true' in rss_compose.services.freshrss.security_opt"
           - rss_compose.services.freshrss.cap_drop == ['ALL']
           - rss_compose.services.freshrss.cap_add | sort == ['CHOWN', 'DAC_OVERRIDE', 'FOWNER', 'KILL', 'SETGID', 'SETUID']
-          - "'newt' in rss_compose.services.freshrss.networks"
+          - rss_compose.services.freshrss.networks == ['newt-rss', 'newt-karakeep']
+          - rss_compose.networks['newt-rss'].external
         fail_msg: "Compose de rss inattendu : {{ rss_compose.services.freshrss }}"
 
     - name: Read the FreshRSS system configuration

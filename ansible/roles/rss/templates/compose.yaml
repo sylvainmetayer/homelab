@@ -78,8 +78,12 @@ services:
       retries: 3
       start_period: 60s
     networks:
-      - newt
+{% for network in [rss_newt_network, rss_karakeep_network] | unique %}
+      - {{ network }}
+{% endfor %}
 
 networks:
-  newt:
+{% for network in [rss_newt_network, rss_karakeep_network] | unique %}
+  {{ network }}:
     external: true
+{% endfor %}

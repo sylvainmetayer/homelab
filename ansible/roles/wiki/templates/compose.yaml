@@ -6,7 +6,7 @@ services:
     security_opt:
       - no-new-privileges:true
     networks:
-      - newt    # Réseau externe pour accès Pangolin/Traefik
+      - {{ wiki_newt_network }}    # Réseau externe pour accès Pangolin/Traefik
       - wiki    # Réseau interne pour communication avec la DB
     image: lscr.io/linuxserver/bookstack:26.12.1@sha256:cf3c407ddca8e1bdfac13d0ef46e9c8cc1ae9972ac4b417a153fc5c7e90b3b78
     environment:
@@ -87,5 +87,5 @@ services:
 networks:
   wiki:      # Réseau interne (créé automatiquement)
     internal: true
-  newt:
+  {{ wiki_newt_network }}:
     external: true  # Réseau créé par le rôle newt

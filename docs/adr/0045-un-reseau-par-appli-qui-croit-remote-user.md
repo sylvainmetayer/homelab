@@ -24,6 +24,9 @@ cet en-tête : une appli piratée lisait et modifiait les dépenses du foyer.
 - **Puis à Dawarich et TREK**, les positions et les voyages. `homepage-apps-summary`
   rejoint `newt-dawarich` pour sa carte : Dawarich ne croit aucun en-tête, un
   réseau de plus n'apporterait rien.
+- **Puis à Karakeep, FreshRSS et le wiki**, les lectures et les notes. Le wiki est
+  seul avec Newt. Les clients des deux autres rejoignent leur réseau : la page
+  d'accueil pour ses cartes, le chat et FreshRSS (bouton d'envoi) pour Karakeep.
 
 ## Écarté
 
@@ -38,7 +41,7 @@ cet en-tête : une appli piratée lisait et modifiait les dépenses du foyer.
 
 - Une appli piratée du réseau `newt` n'atteint plus aucune de ces applis, sauf
   par une clé d'API : `homepage-apps-summary` lit Papra et Dawarich, le chat et la page
-  d'accueil lisent Popote.
+  d'accueil lisent Popote et Karakeep, la page d'accueil et FreshRSS se lisent.
 - Grocy (en pause) garde la réserve : à ajouter à la liste avant de la rouvrir.
 - Docker ne donnait qu'une trentaine de réseaux : `default-address-pools`
   (`host_vars/docker`) en ouvre 128 de plus.

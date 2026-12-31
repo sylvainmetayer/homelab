@@ -219,7 +219,7 @@ réseau interne `victoria-logs-mcp`, créé par le compose de `victoria_logs`
 
 Dans une conversation, « qu'est-ce que j'avais gardé sur tel sujet ? » cherche
 dans Karakeep. Ni conteneur ni MCP (celui de Karakeep est en stdio et sait
-effacer) : Open WebUI appelle l'API de Karakeep par le réseau `newt`
+effacer) : Open WebUI appelle l'API de Karakeep par le réseau `newt-karakeep`
 (`http://karakeep:3000/api/v1`), décrite par `files/karakeep-openapi.json`, qui
 ne déclare que trois lectures : chercher, lire un article, lister les étiquettes.
 

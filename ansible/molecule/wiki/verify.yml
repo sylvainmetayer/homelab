@@ -30,13 +30,15 @@
       register: wiki_compose_raw
 
     # Molecule ne démarre pas les images : seul le compose peut être vérifié.
-    - name: Assert the bookstack container stays hardened
+    - name: Assert the bookstack container stays hardened, on its own network
       vars:
         wiki_compose: "{{ wiki_compose_raw.content | b64decode | from_yaml }}"
       ansible.builtin.assert:
         that:
           - "'no-new-privileges:true' in wiki_compose.services.bookstack.security_opt"
-        fail_msg: bookstack n'a plus no-new-privileges.
+          - wiki_compose.services.bookstack.networks == ['newt-wiki', 'wiki']
+          - wiki_compose.networks['newt-wiki'].external
+        fail_msg: bookstack n'a plus no-new-privileges, ou plus son réseau à lui.
 
     - name: Stat the wiki borgmatic configuration
       become: true

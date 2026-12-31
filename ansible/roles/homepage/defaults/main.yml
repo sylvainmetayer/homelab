@@ -86,6 +86,7 @@ homepage_link_site_monitors:
   monica_crm: ""
   papra: ""
   trek: ""
+  wiki: ""
   immich: "{{ homepage_immich_url }}/api/server/ping"
 
 # Ordre des groupes sur la page. Chaque groupe de homepage_links doit y être :
@@ -564,11 +565,18 @@ homepage_apps_summary_sources: >-
 # clé sops homepage_freshrss_api_password, et son nom d'utilisateur,
 # homepage_freshrss_username (host_vars/docker). L'API est coupée par le rôle
 # rss, sauf quand cette clé existe (rss_api_enabled) ; Pangolin n'ouvre
-# toujours aucun chemin autour du SSO : seul ce qui est sur newt la joint
-# sans lui. Le mot de passe d'API ouvre aussi l'écriture (marquer lu,
+# toujours aucun chemin autour du SSO : seul ce qui est sur newt-rss la
+# joint sans lui. Le mot de passe d'API ouvre aussi l'écriture (marquer lu,
 # s'abonner) : risque accepté, comme Karakeep.
 homepage_freshrss_username: ""
 homepage_freshrss_widget_password: "{{ homepage_freshrss_api_password | default('') }}"
+
+# Applis à part sur leur réseau (ADR 0045) dont la carte a un widget : la page
+# d'accueil y rejoint chacune, pour le widget et la pastille.
+homepage_app_networks: >-
+  {{ ((['karakeep'] if homepage_karakeep_widget_key | length > 0 else [])
+      + (['rss'] if homepage_freshrss_username | length > 0 and homepage_freshrss_widget_password | length > 0 else []))
+     | intersect(newt_app_networks | default([])) }}
 
 homepage_link_widgets_extra:
   speedtest_tracker:
