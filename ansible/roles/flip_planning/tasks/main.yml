@@ -111,6 +111,11 @@
   ansible.builtin.command:
     cmd: "docker network inspect {{ flip_planning_newt_network }}"
   register: flip_planning_newt_network_info
+  # The newt role has just restarted Newt, whose compose creates the network a
+  # few seconds later (dc@ does not wait for it).
+  until: flip_planning_newt_network_info.rc == 0
+  retries: 30
+  delay: 2
 
 - name: Fail clearly when the newt network declares no subnet
   when: not flip_planning_trusted_proxies and flip_planning_newt_network not in flip_planning_proxy_subnets

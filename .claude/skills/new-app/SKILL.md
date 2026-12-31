@@ -25,8 +25,8 @@ Create `ansible/roles/<service>/` with `defaults/`, `handlers/`, `tasks/`,
   plus the backup vars (see step 4).
 - `templates/compose.yaml`: the container that must be publicly reachable
   gets an **external** network of its own, alone with Newt (`newt-<service>`,
-  ADR 0045): add its name to `newt_app_networks` (`host_vars/docker` or
-  `host_vars/pi`) and copy the `wishlist_newt_network` default and compose
+  ADR 0045): add its name to `newt_app_networks` (`host_vars/docker`,
+  `host_vars/pi` or `host_vars/flip`) and copy the `wishlist_newt_network` default and compose
   network of `ansible/roles/wishlist`; on `host_vars/docker`, add the network
   to the list asserted by `ansible/molecule/newt/verify.yml` too. Newt is
   recreated, a few seconds of outage for every app. An app that calls it joins that network too; when it
