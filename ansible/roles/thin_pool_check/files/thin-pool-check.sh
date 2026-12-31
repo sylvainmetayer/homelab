@@ -21,6 +21,8 @@ if pools=$(LC_ALL=C "$lvs" --noheadings --separator ' ' \
     -S 'lv_layout=thin && lv_layout=pool' 2>"$err") && [ -n "$pools" ]; then
   status=up
   msg=$(printf '%s\n' "$pools" | awk -v t="$threshold" '
+    # Pool inactif : lvs laisse ses pourcentages vides, à ne pas lire comme 0.
+    NF < 4 { out = out (out == "" ? "" : "; ") $1 "/" $2 " inactif"; bad = 1; next }
     { d = $3 + 0; m = $4 + 0
       line = sprintf("%s/%s données %.1f %%, métadonnées %.1f %%", $1, $2, d, m)
       if (d >= t || m >= t) { line = line " (seuil " t " %)"; bad = 1 }

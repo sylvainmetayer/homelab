@@ -208,6 +208,9 @@ def parse_departures(payload: dict) -> list:
     departures = []
     deliveries = ((payload.get("Siri") or {}).get("ServiceDelivery") or {}).get("StopMonitoringDelivery") or []
     for delivery in deliveries:
+        # Clé ou arrêt refusé : une réponse 200, sans passage.
+        if delivery.get("ErrorCondition"):
+            raise FetchError("erreur rendue par TBM")
         for visit in delivery.get("MonitoredStopVisit") or []:
             journey = visit.get("MonitoredVehicleJourney") or {}
             call = journey.get("MonitoredCall") or {}
@@ -227,6 +230,9 @@ def summarize_tbm(raw: dict, now: float, per_stop: int = 3) -> dict:
             minutes = max(0, int((when - now) // 60))
             status = "à l'approche" if minutes < 1 else f"{minutes} min"
             items.append({"name": destination, "status": f"{status} ({_local(when, '%H:%M')})"})
+    if not items and any(raw.get("stops") or []):
+        # Des passages, tous partis : une vieille copie servie faute de réponse.
+        raise FetchError("horaires périmés")
     if not items:
         items = [{"name": "Aucun passage prévu", "status": ""}]
     return {"items": items}

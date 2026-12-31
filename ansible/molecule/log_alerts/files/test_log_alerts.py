@@ -37,6 +37,18 @@ class MainStateTest(unittest.TestCase):
                 self.assertEqual(list(json.load(file)), ["a|h1"])
 
 
+class BoundedTest(unittest.TestCase):
+    def test_what_does_not_fit_is_counted(self):
+        self.assertEqual(log_alerts.bounded(["a", "b"]), "a\nb")
+        lines = log_alerts.bounded([f"unité {n}" for n in range(25)]).splitlines()
+        self.assertEqual((len(lines), lines[-1]), (21, "… et 5 de plus"))
+
+    def test_long_lines_stay_under_the_limit_of_ntfy(self):
+        text = log_alerts.bounded(["é" * 200] * 20)
+        self.assertLess(len(text.encode()), 4096)
+        self.assertIn("de plus", text)
+
+
 def local(day, hour, minute):
     """Janvier 2026, heure locale : le 5 est un lundi."""
     return time.mktime((2026, 1, day, hour, minute, 0, 0, 0, -1))

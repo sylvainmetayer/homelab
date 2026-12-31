@@ -1,9 +1,13 @@
 """drill-check.py (rôle docker_drill) couvre chaque appli de la VM docker."""
+import contextlib
 import importlib.util
+import io
 import json
 import re
+import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = ROOT / "ansible" / "roles" / "docker_drill" / "files" / "drill-check.py"
@@ -47,6 +51,16 @@ class DrillCheck(unittest.TestCase):
             # Nextcloud : /status.php dit « installed », /login ne le dit pas.
             if name not in ("grocy", "nextcloud"):
                 self.assertEqual(targets[container][1], path, f"{name} : chemin")
+
+    def test_a_paused_app_is_skipped_not_failed(self):
+        drill = load()
+        paused = {v["repo"] for v in json.loads(APPS.read_text()).values() if v["host"] == "docker" and v.get("paused")}
+        with tempfile.TemporaryDirectory() as empty, mock.patch.object(drill, "report") as report, \
+                mock.patch.object(drill, "APPS_JSON", str(APPS)), mock.patch.object(drill, "CONFIG_DIR", empty), \
+                contextlib.redirect_stdout(io.StringIO()):
+            drill.main(paused or {"aucune"})
+        self.assertEqual({call.args[0] for call in report.call_args_list}, {"SKIP"} if paused else set())
+
 
 if __name__ == "__main__":
     unittest.main()

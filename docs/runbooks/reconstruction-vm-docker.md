@@ -155,7 +155,8 @@ borgmatic ; les images se tirent ici : c'est le temps de téléchargement, mesur
 ansible-playbook docker.yml -e drill_target=drill -e docker_drill_key_file="$XDG_RUNTIME_DIR/drill_borg_key"
 ```
 
-Puis `sudo drill-check grocy` sur la copie : la sonde HTTP doit passer (elle
+(Grocy est en pause depuis décembre 2026 : tant qu'il l'est, `drill-check` le
+saute et ce contrôle est sans objet.) Puis `sudo drill-check grocy` sur la copie : la sonde HTTP doit passer (elle
 fait naître la base de Grocy, créée au premier appel de `/`, pas de
 `/robots.txt` ni de `/login` ; l'enchaînement entier est à confirmer au
 prochain exercice) ; le contrôle de la table `users` ne dit rien à ce stade

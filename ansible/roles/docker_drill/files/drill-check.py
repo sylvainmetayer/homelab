@@ -190,6 +190,9 @@ def main(only):
         if name in EXCLUDED:
             report("SKIP", name, "tout", EXCLUDED[name])
             continue
+        if by_repo.get(name, {}).get("paused"):
+            report("SKIP", name, "tout", "appli en pause, pas déployée")
+            continue
         if name in STATELESS:
             check_http(name, *STATELESS[name])
             continue
