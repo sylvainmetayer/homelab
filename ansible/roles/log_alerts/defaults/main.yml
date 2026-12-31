@@ -24,7 +24,7 @@ log_alerts_schedule: "*:0/5"
 log_alerts_first_run_delay: 2min
 
 # Hôtes dont borgmatic.service doit écrire au moins une ligne par jour.
-log_alerts_borgmatic_hosts: [docker, pangolin, pi, flip, nas]
+log_alerts_borgmatic_hosts: [docker, pangolin, pi, flip, nas, pve, demo-planning]
 
 # Jour (en anglais, abrégé) et heure locale (Europe/Paris, 00-setup) à partir
 # desquels le message hebdomadaire des mises à jour part, après le dernier
