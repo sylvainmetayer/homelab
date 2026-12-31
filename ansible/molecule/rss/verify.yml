@@ -95,6 +95,15 @@
           - "\"'api_enabled' => true\" not in rss_system_config"
         fail_msg: "api_enabled n'est pas à false dans data/config.php"
 
+    - name: Assert FreshRSS WebSub is disabled
+      vars:
+        rss_system_config: "{{ rss_system_config_raw.content | b64decode }}"
+      ansible.builtin.assert:
+        that:
+          - "\"'pubsubhubbub_enabled' => false,\" in rss_system_config"
+          - "\"'pubsubhubbub_enabled' => true\" not in rss_system_config"
+        fail_msg: "pubsubhubbub_enabled n'est pas à false dans data/config.php"
+
     - name: Read the Karakeep Button metadata
       become: true
       ansible.builtin.slurp:

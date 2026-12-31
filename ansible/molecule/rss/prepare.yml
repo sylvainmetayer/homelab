@@ -45,6 +45,7 @@
           return array (
             'environment' => 'production',
             'api_enabled' => true,
+            'pubsubhubbub_enabled' => true,
             'extensions_enabled' =>
             array (
             ),
