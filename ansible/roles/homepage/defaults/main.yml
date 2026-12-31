@@ -76,13 +76,13 @@ homepage_extra_links:
 # l'adresse : l'Immich du Pi, publié sur le LAN. Ni immich_selfie_timelapse
 # ni immich_power_tools (ports non publiés) ni les applications de flip
 # (réseau privé de Hetzner, que la VM docker ne joint pas) : pas de pastille.
-# Passe avant l'adresse de l'output : ces applis sont seules avec Newt sur leur
-# réseau (ADR 0045), la pastille lit une adresse publique (chemin ouvert,
-# rules.tf). Papra n'en a pas : vide, donc sans pastille.
+# Passe avant l'adresse de l'output. Vide, pas de pastille : ces applis sont
+# seules avec Newt sur leur réseau (ADR 0045), et leur adresse publique répond
+# 200 même arrêtées (page de maintenance de Pangolin). Uptime Kuma les surveille.
 homepage_link_site_monitors:
-  ardoise: https://ardoise.sylvain.cloud/status.php
-  healthlog: https://sante.sylvain.cloud/api/version
-  monica_crm: https://crm.sylvain.cloud/.well-known/oauth-authorization-server
+  ardoise: ""
+  healthlog: ""
+  monica_crm: ""
   papra: ""
   immich: "{{ homepage_immich_url }}/api/server/ping"
 

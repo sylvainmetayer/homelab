@@ -13,7 +13,8 @@ partagée au-delà du foyer.
 ## Ce que déploie le rôle
 
 - `compose.yaml` : `healthlog` (l'appli, web et worker dans un processus,
-  `HEALTHLOG_PROCESS_TYPE=all`) sur `newt` et le réseau interne `healthlog`,
+  `HEALTHLOG_PROCESS_TYPE=all`) sur `newt-healthlog`, seule avec Newt
+  (ADR 0045), et le réseau interne `healthlog`,
   `healthlog-db` (`postgres:19.0-alpine`) sur le réseau interne seul. Repris
   du `docker-compose.yml` amont de la v1.46.5, sans `db-upgrade` (passage
   Postgres 16 → 18 d'une ancienne installation) ni `db-restore` (profil
