@@ -84,7 +84,7 @@
           - log_alerts_verify_config.rules | map(attribute='name') | list == log_alerts_verify_defaults.log_alerts_rules | map(attribute='name') | list
           - >-
             log_alerts_verify_config.rules | selectattr('name', 'equalto', 'borgmatic-absent')
-            | map(attribute='expect_hosts') | first == ['docker', 'pangolin', 'pi', 'flip', 'nas']
+            | map(attribute='expect_hosts') | first == log_alerts_verify_defaults.log_alerts_borgmatic_hosts
           - "'molecule-log-alerts' not in log_alerts_verify_service"
           - "'Bearer' not in log_alerts_verify_service"
           - log_alerts_verify_timer.status.UnitFileState == 'enabled'
