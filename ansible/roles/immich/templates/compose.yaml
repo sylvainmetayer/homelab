@@ -38,10 +38,14 @@ services:
         condition: service_healthy
       database:
         condition: service_healthy
+    # Joint aussi Gazette et Power Tools, qui l'appellent, sur leur réseau.
     networks:
       - newt
       - immich
       - db
+{% for network in [immich_gazette_newt_network, immich_power_tools_newt_network] | unique | reject('eq', 'newt') %}
+      - {{ network }}
+{% endfor %}
     restart: always
     healthcheck:
       disable: false
@@ -189,7 +193,7 @@ services:
       - /tmp:noexec,nosuid,size=16m
       - /app/data:mode=1777,size=64m
     environment:
-      # L'API d'Immich par le réseau immich ; les liens visent l'Immich public.
+      # L'API d'Immich par le réseau de Power Tools ; les liens visent l'Immich public.
       IMMICH_URL: http://immich-server:2283
       EXTERNAL_IMMICH_URL: https://{{ immich_domain }}
       # Pas d'IMMICH_API_KEY : avec elle, tout visiteur sans cookie agissait
@@ -227,8 +231,7 @@ services:
       retries: 3
       start_period: 30s
     networks:
-      - newt
-      - immich
+      - {{ immich_power_tools_newt_network }}
       - db
 
 {% endif %}
@@ -275,8 +278,7 @@ services:
       retries: 3
       start_period: 15s
     networks:
-      - newt
-      - immich
+      - {{ immich_gazette_newt_network }}
 
 {% endif %}
   immich-selfie-timelapse:
@@ -294,8 +296,8 @@ services:
     mem_limit: 768m
     #user: 1000:1000
     # Sans login et avec la clé d'API Immich : aucun port publié, son seul
-    # accès est la route Pangolin derrière le SSO (Newt du Pi, par le réseau
-    # newt ; tofu/pangolin_config/website_immich_selfie_timelapse.tf).
+    # accès est la route Pangolin derrière le SSO (Newt du Pi, par un réseau à
+    # eux deux ; tofu/pangolin_config/website_immich_selfie_timelapse.tf).
     environment:
       - IMMICH_API_KEY={{ immich_timelapse_api_key }}
       - IMMICH_BASE_URL=https://{{ immich_domain }}
@@ -315,8 +317,7 @@ services:
       retries: 3
       start_period: 30s
     networks:
-      - newt
-      - immich
+      - {{ immich_timelapse_newt_network }}
 
 volumes:
   model-cache:
@@ -324,10 +325,15 @@ volumes:
 # `db` est `internal: true` : Postgres et Valkey (root, sans cap_drop) n'ont pas
 # de sortie vers Internet et ne partagent pas leur réseau avec timelapse ni le
 # machine learning. `immich`, avec sortie, garde le serveur (OAuth, géocodage),
-# le machine learning (téléchargement des modèles), Power Tools et timelapse.
+# et le machine learning (téléchargement des modèles). Gazette, Power Tools et
+# timelapse sont chacun sur leur réseau, avec Newt (ADR 0045).
 networks:
   immich:
   db:
     internal: true
   newt:
     external: true
+{% for network in [immich_gazette_newt_network, immich_power_tools_newt_network, immich_timelapse_newt_network] | unique | reject('eq', 'newt') %}
+  {{ network }}:
+    external: true
+{% endfor %}

@@ -21,9 +21,11 @@ paste it.
 For any new or modified app role (`ansible/roles/<service>/`):
 
 - [ ] Compose file is named `compose.yaml`, never `docker-compose.yml`.
-- [ ] The container meant to be publicly reachable is on the **external**
-      `newt` network (`external: true`); any database/backend-only container
-      is on an internal, service-named network only — never on `newt`.
+- [ ] The container meant to be publicly reachable is on its own **external**
+      network, alone with Newt (`newt-<service>`, `newt_app_networks`,
+      ADR 0045), or on `newt` on flip and demo-planning; any
+      database/backend-only container is on an internal, service-named network
+      only — never on one shared with Newt.
 - [ ] No Docker labels of the form `pangolin.public-resources.*` — that
       pattern is obsolete in this repo. Routing must be Tofu-managed
       (`tofu/pangolin_config/website_<service>.tf`). Flag any reintroduction

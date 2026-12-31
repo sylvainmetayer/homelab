@@ -10,15 +10,16 @@ Terraform provider in `tofu/pangolin_config/`. There is no Docker-label-based
 routing (`pangolin.public-resources.*`) anywhere in the current roles — Newt
 reads Docker (through a socket proxy) only for the container list Pangolin's
 UI shows, and validates no target against it: the container still has to be
-on the `newt` network for Newt to reach it. The actual
+on a network shared with Newt. The actual
 resource/target/healthcheck/SSO config lives in Tofu.
 
 ## Prerequisite
 
-The container must join the **external** `newt` Docker network (declared
-`external: true` in its `compose.yaml`, created by the `newt` Ansible role),
-or, when the app trusts the `Remote-User` header, its own `newt-<service>`
-network, alone with Newt (`newt_app_networks`, ADR 0045).
+The container must join its own `newt-<service>` Docker network, alone with
+Newt (declared `external: true` in its `compose.yaml`, created by the `newt`
+Ansible role from `newt_app_networks`, ADR 0045). The shared `newt` network is
+left to the services that talk to each other and to the hosts without that list
+(flip, demo-planning).
 Pangolin/Newt reaches containers by name over that network — it does not
 matter whether the container also sits on an internal network for a database.
 
