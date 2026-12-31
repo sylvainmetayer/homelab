@@ -6,10 +6,11 @@ run by hand only). Immich itself stays on the Pi (role `immich`): its server
 calls this container first over the LAN, and its own `immich-machine-learning`
 container stays as the fallback when the NAS is off.
 
-- Port `3003` on the NAS's LAN IP (`immich_ml_bind_address`, `ansible_host`).
-  The API has no authentication: never a Pangolin resource. UGOS's firewall
-  lets the LAN in today (`b-ugos-fw` in the QG): when it is tightened, allow
-  the Pi (`192.168.1.96`) to `3003`.
+- The API has no authentication, so this container publishes no port:
+  `nas-proxy` joins its network (`immich_ml_default`) and serves it on `3003` of
+  the NAS's LAN IP to the Pi alone (`nas_proxy_immich_ml_clients`), 403 for
+  anyone else. Never a Pangolin resource. `nas-proxy` down, or the Pi on another
+  IP: Immich falls back to the Pi's own machine learning.
 - The whole `/dev/dri` and the render device's group, as in Immich's
   `hwaccel.ml.yml` (`openvino` service), without `/dev/bus/usb` nor its
   `c 189:*` cgroup rule (USB Neural Compute stick only).
@@ -23,8 +24,9 @@ container stays as the fallback when the NAS is off.
 
 ## Turning it on (once, by hand)
 
-1. `ansible-playbook nas.yml --tags immich_ml` (from `ansible/`).
-2. From the Pi: `curl -fsS http://192.168.1.137:3003/ping` answers `pong`.
+1. `ansible-playbook nas.yml --tags immich_ml,nas_proxy` (from `ansible/`).
+2. From the Pi: `curl -fsS http://192.168.1.137:3003/ping` answers `pong`
+   (403 from any other device).
 3. Immich, Administration → Settings → Machine Learning → URL: add
    `http://192.168.1.137:3003` **above** `http://immich-machine-learning:3003`
    (Immich tries the URLs in order and falls back to the next one), save.

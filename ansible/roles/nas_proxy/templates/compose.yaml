@@ -43,6 +43,8 @@ services:
     ports:
       - "{{ nas_proxy_bind_address }}:{{ nas_proxy_https_port }}:{{ nas_proxy_https_port }}"
       - "127.0.0.1:{{ nas_proxy_https_port }}:{{ nas_proxy_https_port }}"
+      # Machine learning d'Immich, pour le Pi seul (dynamic.yml, immich-ml-pi).
+      - "{{ nas_proxy_bind_address }}:{{ nas_proxy_immich_ml_port }}:{{ nas_proxy_immich_ml_port }}"
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "traefik", "healthcheck", "--configFile=/etc/traefik/traefik.yml"]
@@ -53,13 +55,15 @@ services:
     # newt : joint par le Newt du NAS (ressources privées media et
     # mediamanager.sylvain.cloud) et route vers Internet (Let's Encrypt, API
     # OVH). media : vers Jellyfin, à IP fixe pour les « Proxys connus » de
-    # Jellyfin. mediamanager : vers MediaManager. L'interface d'UGOS est jointe
+    # Jellyfin. mediamanager : vers MediaManager. immich_ml : vers le machine
+    # learning d'Immich. L'interface d'UGOS est jointe
     # par l'IP LAN de l'hôte, sans réseau dédié.
     networks:
       newt: {}
       media:
         ipv4_address: {{ nas_proxy_media_ip }}
       mediamanager: {}
+      immich_ml: {}
 
   # Relais du 443 de l'hôte vers nas-proxy (nas_proxy_host_https_port, dans
   # defaults/main.yml) : TCP brut, TLS terminé par nas-proxy, en PROXY
@@ -168,6 +172,10 @@ networks:
   # d'un redémarrage à l'autre : l'ordre ne compte qu'au premier déploiement.
   media:
     name: {{ nas_proxy_media_network }}
+    external: true
+  # Créé par dc@immich_ml, comme media par dc@jellyfin : nas_proxy après lui.
+  immich_ml:
+    name: {{ nas_proxy_immich_ml_network }}
     external: true
   # Créé ici, sous un nom fixe, et rejoint en externe par dc@mediamanager
   # (réseau proxy de son compose) : l'essai dépend du Traefik du NAS, jamais

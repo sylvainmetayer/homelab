@@ -93,7 +93,7 @@
       tags: jellyfin,app
     # Machine learning d'Immich (OpenVINO sur l'iGPU du N100) sous
     # dc@immich_ml : le serveur Immich du Pi l'appelle en premier par le LAN
-    # (port 3003, sans authentification, jamais dans Pangolin), son propre ML
+    # (port 3003 de nas-proxy, ouvert au Pi seul, jamais dans Pangolin), son propre ML
     # en secours. Une montée d'Immich se déploie ici aussi, à la main.
     - role: immich_ml
       tags: immich_ml,app

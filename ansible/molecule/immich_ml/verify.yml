@@ -28,7 +28,7 @@
       register: immich_ml_verify_compose
       changed_when: false
 
-    - name: Assert the machine learning has the iGPU, no capability and a LAN-only port
+    - name: Assert the machine learning has the iGPU, no capability and no published port
       vars:
         immich_ml_verify_model: "{{ immich_ml_verify_compose.stdout | from_json }}"
         immich_ml_verify_service: "{{ immich_ml_verify_model.services['immich-machine-learning'] }}"
@@ -40,10 +40,10 @@
           - immich_ml_verify_service.devices | map(attribute='source') | list == ['/dev/dri']
           - immich_ml_verify_service.cap_drop == ['ALL']
           - "'no-new-privileges:true' in immich_ml_verify_service.security_opt"
-          - immich_ml_verify_service.ports | length == 1
-          - immich_ml_verify_service.ports[0].host_ip == '127.0.0.1'
-          - immich_ml_verify_service.ports[0].published | string == '3003'
-          - immich_ml_verify_service.ports[0].target == 3003
+          # Rien de publié : nas-proxy le joint par ce nom et ce réseau.
+          - immich_ml_verify_service.ports is not defined
+          - immich_ml_verify_service.container_name == 'immich_machine_learning'
+          - immich_ml_verify_model.networks.default.name == 'immich_ml_default'
           - immich_ml_verify_service.volumes | map(attribute='target') | list == ['/cache']
         fail_msg: "Service immich-machine-learning inattendu : {{ immich_ml_verify_service }}"
 
