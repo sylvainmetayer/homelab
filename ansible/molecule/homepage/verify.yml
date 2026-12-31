@@ -45,7 +45,7 @@
           - homepage_service.volumes[0].read_only | default(false)
           - homepage_service.networks.keys() | list | sort == ['beszel', 'ical', 'kuma', 'newt', 'popote-api']
           - homepage_service.networks.beszel.ipv4_address == '172.16.97.3'
-          - homepage_compose.networks.keys() | list | sort == ['beszel', 'ical', 'kuma', 'newt', 'papra-api', 'popote-api']
+          - homepage_compose.networks.keys() | list | sort == ['beszel', 'ical', 'kuma', 'newt', 'newt-dawarich', 'papra-api', 'popote-api']
           - not (homepage_compose.networks.ical.external | default(false))
           - not (homepage_compose.networks.kuma.external | default(false))
           - homepage_compose.networks.beszel.name == 'beszel_homepage'
@@ -113,8 +113,8 @@
           - homepage_compose.services['ical-filter'].environment.keys() | select('match', 'KUMA_') | list == []
         fail_msg: "Service kuma-summary inattendu : {{ homepage_kuma }}"
 
-    # apps-summary : sur newt (il joint Grocy et Dawarich par leur nom) et
-    # papra-api, sans port publié, même confinement ; les clés des applications
+    # apps-summary : sur newt (il joint Grocy par son nom),
+    # newt-dawarich et papra-api, sans port publié, même confinement ; les clés des applications
     # dans son environnement et nulle part ailleurs.
     - name: Assert apps-summary is confined and holds the application keys
       vars:
@@ -123,7 +123,7 @@
         homepage_app_key_pattern: '(GROCY|PAPRA|DAWARICH|TBM)_'
       ansible.builtin.assert:
         that:
-          - homepage_apps.networks.keys() | list | sort == ['newt', 'papra-api']
+          - homepage_apps.networks.keys() | list | sort == ['newt', 'newt-dawarich', 'papra-api']
           - homepage_apps.ports | default([]) == []
           - homepage_apps.read_only
           - homepage_apps.user == '65534:65534'

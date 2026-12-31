@@ -52,7 +52,7 @@
           # Une appli par réseau (newt_app_networks) : Newt les crée et les rejoint.
           - >-
             newt_compose.services.newt.networks | sort
-            == ['newt', 'newt-ardoise', 'newt-healthlog', 'newt-monica_crm', 'newt-papra', 'newt-popote', 'newt-public']
+            == ['newt', 'newt-ardoise', 'newt-dawarich', 'newt-healthlog', 'newt-monica_crm', 'newt-papra', 'newt-popote', 'newt-public', 'newt-trek']
           - newt_compose.networks['newt-popote'].name == 'newt-popote'
           - not (newt_compose.networks['newt-popote'].external | default(false))
           - newt_compose.services.newt.volumes == ['./socket:/run/socket-proxy:ro']

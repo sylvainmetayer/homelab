@@ -119,17 +119,18 @@
       vars:
         dawarich_db: "{{ dawarich_borgmatic.postgresql_databases[0] }}"
 
-    - name: Assert only the web container joins the newt network
+    - name: Assert only the web container joins Newt's network, its own
       ansible.builtin.assert:
         that:
-          - dawarich_compose.networks.newt.external
+          - dawarich_compose.networks['newt-dawarich'].external
+          - dawarich_compose.networks.keys() | list | sort == ['dawarich', 'newt-dawarich']
           - dawarich_newt_services == ['dawarich-app']
         fail_msg: "Services sur newt : {{ dawarich_newt_services }}"
       vars:
         dawarich_newt_services: >-
           {{ dawarich_compose.services | dict2items
              | selectattr('value.networks', 'defined')
-             | selectattr('value.networks', 'contains', 'newt')
+             | selectattr('value.networks', 'contains', 'newt-dawarich')
              | map(attribute='key') | list }}
 
     - name: Stat the dawarich redis folder

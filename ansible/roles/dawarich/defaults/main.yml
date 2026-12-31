@@ -1,5 +1,7 @@
 ---
 dawarich_base_path: "{{ docker_base_path }}/dawarich"
+# Seul réseau partagé avec Newt (host_vars/docker, ADR 0045) ; `newt` sur la copie d'exercice.
+dawarich_newt_network: "{{ 'newt-dawarich' if 'dawarich' in newt_app_networks | default([]) else 'newt' }}"
 dawarich_domain: tracks.sylvain.cloud
 
 dawarich_db_name: dawarich

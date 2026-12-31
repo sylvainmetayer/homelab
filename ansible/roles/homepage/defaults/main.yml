@@ -81,9 +81,11 @@ homepage_extra_links:
 # 200 même arrêtées (page de maintenance de Pangolin). Uptime Kuma les surveille.
 homepage_link_site_monitors:
   ardoise: ""
+  dawarich: ""
   healthlog: ""
   monica_crm: ""
   papra: ""
+  trek: ""
   immich: "{{ homepage_immich_url }}/api/server/ping"
 
 # Ordre des groupes sur la page. Chaque groupe de homepage_links doit y être :
@@ -443,7 +445,8 @@ homepage_karakeep_widget_key: "{{ homepage_karakeep_api_key | default('') }}"
 # SIRI imbriqué) : un conteneur du projet, même modèle que kuma-summary, les
 # interroge et sert un JSON plat par source sur newt
 # (http://homepage-apps-summary:8080/<source>.json). Il est sur newt parce
-# qu'il joint Grocy, Papra et Dawarich par leur nom, comme Pangolin ; tout
+# qu'il joint Grocy par son nom, comme Pangolin (Papra et Dawarich, par leur
+# réseau) ; tout
 # conteneur de newt peut lire ses compteurs (aucun secret, aucun nom de
 # document). Clés seulement dans compose.yaml (0600). Une source sans clé
 # n'est pas servie ; sans aucune source, pas de conteneur.
@@ -469,6 +472,8 @@ homepage_papra_widget_key: "{{ homepage_papra_api_key | default('') }}"
 # n'accepte que le Host public (APPLICATION_HOSTS) : la requête vise le
 # conteneur sous ce Host, celui du lien.
 homepage_dawarich_widget_key: "{{ homepage_dawarich_api_key | default('') }}"
+# Dawarich est seul avec Newt sur son réseau (ADR 0045) : apps-summary l'y rejoint.
+homepage_dawarich_network: "{{ 'dawarich' in homepage_apps_summary_sources and 'dawarich' in newt_app_networks | default([]) }}"
 homepage_dawarich_host: "{{ homepage_websites.dawarich.href | default('') | urlsplit('hostname') }}"
 
 # TBM : prochains passages de la ligne 31 à l'arrêt CREPS (Talence), dans les
