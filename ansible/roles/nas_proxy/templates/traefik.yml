@@ -63,6 +63,11 @@ entryPoints:
         - "{{ nas_proxy_forward_trusted_ip }}/32"
     http:
       aliasHeadersStrategy: delete
+  # Machine learning d'Immich, en HTTP comme avant : le Pi seul (immich-ml-pi).
+  immich-ml:
+    address: ":{{ nas_proxy_immich_ml_port }}"
+    http:
+      aliasHeadersStrategy: delete
   # Healthcheck du conteneur (traefik healthcheck --ping), jamais publié.
   ping:
     address: ":8082"

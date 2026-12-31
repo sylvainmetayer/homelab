@@ -83,6 +83,16 @@ nas_proxy_media_url: http://jellyfin:8096
 nas_proxy_media_network: jellyfin_media
 nas_proxy_media_ip: 172.30.96.10
 
+# --- Machine learning d'Immich (rôle immich_ml) : http://<NAS>:3003 ---
+# Le réseau par défaut du projet immich_ml, rejoint en externe.
+nas_proxy_immich_ml_network: immich_ml_default
+nas_proxy_immich_ml_url: http://immich_machine_learning:3003 # NOSONAR (même hôte)
+nas_proxy_immich_ml_port: 3003
+# Le seul client : le Pi (inventory/hosts), où tourne le serveur Immich. Si son
+# IP change, Immich se rabat sur le machine learning du Pi.
+nas_proxy_immich_ml_clients:
+  - "192.168.1.96/32" # NOSONAR (LAN)
+
 # --- Interface d'UGOS : https://nas.sylvain.cloud ---
 # Le nginx d'UGOS, joint depuis le conteneur par l'IP LAN de l'hôte (testé :
 # 307 vers /desktop/, chemins relatifs, Host d'origine accepté). HTTP en

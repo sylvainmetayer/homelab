@@ -174,7 +174,7 @@ Built by Cloudflare Pages on every push touching `docs/` or `docs-site/` ([`tofu
 
 ### Immich detail
 
-Photo library. Its machine learning runs first on the NAS (role `immich_ml`, OpenVINO on the N100, LAN port 3003 with no auth, never in Pangolin), the Pi's own as the fallback; an Immich bump is deployed there by hand ([role README](../ansible/roles/immich_ml/README.md))
+Photo library. Its machine learning runs first on the NAS (role `immich_ml`, OpenVINO on the N100, port 3003 with no auth, served to the Pi alone by `nas-proxy`, never in Pangolin), the Pi's own as the fallback; an Immich bump is deployed there by hand ([role README](../ansible/roles/immich_ml/README.md))
 
 ### Blocky detail
 

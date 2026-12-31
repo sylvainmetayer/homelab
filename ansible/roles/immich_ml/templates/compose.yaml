@@ -33,10 +33,8 @@ services:
       # Modèles téléchargés depuis Hugging Face au premier appel : un cache,
       # rien à sauvegarder.
       - model-cache:/cache
-    # API sans authentification : IP LAN du NAS seulement, lue par le serveur
-    # Immich du Pi.
-    ports:
-      - "{{ immich_ml_bind_address }}:{{ immich_ml_port }}:3003"
+    # Aucun port publié : l'API n'a pas d'authentification. nas-proxy rejoint ce
+    # réseau et n'y laisse entrer que le Pi, sur le 3003 du NAS (rôle nas_proxy).
     restart: unless-stopped
     healthcheck:
       disable: false

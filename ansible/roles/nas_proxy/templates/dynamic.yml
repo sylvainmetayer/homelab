@@ -168,6 +168,16 @@ http:
           - main: "{{ nas_proxy_wildcard_domain }}"
 {% endif %}
 
+    # Machine learning d'Immich (rôle immich_ml) : API sans authentification,
+    # d'où un port à part, ouvert au seul serveur Immich.
+    immich-ml:
+      rule: "PathPrefix(`/`)"
+      entryPoints:
+        - immich-ml
+      service: immich-ml
+      middlewares:
+        - immich-ml-pi
+
   middlewares:
     jellyfin-headers:
       headers:
@@ -203,6 +213,10 @@ http:
     ugos-headers:
       headers:
         stsSeconds: 31536000
+    # Même lecture de la source que ugos-lan, plus bas.
+    immich-ml-pi:
+      ipAllowList:
+        sourceRange: {{ nas_proxy_immich_ml_clients | to_json }}
     # Adresse source de la connexion (pas de X-Forwarded-For : ipStrategy
     # absente), celle de l'en-tête PROXY sur websecure-forwarded : 403 pour
     # tout ce qui ne vient pas du LAN.
@@ -218,6 +232,10 @@ http:
 {% endif %}
 
   services:
+    immich-ml:
+      loadBalancer:
+        servers:
+          - url: "{{ nas_proxy_immich_ml_url }}"
     jellyfin:
       loadBalancer:
         servers:
