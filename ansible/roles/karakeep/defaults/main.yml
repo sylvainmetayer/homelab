@@ -1,6 +1,9 @@
 ---
 karakeep_base_path: "{{ docker_base_path }}/karakeep"
 karakeep_domain: keep.sylvain.cloud
+# Seul réseau partagé avec Newt (host_vars/docker, ADR 0045), que rejoignent ses
+# clients : FreshRSS, le chat et la page d'accueil. `newt` sur la copie d'exercice.
+karakeep_newt_network: "{{ 'newt-karakeep' if 'karakeep' in newt_app_networks | default([]) else 'newt' }}"
 
 # Dérivés de app_secrets_seed comme trek_encryption_key : pas d'entrée SOPS à
 # maintenir. Changer NEXTAUTH_SECRET déconnecte les sessions ; changer

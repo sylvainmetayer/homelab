@@ -48,6 +48,9 @@ services:
 {% endif %}
     networks:
       newt: {}
+{% for app in homepage_app_networks %}
+      newt-{{ app }}: {}
+{% endfor %}
 {% if popote_api_key | default('') | length > 0 %}
       popote-api: {}
 {% endif %}
@@ -214,6 +217,11 @@ networks:
   popote-api:
     external: true
 {% endif %}
+{% for app in homepage_app_networks %}
+  # Créé par Newt pour {{ app }} (ADR 0045) : son widget.
+  newt-{{ app }}:
+    external: true
+{% endfor %}
 {% if homepage_dawarich_network %}
   # Créé par Newt, pour lui et Dawarich (ADR 0045).
   newt-dawarich:

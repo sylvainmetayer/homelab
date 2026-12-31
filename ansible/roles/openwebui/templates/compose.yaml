@@ -80,6 +80,9 @@ services:
 {% if openwebui_popote_enabled | bool %}
       - popote-api
 {% endif %}
+{% if openwebui_karakeep_enabled | bool and openwebui_karakeep_network != 'newt' %}
+      - {{ openwebui_karakeep_network }}
+{% endif %}
 {% if openwebui_searxng_enabled | bool %}
       - searxng
 
@@ -133,6 +136,11 @@ networks:
   # Interne, créé par le compose de popote : son API, pour le chat et la page
   # d'accueil.
   popote-api:
+    external: true
+{% endif %}
+{% if openwebui_karakeep_enabled | bool and openwebui_karakeep_network != 'newt' %}
+  # Créé par Newt pour Karakeep : son API, pour l'outil du chat.
+  {{ openwebui_karakeep_network }}:
     external: true
 {% endif %}
 {% if openwebui_searxng_enabled | bool %}

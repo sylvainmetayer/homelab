@@ -1,6 +1,8 @@
 ---
 wiki_base_path: "{{ docker_base_path }}/wiki"
 wiki_domain: "wiki.sylvain.cloud"
+# Seul réseau partagé avec Newt (host_vars/docker, ADR 0045) ; `newt` sur la copie d'exercice.
+wiki_newt_network: "{{ 'newt-wiki' if 'wiki' in newt_app_networks | default([]) else 'newt' }}"
 # Sensitive: must be set in secrets/ansible.sops.yaml
 wiki_db_password: ""
 wiki_backup_enabled: true

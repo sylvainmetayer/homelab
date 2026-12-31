@@ -37,7 +37,7 @@ services:
     networks:
       - karakeep
       - internal
-      - newt
+      - {{ karakeep_newt_network }}
 
   chrome:
     # Chromium headless du crawler : charge de fond, il cède sous contention.
@@ -139,5 +139,5 @@ networks:
   karakeep:
   internal:
     internal: true
-  newt:
+  {{ karakeep_newt_network }}:
     external: true

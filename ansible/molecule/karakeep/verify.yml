@@ -111,13 +111,14 @@
 
     # Seul le web est joignable par Pangolin ; chrome et Meilisearch restent
     # sur le réseau du projet.
-    - name: Assert only the karakeep web container joins newt
+    - name: Assert only the karakeep web container joins Newt's network, its own
       ansible.builtin.assert:
         that:
-          - karakeep_compose.networks.newt.external
-          - "'newt' in karakeep_compose.services.web.networks"
-          - "'newt' not in karakeep_compose.services.chrome.networks"
-          - "'newt' not in karakeep_compose.services.meilisearch.networks"
+          - karakeep_compose.networks['newt-karakeep'].external
+          - "'newt-karakeep' in karakeep_compose.services.web.networks"
+          - "'newt' not in karakeep_compose.services.web.networks"
+          - "'newt-karakeep' not in karakeep_compose.services.chrome.networks"
+          - "'newt-karakeep' not in karakeep_compose.services.meilisearch.networks"
           - karakeep_compose.services.web.container_name == 'karakeep'
           # Meilisearch n'est que sur le réseau interne, sans sortie ni chrome.
           - karakeep_compose.services.meilisearch.networks == ['internal']

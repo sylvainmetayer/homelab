@@ -43,9 +43,11 @@
           - homepage_service.volumes | length == 1
           - homepage_service.volumes[0].target == '/app/config'
           - homepage_service.volumes[0].read_only | default(false)
-          - homepage_service.networks.keys() | list | sort == ['beszel', 'ical', 'kuma', 'newt', 'popote-api']
+          - homepage_service.networks.keys() | list | sort == ['beszel', 'ical', 'kuma', 'newt', 'newt-karakeep', 'newt-rss', 'popote-api']
           - homepage_service.networks.beszel.ipv4_address == '172.16.97.3'
-          - homepage_compose.networks.keys() | list | sort == ['beszel', 'ical', 'kuma', 'newt', 'newt-dawarich', 'papra-api', 'popote-api']
+          - >-
+            homepage_compose.networks.keys() | list | sort
+            == ['beszel', 'ical', 'kuma', 'newt', 'newt-dawarich', 'newt-karakeep', 'newt-rss', 'papra-api', 'popote-api']
           - not (homepage_compose.networks.ical.external | default(false))
           - not (homepage_compose.networks.kuma.external | default(false))
           - homepage_compose.networks.beszel.name == 'beszel_homepage'
@@ -278,7 +280,8 @@
     - name: Assert the site monitors
       ansible.builtin.assert:
         that:
-          - homepage_cards['Documents']['BookStack'].siteMonitor == 'http://bookstack:80/login' # NOSONAR
+          - homepage_cards['Documents']['BookStack'].siteMonitor is not defined
+          - homepage_cards['Lecture']['Karakeep'].siteMonitor == 'http://karakeep:3000/api/health' # NOSONAR
           - homepage_cards['Documents']['Archives'].siteMonitor is not defined
           - homepage_cards['Documents']['Papra'].siteMonitor is not defined
           - homepage_cards['Photos et médias']['Immich'].siteMonitor == 'http://192.168.1.96:2283/api/server/ping' # NOSONAR
@@ -407,7 +410,7 @@
         fail_msg: "Cartes de supervision inattendues : {{ homepage_cards['Supervision'] }}"
 
     # Grocy, Papra et Dawarich lus chez apps-summary (aucune clé dans
-    # services.yaml), FreshRSS par son widget natif sur newt, le bus TBM en
+    # services.yaml), FreshRSS par son widget natif sur newt-rss, le bus TBM en
     # liste.
     - name: Assert the application cards
       vars:
@@ -507,7 +510,8 @@
             homepage_all_cards | selectattr('widget', 'defined') | map(attribute='widget.url') | list
             == [homepage_apps_summary_url ~ '/tbm.json']
           - homepage_all_cards | selectattr('proxmoxVMID', 'defined') | list == []
-          - homepage_cards['Documents']['BookStack'].siteMonitor == 'http://bookstack:80/login' # NOSONAR
+          - homepage_cards['Documents']['BookStack'].siteMonitor is not defined
+          - homepage_cards['Lecture']['Karakeep'].siteMonitor == 'http://karakeep:3000/api/health' # NOSONAR
           - homepage_cards['Photos et médias']['Immich'].siteMonitor == 'http://192.168.1.96:2283/api/server/ping' # NOSONAR
           - (homepage_empty_proxmox_raw.content | b64decode | from_yaml) is none
           - (homepage_empty_widgets_raw.content | b64decode | from_yaml) | length == 3

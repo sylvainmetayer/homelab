@@ -100,9 +100,10 @@
           - openwebui_compose.services.openwebui.mem_limit == '1200m'
           - openwebui_compose.services.openwebui.image is search(':v[0-9.]+-slim@sha256:[0-9a-f]{64}$')
           - openwebui_compose.networks.newt.external
-          - openwebui_compose.services.openwebui.networks == ['newt', 'victoria-logs-mcp', 'popote-api', 'searxng']
+          - openwebui_compose.services.openwebui.networks == ['newt', 'victoria-logs-mcp', 'popote-api', 'newt-karakeep', 'searxng']
           - openwebui_compose.networks['victoria-logs-mcp'].external
           - openwebui_compose.networks['popote-api'].external
+          - openwebui_compose.networks['newt-karakeep'].external
           - openwebui_compose.services.openwebui.container_name == 'openwebui'
         fail_msg: "Compose d'Open WebUI inattendu (durcissement, image slim, réseau) : {{ openwebui_compose.services.openwebui }}"
 
