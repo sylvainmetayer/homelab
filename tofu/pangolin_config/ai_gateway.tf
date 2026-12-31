@@ -327,15 +327,31 @@ resource "pangolin_resource" "ai_gateway" {
 # américains : la France passe par local.ai_guardrail_patterns. Ce qui n'est pas
 # vu : docs/runbooks/passerelle-ia.md, « Masquage ».
 locals {
+  # Espace, insécable et fine insécable : le web et les factures en français.
+  ai_guardrail_space = "[ \u00a0\u202f]"
+
   # RE2, sensible à la casse ; exemples et contre-exemples dans les tests.
+  # Collés, téléphone et numéro de sécu ne doivent suivre ni chiffre ni point :
+  # sinon la fin d'un nombre à virgule (5.433333333333334) serait masquée. RE2
+  # ne sait pas regarder en arrière : le caractère d'avant part avec.
   ai_guardrail_patterns = {
     # Deux lettres, clé, puis au moins huit chiffres : France, Belgique,
     # Allemagne, Espagne, Luxembourg ; ni Royaume-Uni, ni Italie, ni Pays-Bas.
-    IBAN = "\\b[A-Z]{2}\\d{2}(?:[ -]?\\d{4}){2}(?:[ -]?[0-9A-Z]{4}){1,5}(?:[ -]?[0-9A-Z]{1,3})?\\b"
-    # Numéro de sécurité sociale avec sa clé : sans elle, treize chiffres
-    # ressemblent à une date en millisecondes.
-    NUMERO_SECU = "\\b[1-478][ .]?\\d{2}[ .]?(?:0[1-9]|1[0-2]|[2-9]\\d)[ .]?(?:\\d{2}|2[AB])[ .]?\\d{3}[ .]?\\d{3}[ .-]?\\d{2}\\b"
-    TELEPHONE   = "(?:\\+33|\\b0033)[ .-]?(?:\\(0\\)[ .-]?)?[1-9](?:[ .-]?\\d{2}){4}\\b|\\b0[1-9](?:[ .-]?\\d{2}){4}\\b"
+    IBAN = join("", [
+      "\\b[A-Z]{2}\\d{2}(?:${local.ai_guardrail_space}?\\d{4}){2}",
+      "(?:${local.ai_guardrail_space}?[0-9A-Z]{4}){1,5}(?:${local.ai_guardrail_space}?[0-9A-Z]{1,3})?\\b",
+    ])
+    # Collé : avec sa clé seulement (quinze chiffres), sinon une date en
+    # millisecondes (treize) serait masquée.
+    NUMERO_SECU = join("|", [
+      join(local.ai_guardrail_space, ["\\b[1-478]", "\\d{2}", "(?:0[1-9]|1[0-2]|[2-9]\\d)", "(?:\\d{2}|2[AB])", "\\d{3}", "\\d{3}(?:${local.ai_guardrail_space}\\d{2})?\\b"]),
+      "(?:^|[^\\d.])[1-478]\\d{2}(?:0[1-9]|1[0-2]|[2-9]\\d)(?:\\d{2}|2[AB])\\d{6}${local.ai_guardrail_space}?\\d{2}\\b",
+    ])
+    TELEPHONE = join("|", [
+      "(?:\\+33|\\b0033)${local.ai_guardrail_space}?(?:\\(0\\)${local.ai_guardrail_space}?)?[1-9](?:[ .\u00a0\u202f]?\\d{2}){4}\\b",
+      "\\b0[1-9](?:(?:${local.ai_guardrail_space}\\d{2}){4}|(?:\\.\\d{2}){4})\\b",
+      "(?:^|[^\\d.])0[1-9]\\d{8}\\b",
+    ])
   }
 }
 

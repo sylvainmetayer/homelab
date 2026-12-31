@@ -4341,9 +4341,6 @@ run "domain_redirects_keep_their_behaviour" {
   }
 }
 
-# Passerelle IA (ai_gateway.tf) : Anthropic et OpenRouter, modèles en liste
-# d'autorisation, chaque clé limitée à la passerelle et plafonnée (tokens
-# bloquants, dollars en suivi, 30 jours glissants), journal hors de Tofu.
 # Les motifs français du masquage, sur des exemples inventés.
 run "ai_guardrail_patterns_match_french_formats" {
   command = plan
@@ -4351,15 +4348,19 @@ run "ai_guardrail_patterns_match_french_formats" {
   assert {
     condition = alltrue([for c in [
       ["IBAN", "IBAN : FR76 3000 6000 0112 3456 7890 189 merci", "FR76 3000 6000 0112 3456 7890 189"],
+      ["IBAN", "FR76\u00a03000\u00a06000\u00a00112\u00a03456\u00a07890\u00a0189", "FR76\u00a03000\u00a06000\u00a00112\u00a03456\u00a07890\u00a0189"],
       ["IBAN", "FR7630006000011234567890189.", "FR7630006000011234567890189"],
-      ["IBAN", "LE TP12 AVEC DEUX MOTS", ""],
-      ["IBAN", "claude-sonnet-5-5, 3f2504e0-4f89-11d3-9a0c-0305e82c3301", ""],
+      ["IBAN", "LE TP12 AVEC DEUX MOTS, 3f2504e0-4f89-11d3-9a0c-0305e82c3301", ""],
       ["TELEPHONE", "au 06 12 34 56 78 ce soir", "06 12 34 56 78"],
+      ["TELEPHONE", "06\u202f12\u202f34\u202f56\u202f78", "06\u202f12\u202f34\u202f56\u202f78"],
+      ["TELEPHONE", "tel 0612345678.", " 0612345678"],
       ["TELEPHONE", "+33 (0)5 56 00 00 00", "+33 (0)5 56 00 00 00"],
-      ["TELEPHONE", "2026-12-31 17:00:07, 1798728396000", ""],
+      ["TELEPHONE", "05.56.00.00.00", "05.56.00.00.00"],
+      ["TELEPHONE", "01.02.2027 08:30, 01 02 2027 08:30, 36.0612345678, 1798728396000", ""],
       ["NUMERO_SECU", "1 84 12 33 063 123 45", "1 84 12 33 063 123 45"],
       ["NUMERO_SECU", "2 84 12 2A 063 123 45", "2 84 12 2A 063 123 45"],
-      ["NUMERO_SECU", "1798728396000, 1798728396000123", ""],
+      ["NUMERO_SECU", "184123306312345", "184123306312345"],
+      ["NUMERO_SECU", "1798728396000 1798728396000123 5.433333333333334 72.433333333333333", ""],
     ] : join("|", regexall(local.ai_guardrail_patterns[c[0]], c[1])) == c[2]])
     error_message = "Un motif de local.ai_guardrail_patterns (ai_gateway.tf) manque son format, ou attrape autre chose."
   }
@@ -4370,6 +4371,9 @@ run "ai_guardrail_patterns_match_french_formats" {
   }
 }
 
+# Passerelle IA (ai_gateway.tf) : Anthropic et OpenRouter, modèles en liste
+# d'autorisation, chaque clé limitée à la passerelle et plafonnée (tokens
+# bloquants, dollars en suivi, 30 jours glissants), journal hors de Tofu.
 run "ai_gateway_keys_are_scoped_and_capped" {
   command = apply
 

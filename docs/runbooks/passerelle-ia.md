@@ -167,7 +167,9 @@ les IBAN, les numéros de sécurité sociale et les téléphones français par
 `[IBAN]`, `[EMAIL]`… Le fournisseur et le journal des appels ne voient que la
 version masquée. L'IA ne peut donc pas réécrire l'adresse qu'on lui donne.
 
-- Pas vu : les noms, les adresses postales, les images, les PDF joints, la
+- Pas vu : les noms, les adresses postales, les IBAN britanniques, italiens et
+  néerlandais, un numéro écrit avec des tirets ou des barres, les images, les PDF
+  joints, la
   consigne système, les réponses de l'IA.
 - Un réglage prend effet en une dizaine de secondes.
 - Une valeur à laisser passer : `allowed_values` de la règle. Une appli gênée :
