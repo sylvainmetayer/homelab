@@ -40,8 +40,8 @@ locals {
 # Google Reader and Fever APIs are also turned off in FreshRSS itself
 # (api_enabled, ansible/roles/rss): reached through the SSO, they answer 503 as
 # long as api_enabled is false. The one exception is
-# Homepage's FreshRSS widget, over the newt network (rss_api_enabled, set when
-# its SOPS key exists): still no path ACCEPT here, nothing outside newt reaches
+# Homepage's FreshRSS widget, over newt-rss (rss_api_enabled, set when
+# its SOPS key exists): still no path ACCEPT here, nothing outside newt-rss and newt-karakeep reaches
 # the API without the SSO.
 
 output "uptime_backup_rss_url" {

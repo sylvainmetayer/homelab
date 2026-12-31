@@ -33,7 +33,7 @@ rss_karakeep_button_path: "{{ rss_base_path }}/freshrss_extensions/xExtension-Ka
 # couper : on l'active une fois dans l'interface (Administration →
 # Authentification → « Autoriser l'accès par API »). Pangolin n'ouvre aucun
 # chemin autour du SSO (tofu/pangolin_config/website_rss.tf) : seul ce qui
-# est sur newt (Homepage) la joint sans lui.
+# est sur rss_newt_network ou rss_karakeep_network la joint sans lui.
 rss_api_enabled: "{{ homepage_freshrss_api_password | default('') | length > 0 }}"
 
 # Délai d'actualisation par défaut des flux, en secondes (ttl_default de

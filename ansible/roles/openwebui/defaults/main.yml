@@ -95,7 +95,7 @@ openwebui_mcp_healthlog_url: >-
 openwebui_mcp_healthlog_oauth_client_info: "{{ openwebui_healthlog_oauth_client_info | default('') }}"
 openwebui_mcp_healthlog_enabled: "{{ openwebui_mcp_healthlog_url | length > 0 and openwebui_mcp_healthlog_oauth_client_info | length > 0 }}"
 
-# Outil « Tes liens » : l'API de Karakeep appelée directement (réseau newt, sans
+# Outil « Tes liens » : l'API de Karakeep appelée directement (réseau de Karakeep, sans
 # sortir sur Internet), décrite par files/karakeep-openapi.json. Clé Karakeep à
 # part, en lecture seule (README) : clé SOPS openwebui_karakeep_api_key, vide =
 # outil absent. Le texte des liens trouvés part vers le modèle de la conversation.
