@@ -3,7 +3,8 @@
 # Health data: behind the SSO wall and the country rules like every resource,
 # then HealthLog's own login. Paths open without the SSO: the Withings
 # notifications (healthlog_withings_webhook_paths below), the four routes of
-# the Android sync app (healthlog_android_sync_paths) and the MCP's OAuth
+# the Android sync app (healthlog_android_sync_paths), the answer buttons of
+# the mood reminder (healthlog_notification_action_paths) and the MCP's OAuth
 # surface (healthlog_mcp_public_paths, end of file); `/mcp` itself is a PASS
 # with access tokens for the assistants. No token for people
 # (ansible/roles/healthlog/README.md, « Accès », « Connecteur MCP »):
@@ -106,6 +107,21 @@ locals {
     "/api/health-connect/pair"  = 2
     "/api/health-connect/state" = 2
     "/api/health-connect/batch" = 2
+  }
+}
+
+# Answer buttons of the mood reminder: ntfy's `http` action, a POST from the
+# phone's ntfy app to /api/notifications/action/<token>, with no session and no
+# header. Read off the HealthLog v1.50.2 sources (the route, action-token.ts,
+# action-nonce.ts). The token is the only credential: HMAC-SHA256 over user,
+# answer, expiry and nonce, compared in constant time, good for 6 hours and one
+# answer per reminder. It writes one mood entry and reads nothing. Forged tokens
+# are rate limited per address, real ones per account; POST only.
+#
+# `**` is one non-empty segment, as for Withings above.
+locals {
+  healthlog_notification_action_paths = {
+    "/api/notifications/action/**" = 2
   }
 }
 

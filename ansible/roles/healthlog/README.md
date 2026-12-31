@@ -61,7 +61,8 @@ Procédure : [docs/runbooks/pocket-id.md](../../../docs/runbooks/pocket-id.md).
 
 Derrière le SSO Pangolin, les règles pays (FR, DE) et le login de HealthLog.
 Ouverts sans SSO : les notifications de Withings, les quatre adresses de
-l'appli Android HealthLog Sync, et la surface OAuth du connecteur MCP
+l'appli Android HealthLog Sync, les boutons du rappel d'humeur (section
+« Notifications (ntfy) »), et la surface OAuth du connecteur MCP
 (section « Connecteur MCP ») ; jetons d'accès Pangolin pour le seul `/mcp`
 (`tofu/pangolin_config/website_healthlog.tf`).
 
@@ -169,12 +170,12 @@ sur la carte.
 
 **Boutons du rappel d'humeur** : sur ntfy, ce rappel porte trois réponses que
 l'appli du téléphone envoie en `POST /api/notifications/action/<jeton>` sur
-`sante.sylvain.cloud`, sans session Pangolin. Ce chemin reste derrière le SSO :
-Pangolin répond à la place de HealthLog, rien n'est enregistré, parfois sans
-erreur visible. Répondre dans HealthLog (toucher la notification ouvre `/mood`).
-Les faire marcher demanderait un ACCEPT de plus (`local.path_bypasses`, relecture
-dans `path_bypass_images.json`) et un masquage dans `log_agent_redactions` : le
-jeton signé (une réponse d'humeur, 6 h, usage unique) est dans le chemin.
+`sante.sylvain.cloud`, sans session Pangolin. Ce chemin est ouvert sans SSO ni
+filtre pays depuis le 31/12/2026 (`healthlog_notification_action_paths`, un seul
+segment après `action/`) : Pangolin répondait 401 à la place de HealthLog et la
+réponse était perdue. Ce qui protège : le jeton signé, valable 6 h, une réponse
+par rappel ; il note une humeur et ne lit rien. `log_agent` le masque avant
+VictoriaLogs. Bouton sans effet : 410, jeton expiré ; 409, rappel déjà répondu.
 
 ## Claude (API)
 

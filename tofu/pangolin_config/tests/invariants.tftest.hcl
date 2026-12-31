@@ -1852,6 +1852,7 @@ run "path_bypasses_open_exactly_the_reviewed_paths" {
       "HealthLog /api/health-connect/pair",
       "HealthLog /api/health-connect/state",
       "HealthLog /api/health-connect/batch",
+      "HealthLog /api/notifications/action/**",
       "HealthLog /.well-known/oauth-protected-resource",
       "HealthLog /.well-known/oauth-authorization-server",
       "HealthLog /.well-known/oauth-protected-resource/mcp",
