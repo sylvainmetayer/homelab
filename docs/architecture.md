@@ -84,7 +84,7 @@ flowchart LR
 3. Le **bouncer CrowdSec** répond 403 aux IP bannies (scénarios sur le journal d'accès, liste communautaire ; jamais la maison : [runbooks/crowdsec.md](runbooks/crowdsec.md)).
 4. **Badger**, le middleware de Pangolin, applique les règles de la ressource : chemins publics (priorités 1 à 9), pays FR et DE (10, 11), pays de voyage (20), tout le reste refusé (99). Le SSO vient ensuite. Ce qui passe sans lui, appli par appli : [acces-mobile.md](acces-mobile.md).
 5. **Gerbil** porte les tunnels WireGuard. Chaque hôte fait tourner un **Newt** qui ouvre un tunnel *sortant* vers Pangolin : aucun port entrant n'est ouvert à la maison ni sur flip.
-6. Newt joint le conteneur par son nom sur le réseau Docker `newt` : un conteneur absent de ce réseau est injoignable, même s'il tourne.
+6. Newt joint le conteneur par son nom sur le réseau Docker `newt` : un conteneur absent de ce réseau est injoignable, même s'il tourne. Les applis de `newt_app_networks` sont chacune seules avec Newt sur `newt-<nom>` à la place ([ADR 0045](adr/0045-un-reseau-par-appli-qui-croit-remote-user.md)).
 7. Si toutes les cibles d'une ressource échouent leur healthcheck, Pangolin sert sa **page de maintenance** (réponse 200). Le moniteur Uptime Kuma cherche le titre de cette page (mot-clé inversé) : le trouver = DOWN (`tofu/pangolin_config/maintenance.tf`).
 
 Tout ce routage (ressources, cibles, règles, rôles SSO, moniteurs Uptime Kuma) est déclaré dans `tofu/pangolin_config/` : une entrée de `local.websites` par appli (`website_<app>.tf`), aucun label Docker.
