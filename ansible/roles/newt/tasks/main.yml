@@ -54,3 +54,8 @@
     name: dc@newt
     scope: "{{ newt_dc_scope }}"
     enabled: true
+
+# Tout de suite, pas en fin de playbook : c'est ce redémarrage qui crée les
+# réseaux des applis, que les rôles suivants lisent (flip_planning) ou rejoignent.
+- name: Restart newt now if its networks changed
+  ansible.builtin.meta: flush_handlers

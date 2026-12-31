@@ -17,6 +17,13 @@
     - name: Load the fake secrets as the playbooks load secrets/ansible.sops.yaml
       ansible.builtin.import_tasks: ../_shared/tasks/load_fake_secrets.yml
 
+    # Créé sur flip par le compose du rôle newt ; le rôle lit son sous-réseau.
+    - name: Create the network Flip Planning shares with Newt
+      ansible.builtin.command: docker network create --driver bridge newt-flip_planning
+      register: flip_newt_network_created
+      changed_when: flip_newt_network_created.rc == 0
+      failed_when: flip_newt_network_created.rc != 0 and 'already exists' not in flip_newt_network_created.stderr
+
     # vars/second_instance.yml met la démo en pause ; le scénario la garde en service :
     # c'est sa seconde instance active, celle qui prouve le cloisonnement avec
     # la production. Un set_fact l'emporte sur vars_files.

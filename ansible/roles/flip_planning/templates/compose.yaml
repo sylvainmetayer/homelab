@@ -238,7 +238,7 @@ services:
       start_period: 120s
     networks:
       - {{ flip_planning_container_prefix }}-keycloak
-      - {{ flip_planning_newt_network }}
+      - {{ flip_planning_keycloak_newt_network }}
 
   keycloak-db:
     # A realm of a handful of accounts: an idle PostgreSQL holds ~40 MiB here.
@@ -282,6 +282,10 @@ networks:
 {% endif %}
   {{ flip_planning_newt_network }}:
     external: true
+{% if flip_planning_keycloak_enabled and flip_planning_keycloak_newt_network != flip_planning_newt_network %}
+  {{ flip_planning_keycloak_newt_network }}:
+    external: true
+{% endif %}
 
 volumes:
   postgres_data:

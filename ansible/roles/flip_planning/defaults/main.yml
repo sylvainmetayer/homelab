@@ -441,7 +441,10 @@ flip_planning_trusted_proxies: ""
 # The docker network newt attaches to; the app joins it to be reachable.
 # A public instance without SSO sets `newt-public` in its role entry (README of
 # the newt role).
-flip_planning_newt_network: "newt"
+flip_planning_newt_network: "{{ 'newt-flip_planning' if 'flip_planning' in newt_app_networks | default([]) else 'newt' }}"
+# Keycloak apart when listed: the app only reaches it by its public URL.
+flip_planning_keycloak_newt_network: >-
+  {{ 'newt-flip_planning_keycloak' if 'flip_planning_keycloak' in newt_app_networks | default([]) else flip_planning_newt_network }}
 
 # Subnet read from each newt network at deploy time, by network name: filled by
 # the role itself (set_fact), left empty here.
