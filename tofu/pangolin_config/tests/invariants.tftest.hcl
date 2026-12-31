@@ -4356,7 +4356,7 @@ run "ai_gateway_keys_are_scoped_and_capped" {
       && toset(pangolin_resource.ai_gateway["ia"].ai_provider_ids) == toset([pangolin_ai_provider.anthropic["ia"].id, pangolin_ai_provider.openrouter["ia"].id, pangolin_ai_provider.infomaniak["ia"].id, pangolin_ai_provider.maison["ia"].id])
       && pangolin_ai_provider.anthropic["ia"].type == "anthropic"
       && pangolin_ai_provider.anthropic["ia"].upstream_url == "https://api.anthropic.com"
-      && contains(pangolin_ai_provider.anthropic["ia"].capabilities, "openai_chat")
+      && !contains(pangolin_ai_provider.anthropic["ia"].capabilities, "openai_chat")
       && alltrue([for m in pangolin_ai_model.anthropic : m.list_type == "allow" && m.enabled && m.provider_id == pangolin_ai_provider.anthropic["ia"].id])
       && pangolin_ai_provider.openrouter["ia"].type == "openRouter"
       && pangolin_ai_provider.openrouter["ia"].upstream_url == "https://openrouter.ai/api/v1"

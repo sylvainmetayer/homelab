@@ -144,16 +144,31 @@ le Newt de ce PC (site `pc-sylvain`). Format OpenAI, chat seulement.
 - Tout retirer : le fournisseur, sa cible et son modèle ; garder le blocage chez
   Infomaniak tant qu'une appli connaît le nom.
 
+## Traduction des formats
+
+Depuis Pangolin 1.29, la passerelle traduit entre les formats d'OpenAI,
+d'Anthropic et de Gemini, dans les deux sens, réponses au fil de l'eau comprises.
+Une appli au format OpenAI atteint Claude, une appli au format Anthropic atteint
+Mistral, Infomaniak ou `maison`. Ni les embeddings ni l'audio ne sont traduits, et
+`temperature` reste transmise : les Claude à partir de 4.7 la refusent toujours.
+
+- Le réglage est « Allow API Translation », onglet « AI Gateway » de la ressource
+  « Passerelle IA » dans Pangolin. Il se règle à la main : le provider ne le
+  connaît pas et le plan ne le montre pas.
+- Symptôme s'il est éteint : 403 « No AI provider on this resource supports
+  openai_chat » ou un modèle Claude refusé, dans toutes les applis sauf Popote.
+- Retour en arrière : remettre `"openai_chat"` dans les `capabilities` du
+  fournisseur `anthropic` (`ai_gateway.tf`), plan, apply.
+
 ## Brancher une appli
 
 1. Une entrée dans `local.ai_keys` (`ai_gateway.tf`) : description.
    PR, plan, apply : une clé créée.
 2. Format de l'appli :
    - Anthropic : URL de base `https://ia.sylvain.cloud`.
-   - OpenAI : `https://ia.sylvain.cloud/v1`. Anthropic sert un point
-     compatible OpenAI (capacité `openai_chat` du fournisseur), sortie JSON
-     structurée (`response_format`) comprise.
-   - Ni l'un ni l'autre (Gemini…) : la passerelle ne traduit pas.
+   - OpenAI : `https://ia.sylvain.cloud/v1`, sortie JSON structurée
+     (`response_format`) et documents joints compris.
+   - Chaque format atteint tous les modèles, voir « Traduction des formats ».
 3. Le rôle lit la clé dans le state :
    `(terraform_outputs.ai_gateway_keys.value | default({})).<clé> | default('')`,
    dans ses `defaults` (Karakeep, Papra, comme leurs secrets OIDC) ou dans un
