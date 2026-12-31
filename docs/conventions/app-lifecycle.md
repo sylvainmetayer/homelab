@@ -25,7 +25,7 @@ What makes a role instantiable is that everything two instances cannot share on 
 | Variable | Case | What derives from it |
 |---|---|---|
 | `<service>_service` | snake_case | the compose project **directory** under `docker_base_path`, the systemd unit (`dc@<service>`) and the borgmatic config filename. Those are the same string by construction: `dc@.service` runs in `/opt/apps/%i`. Compose derives its project name from that directory, so volumes and internal networks are namespaced for free |
-| `<service>_container_prefix` | kebab-case | every `container_name` and the private docker network, hence what the Pangolin targets resolve on `newt` |
+| `<service>_container_prefix` | kebab-case | every `container_name` and the private docker network, hence what the Pangolin targets resolve on the network shared with Newt |
 
 ### Four rules that silently cross the two environments if broken
 
@@ -35,7 +35,7 @@ What makes a role instantiable is that everything two instances cannot share on 
    - An override placed in `host_vars` would apply to *both* instances; a play-level `set_fact` of a name the role reads silently beats every instance's override. That is how the demo's backups pushed to the production Uptime Kuma monitor until `flip.yml` stopped `set_fact`ing `flip_planning_backup_healthcheck_url` itself (it now sets `prod_planning_backup_healthcheck_url` and hands it to the production instance).
 2. **One handler per instance, notified through a variable.** Handler names are matched literally and handlers run once, at the end of the play: a single shared handler notified by both applications restarts whichever unit happened to be in scope. Tasks do `notify: "Restart {{ <service>_service }}"` and `handlers/main.yml` carries one static handler per environment.
 3. **`allow_duplicates: true` in `meta/main.yml`.** Ansible skips a repeat application of a role whose parameters are identical. Differing parameters make it run anyway, so this is belt and braces, but the belt is at the call site, and a future environment that overrode nothing would be skipped without a word.
-4. **`set_fact` outlives the role application.** Anything a role `set_fact`s leaks into the next instance in the same play. In `flip_planning` that is `flip_planning_trusted_proxies`, and it is deliberately fine (same host, same newt bridge, same subnet): check that it is fine before adding another.
+4. **`set_fact` outlives the role application.** Anything a role `set_fact`s leaks into the next instance in the same play. In `flip_planning` that is `flip_planning_trusted_proxies`, and it is deliberately fine (same host, same network shared with Newt, same subnet): check that it is fine before adding another.
 
 ### On the Tofu side
 
