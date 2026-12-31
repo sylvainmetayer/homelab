@@ -25,7 +25,7 @@
 # Journal des appels (« AI Gateway Session Log Retention », réglage de
 # l'organisation : log_retention_days_ai_sessions dans org.tf) : 90 jours
 # depuis le 12/11/2026 (décision de Sylvain). Il garde les prompts et les
-# réponses en entier, sans masquage (README) ; 0 l'éteint.
+# réponses en entier, sauf ce que masque pangolin_ai_guardrail ; 0 l'éteint.
 #
 # Second fournisseur, OpenRouter (essais, 2026-11-24) : une clé pour des
 # centaines de modèles. Pangolin route par nom de modèle : `claude-*` reste chez
@@ -289,22 +289,21 @@ resource "pangolin_ai_model" "openrouter" {
 # virtuelle ou SSO) ; sans liaison de rôle, seuls les administrateurs de
 # l'organisation y obtiennent une clé d'identité par le navigateur.
 #
-# « Allow API Translation » (Pangolin 1.29, allowAiTranslation) est allumé à la
-# main depuis le 2026-12-31 : le fork du provider ne connaît pas ce réglage, le
-# plan ne le voit donc pas. Éteint, toutes les applis au format OpenAI perdent
-# Claude (403). À rallumer si la ressource est recréée
+# allow_ai_translation (Pangolin 1.29, provider du fork) : éteint, toutes les
+# applis au format OpenAI perdent Claude (403)
 # (docs/runbooks/passerelle-ia.md, « Traduction des formats »).
 resource "pangolin_resource" "ai_gateway" {
   for_each = local.ai_gateway
 
-  name            = "Passerelle IA"
-  mode            = "inference"
-  subdomain       = each.key
-  domain_id       = local.domain_ids["sylvain.cloud"]
-  sso             = true
-  skip_to_idp_id  = pangolin_idp.pocket_id.id
-  apply_rules     = true
-  ai_provider_ids = concat([pangolin_ai_provider.anthropic[each.key].id], [for p in pangolin_ai_provider.openrouter : p.id], [for p in pangolin_ai_provider.infomaniak : p.id], [pangolin_ai_provider.maison[each.key].id])
+  name                 = "Passerelle IA"
+  mode                 = "inference"
+  subdomain            = each.key
+  domain_id            = local.domain_ids["sylvain.cloud"]
+  sso                  = true
+  skip_to_idp_id       = pangolin_idp.pocket_id.id
+  apply_rules          = true
+  allow_ai_translation = true
+  ai_provider_ids      = concat([pangolin_ai_provider.anthropic[each.key].id], [for p in pangolin_ai_provider.openrouter : p.id], [for p in pangolin_ai_provider.infomaniak : p.id], [pangolin_ai_provider.maison[each.key].id])
 
   # Mêmes épingles que pangolin_resource.website (resource_defaults.tf), sauf
   # `mode`.
@@ -319,6 +318,47 @@ resource "pangolin_resource" "ai_gateway" {
   maintenance_mode_type    = local.maintenance.type
   maintenance_title        = local.maintenance.title
   maintenance_message      = local.maintenance.message
+}
+
+# Masqué dans le texte des questions, pour toutes les clés, avant de partir chez
+# un fournisseur et avant d'entrer dans le journal (Pangolin 1.29, choix de
+# Sylvain du 2026-12-31). Une valeur devient [EMAIL], [IBAN]… et n'est pas remise
+# dans la réponse. Les détecteurs intégrés ne connaissent que les formats
+# américains : la France passe par local.ai_guardrail_patterns. Ce qui n'est pas
+# vu : docs/runbooks/passerelle-ia.md, « Masquage ».
+locals {
+  # RE2, sensible à la casse ; exemples et contre-exemples dans les tests.
+  ai_guardrail_patterns = {
+    # Deux lettres, clé, puis au moins huit chiffres : France, Belgique,
+    # Allemagne, Espagne, Luxembourg ; ni Royaume-Uni, ni Italie, ni Pays-Bas.
+    IBAN = "\\b[A-Z]{2}\\d{2}(?:[ -]?\\d{4}){2}(?:[ -]?[0-9A-Z]{4}){1,5}(?:[ -]?[0-9A-Z]{1,3})?\\b"
+    # Numéro de sécurité sociale avec sa clé : sans elle, treize chiffres
+    # ressemblent à une date en millisecondes.
+    NUMERO_SECU = "\\b[1-478][ .]?\\d{2}[ .]?(?:0[1-9]|1[0-2]|[2-9]\\d)[ .]?(?:\\d{2}|2[AB])[ .]?\\d{3}[ .]?\\d{3}[ .-]?\\d{2}\\b"
+    TELEPHONE   = "(?:\\+33|\\b0033)[ .-]?(?:\\(0\\)[ .-]?)?[1-9](?:[ .-]?\\d{2}){4}\\b|\\b0[1-9](?:[ .-]?\\d{2}){4}\\b"
+  }
+}
+
+resource "pangolin_ai_guardrail" "org" {
+  for_each = local.ai_gateway
+
+  secrets_action = "redact"
+  enabled        = true
+
+  pii_detectors = {
+    EMAIL       = { action = "redact" }
+    CREDIT_CARD = { action = "redact" }
+  }
+
+  regex_rules = [for name, pattern in local.ai_guardrail_patterns : {
+    name               = name
+    pattern            = pattern
+    flags              = ""
+    action             = "redact"
+    redaction_strategy = "replace"
+    entity_type        = name
+    allowed_values     = []
+  }]
 }
 
 resource "pangolin_virtual_api_key" "ai" {

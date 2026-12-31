@@ -82,7 +82,7 @@ There is no mise task running a playbook and no `site.yml`: from `ansible/`, run
 
 ## Current state worth knowing
 
-- `tofu/pangolin_config` runs a build of the fork of the Pangolin provider (`1.7.0-sylvain.7`), source still `stackopshq/pangolin`, until upstream takes the fixes. → `docs/adr/0021-provider-pangolin-du-fork.md`
+- `tofu/pangolin_config` runs a build of the fork of the Pangolin provider (`1.7.0-sylvain.8`), source still `stackopshq/pangolin`, until upstream takes the fixes. → `docs/adr/0021-provider-pangolin-du-fork.md`
 - The state of `tofu/pangolin_config` is encrypted with a passphrase of its own, no fallback. Ansible reads its outputs with `tofu output -json`, so the module must be initialised first (`mise run provider-fork`, then `mise exec -- tofu -chdir=tofu/pangolin_config init`). → `docs/conventions/ansible.md`, `docs/conventions/opentofu.md`
 - Certificates: one Let's Encrypt wildcard per zone (`*.sylvain.cloud`, `*.sylvain.dev`) by DNS-01, on Pangolin and on the NAS. Traefik serves a per-name certificate left in `acme.json` before the wildcard. → `docs/adr/0031-certificats-jokers.md`, `ansible/roles/pangolin/README.md`
 - The Pangolin dashboard is `hall.sylvain.cloud`; `pangolin.sylvain.cloud` (`pangolin_dashboard_legacy_url`) is no longer used by any Newt or OLM (all on `hall`), but still serves SSH, gerbil's WireGuard endpoint, the API, the redirect of the pages, the Pocket ID callback and one Uptime Kuma probe. Retire it in the runbook's order (`pangolin_gerbil_endpoint` first, then the legacy variable). → `docs/runbooks/renommage-pangolin-hall.md`

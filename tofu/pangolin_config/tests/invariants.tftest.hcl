@@ -4344,6 +4344,32 @@ run "domain_redirects_keep_their_behaviour" {
 # Passerelle IA (ai_gateway.tf) : Anthropic et OpenRouter, modèles en liste
 # d'autorisation, chaque clé limitée à la passerelle et plafonnée (tokens
 # bloquants, dollars en suivi, 30 jours glissants), journal hors de Tofu.
+# Les motifs français du masquage, sur des exemples inventés.
+run "ai_guardrail_patterns_match_french_formats" {
+  command = plan
+
+  assert {
+    condition = alltrue([for c in [
+      ["IBAN", "IBAN : FR76 3000 6000 0112 3456 7890 189 merci", "FR76 3000 6000 0112 3456 7890 189"],
+      ["IBAN", "FR7630006000011234567890189.", "FR7630006000011234567890189"],
+      ["IBAN", "LE TP12 AVEC DEUX MOTS", ""],
+      ["IBAN", "claude-sonnet-5-5, 3f2504e0-4f89-11d3-9a0c-0305e82c3301", ""],
+      ["TELEPHONE", "au 06 12 34 56 78 ce soir", "06 12 34 56 78"],
+      ["TELEPHONE", "+33 (0)5 56 00 00 00", "+33 (0)5 56 00 00 00"],
+      ["TELEPHONE", "2026-12-31 17:00:07, 1798728396000", ""],
+      ["NUMERO_SECU", "1 84 12 33 063 123 45", "1 84 12 33 063 123 45"],
+      ["NUMERO_SECU", "2 84 12 2A 063 123 45", "2 84 12 2A 063 123 45"],
+      ["NUMERO_SECU", "1798728396000, 1798728396000123", ""],
+    ] : join("|", regexall(local.ai_guardrail_patterns[c[0]], c[1])) == c[2]])
+    error_message = "Un motif de local.ai_guardrail_patterns (ai_gateway.tf) manque son format, ou attrape autre chose."
+  }
+
+  assert {
+    condition     = pangolin_ai_guardrail.org["ia"].enabled && pangolin_ai_guardrail.org["ia"].secrets_action == "redact" && pangolin_resource.ai_gateway["ia"].allow_ai_translation
+    error_message = "Le masquage de la passerelle IA ou la traduction des formats est éteint (ai_gateway.tf)."
+  }
+}
+
 run "ai_gateway_keys_are_scoped_and_capped" {
   command = apply
 
