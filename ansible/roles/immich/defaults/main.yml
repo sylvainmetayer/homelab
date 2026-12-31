@@ -2,6 +2,11 @@
 # Default variables for immich role
 immich_base_path: "{{ docker_base_path }}/immich"
 immich_domain: ""
+# Réseau partagé avec Newt : celui de l'appli quand `newt_app_networks` la nomme
+# (host_vars/pi, ADR 0045), sinon `newt` (copie d'exercice).
+immich_gazette_newt_network: "{{ 'newt-gazette' if 'gazette' in newt_app_networks | default([]) else 'newt' }}"
+immich_power_tools_newt_network: "{{ 'newt-immich_power_tools' if 'immich_power_tools' in newt_app_networks | default([]) else 'newt' }}"
+immich_timelapse_newt_network: "{{ 'newt-immich_selfie_timelapse' if 'immich_selfie_timelapse' in newt_app_networks | default([]) else 'newt' }}"
 # Immich Power Tools, sans clé d'API depuis le 2026-11-06 : chacun s'y connecte
 # avec son propre compte Immich (bouton OAuth, donc Pocket ID) et n'agit
 # qu'avec ses droits (README du rôle).

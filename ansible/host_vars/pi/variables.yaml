@@ -20,6 +20,14 @@ host_tuning_kernel_cmdline_params:
 # des 256m par défaut, qui s'appliqueront dès le contrôleur mémoire actif.
 newt_mem_limit: 640m
 
+# Chacune seule avec Newt sur son réseau (ADR 0045) : Gazette croit l'en-tête
+# Remote-User, le timelapse n'a pas de connexion. Lu par les rôles newt et
+# immich ; Immich rejoint le réseau des deux qui l'appellent.
+newt_app_networks:
+  - gazette
+  - immich_power_tools
+  - immich_selfie_timelapse
+
 starship_os_map:
   Linux: unknown-linux-musl
 

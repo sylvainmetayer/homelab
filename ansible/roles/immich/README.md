@@ -119,9 +119,9 @@ réservent l'envoi à son site et à son appli.
   même playbook.
 - **Qui la voit** : SSO, rôle `gazette` créé sans membre (s'ajouter au groupe
   Pocket ID `gazette`, puis se reconnecter), et la page ne répond qu'aux noms de
-  `GAZETTE_USERS` : le compte local de Pangolin, admin, reçoit un 403. Un conteneur
-  du réseau `newt` ou `immich` du Pi (machine learning compris) peut écrire cet
-  en-tête lui-même, comme pour Grocy et Ardoise. Une personne de plus : sa clé
+  `GAZETTE_USERS` : le compte local de Pangolin, admin, reçoit un 403. Cet
+  en-tête, seuls Newt et Immich pourraient l'écrire : Gazette n'a qu'eux sur son
+  réseau (`newt-gazette`, ADR 0045). Une personne de plus : sa clé
   Immich, une entrée dans `GAZETTE_USERS`.
 - **Rien n'est gardé ici** : les photos envoyées sont dans l'album Immich
   « Gazette : envoyées ».

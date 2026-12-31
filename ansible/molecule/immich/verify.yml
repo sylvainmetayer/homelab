@@ -91,7 +91,8 @@
       ansible.builtin.assert:
         that:
           - immich_compose.networks.newt.external
-          - "'newt' in immich_compose.services['immich-server'].networks"
+          - immich_compose.services['immich-server'].networks | sort == ['db', 'immich', 'newt', 'newt-gazette', 'newt-immich_power_tools']
+          - immich_compose.networks['newt-gazette'].external
           - "'newt' not in immich_compose.services.database.networks"
           - "'newt' not in immich_compose.services.redis.networks"
           - "'newt' not in immich_compose.services['immich-machine-learning'].networks"
@@ -141,11 +142,11 @@
 
     # Sans login, avec la clé d'API Immich : joint par Pangolin seul (newt,
     # derrière le SSO), jamais publié sur le LAN.
-    - name: Assert the timelapse publishes no port and sits on newt
+    - name: Assert the timelapse publishes no port and is alone with Newt
       ansible.builtin.assert:
         that:
           - "'ports' not in immich_compose.services['immich-selfie-timelapse']"
-          - "'newt' in immich_compose.services['immich-selfie-timelapse'].networks"
+          - immich_compose.services['immich-selfie-timelapse'].networks == ['newt-immich_selfie_timelapse']
 
     # Avec la clé (fake_secrets) : agit sur la photothèque avec elle, sans
     # connexion ; joint par Pangolin seul (newt, derrière le SSO), jamais
@@ -169,7 +170,7 @@
           - power_tools.environment.DB_PASSWORD != immich_env.DB_PASSWORD
           - power_tools.environment.DB_DATABASE_NAME == immich_env.DB_DATABASE_NAME
           - "'JWT_SECRET' not in power_tools.environment"
-          - power_tools.networks | sort == ['db', 'immich', 'newt']
+          - power_tools.networks | sort == ['db', 'newt-immich_power_tools']
           - "'ports' not in power_tools"
           - "'volumes' not in power_tools"
           - power_tools.read_only
@@ -194,7 +195,7 @@
           - gazette.environment.NTFY_TOKEN is defined
           - gazette.environment.TREK_URL is match('^https://')
           - gazette.environment.IMMICH_PUBLIC_URL is match('^https://')
-          - gazette.networks | sort == ['immich', 'newt']
+          - gazette.networks == ['newt-gazette']
           - "'ports' not in gazette"
           - "'volumes' not in gazette"
           - gazette.read_only

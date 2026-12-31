@@ -33,6 +33,9 @@ cet en-tête : une appli piratée lisait et modifiait les dépenses du foyer.
   (sauf Speedtest Tracker, qu'elle rejoint) ni le chat. Restent sur `newt` ceux qui
   se parlent (page d'accueil, chat, journaux), Beszel (son compte administrateur n'est admis que depuis l'IP de passerelle de ce
   réseau) et Nextcloud.
+- **Puis au Pi** (`host_vars/pi`) : Gazette, qui croit `Remote-User`, le timelapse,
+  sans connexion, et Power Tools. Immich rejoint le réseau de Gazette et de Power
+  Tools, qui l'appellent ; le timelapse passe par l'adresse publique.
 
 ## Écarté
 
