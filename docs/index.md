@@ -6,7 +6,7 @@ publiée depuis son dossier `docs/` à chaque merge sur `main`.
 - **Une question de tous les jours** : [Je veux…](exploitation.md), une réponse en
   deux lignes et le lien vers le détail (déployer, applis, secrets, sauvegardes).
 - **Mes propres applis** : [modifier, tester, installer, revenir en
-  arrière](mes-applis.md) (Popote, Ardoise, Gazette, Promptoramix, Flip Planning).
+  arrière](mes-applis.md) (Popote, Fraîcheur, Ardoise, Gazette, Promptoramix, Flip Planning).
 - **Un incident en cours** : [runbooks](runbooks/README.md), un fichier par
   panne (symptôme, diagnostic, réparation, vérification).
 - **La carte** : les [schémas](carte.md), l'[architecture](architecture.md), la

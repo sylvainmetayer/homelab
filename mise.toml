@@ -281,7 +281,11 @@ raw = true
 
 [tasks.maj-popote]
 description = "Open the PR that bumps Popote to its latest image (private package, unseen by Renovate); merges and deploys nothing"
-run = "scripts/maj-popote.sh"
+run = "scripts/maj-appli.sh popote"
+
+[tasks.maj-fraicheur]
+description = "Open the PR that bumps Fraîcheur to its latest image (private package, unseen by Renovate); merges and deploys nothing"
+run = "scripts/maj-appli.sh fraicheur"
 
 [tasks.secrets-scan]
 description = "Scan the whole git history for secrets (gitleaks, .gitleaks.toml); the pre-commit hook covers staged changes"

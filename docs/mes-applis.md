@@ -7,6 +7,7 @@ Les programmes écrits pour ce homelab ont tous la même vie : une PR dans leur 
 | Appli | Dépôt | Digest, dans `ansible/roles/` | Hôte et tag | Qui propose le nouveau digest |
 |---|---|---|---|---|
 | Popote | `popote` (privé) | `popote/templates/compose.yaml` | `docker.yml --tags popote` | `mise run maj-popote` |
+| Fraîcheur | `fraicheur` (privé) | `fraicheur/templates/compose.yaml` | `docker.yml --tags fraicheur` | `mise run maj-fraicheur` |
 | Ardoise | `ardoise` | `ardoise/templates/compose.yaml` | `docker.yml --tags ardoise` | Renovate, fusion à la main |
 | Gazette | `gazette` (privé, image publique) | `immich/templates/compose.yaml` | `pi.yml --tags immich` | Renovate, fusion automatique le lundi matin |
 | Promptoramix | `linkx` | `promptoramix/templates/compose.yaml` | `flip.yml --tags promptoramix` | Renovate, fusion automatique |
@@ -30,7 +31,7 @@ Pousser la branche, ouvrir la PR, attendre que tout soit vert, fusionner. Rien n
 
 ## 2. Installer
 
-1. **Le nouveau digest arrive dans le homelab.** Renovate ouvre la PR, sauf pour Popote : `mise run maj-popote` la prépare (elle ne fait rien s'il n'y a rien de neuf). Flip Planning n'a de nouveau digest qu'après `gh release create vX.Y.Z`.
+1. **Le nouveau digest arrive dans le homelab.** Renovate ouvre la PR, sauf pour Popote et Fraîcheur : `mise run maj-popote` ou `mise run maj-fraicheur` la prépare (elle ne fait rien s'il n'y a rien de neuf). Flip Planning n'a de nouveau digest qu'après `gh release create vX.Y.Z`.
 2. **Copier les données si l'appli en a** : l'ancienne image ne sait pas toujours relire ce que la nouvelle a écrit.
 
    ```bash

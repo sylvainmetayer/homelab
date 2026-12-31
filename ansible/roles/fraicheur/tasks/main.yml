@@ -1,0 +1,87 @@
+---
+# no_log masquerait une variable indéfinie : le message dit ce qui manque.
+- name: Check the GHCR token is set
+  ansible.builtin.assert:
+    that: fraicheur_ghcr_token is defined
+    fail_msg: "neonova_ghcr_token (fraicheur_ghcr_token) manque dans secrets/ansible.sops.yaml"
+    quiet: true
+
+- name: Ensure Fraicheur folders exist
+  ansible.builtin.file:
+    mode: "0700"
+    path: "{{ item }}"
+    state: directory
+    owner: "{{ ansible_facts['user_id'] }}"
+    group: "{{ ansible_facts['user_gid'] }}"
+  loop:
+    - "{{ fraicheur_base_path }}"
+    - "{{ fraicheur_base_path }}/data"
+    - "{{ fraicheur_base_path }}/.docker"
+    - "{{ ansible_facts['env']['HOME'] }}/.config/systemd/user/dc@fraicheur.service.d"
+
+# Image privée : identifiant dans un DOCKER_CONFIG propre à dc@fraicheur, pas dans
+# ~/.docker, où un jeton expiré ferait refuser tous les pulls de la VM (même
+# montage que vitrine_asso).
+- name: Write the GHCR credentials of dc@fraicheur
+  diff: false
+  no_log: true
+  ansible.builtin.copy:
+    content: "{{ {'auths': {'ghcr.io': {'auth': (fraicheur_ghcr_user ~ ':' ~ fraicheur_ghcr_token) | b64encode}}} | to_json }}\n"
+    dest: "{{ fraicheur_base_path }}/.docker/config.json"
+    owner: "{{ ansible_facts['user_id'] }}"
+    group: "{{ ansible_facts['user_gid'] }}"
+    mode: "0600"
+
+- name: Point dc@fraicheur at its registry config
+  notify: Restart fraicheur
+  ansible.builtin.copy:
+    content: |
+      [Service]
+      Environment=DOCKER_CONFIG={{ fraicheur_base_path }}/.docker
+    dest: "{{ ansible_facts['env']['HOME'] }}/.config/systemd/user/dc@fraicheur.service.d/registry.conf"
+    owner: "{{ ansible_facts['user_id'] }}"
+    group: "{{ ansible_facts['user_gid'] }}"
+    mode: "0600"
+
+- name: Template compose and environment configuration
+  diff: false
+  notify: Restart fraicheur
+  ansible.builtin.template:
+    src: "{{ item.src }}"
+    dest: "{{ fraicheur_base_path }}/{{ item.dest }}"
+    owner: "{{ ansible_facts['user_id'] }}"
+    group: "{{ ansible_facts['user_gid'] }}"
+    mode: "0600"
+  loop:
+    - {src: compose.yaml, dest: compose.yaml}
+    - {src: env.j2, dest: .env}
+
+# Base SQLite en WAL : le modèle la copie par « VACUUM INTO », la copie vivante et
+# son journal restent hors de l'archive.
+- name: Configure borgmatic backup for Fraicheur
+  when: fraicheur_backup_enabled
+  tags: backup
+  ansible.builtin.include_role:
+    name: borgmatic
+    tasks_from: app.yml
+    apply:
+      tags: backup
+  vars:
+    borgmatic_app_name: fraicheur
+    borgmatic_app_title: Fraicheur
+    borgmatic_app_target: "{{ fraicheur_backup_borgmatic_target }}"
+    borgmatic_app_passphrase: "{{ fraicheur_backup_encryption_passphrase }}"
+    borgmatic_app_healthcheck_url: "{{ fraicheur_backup_healthcheck_url }}"
+    borgmatic_app_source_directories:
+      - "{{ fraicheur_base_path }}/data"
+      - "{{ fraicheur_base_path }}/compose.yaml"
+    borgmatic_app_sqlite_databases:
+      - "{{ fraicheur_base_path }}/data/fraicheur.db"
+
+- name: Make sure fraicheur service is running
+  ansible.builtin.systemd:
+    state: started
+    daemon_reload: true
+    name: dc@fraicheur
+    scope: user
+    enabled: true

@@ -237,6 +237,7 @@
             - { topic: mediamanager, token: "{{ ntfy_mediamanager_token }}" }
             - { topic: guestroll, token: "{{ ntfy_guestroll_token }}" }
             - { topic: ardoise, token: "{{ ntfy_ardoise_token }}" }
+            - { topic: fraicheur, token: "{{ ntfy_fraicheur_token }}" }
           ansible.builtin.uri:
             url: "{{ ntfy_verify_url }}/{{ item.topic }}"
             method: POST
