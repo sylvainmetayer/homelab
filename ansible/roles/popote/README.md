@@ -12,7 +12,7 @@
 
 Paquet GHCR privé, tiré avec le jeton de la démo Neonova (`neonova_ghcr_token`), rangé dans un `DOCKER_CONFIG` propre à `dc@popote`. Un jeton expiré n'arrête pas Popote tant que son digest ne change pas : l'image déjà là est gardée. Déployer un nouveau digest avec un jeton expiré arrête l'appli (le redémarrage échoue au téléchargement). Rotation : `docs/runbooks/rotation-des-secrets.md#jeton-ghcr-neonova`, puis `ansible-playbook docker.yml --tags popote` (le jeton sert aussi à ce rôle).
 
-Renovate ne voit pas ce paquet : après une fusion dans le dépôt de Popote, relever le digest dans le journal du job `image` de sa CI (« pushing manifest for …:main@sha256:… ») et le mettre dans `templates/compose.yaml`.
+Renovate ne voit pas ce paquet : après une fusion dans le dépôt de Popote, `mise run maj-popote` lit le digest dans le journal du job `image` de sa CI et ouvre la PR ici ([mes-applis.md](../../../docs/mes-applis.md)).
 
 ## Photos de recettes
 

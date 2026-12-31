@@ -68,7 +68,7 @@ There is no mise task running a playbook and no `site.yml`: from `ansible/`, run
 - **`.github/workflows/actions.lock` follows every `uses:`** (SHA kept inline, ADR 0036): after adding a workflow or changing a `uses:`, run `gh actions-lock --ignore-local-actions --no-narrow` (extension pinned `v0.5.1`) and read the diff; never edit or delete the lock, never `--accept-moved`. → `docs/conventions/ci.md`
 - **Pausing an app moves four switches together** (`<service>_enabled: false`, `enabled = false` in `local.websites`, the paused list in `pangolin_config`'s invariants, `"paused": true` in `apps.json`) plus Renovate's « Paused apps » rules. → `docs/runbooks/app-en-pause.md`, `docs/conventions/app-lifecycle.md`
 - **Backups are Borgmatic through the one shared template** (`borgmatic` role, `tasks_from: app.yml`), never a live DB directory, never borgmatic's `sqlite_databases`. → `ansible/roles/borgmatic/README.md`, `borgmatic-backup` skill
-- **Public HTTP routing is Tofu-managed** (`website_<service>.tf` entry of `local.websites`), never Docker labels; the app joins the external `newt` network, its DB never does. → `pangolin-route` skill
+- **Public HTTP routing is Tofu-managed** (`website_<service>.tf` entry of `local.websites`), never Docker labels; the app joins the external `newt` network, its DB never does; an app that trusts `Remote-User` (Popote, Ardoise, Grocy before it is reopened) gets a network of its own with Newt instead (`newt_app_networks`, ADR 0045). → `pangolin-route` skill
 - **A role applied more than once** (`flip_planning`): overrides as role-entry `vars:`, never `host_vars`, a `set_fact` or a SOPS key of the same name. → `docs/conventions/app-lifecycle.md`
 
 ## Skills and agent
