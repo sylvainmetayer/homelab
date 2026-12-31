@@ -84,8 +84,8 @@ nas_proxy_media_network: jellyfin_media
 nas_proxy_media_ip: 172.30.96.10
 
 # --- Machine learning d'Immich (rôle immich_ml) : http://<NAS>:3003 ---
-# Le réseau par défaut du projet immich_ml, rejoint en externe.
-nas_proxy_immich_ml_network: immich_ml_default
+# Réseau interne créé par dc@immich_ml, rejoint en externe.
+nas_proxy_immich_ml_network: immich_ml_proxy
 nas_proxy_immich_ml_url: http://immich_machine_learning:3003 # NOSONAR (même hôte)
 nas_proxy_immich_ml_port: 3003
 # Le seul client : le Pi (inventory/hosts), où tourne le serveur Immich. Si son

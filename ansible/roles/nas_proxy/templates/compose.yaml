@@ -56,8 +56,8 @@ services:
     # mediamanager.sylvain.cloud) et route vers Internet (Let's Encrypt, API
     # OVH). media : vers Jellyfin, à IP fixe pour les « Proxys connus » de
     # Jellyfin. mediamanager : vers MediaManager. immich_ml : vers le machine
-    # learning d'Immich. L'interface d'UGOS est jointe
-    # par l'IP LAN de l'hôte, sans réseau dédié.
+    # learning d'Immich. L'interface d'UGOS est jointe par l'IP LAN de l'hôte,
+    # sans réseau dédié.
     networks:
       newt: {}
       media:

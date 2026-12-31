@@ -35,9 +35,18 @@ services:
       - model-cache:/cache
     # Aucun port publié : l'API n'a pas d'authentification. nas-proxy rejoint ce
     # réseau et n'y laisse entrer que le Pi, sur le 3003 du NAS (rôle nas_proxy).
+    # default : les modèles, chez Hugging Face. proxy : nas-proxy.
+    networks: [default, proxy]
     restart: unless-stopped
     healthcheck:
       disable: false
+
+networks:
+  # Interne : sinon nas-proxy, qui le rejoint, pourrait en faire sa route par
+  # défaut, et sa sonde de santé changerait d'adresse source (nas-apps-lan).
+  proxy:
+    name: immich_ml_proxy
+    internal: true
 
 volumes:
   model-cache:

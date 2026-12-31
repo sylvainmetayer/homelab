@@ -70,7 +70,7 @@
           - nas_proxy_verify_model.networks.media.external
           - nas_proxy_verify_model.networks.media.name == 'jellyfin_media'
           - nas_proxy_verify_model.networks.immich_ml.external
-          - nas_proxy_verify_model.networks.immich_ml.name == 'immich_ml_default'
+          - nas_proxy_verify_model.networks.immich_ml.name == 'immich_ml_proxy'
           - not (nas_proxy_verify_model.networks.mediamanager.external | default(false))
           - nas_proxy_verify_model.networks.mediamanager.internal
           - nas_proxy_verify_model.networks.mediamanager.name == 'mediamanager_proxy'
