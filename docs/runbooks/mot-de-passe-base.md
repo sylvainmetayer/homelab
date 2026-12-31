@@ -154,11 +154,11 @@ Aucune sortie : réussi. `MYSQL_PWD` reste dans l'environnement du conteneur, ja
    git -C ../secrets diff --stat ansible.sops.yaml   # une seule clé change (plus les métadonnées sops)
    ```
 
-**Dawarich, HealthLog** n'ont pas de clé SOPS : leur mot de passe est dérivé de la graine `app_secrets_seed` (la clé SOPS `app_secrets_master`), qu'on ne change pas pour ça.
+**Dawarich et HealthLog** n'ont pas de clé SOPS : leur mot de passe est dérivé de la graine `app_secrets_seed` (la clé SOPS `app_secrets_master`), qu'on ne change pas pour ça.
 
 1. Créer la clé SOPS avec la même commande. Elle prime sur le défaut du rôle (SOPS est dans la couche `include_vars`) :
    - Dawarich : `dawarich_db_password` ;
-   - HealthLog : `healthlog_db_password` (sel `-healthlog-db`) ;
+   - HealthLog : `healthlog_db_password` (sel `-healthlog-db`).
 2. Ajouter une valeur factice du même nom à `ansible/molecule/_shared/vars/fake_secrets.yml`, comme pour toute nouvelle clé lue par un rôle.
 
 ### 3. Redéployer l'appli
