@@ -152,13 +152,28 @@ Une appli au format OpenAI atteint Claude, une appli au format Anthropic atteint
 Mistral, Infomaniak ou `maison`. Ni les embeddings ni l'audio ne sont traduits, et
 `temperature` reste transmise : les Claude à partir de 4.7 la refusent toujours.
 
-- Le réglage est « Allow API Translation », onglet « AI Gateway » de la ressource
-  « Passerelle IA » dans Pangolin. Il se règle à la main : le provider ne le
-  connaît pas et le plan ne le montre pas.
+- Le réglage est `allow_ai_translation` (`ai_gateway.tf`), « Allow API
+  Translation » dans l'onglet « AI Gateway » de la ressource « Passerelle IA ».
 - Symptôme s'il est éteint : 403 « No AI provider on this resource supports
   openai_chat » ou un modèle Claude refusé, dans toutes les applis sauf Popote.
 - Retour en arrière : remettre `"openai_chat"` dans les `capabilities` du
   fournisseur `anthropic` (`ai_gateway.tf`), plan, apply.
+
+## Masquage
+
+`pangolin_ai_guardrail.org` (`ai_gateway.tf`) remplace, dans le texte des questions
+de toutes les clés, les clés et jetons secrets, les cartes bancaires, les e-mails,
+les IBAN, les numéros de sécurité sociale et les téléphones français par
+`[IBAN]`, `[EMAIL]`… Le fournisseur et le journal des appels ne voient que la
+version masquée. L'IA ne peut donc pas réécrire l'adresse qu'on lui donne.
+
+- Pas vu : les noms, les adresses postales, les images, les PDF joints, la
+  consigne système, les réponses de l'IA.
+- Un réglage prend effet en une dizaine de secondes.
+- Une valeur à laisser passer : `allowed_values` de la règle. Une appli gênée :
+  un `pangolin_ai_guardrail` à elle ne l'assouplit pas, la règle la plus stricte
+  l'emporte ; retirer la règle du réglage commun et la poser sur les autres clés.
+- Tout couper : `enabled = false`, plan, apply.
 
 ## Brancher une appli
 
@@ -231,7 +246,7 @@ curl -s -H "Authorization: Bearer $PANGOLIN_API_KEY" \
 Gardé 90 jours (« AI Gateway Session Log Retention », réglage de
 l'organisation : `log_retention_days_ai_sessions` de
 `tofu/pangolin_config/org.tf`). Il garde les prompts et
-les réponses en entier, sans masquage, dans la base de Pangolin et ses
+les réponses en entier, sauf ce que le masquage a remplacé, dans la base de Pangolin et ses
 sauvegardes. Pour l'éteindre : `0`, par PR.
 
 ## Points ouverts
