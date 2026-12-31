@@ -30,6 +30,12 @@ class ShadowingTest(unittest.TestCase):
     def test_group_vars_collision(self):
         self.assertEqual(1, self.run_in({"ansible/group_vars/all/v.yml": "secret_key: 1\n"}))
 
+    def test_role_vars_collision_in_both_extensions(self):
+        text = "- debug: {}\n  vars:\n    secret_key: 1\n"
+        for name in ("tasks/main.yml", "tasks/main.yaml", "handlers/main.yaml"):
+            with self.subTest(name=name):
+                self.assertEqual(1, self.run_in({f"ansible/roles/r/{name}": text}))
+
     def test_reference_is_not_a_definition(self):
         text = "other: \"{{ secret_key | default('') }}\"\nlist: [\"{{ secret_key }}\"]\n"
         self.assertEqual(0, self.run_in({"ansible/host_vars/docker/variables.yaml": text}))

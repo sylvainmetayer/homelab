@@ -168,6 +168,30 @@ class FeaturesTest(unittest.TestCase):
             ],
         )
 
+    def test_other_ways_to_write_a_privilege_are_read_too(self):
+        cases = {
+            "    volumes:\n    - /var/run/docker.sock:/s\n": {"docker.sock"},
+            "    volumes:\n      - type: bind\n        source: /var/run/docker.sock\n": {"docker.sock"},
+            "    volumes:\n      - {{ s | default('/var/run/docker.sock') }}:/s\n": {"docker.sock"},
+            "    volumes:\n      - /var/run:/var/run\n": {"docker.sock"},
+            "    volumes: [\n      /var/run/docker.sock:/s ]\n": {"docker.sock"},
+            "    cap_add:\n    - NET_ADMIN\n": {"cap_add: NET_ADMIN"},
+            "    cap_add: [\n": {"cap_add: ["},
+            "    devices:\n      - {{ d | default('/dev/dri') }}\n": {"devices: - {{ d | default('/dev/dri') }}"},
+            "    environment:\n      - S=unix:///run/socket-proxy/docker.sock\n": set(),
+            "    volumes:\n      - /run/app:/run/app\n": set(),
+        }
+        for body, expected in cases.items():
+            with self.subTest(body=body):
+                self.assertEqual(hardening.features(f"services:\n  a:\n{body}"), [("a", expected)])
+
+    def test_a_privilege_in_an_anchor_fails(self):
+        text = "x-a: &a\n  privileged: true\n  volumes:\n    - /var/run/docker.sock:/s\nservices:\n  a:\n    <<: *a\n"
+        found = {}
+        for service, risky in hardening.features(text):
+            found.setdefault(("r", service), set()).update(risky)
+        self.assertEqual(len(hardening.check_features(found, {})), 2)
+
     def test_check_features(self):
         found = {("a", "x"): {"docker.sock", "privileged"}}
         errors = hardening.check_features(found, {("a", "x"): {"docker.sock": "raison"}})
