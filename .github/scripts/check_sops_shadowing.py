@@ -33,9 +33,9 @@ SOPS_FILES = [
 VARS_KEYWORD_FILES = [
     "ansible/*.yml",
     "ansible/*.yaml",
-    "ansible/tasks/*.yml",
-    "ansible/roles/*/tasks/**/*.yml",
-    "ansible/roles/*/handlers/**/*.yml",
+    "ansible/tasks/*.y*ml",
+    "ansible/roles/*/tasks/**/*.y*ml",
+    "ansible/roles/*/handlers/**/*.y*ml",
 ]
 # Files whose top-level keys are variables.
 VARS_FILES = [

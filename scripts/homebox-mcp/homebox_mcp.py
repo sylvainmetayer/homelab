@@ -168,7 +168,9 @@ def handle(msg, call):
             return {"jsonrpc": "2.0", "id": mid, "error": {"code": -32602, "message": "outil inconnu : %s" % name}}
         try:
             text = json.dumps(call(TOOLS[name][2], TOOLS[name][3], args), ensure_ascii=False)
-            result = {"content": [{"type": "text", "text": text[:100000]}]}
+            if len(text) > 100000:
+                text = text[:100000] + " [... tronqué]"
+            result = {"content": [{"type": "text", "text": text}]}
         except Exception as e:  # erreur d'outil : renvoyée au modèle, pas fatale
             result = {"isError": True, "content": [{"type": "text", "text": "Erreur Homebox : %s" % e}]}
     else:

@@ -79,6 +79,10 @@ class HomeboxMcpTest(unittest.TestCase):
     def test_missing_params_is_not_fatal(self):
         self.assertIn("error", m.handle({"id": 4, "method": "tools/call"}, None))
 
+    def test_long_answer_is_marked_truncated(self):
+        r = m.handle({"id": 9, "method": "tools/call", "params": {"name": "list_tags"}}, lambda *a: {"x": "a" * 200000})
+        self.assertTrue(r["result"]["content"][0]["text"].endswith("[... tronqué]"))
+
     def test_tool_error_is_not_fatal(self):
         def boom(*a):
             raise OSError("down")

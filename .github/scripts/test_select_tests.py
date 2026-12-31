@@ -123,6 +123,9 @@ class Scenarios(unittest.TestCase):
         with tmp:
             self.assertEqual(selected(["ansible/molecule/base/prepare.yml"], tree)[0], ["app", "base"])
 
+    def test_file_a_role_copies_from_the_repository(self):
+        self.assertIn("docker_drill", selected([".github/restore-test/apps.json"])[0])
+
     def test_deleted_file_still_read_selects_its_reader(self):
         tmp, tree = fake_tree(scenario("a", "- hosts: all\n  tasks:\n    - ansible.builtin.include_tasks: ../../tasks/gone.yml\n"))
         with tmp:
@@ -353,6 +356,12 @@ class KeyedFiles(unittest.TestCase):
         tree, _ = keyed_tree("", "", group_vars="alpha_token: 2\nunused: 1\n")
         scenarios, _, _ = st.select([GV], tree, lambda p: "alpha_token: 1\nunused: 1\n")
         self.assertEqual(sorted(scenarios), ["a"])
+
+    def test_group_vars_read_as_text_by_a_module_select_it(self):
+        path = "ansible/group_vars/all/variables.yml"
+        text = (st.ROOT / path).read_text()
+        self.assertIn("tofu/pangolin", st.select([path], REAL, lambda p: text + "added_key: 1\n")[1])
+        self.assertIn("tofu/pangolin", st.select([path], REAL, lambda p: text)[1])
 
     def test_other_shared_file_still_selects_everything(self):
         tree, base = keyed_tree("alpha_token: x\n", "alpha_token: x\n")

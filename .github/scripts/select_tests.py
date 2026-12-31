@@ -154,6 +154,8 @@ ROLE_INCLUDE_KEYS = {
 }
 # A relative path written in a scenario: ../../host_vars/pi/variables.yaml.
 RELATIVE_PATH_RE = re.compile(r"(?:\.\./)+[A-Za-z0-9_./-]+")
+# "{{ role_path }}/../../../.github/restore-test/apps.json", in a role.
+ROLE_PATH_RE = re.compile(r"role_path\s*\}\}/((?:\.\./)+[A-Za-z0-9_./-]+)")
 # fileset("${path.module}/..", "*/backend.tf"): the base and its pattern.
 FILESET_RE = re.compile(r'fileset\(\s*"(\$\{path\.(?:module|root)\}[^"]*)"\s*,\s*"([^"]*)"\s*\)')
 # "${path.module}/../../ansible/${playbook}" anywhere else (file(), templatefile()...).
@@ -331,7 +333,13 @@ class Tree:
             roles |= r
             pending.extend(others)
         self.scenario_roles[scenario] = roles
-        patterns |= {f"ansible/roles/{role}/**" for role in self.role_closure(roles)}
+        closure = self.role_closure(roles)
+        patterns |= {f"ansible/roles/{role}/**" for role in closure}
+        # A file of the repository a role copies from outside its own folder.
+        for role in closure:
+            for path in yaml_files(self.root / "ansible" / "roles" / role):
+                for ref in ROLE_PATH_RE.findall(path.read_text()):
+                    patterns.add(posixpath.normpath(f"ansible/roles/{role}/{ref}"))
         return patterns
 
     def _module_patterns(self, module):
@@ -468,6 +476,8 @@ def select(changed, tree, base=None):
             keyed = tree.keyed_scenarios(path, base)
             if keyed is not None:
                 pick("scenario", keyed, path)
+                # A module test may read the file as text: no key to follow.
+                pick("module", [m for m, p in tree.module_patterns.items() if matches(path, p)], path)
                 continue
 
         docs = path.startswith("docs/") or path.endswith(".md")

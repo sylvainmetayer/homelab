@@ -83,8 +83,15 @@ DEFAULT_CAPS = {
 # `key: host` of a service: shares a namespace of the host.
 HOST_NAMESPACES = ("network_mode", "pid", "ipc", "userns_mode", "uts")
 # Possessive: no backtracking between the value and the spaces around it (Sonar S8786).
-LIST_ITEM = re.compile(r"""^ {6}- \s*+["']?(?P<value>[^"'#]*+)["']?\s*+(?:#.*)?$""")
+LIST_ITEM = re.compile(r"""^ {4}(?: {2})?- \s*+["']?(?P<value>[^"'#]*+)["']?\s*+(?:#.*)?$""")
 FLOW_LIST = re.compile(r"^ {4}(?P<key>cap_add|devices|volumes|security_opt):\s*\[(?P<items>[^\]#]*)\]")
+# The host's socket, not the filtered one a socket proxy serves.
+HOST_SOCKET = re.compile(r"(?<!socket-proxy/)docker\.sock")
+# Mounting one of these folders gives the socket too.
+SOCKET_FOLDERS = {"/", "/run", "/var/run"}
+# Outside `services:`, only an anchor merged into services holds one of these.
+ANCHORED_RISK = re.compile(r"^\s+(?:privileged|cap_add|devices):|^\s+(?:network_mode|pid|ipc|userns_mode|uts):\s*[\"']?host\b")
+OUTSIDE = "(hors services)"
 UNCONFINED = re.compile(r"^(?:apparmor|seccomp)[=:]unconfined$")
 
 
@@ -95,7 +102,8 @@ def feature_of(key, value):
     if key == "devices":
         return f"device: {value.split(':')[0]}"
     if key == "volumes":
-        return DOCKER_SOCK if DOCKER_SOCK in value.split(":")[0] else None
+        source = value.split(":")[0]
+        return DOCKER_SOCK if HOST_SOCKET.search(source) or (source.rstrip("/") or "/") in SOCKET_FOLDERS else None
     return f"security_opt: {value}" if UNCONFINED.match(value) else None
 
 
@@ -104,7 +112,8 @@ def features(text):
     services(): `privileged`, a namespace of the host, a `device:` path, a
     `cap_add:` outside Docker's default set, a mount of `docker.sock`, an
     unconfined AppArmor or seccomp profile. A Jinja value is kept as written, so
-    that it matches no listed feature and fails."""
+    that it matches no listed feature and fails. So does what this parser cannot
+    attribute: a privilege in an `x-` anchor, a list in a form it does not read."""
     found = []
     in_services = False
     key = ""
@@ -115,12 +124,17 @@ def features(text):
             in_services = top["key"] == "services"
             continue
         if not in_services:
+            if ANCHORED_RISK.match(line) or HOST_SOCKET.search(line):
+                found.append((OUTSIDE, {line.strip()}))
             continue
         if service := SERVICE_LINE.match(line):
             found.append((service["key"], set()))
             key = ""
         elif found:
             key = line_features(line, key, found[-1][1])
+            # Any form of mount: long syntax, quotes inside Jinja, environment.
+            if HOST_SOCKET.search(line.split(" #")[0]):
+                found[-1][1].add(DOCKER_SOCK)
     return found
 
 
@@ -136,9 +150,13 @@ def line_features(line, key, risky):
             risky.add(f"{key}: host")
         if flow := FLOW_LIST.match(line):
             risky.update(flow_features(flow))
+        elif key in ("cap_add", "devices") and value:
+            risky.add(f"{key}: {value}")
     elif (item := LIST_ITEM.match(line)) and key in ("cap_add", "devices", "volumes", "security_opt"):
         if feature := feature_of(key, item["value"].strip()):
             risky.add(feature)
+    elif key in ("cap_add", "devices") and line.lstrip().startswith("- "):
+        risky.add(f"{key}: {line.strip()}")
     return key
 
 
