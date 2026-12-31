@@ -7,7 +7,8 @@ Paperless-ngx (removed in November 2026). App description: `docs/apps.md`.
   (`user:` in `templates/compose.yaml`, as Papra's documentation advises), so
   tesseract.js cannot cache its language models in `/app` and fetches them
   again from `cdn.jsdelivr.net` for every document. Keep the container's
-  outbound Internet through `newt` (its only network). If the CDN cannot be
+  outbound Internet through Newt's network (`papra_newt_network`; its other one,
+  `papra-api`, is internal: Homepage reads the API there). If the CDN cannot be
   reached, the document is imported with no text: reprocess it
   (`DOCUMENT_REPROCESSING_ENABLED`, on by default).
 - Trash: a deleted document stays 90 days before the nightly purge
@@ -335,7 +336,7 @@ validité** (fin de garantie, de contrat ou expiration écrite, jamais une
 échéance de paiement ni une date d'émission) et des **tags existants**, par la
 passerelle IA de Pangolin (`https://ia.sylvain.cloud/v1`, format OpenAI, clé
 virtuelle `papra` lue dans le state, `papra_ai_model`). Il parle à Papra par
-l'IP du conteneur sur le réseau `newt` (`docker inspect`, groupe `docker` de
+l'IP du conteneur sur le réseau de Newt (`docker inspect`, groupe `docker` de
 l'unité) : aucun port publié, et l'URL publique passe par le mur SSO.
 
 Un document part au modèle seulement s'il porte **au moins un tag**, **aucun**

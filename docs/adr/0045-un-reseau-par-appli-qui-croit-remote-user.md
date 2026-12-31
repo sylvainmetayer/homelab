@@ -17,17 +17,26 @@ cet en-tête : une appli piratée lisait et modifiait les dépenses du foyer.
   un réseau interne, `popote-api`, où seule la clé d'API ouvre : Popote ne croit
   `Remote-User` que d'une connexion venue de Newt (`POPOTE_PROXY`).
 - La copie d'exercice, sans Newt, garde le réseau `newt`.
+- **Étendu le même jour** à HealthLog, Monica et Papra, qui gardent la santé, les
+  contacts et les documents : une appli piratée n'atteint plus leur page de
+  connexion ni leur API. La page d'accueil lit Papra par un réseau interne,
+  `papra-api`, que seul `homepage-apps-summary` rejoint.
 
 ## Écarté
 
 - **Un secret partagé dans un en-tête de plus**, posé par Pangolin : il
   faudrait le ranger, le faire tourner, et l'appli resterait joignable.
-- **Séparer les 27 autres d'un coup** : Docker n'a qu'une trentaine de réseaux
+- **Isoler Nextcloud**, qui garde aussi des contacts : il s'en va bientôt
+  (`docs/runbooks/quitter-nextcloud.md`).
+- **Séparer les autres d'un coup** : Docker n'a qu'une trentaine de réseaux
   par défaut, et beaucoup se parlent. À faire par groupes, un jour choisi.
 
 ## Conséquences
 
-- Une appli piratée du réseau `newt` n'atteint plus Popote ni Ardoise, sauf le
-  chat et la page d'accueil, qui ont la clé de l'API de Popote.
+- Une appli piratée du réseau `newt` n'atteint plus aucune de ces applis, sauf
+  par une clé d'API : `homepage-apps-summary` lit Papra, le chat et la page
+  d'accueil lisent Popote.
 - Grocy (en pause) garde la réserve : à ajouter à la liste avant de la rouvrir.
+- Il reste environ deux réseaux libres sur la VM : en ajouter un de plus demande
+  d'abord `default-address-pools`.
 - Ajouter une appli recrée Newt : quelques secondes de coupure pour toutes.

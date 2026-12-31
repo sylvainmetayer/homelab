@@ -20,7 +20,7 @@
 {% set cards = [] %}
 {% for link in links %}
 {%   set card = link | combine({'widget': widgets[link.key]} if link.key | default('') in widgets else {}) %}
-{%   set monitor = homepage_link_site_monitors[link.key | default('')] | default('') or link.site_monitor | default('') %}
+{%   set monitor = homepage_link_site_monitors[link.key | default('')] | default(link.site_monitor | default('')) %}
 {%   set _ = cards.append(card | combine({'site_monitor': monitor})) %}
 {% endfor %}
 {% if homepage_uptimekuma_url | length > 0 %}

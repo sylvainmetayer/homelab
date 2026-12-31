@@ -30,7 +30,7 @@ services:
     # recaler sur memory.peak (mem_report).
     mem_limit: 1g
     networks:
-      - newt
+      - {{ monica_crm_newt_network }}
       - monica_crm
     # Celui de la doc : /up ne répond qu'une fois la base jointe. Le premier
     # démarrage joue les migrations (entrypoint.sh, monica:setup).
@@ -45,7 +45,7 @@ services:
         condition: service_healthy
 
   # Envois de mails, imports et exports : attend l'appli pour démarrer sur une
-  # base migrée. Sur `newt` pour sa sortie Internet (SMTP), le réseau de la
+  # base migrée. Sur le réseau de Newt pour sa sortie Internet (SMTP), le réseau de la
   # base étant interne ; aucun port n'y écoute.
   monica_crm_queue:
     <<: *monica
@@ -61,7 +61,7 @@ services:
     stop_signal: SIGTERM
     mem_limit: 512m
     networks:
-      - newt
+      - {{ monica_crm_newt_network }}
       - monica_crm
     healthcheck:
       disable: true
@@ -84,7 +84,7 @@ services:
     stop_signal: SIGTERM
     mem_limit: 384m
     networks:
-      - newt
+      - {{ monica_crm_newt_network }}
       - monica_crm
     healthcheck:
       disable: true
@@ -138,9 +138,9 @@ services:
       start_period: 60s
 
 # `internal: true` : pas de sortie vers Internet par ce réseau. Les trois
-# conteneurs de l'appli la gardent par newt ; la base n'en a pas besoin.
+# conteneurs de l'appli la gardent par celui de Newt ; la base n'en a pas besoin.
 networks:
   monica_crm:
     internal: true
-  newt:
+  {{ monica_crm_newt_network }}:
     external: true

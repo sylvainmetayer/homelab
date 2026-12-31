@@ -40,6 +40,7 @@
       vars:
         papra_enrich_config:
           container: papra
+          network: "{{ papra_newt_network }}"
           organization_id: "{{ papra_enrich_organization_id }}"
           papra_api_key: "{{ papra_enrich_api_key }}"
           ai_api_key: "{{ papra_ai_api_key }}"

@@ -18,7 +18,7 @@ services:
     # tesseract.js met ses modèles de langue en cache dans /app, qui est à
     # l'utilisateur de l'image (999) ; l'écriture échoue en silence et fra/eng
     # (3,6 Mo compressés) sont retéléchargés depuis cdn.jsdelivr.net à chaque
-    # document (vu en local). L'accès à Internet passe par newt. CDN
+    # document (vu en local). L'accès à Internet passe par le réseau de Newt. CDN
     # injoignable : le document est importé sans texte, sans erreur visible ;
     # son retraitement (DOCUMENT_REPROCESSING_ENABLED, défaut) le refait.
     user: "{{ ansible_facts['user_uid'] }}:{{ ansible_facts['user_gid'] }}"
@@ -54,10 +54,16 @@ services:
       timeout: 10s
       retries: 3
       start_period: 60s
-    # Seul conteneur du projet : pas de réseau privé, newt suffit.
+    # Le réseau de Newt (l'entrée, et la sortie vers le CDN de l'OCR), et celui
+    # de l'API, où est apps-summary (rôle homepage), qui en a une clé.
     networks:
-      - newt
+      - {{ papra_newt_network }}
+      - papra-api
 
 networks:
-  newt:
+  {{ papra_newt_network }}:
     external: true
+  # Interne : aucune sortie. Rejoint par homepage-apps-summary (external).
+  papra-api:
+    name: papra-api
+    internal: true

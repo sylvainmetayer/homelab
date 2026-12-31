@@ -108,7 +108,7 @@ services:
         condition: service_healthy
     networks:
       - healthlog
-      - newt
+      - {{ healthlog_newt_network }}
 
 volumes:
   backups:
@@ -116,8 +116,8 @@ volumes:
 
 networks:
   # Interne : la base n'a pas besoin d'Internet, l'appli garde le sien par
-  # newt (API Withings).
+  # le réseau de Newt (API Withings).
   healthlog:
     internal: true
-  newt:
+  {{ healthlog_newt_network }}:
     external: true

@@ -4,6 +4,8 @@
 # local de la VM.
 papra_base_path: "{{ docker_base_path }}/papra"
 papra_domain: papra.sylvain.cloud
+# Seul réseau partagé avec Newt (host_vars/docker, ADR 0045) ; `newt` sur la copie d'exercice.
+papra_newt_network: "{{ 'newt-papra' if 'papra' in newt_app_networks | default([]) else 'newt' }}"
 
 # Inscription libre fermée. Le premier compte (admin, AUTH_FIRST_USER_AS_ADMIN)
 # se crée en la rouvrant le temps d'un passage,

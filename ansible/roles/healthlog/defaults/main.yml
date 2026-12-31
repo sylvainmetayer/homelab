@@ -1,6 +1,8 @@
 ---
 healthlog_base_path: "{{ docker_base_path }}/healthlog"
 healthlog_domain: sante.sylvain.cloud
+# Seul réseau partagé avec Newt (host_vars/docker, ADR 0045) ; `newt` sur la copie d'exercice.
+healthlog_newt_network: "{{ 'newt-healthlog' if 'healthlog' in newt_app_networks | default([]) else 'newt' }}"
 
 healthlog_db_name: healthlog
 healthlog_db_user: healthlog
