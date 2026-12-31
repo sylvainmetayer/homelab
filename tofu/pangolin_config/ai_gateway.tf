@@ -239,9 +239,10 @@ resource "pangolin_ai_provider" "anthropic" {
   upstream_url = "https://api.anthropic.com"
   api_key      = local.ai_anthropic_api_key
   auth_type    = "x-api-key"
-  # openai_chat : le point compatible OpenAI d'Anthropic (/v1/chat/completions),
-  # pour les applis qui ne parlent qu'OpenAI (Immich Power Tools).
-  capabilities          = ["anthropic_messages", "openai_chat", "v1_models"]
+  # Pas d'openai_chat : le point compatible OpenAI d'Anthropic refuse (400) les
+  # documents joints et `json_object`. Sans lui, Pangolin (>= 1.29) traduit les
+  # appels au format OpenAI vers le format d'Anthropic (resource.ai_gateway).
+  capabilities          = ["anthropic_messages", "v1_models"]
   routing_mode          = "url"
   enabled               = true
   skip_tls_verification = false
@@ -287,6 +288,12 @@ resource "pangolin_ai_model" "openrouter" {
 # (local.unruled_resources, rules.tf). L'authentification ne se coupe pas (clé
 # virtuelle ou SSO) ; sans liaison de rôle, seuls les administrateurs de
 # l'organisation y obtiennent une clé d'identité par le navigateur.
+#
+# « Allow API Translation » (Pangolin 1.29, allowAiTranslation) est allumé à la
+# main depuis le 2026-12-31 : le fork du provider ne connaît pas ce réglage, le
+# plan ne le voit donc pas. Éteint, toutes les applis au format OpenAI perdent
+# Claude (403). À rallumer si la ressource est recréée
+# (docs/runbooks/passerelle-ia.md, « Traduction des formats »).
 resource "pangolin_resource" "ai_gateway" {
   for_each = local.ai_gateway
 
