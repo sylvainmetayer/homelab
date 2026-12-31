@@ -13,6 +13,11 @@ on:
   schedule:
     - cron: "0 6 * * 1"
   workflow_dispatch:
+    inputs:
+      threshold:
+        description: Seuil d'alerte en %. Un seuil très bas essaie l'alerte ; relancer ensuite à 80 pour remettre le moniteur au vert.
+        type: number
+        default: 80
 
 permissions: {}
 
@@ -40,4 +45,5 @@ jobs:
         env:
           HCLOUD_READONLY_TOKEN: ${{ secrets.STORAGE_BOX_QUOTA_HCLOUD_TOKEN }}
           PUSH_URL: ${{ secrets.STORAGE_BOX_QUOTA_PUSH_URL }}
-        run: python3 -I .github/scripts/storage_box_quota.py --name backups --threshold 80
+          THRESHOLD: ${{ inputs.threshold || 80 }}
+        run: python3 -I .github/scripts/storage_box_quota.py --name backups --threshold "$THRESHOLD"
