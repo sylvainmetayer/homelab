@@ -36,6 +36,7 @@ import urllib.request
 
 PAPRA_PORT = 1221
 MIN_AGE = datetime.timedelta(hours=24)
+MAX_UNANSWERED = 3
 PROMPT = """Tu lis le texte d'un document personnel (facture, contrat, courrier...) et tu réponds uniquement par un objet JSON :
 {"montant": nombre ou null, "fin_validite": "AAAA-MM-JJ" ou null, "tags": [noms]}
 - montant : le total TTC à payer de la facture, frais compris, en nombre (point décimal). Pas une facture, ou pas de total : null.
@@ -213,6 +214,9 @@ def run(config, dry_run, limit):
                 # Compté dans limit : ses tokens sont dépensés.
                 sent, unanswered = sent + 1, unanswered + 1
                 log(f"Document {doc['id']} : {e}, laissé")
+                # Que des réponses vides : c'est le modèle, pas les documents. Arrêt avant de vider le budget.
+                if unanswered == sent >= MAX_UNANSWERED:
+                    raise
             except urllib.error.HTTPError as e:
                 # Un document que Papra refuse (404, 400) ne bloque pas les suivants ;
                 # la passerelle, un 429 ou un 5xx arrêtent le passage.

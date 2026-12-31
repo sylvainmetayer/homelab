@@ -166,6 +166,13 @@ class EnrichTest(unittest.TestCase):
         self.assertEqual(len(self.ai_calls()), 2)
         self.assertEqual([r for r in self.requests() if r[0] != "GET" and r[1].startswith(ORG)], [])
 
+    def test_only_empty_answers_stop_the_pass_early(self):
+        self.server.state["ai_content"] = ""
+        self.server.state["documents"] = [document(f"doc_{n}", ["Facture"]) for n in range(6)]
+        with self.assertRaisesRegex(RuntimeError, "sans objet JSON"):
+            self.run_pass()
+        self.assertEqual(len(self.ai_calls()), 3)
+
     def test_request_has_no_temperature(self):
         # Les modèles Claude 5 refusent `temperature` (HTTP 400, 12/11/2026).
         self.run_pass()

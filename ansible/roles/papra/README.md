@@ -358,7 +358,8 @@ Un document sans texte ou trop long n'est pas marqué (un OCR refait le
 reprendra) et ne compte pas dans le lot. Une erreur de la passerelle, un 429
 ou un 5xx arrête le passage, sans nouvel essai : le suivant reprend. Une
 réponse du modèle sans JSON laisse le document pour le passage suivant et
-continue ; l'unité finit alors en échec. Une
+continue ; l'unité finit alors en échec. Trois réponses sans JSON et aucune
+bonne arrêtent le passage (budget de la clé). Une
 redirection (3xx) de Papra ou de la passerelle est une erreur, jamais suivie :
 les clés ne partent pas vers la cible.
 

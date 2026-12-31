@@ -230,8 +230,10 @@ def summarize_tbm(raw: dict, now: float, per_stop: int = 3) -> dict:
             minutes = max(0, int((when - now) // 60))
             status = "à l'approche" if minutes < 1 else f"{minutes} min"
             items.append({"name": destination, "status": f"{status} ({_local(when, '%H:%M')})"})
-    if not items and any(raw.get("stops") or []):
-        # Des passages, tous partis : une vieille copie servie faute de réponse.
+    times = [when for stop in raw.get("stops") or [] for when, _ in stop]
+    if not items and times and max(times) < now - 300:
+        # Tous partis depuis plus de 5 min : une vieille copie servie faute de réponse.
+        # Une réponse fraîche peut encore citer le dernier bus, tout juste parti.
         raise FetchError("horaires périmés")
     if not items:
         items = [{"name": "Aucun passage prévu", "status": ""}]
@@ -239,12 +241,20 @@ def summarize_tbm(raw: dict, now: float, per_stop: int = 3) -> dict:
 
 
 def fetch_tbm(env: dict) -> dict:
-    stops = []
+    stops, refused = [], None
     for stop in filter(None, (part.strip() for part in env["TBM_STOPS"].split(","))):
         query = urllib.parse.urlencode(
             {"AccountKey": env.get("TBM_ACCOUNT_KEY", ""), "MonitoringRef": stop, "LineRef": env.get("TBM_LINE", "")}
         )
-        stops.append(parse_departures(fetch_json(f"{env['TBM_URL']}?{query}", {}, https_only=True)))
+        payload = fetch_json(f"{env['TBM_URL']}?{query}", {}, https_only=True)
+        try:
+            stops.append(parse_departures(payload))
+        except FetchError as err:
+            # Un arrêt refusé n'efface pas les autres de la carte.
+            log(f"tbm, un arrêt : {err}")
+            refused = err
+    if refused and not stops:
+        raise refused
     return {"stops": stops}
 
 

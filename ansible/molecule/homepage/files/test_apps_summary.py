@@ -166,11 +166,20 @@ class TbmTest(unittest.TestCase):
         # Copie servie depuis une panne, dont tous les bus sont partis.
         with self.assertRaises(apps_summary.FetchError):
             apps_summary.summarize_tbm({"stops": [[(NOW - 3600, "Cenon")], []]}, NOW)
+        # Le dernier bus tout juste parti n'est pas une panne.
+        self.assertEqual(apps_summary.summarize_tbm({"stops": [[(NOW - 60, "Cenon")]]}, NOW)["items"],
+                         [{"name": "Aucun passage prévu", "status": ""}])
         # Clé refusée : réponse 200 sans passage.
         refused = {"Siri": {"ServiceDelivery": {"StopMonitoringDelivery": [
             {"Status": "false", "ErrorCondition": {"ErrorInformation": {"ErrorText": "x"}}}]}}}
         with self.assertRaises(apps_summary.FetchError):
             apps_summary.parse_departures(refused)
+        env = {"TBM_URL": "https://tbm.invalid", "TBM_STOPS": "a,b"}
+        with mock.patch.object(apps_summary, "fetch_json", side_effect=[refused, self.PAYLOAD]):
+            self.assertEqual(len(apps_summary.fetch_tbm(env)["stops"]), 1)
+        with mock.patch.object(apps_summary, "fetch_json", return_value=refused), \
+                self.assertRaises(apps_summary.FetchError):
+            apps_summary.fetch_tbm(env)
 
     def test_fetch_is_https_only(self):
         with self.assertRaises(apps_summary.FetchError):

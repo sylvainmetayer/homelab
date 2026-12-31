@@ -74,6 +74,8 @@ class Tbm(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertEqual(len(sent), 1)
         self.assertIn("Grève", sent[0]["message"])
+        # Plus d'illisibles que de lisibles : la perturbation lisible part quand même.
+        self.assertIn("Neige", self.play(feed(broken, broken, message(4, title="Neige")), NOW + 600)[1][0]["message"])
         # Tous illisibles : c'est le flux qui a changé, comme avant.
         self.assertEqual(self.play(feed(broken), NOW + 90000), (1, []))
 
