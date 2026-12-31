@@ -16,7 +16,9 @@ resource/target/healthcheck/SSO config lives in Tofu.
 ## Prerequisite
 
 The container must join the **external** `newt` Docker network (declared
-`external: true` in its `compose.yaml`, created by the `newt` Ansible role).
+`external: true` in its `compose.yaml`, created by the `newt` Ansible role),
+or, when the app trusts the `Remote-User` header, its own `newt-<service>`
+network, alone with Newt (`newt_app_networks`, ADR 0045).
 Pangolin/Newt reaches containers by name over that network — it does not
 matter whether the container also sits on an internal network for a database.
 
