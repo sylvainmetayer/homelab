@@ -58,6 +58,12 @@ demo_planning_smtp_hosts:
 # trois vidéos de 470 Mo en même temps (07/12/2026), pour 256 par défaut. Un
 # Newt tué coupe Guestroll et la démo.
 newt_mem_limit: 512m
+# Guestroll et Ardoise chacun seul avec Newt (ADR 0045) : les photos des invités
+# loin des deux démos ouvertes à tous. La démo de Flip Planning garde `newt`,
+# où il ne reste qu'elle.
+newt_app_networks:
+  - guestroll
+  - ardoise
 
 # Sous-compte Storage Box de cet hôte (sauvegarde borgmatic de la base de
 # Guestroll, rien de la démo) : clé SOPS backup_storage_box_subaccounts,

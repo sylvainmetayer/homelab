@@ -26,16 +26,16 @@
 
     # Un seul conteneur, sans capacité, sous l'utilisateur du déploiement
     # (jamais root : l'entrypoint ne fait alors ni chown ni su-exec) : rien à
-    # isoler sur un réseau privé, newt suffit. Son nom est la cible de
+    # isoler sur un réseau privé, celui de Newt suffit. Son nom est la cible de
     # Pangolin (website_guestroll.tf).
-    - name: Assert guestroll only joins newt, unprivileged, under its target name
+    - name: Assert guestroll is alone with Newt, unprivileged, under its target name
       vars:
         guestroll_compose: "{{ guestroll_compose_raw.stdout | from_json }}"
       ansible.builtin.assert:
         that:
           - guestroll_compose.services.app.container_name == 'guestroll'
-          - guestroll_compose.services.app.networks.keys() | list == ['newt']
-          - guestroll_compose.networks.keys() | list == ['newt']
+          - guestroll_compose.services.app.networks.keys() | list == ['newt-guestroll']
+          - guestroll_compose.networks.keys() | list == ['newt-guestroll']
           - guestroll_compose.services.app.cap_drop == ['ALL']
           - guestroll_compose.services.app.cap_add is not defined
           - guestroll_compose.services.app.user is match('^[1-9][0-9]*:[1-9][0-9]*$')
