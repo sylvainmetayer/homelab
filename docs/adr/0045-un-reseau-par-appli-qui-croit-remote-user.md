@@ -27,6 +27,12 @@ cet en-tête : une appli piratée lisait et modifiait les dépenses du foyer.
 - **Puis à Karakeep, FreshRSS et le wiki**, les lectures et les notes. Le wiki est
   seul avec Newt. Les clients des deux autres rejoignent leur réseau : la page
   d'accueil pour ses cartes, le chat et FreshRSS (bouton d'envoi) pour Karakeep.
+- **Puis aux applis sans lien avec les autres** : BentoPDF, Enclosed, Neonova,
+  PairDrop, Speedtest Tracker (lu par la page d'accueil), la vitrine et la liste de
+  souhaits. Elles ne gardent presque rien, mais n'atteignent plus la page d'accueil
+  ni le chat. Restent sur `newt` ceux qui se parlent (page d'accueil, chat, journaux),
+  Beszel (son compte administrateur n'est admis que depuis l'IP de passerelle de ce
+  réseau) et Nextcloud.
 
 ## Écarté
 
@@ -34,11 +40,10 @@ cet en-tête : une appli piratée lisait et modifiait les dépenses du foyer.
   faudrait le ranger, le faire tourner, et l'appli resterait joignable.
 - **Isoler Nextcloud**, qui garde aussi des contacts : il s'en va bientôt
   (`docs/runbooks/quitter-nextcloud.md`).
-- **Séparer les autres d'un coup** : beaucoup se parlent. À faire par groupes,
-  un jour choisi.
 
 ## Conséquences
 
+- Une nouvelle appli entre d'office dans la liste, sauf si une autre doit la lire.
 - Une appli piratée du réseau `newt` n'atteint plus aucune de ces applis, sauf
   par une clé d'API : `homepage-apps-summary` lit Papra et Dawarich, le chat et la page
   d'accueil lisent Popote et Karakeep, la page d'accueil lit FreshRSS. FreshRSS

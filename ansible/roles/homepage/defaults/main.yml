@@ -81,12 +81,20 @@ homepage_extra_links:
 # 200 même arrêtées (page de maintenance de Pangolin). Uptime Kuma les surveille.
 homepage_link_site_monitors:
   ardoise: ""
+  bentopdf: ""
   dawarich: ""
+  enclosed: ""
   healthlog: ""
   monica_crm: ""
+  neonova: ""
+  neonova_apercu: ""
+  neonova_outils: ""
+  pairdrop: ""
   papra: ""
   trek: ""
+  vitrine_asso: ""
   wiki: ""
+  wishlist: ""
   immich: "{{ homepage_immich_url }}/api/server/ping"
 
 # Ordre des groupes sur la page. Chaque groupe de homepage_links doit y être :
@@ -574,7 +582,7 @@ homepage_freshrss_widget_password: "{{ homepage_freshrss_api_password | default(
 # Applis à part sur leur réseau (ADR 0045) que la page d'accueil rejoint, pour
 # leur pastille (même sans clé de widget) et leur widget. Pas `intersect` : son
 # ordre change d'un passage à l'autre, et le conteneur redémarrerait.
-homepage_app_networks: "{{ ['karakeep', 'rss'] | select('in', newt_app_networks | default([])) | list }}"
+homepage_app_networks: "{{ ['karakeep', 'rss', 'speedtest_tracker'] | select('in', newt_app_networks | default([])) | list }}"
 
 homepage_link_widgets_extra:
   speedtest_tracker:

@@ -1,5 +1,7 @@
 ---
 enclosed_base_path: "{{ docker_base_path }}/enclosed"
+# Seul réseau partagé avec Newt (host_vars/docker, ADR 0045) ; `newt` sur la copie d'exercice.
+enclosed_newt_network: "{{ 'newt-enclosed' if 'enclosed' in newt_app_networks | default([]) else 'newt' }}"
 enclosed_domain: pwpush.sylvain.cloud
 enclosed_container_name: enclosed
 enclosed_port: 8787

@@ -43,11 +43,13 @@
           - homepage_service.volumes | length == 1
           - homepage_service.volumes[0].target == '/app/config'
           - homepage_service.volumes[0].read_only | default(false)
-          - homepage_service.networks.keys() | list | sort == ['beszel', 'ical', 'kuma', 'newt', 'newt-karakeep', 'newt-rss', 'popote-api']
+          - >-
+            homepage_service.networks.keys() | list | sort
+            == ['beszel', 'ical', 'kuma', 'newt', 'newt-karakeep', 'newt-rss', 'newt-speedtest_tracker', 'popote-api']
           - homepage_service.networks.beszel.ipv4_address == '172.16.97.3'
           - >-
             homepage_compose.networks.keys() | list | sort
-            == ['beszel', 'ical', 'kuma', 'newt', 'newt-dawarich', 'newt-karakeep', 'newt-rss', 'papra-api', 'popote-api']
+            == ['beszel', 'ical', 'kuma', 'newt', 'newt-dawarich', 'newt-karakeep', 'newt-rss', 'newt-speedtest_tracker', 'papra-api', 'popote-api']
           - not (homepage_compose.networks.ical.external | default(false))
           - not (homepage_compose.networks.kuma.external | default(false))
           - homepage_compose.networks.beszel.name == 'beszel_homepage'

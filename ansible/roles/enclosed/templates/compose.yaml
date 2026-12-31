@@ -35,11 +35,11 @@ services:
       retries: 3
       start_period: 10s
     networks:
-      - newt
+      - {{ enclosed_newt_network }}
       - cli
 
 networks:
-  newt:
+  {{ enclosed_newt_network }}:
     external: true
   # Le seul réseau du conteneur jetable d'enclosed-share : interne, donc sans
   # route vers Internet. Nommé en dur, le script le vise par ce nom.

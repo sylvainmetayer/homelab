@@ -34,11 +34,11 @@ services:
       timeout: 10s
       retries: 3
       start_period: 60s
-    # Seul conteneur du projet : pas de réseau privé, newt suffit (le CLI
+    # Seul conteneur du projet : pas de réseau privé, celui de Newt suffit (le CLI
     # Ookla sort vers Internet par lui).
     networks:
-      - newt
+      - {{ speedtest_tracker_newt_network }}
 
 networks:
-  newt:
+  {{ speedtest_tracker_newt_network }}:
     external: true

@@ -1,5 +1,7 @@
 ---
 vitrine_asso_base_path: "{{ docker_base_path }}/vitrine_asso"
+# Seul réseau partagé avec Newt (host_vars/docker, ADR 0045) ; `newt` sur la copie d'exercice.
+vitrine_asso_newt_network: "{{ 'newt-vitrine_asso' if 'vitrine_asso' in newt_app_networks | default([]) else 'newt' }}"
 # Même jeton que la démo Neonova (clé SOPS neonova_ghcr_token, PAT classic
 # read:packages du compte ci-dessous) : pas de second jeton pour un second
 # paquet privé du même compte.

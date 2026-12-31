@@ -3,7 +3,7 @@
 [BentoPDF](https://github.com/alam00000/bentopdf) (AGPL-3.0, version 2.8.11) sur
 **https://bentopdf.sylvain.cloud** : outils PDF (fusion, découpe, compression,
 conversions, signature, OCR...) qui tournent **dans le navigateur**. VM docker,
-`dc@bentopdf`, un conteneur `bentopdf` sur `newt`, derrière le SSO de Pangolin
+`dc@bentopdf`, un conteneur `bentopdf` sur `newt-bentopdf`, derrière le SSO de Pangolin
 (rôle `bentopdf`, sans membre direct : l'accès vient du groupe Pocket ID `bentopdf`, donné par défaut à tout nouveau compte).
 
 Sans état : aucun volume, pas de sauvegarde, pas dans le test de restauration.

@@ -36,7 +36,7 @@
         bentopdf_app: "{{ bentopdf_compose.services.app }}"
       ansible.builtin.assert:
         that:
-          - bentopdf_app.networks.keys() | list == ['newt']
+          - bentopdf_app.networks.keys() | list == ['newt-bentopdf']
           - bentopdf_app.read_only
           - bentopdf_app.user == ansible_facts['user_uid'] ~ ':' ~ ansible_facts['user_gid']
           - bentopdf_app.cap_drop == ['ALL']

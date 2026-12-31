@@ -27,16 +27,16 @@
       register: wishlist_compose_raw
       changed_when: false
 
-    # Un seul conteneur : rien à isoler sur un réseau privé, newt suffit. Son
+    # Un seul conteneur : rien à isoler sur un réseau privé, celui de Newt suffit. Son
     # nom est la cible de Pangolin (website_wishlist.tf).
-    - name: Assert wishlist only joins the newt network under its target name
+    - name: Assert wishlist only joins its own network with Newt under its target name
       vars:
         wishlist_compose: "{{ wishlist_compose_raw.stdout | from_json }}"
       ansible.builtin.assert:
         that:
           - wishlist_compose.services.app.container_name == 'wishlist'
-          - wishlist_compose.services.app.networks.keys() | list == ['newt']
-          - wishlist_compose.networks.keys() | list == ['newt']
+          - wishlist_compose.services.app.networks.keys() | list == ['newt-wishlist']
+          - wishlist_compose.networks.keys() | list == ['newt-wishlist']
         fail_msg: "Service wishlist inattendu : {{ wishlist_compose.services.app }}"
 
     - name: Read the wishlist borgmatic configuration

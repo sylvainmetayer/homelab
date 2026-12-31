@@ -31,16 +31,16 @@
         that:
           - not enclosed_borgmatic.stat.exists
 
-    # newt pour Pangolin ; enclosed-cli, nommé en dur (son caractère interne :
+    # newt-enclosed pour Pangolin ; enclosed-cli, nommé en dur (son caractère interne :
     # verify_compose_internal_networks ci-dessus), pour le conteneur jetable
     # d'enclosed-share, qui le vise par ce nom. Le modèle compose est celui
     # que verify_compose_services.yml vient de rendre (verify_compose_raw).
-    - name: Assert enclosed joins newt and the internal enclosed-cli network
+    - name: Assert enclosed joins its own network with Newt and the internal enclosed-cli network
       vars:
         enclosed_compose: "{{ verify_compose_raw.stdout | from_json }}"
       ansible.builtin.assert:
         that:
-          - enclosed_compose.services.app.networks.keys() | sort == ['cli', 'newt']
+          - enclosed_compose.services.app.networks.keys() | sort == ['cli', 'newt-enclosed']
           - enclosed_compose.networks.cli.name == 'enclosed-cli'
           - enclosed_compose.services.app.container_name == 'enclosed'
           - enclosed_compose.services.app.read_only

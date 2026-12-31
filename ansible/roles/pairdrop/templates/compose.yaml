@@ -38,10 +38,10 @@ services:
       timeout: 10s
       retries: 3
       start_period: 5s
-    # Seul conteneur du projet, sans état : pas de réseau privé, newt suffit.
+    # Seul conteneur du projet, sans état : pas de réseau privé, celui de Newt suffit.
     networks:
-      - newt
+      - {{ pairdrop_newt_network }}
 
 networks:
-  newt:
+  {{ pairdrop_newt_network }}:
     external: true
