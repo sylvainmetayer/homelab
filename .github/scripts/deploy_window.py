@@ -2,7 +2,7 @@
 
 Un déploiement automatique (push ou schedule) ne part pas de 19:00 à 08:00,
 heure de Paris, tous les jours ; un workflow_dispatch part toujours. Sortie 0 :
-fenêtre ouverte. Sortie 1 : fermée (le workflow annule alors le run, qui n'est
+fenêtre ouverte. Sortie 3 : fermée, jamais 1, le code d'une exception (le workflow annule alors le run, qui n'est
 jamais un « dernier run réussi » : le suivant rattrape ses commits).
 """
 
@@ -26,4 +26,4 @@ if __name__ == "__main__":
     event = os.environ.get("EVENT_NAME", "")
     ok = is_open(now, event)
     print(f"{now:%Y-%m-%d %H:%M} UTC = {now.astimezone(PARIS):%H:%M} Paris, event {event}: {'open' if ok else 'closed'}")
-    sys.exit(0 if ok else 1)
+    sys.exit(0 if ok else 3)

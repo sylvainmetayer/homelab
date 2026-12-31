@@ -90,9 +90,9 @@ jobs:
           rc=0
           python3 -I .github/scripts/deploy_window.py || rc=$?
           [ "$rc" -eq 0 ] && exit 0
-          # Only the script's own "closed" (1) cancels: a crash (any other code)
+          # Only the script's own "closed" (3) cancels: a crash (any other code)
           # must fail the job, not pass for a quiet window every night.
-          [ "$rc" -eq 1 ] || { echo "::error::deploy_window.py crashed (exit $rc)"; exit "$rc"; }
+          [ "$rc" -eq 3 ] || { echo "::error::deploy_window.py crashed (exit $rc)"; exit "$rc"; }
           echo "::notice::quiet window (19:00-08:00 Paris): run cancelled, the next one in the window deploys these commits"
           gh run cancel "$RUN_ID"
           sleep 120
@@ -209,17 +209,18 @@ jobs:
             # The files of every commit of the range, not only the net diff: a
             # revert of a commit whose run failed halfway nets to nothing, yet
             # the host still holds what that run applied before failing. The
-            # net diff adds what merge commits changed themselves.
-            files="$({ git diff --name-only "$base" "$AFTER_SHA"; git log --name-only --pretty=format: "$base..$AFTER_SHA"; } | sed '/^$/d' | sort -u)"
+            # net diff adds what merge commits changed themselves. --no-renames: a
+            # file moved to another role or host also redeploys the one it left.
+            files="$({ git diff --no-renames --name-only "$base" "$AFTER_SHA"; git log --no-renames --name-only --pretty=format: "$base..$AFTER_SHA"; } | sed '/^$/d' | sort -u)"
           # No usable base (first run, re-run of the last successful run,
           # rewritten history): this push only, as before.
           elif [ "$BEFORE_SHA" = "0000000000000000000000000000000000000000" ] || ! git cat-file -e "$BEFORE_SHA" 2>/dev/null; then
             # New branch or force-push with an unknown base: fall back to the last commit only.
-            files="$(git show --name-only --pretty=format: "$AFTER_SHA")"
+            files="$(git show --no-renames --name-only --pretty=format: "$AFTER_SHA")"
             # Empty for a root commit: a changed playbook is then deployed whole.
             base="$(git rev-parse --verify --quiet "$AFTER_SHA^" || true)"
           else
-            files="$(git diff --name-only "$BEFORE_SHA" "$AFTER_SHA")"
+            files="$(git diff --no-renames --name-only "$BEFORE_SHA" "$AFTER_SHA")"
             base="$BEFORE_SHA"
           fi
 
