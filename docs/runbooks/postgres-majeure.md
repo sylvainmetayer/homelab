@@ -4,7 +4,7 @@ Procédure, pas un incident : Renovate propose `postgres:20` à une appli qui
 tourne en 19.
 
 Elle vaut pour les bases montées sur `/var/lib/postgresql` : Flip Planning (et
-son Keycloak), HealthLog, Jellystat. Dawarich, MediaManager et Immich montent
+son Keycloak), HealthLog. Dawarich, MediaManager et Immich montent
 `/var/lib/postgresql/data`, que `pg-major.sh` ne met pas de côté : ne pas la
 jouer telle quelle pour eux.
 

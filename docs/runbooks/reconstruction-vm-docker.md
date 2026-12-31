@@ -219,7 +219,6 @@ le test de restauration de la CI). Les applis sans dépôt Borg (`bentopdf`,
 | grocy | sqlite | `grocy:80/` (302) | `grocy.db` : `users` |
 | healthlog | postgresql | exclu (jetons Withings) | non vérifié sur la copie : test de la CI et restauration d'essai de [healthlog.md](healthlog.md) |
 | homebox | sqlite | `homebox:7745/api/v1/status` | `homebox.db` : `users`, `groups` |
-| jellystat | postgresql | `jellystat:3000/auth/isconfigured` | `jellystat` : `app_config` |
 | karakeep | sqlite | `karakeep:3000/api/health` | `db.db` : `user`, `bookmarks` |
 | monica_crm | mysql | `monica_crm:80/up` | `monica` : `users`, `accounts` |
 | nextcloud | mysql | `nextcloud:80/status.php` | `nextcloud` : `oc_appconfig`, `oc_storages`, `oc_filecache` ; à l'œil : un fichier récent s'ouvre |

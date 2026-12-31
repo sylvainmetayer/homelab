@@ -594,14 +594,6 @@ Homepage) : `openssl rand -base64 32`, `sops set`, puis
 passe ne se connecte plus et le remplace (`beszel superuser upsert`), le rôle
 homepage réécrit sa configuration. Rien à changer dans l'interface.
 
-`jellystat_jellyfin_api_key` : clé d'API de Jellyfin (Tableau de bord → Avancé → Clés API, nom `jellystat` ; une clé Jellyfin n'a pas de périmètre, elle
-vaut un administrateur), lue par Jellystat pour lire la médiathèque et les
-lectures. Le rôle `jellystat` ne déploie rien tant qu'elle manque, et l'appli est en
-pause depuis le 26/12/2026 (vérification à sa reprise). Rotation :
-`sops set`, puis `ansible-playbook docker.yml --tags jellystat` (redémarre
-Jellystat), vérifier qu'une synchronisation passe (Jellystat, Paramètres →
-Tâches), puis supprimer l'ancienne clé dans Jellyfin.
-
 `victoria_logs_agent_passwords` (un mot de passe par hôte) aussi : vmauth
 (`docker.yml --tags victoria_logs`), puis l'agent de journaux de chaque hôte
 changé, faute de quoi ses envois sont refusés (401) jusqu'à son passage.
@@ -1162,8 +1154,6 @@ demanderait un second fichier SOPS : non fait.
 | guestroll | `guestroll_admin_password` | `-guestroll-admin` | mot de passe du compte local `admin` (secours) recalé au redémarrage ; le relire dans le `.env` |
 | guestroll | `guestroll_session_secret` | `-guestroll-session` | sessions perdues, invités compris (ils ne peuvent plus retirer leurs envois) : pas pendant un événement |
 | homebox | `homebox_api_key_pepper` | `-homebox-api-key-pepper` | clés d'API émises invalidées |
-| jellystat | `jellystat_db_password` | `-jellystat-db` | `ALTER USER` avant |
-| jellystat | `jellystat_jwt_secret` | `-jellystat-jwt` | déconnexion seulement |
 | karakeep | `karakeep_nextauth_secret` | `-karakeep-nextauth` | sessions perdues |
 | karakeep | `karakeep_meili_master_key` | `-karakeep-meili` | clé maîtresse de Meilisearch changée : relue au redémarrage du conteneur (index gardé, effet non éprouvé) |
 | mediamanager | `mediamanager_db_password` | `-mediamanager-db` | `ALTER USER` avant (NAS, à la main) |

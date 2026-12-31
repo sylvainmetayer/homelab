@@ -302,7 +302,7 @@ Par ordre de valeur, sans urgence :
 
 - Les applis d'étage 2 et 3 de la matrice (Monica, Karakeep, Homebox, Grocy,
   TREK, BookStack, Wishlist, FreshRSS, Beszel…), depuis Borg.
-  Une appli en pause (Grocy, Homebox, Jellystat, Yamtrack au 26/12/2026) n'est
+  Une appli en pause (Grocy, Homebox, Yamtrack au 26/12/2026) n'est
   pas démarrée par `docker.yml`, qui ne pose pas non plus sa configuration
   borgmatic : son dépôt reste intact, la restaurer à la reprise
   ([app-en-pause.md](app-en-pause.md)).

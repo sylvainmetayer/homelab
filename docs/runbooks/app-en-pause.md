@@ -1,6 +1,6 @@
 # Mettre une appli en pause, la reprendre
 
-Procédure, pas un incident. Une appli qu'on n'utilise plus pour l'instant, sans vouloir la supprimer (pour la supprimer : skill `remove-app`). En pause, rien n'est détruit : compose, données, volumes, dépôt borg et ses archives, ressource Pangolin, jetons et moniteurs restent ; plus rien ne tourne ni n'alerte. En pause depuis le 26/12/2026 : Grocy, Homebox, Jellystat et Yamtrack, qui ne servaient pas.
+Procédure, pas un incident. Une appli qu'on n'utilise plus pour l'instant, sans vouloir la supprimer (pour la supprimer : skill `remove-app`). En pause, rien n'est détruit : compose, données, volumes, dépôt borg et ses archives, ressource Pangolin, jetons et moniteurs restent ; plus rien ne tourne ni n'alerte. En pause depuis le 26/12/2026 : Grocy, Homebox et Yamtrack, qui ne servaient pas.
 
 Les exemples disent `<app>` et supposent la voie `host_vars`. Une instance de `flip_planning` la suit par une variable propre, que son entrée de playbook passe à `flip_planning_enabled`.
 

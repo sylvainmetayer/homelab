@@ -26,7 +26,6 @@ Each app is an Ansible role (`ansible/roles/<role>`) deployed by the playbook of
 | Popote | `popote` | Meals of the week, shopping list (usable offline in the shop) and recipes on `popote.sylvain.cloud`: our own Go server (private repo and image), behind the SSO (trusts Pangolin's `Remote-User`; open to the Pocket ID group `popote`); recipe pages, dishes and the fridge photographed are read by Claude through the AI gateway, barcodes looked up on Open Food Facts, the city's forecast read from Open-Meteo. [Role README](../ansible/roles/popote/README.md). |
 | [Grocy](https://grocy.info/) | `grocy` | **Paused since 2026-12-26.** Groceries and household ERP on `grocy.sylvain.cloud`; no login form of its own (trusts Pangolin's `Remote-User`). [Detail](#grocy-detail). |
 | [Speedtest Tracker](https://github.com/alexjustesen/speedtest-tracker) | `speedtest_tracker` | Internet line speed history (Ookla tests four times a day) on `speedtest.sylvain.cloud`. [Detail](#speedtest-tracker-detail). |
-| [Jellystat](https://github.com/CyferShepard/Jellystat) | `jellystat` | **Paused since 2026-12-26.** Statistics of Jellyfin (watch history, most played) on `jellystat.sylvain.cloud`. [Detail](#jellystat-detail). |
 | [Yamtrack](https://github.com/FuzzyGrim/Yamtrack) | `yamtrack` | **Paused since 2026-12-26.** Media tracker (films, series, anime, manga, games, books) on `yamtrack.sylvain.cloud`. [Detail](#yamtrack-detail). |
 | [Open WebUI](https://openwebui.com/) | `openwebui` | Chat interface for the household on `openwebui.sylvain.cloud`; models only through Pangolin's AI Gateway; Pocket ID login. [Detail](#open-webui-detail). |
 | [Beszel](https://beszel.dev/) | `beszel` | Host monitoring hub on `monitoring.sylvain.cloud`, one agent per host (`beszel_agent`). [Detail](#beszel-detail). |
@@ -136,10 +135,6 @@ Groceries and household ERP on `grocy.sylvain.cloud`: stock (best-before and ope
 ### Speedtest Tracker detail
 
 Internet line speed history (Ookla tests at 03:15, 09:15, 15:15 and 20:15, Paris time, never while borgmatic uploads or vzdump copies the VM; results kept with no limit) on `speedtest.sylvain.cloud`, behind the SSO with no path opened, plus its own account (no sign-up; the admin account is made by the first migration, password in the SOPS key `speedtest_tracker_admin_password`). Alert thresholds and notification channels are set in its UI only
-
-### Jellystat detail
-
-Statistics of Jellyfin (watch history, most played, per user and device) on `jellystat.sylvain.cloud`, behind the SSO with no path opened (its own role `jellystat`, no member), then Jellystat's own login (created by its first-run wizard). Jellyfin stays on the NAS, private: the VM reads it on the LAN at `http://192.168.1.137:8096`, as Homepage's widget does, with the SOPS key `jellystat_jellyfin_api_key` (the role deploys nothing without it). PostgreSQL 18 on an internal network, backed up by borgmatic (dump + compose + `.env`), restore-tested ([role README](../ansible/roles/jellystat/README.md))
 
 ### Yamtrack detail
 

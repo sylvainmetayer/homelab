@@ -50,8 +50,7 @@ d'accès (l'URL porte le jeton) et seules les erreurs critiques de nginx sortent
 Yamtrack, lui, écrit chaque requête sur la sortie du conteneur, jeton compris :
 il reste dans `docker logs yamtrack`, et l'agent de journaux le masque avant
 l'envoi à VictoriaLogs (`log_agent_redactions`, `/webhook/jellyfin/***`). En
-clair sur le LAN, comme Jellystat vers
-Jellyfin. Risque restant : une machine du LAN qui usurpe l'IP du NAS et
+clair sur le LAN. Risque restant : une machine du LAN qui usurpe l'IP du NAS et
 devine un jeton (24 octets aléatoires) pourrait marquer des titres comme vus ;
 rien d'autre n'est joignable par là.
 

@@ -32,7 +32,6 @@ Un seul autre rôle lance un Postgres : OpenPost (flip), dans son propre contene
 | Immich (`immich`) | pi, `pi.yml`, `immich` | `immich_postgres` (`ghcr.io/immich-app/postgres:19-…`) | `postgres` (superutilisateur), `immich` | SOPS `immich_db_password` |
 | Dawarich (`dawarich`) | docker, `docker.yml`, `dawarich` | `dawarich-db` (`postgis/postgis:17-3.5-alpine`) | `dawarich`, `dawarich` | **dérivé** : `sha256(app_secrets_seed ~ '-dawarich-db')` (`defaults/main.yml`) |
 | HealthLog (`healthlog`) | docker, `docker.yml`, `healthlog` | `healthlog-db` (`postgres:19.0-alpine`) | `healthlog`, `healthlog` | **dérivé** : `sha256(app_secrets_seed ~ '-healthlog-db')` |
-| Jellystat (`jellystat`) | docker, `docker.yml`, `jellystat` | `jellystat-db` (`postgres:19.0-alpine`) | `jellystat`, `jellystat` | **dérivé** : `sha256(app_secrets_seed ~ '-jellystat-db')` |
 | MediaManager (`mediamanager`), **en pause** | NAS, `nas.yml` (à la main), `mediamanager` | `mediamanager-db` (`postgres:17.12`) | `mediamanager`, `mediamanager` | **dérivé** : `sha256(app_secrets_seed ~ '-mediamanager-db')` |
 | Flip Planning, production (`flip_planning`) | flip, `flip.yml`, `flip_planning` | `flip-planning-db` (`postgres:19.0`) | `festival`, `festival` | SOPS `prod_planning_db_password` (`vars:` de l'entrée de `flip.yml`) ; propriétaire du schéma (`DB_OWNER_*`) depuis la 7.0, où l'appli se connecte avec `planning_app`, mot de passe **dérivé** `sha256(app_secrets_seed ~ '-flip_planning-app-db')`, posé par le service `db-roles` du compose |
 | Flip Planning, Keycloak de production | flip, `flip.yml`, `flip_planning` | `flip-planning-keycloak-db` | `keycloak`, `keycloak` | SOPS `prod_planning_keycloak_db_password` |
@@ -46,7 +45,6 @@ Autres lecteurs du mot de passe, à changer aussi (les fichiers des applis elles
 - Immich : `.env` (`DB_PASSWORD`, templaté) ; le worker distant du poste, `compose/immich/.env` (à la main, hors dépôt) : Postgres n'est publié en 5432 sur le LAN que le temps du worker (`immich_remote_worker`, rôle `immich`).
 - Dawarich : `.env` (`DATABASE_PASSWORD`, templaté).
 - HealthLog : `.env` (`DATABASE_URL`, templaté) ; compose (`POSTGRES_PASSWORD`, lu à l'initdb seulement).
-- Jellystat : `.env` (`POSTGRES_PASSWORD`, templaté) ; compose (`POSTGRES_PASSWORD`, lu à l'initdb seulement).
 - MediaManager : `config/config.toml` (`[database] password`, templaté) ; compose (`POSTGRES_PASSWORD`, lu à l'initdb seulement). Le dump est fait par l'hôte juste avant borgmatic (drop-in `mediamanager-pgdump.conf` de `borgmatic.service`), sans mot de passe à y changer ([README du rôle](../../ansible/roles/mediamanager/README.md)).
 - Flip Planning production : `.env` (`DB_OWNER_PASSWORD`, templaté ; `DB_PASSWORD` est le mot de passe dérivé de `planning_app`, à ne pas toucher) ; compose (`PGPASSWORD` du service `db-roles`, templaté ; `POSTGRES_PASSWORD`, lu à l'initdb seulement).
 - Keycloak de production : `compose.yaml` (`KC_DB_PASSWORD`, `POSTGRES_PASSWORD`, templaté).
@@ -99,7 +97,7 @@ ssh_hote() {  # ssh_hote <docker|pi|flip> '<commande distante>'
 
 ### 1. Postgres : `ALTER ROLE` dans le conteneur
 
-Immich, Dawarich, HealthLog, Jellystat, Flip Planning (et sa base Keycloak). Exemple Immich :
+Immich, Dawarich, HealthLog, Flip Planning (et sa base Keycloak). Exemple Immich :
 
 ```bash
 hote=pi ctr=immich_postgres user=postgres db=immich
@@ -156,12 +154,11 @@ Aucune sortie : réussi. `MYSQL_PWD` reste dans l'environnement du conteneur, ja
    git -C ../secrets diff --stat ansible.sops.yaml   # une seule clé change (plus les métadonnées sops)
    ```
 
-**Dawarich, HealthLog, Jellystat** n'ont pas de clé SOPS : leur mot de passe est dérivé de la graine `app_secrets_seed` (la clé SOPS `app_secrets_master`), qu'on ne change pas pour ça.
+**Dawarich, HealthLog** n'ont pas de clé SOPS : leur mot de passe est dérivé de la graine `app_secrets_seed` (la clé SOPS `app_secrets_master`), qu'on ne change pas pour ça.
 
 1. Créer la clé SOPS avec la même commande. Elle prime sur le défaut du rôle (SOPS est dans la couche `include_vars`) :
    - Dawarich : `dawarich_db_password` ;
    - HealthLog : `healthlog_db_password` (sel `-healthlog-db`) ;
-   - Jellystat : `jellystat_db_password` (sel `-jellystat-db`).
 2. Ajouter une valeur factice du même nom à `ansible/molecule/_shared/vars/fake_secrets.yml`, comme pour toute nouvelle clé lue par un rôle.
 
 ### 3. Redéployer l'appli
