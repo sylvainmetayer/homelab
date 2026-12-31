@@ -269,6 +269,7 @@ Everything else: DB images, apps migrating their data or with a DB of their own,
 
 - Our own image `ardoise` (the household's accounts in SQLite, schema migrated on start): each new `main` digest opens its PR at once, merged by hand.
 - Our own image `popote` is a private package Renovate cannot read (rule disabled): after a merge in its repository `mise run maj-popote` opens the bump PR, merged by hand (`docs/mes-applis.md`).
+- Our own image `fraicheur`: same as `popote`, with `mise run maj-fraicheur`.
 - A paused app gets no PR at all: a « Paused apps » rule (`enabled: false` on the role's files and, if it has one, on its image in `path_bypass_images.json`, or the json alone would be bumped and fail `path_bypasses_follow_their_image`; none is needed today).
 - Every third-party update waits `minimumReleaseAge: 3 days` (top level; images, GitHub Actions, mise tools, binaries). Our own images and the Karakeep Button git ref (no release timestamp) reset it to `null`. With the Monday window a release waits 3 to 10 days.
 - Digest/patch updates go to the Monday PR « weekly digest and patch updates » (manual) unless the stateless allowlist takes them.

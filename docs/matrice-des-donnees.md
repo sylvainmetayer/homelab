@@ -81,6 +81,7 @@ dans la maison. Toutes les applis de ce tableau y sont, sauf mention.
 | Open WebUI (chat, conversations) | 2 | Borg : `data` (uploads) + copie SQLite (`VACUUM INTO`) + `compose.yaml` + `.env` | oui | ~30 min (est.) | CI | `data/cache` exclu (se retélécharge) ; aucune donnée ailleurs, les modèles sont chez Anthropic par la passerelle |
 | Ardoise (dépenses partagées du foyer) | 2 | Borg : `data` + copie SQLite | oui | ~30 min (est.) | CI | — |
 | Popote (repas, courses, recettes) | 2 | Borg : `data` (fichier JSON et photos) | oui | ~30 min (est.) | CI | — |
+| Fraîcheur (températures, réglages du logement) | 2 | Borg : `data` + copie SQLite | oui | ~30 min (est.) | CI | le hub Tapo garde un jour de relevés, rattrapé tout seul |
 | Grocy | 2 | Borg : `config` + copie SQLite | oui | ~30 min (est.) | CI, sautée pendant la pause | en pause depuis le 26/12/2026 : dépôt figé, plus de sauvegarde nocturne ; `log` et `viewcache` exclus (jetables) |
 | TREK (voyages) | 2 | Borg : `data`, `uploads` + copie SQLite | oui | ~30 min (est.) | CI | — |
 | BookStack (wiki) | 2 | Borg : `config` + dump MariaDB | oui | ~30 min (est.) | CI | — |

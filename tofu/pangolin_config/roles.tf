@@ -39,7 +39,8 @@ locals {
     "openpost",
     "guestroll",
     "ardoise",
-    "popote"
+    "popote",
+    "fraicheur"
   ]
 
   # Optional+computed : non déclarés, un changement dans l'UI ne se voit pas au

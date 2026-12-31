@@ -54,6 +54,7 @@ HTTP = {
     "nextcloud": ("nextcloud", 80, "/status.php", "nextcloud"),
     "openwebui": ("openwebui", 8080, "/health", None),
     "papra": ("papra", 1221, HEALTH, None),
+    "fraicheur": ("fraicheur", 8080, "/sante", None),
     "popote": ("popote", 8080, "/healthz", None),
     "rss": ("rss", 80, "/api/", None),
     "speedtest_tracker": ("speedtest-tracker", 80, "/api/healthcheck", None),

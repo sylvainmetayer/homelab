@@ -1,0 +1,79 @@
+---
+- name: Verify
+  hosts: all
+  vars_files:
+    - ../../group_vars/all/variables.yml
+  tasks:
+    - name: Load the fake secrets as the playbooks load secrets/ansible.sops.yaml
+      ansible.builtin.import_tasks: ../_shared/tasks/load_fake_secrets.yml
+
+    - name: Verify the fraicheur deployment
+      ansible.builtin.include_tasks: ../_shared/tasks/verify_app.yml
+      vars:
+        verify_app_service: fraicheur
+        verify_app_borgmatic_config: /etc/borgmatic.d/fraicheur.yaml
+
+    - name: Render the fraicheur compose model
+      ansible.builtin.command: docker compose config --format json
+      args:
+        chdir: /opt/apps/fraicheur
+      register: fraicheur_compose_raw
+      changed_when: false
+
+    # Fraîcheur croit l'en-tête Remote-User de quiconque l'atteint : seule avec
+    # Newt, aucun port. Le compte d'essai (converge.yml) porte « $ » et « ' » :
+    # Compose doit le rendre tel quel, comme le mot de passe, écrit pareil.
+    - name: Assert fraicheur is alone with newt, runs unprivileged and gets its secrets whole
+      vars:
+        fraicheur_compose: "{{ fraicheur_compose_raw.stdout | from_json }}"
+        fraicheur_app: "{{ fraicheur_compose.services.app }}"
+      ansible.builtin.assert:
+        that:
+          - fraicheur_app.container_name == 'fraicheur'
+          - fraicheur_app.networks.keys() | list == ['newt-fraicheur']
+          - fraicheur_compose.networks['newt-fraicheur'].external
+          - fraicheur_app.ports is not defined
+          - fraicheur_app.read_only
+          - fraicheur_app.cap_drop == ['ALL']
+          - fraicheur_app.user is not search('^0(:|$)')
+          - "'-web-user-header=Remote-User' in fraicheur_app.command"
+          - "'-dev' not in fraicheur_app.command"
+          - "'-tapo-hub=192.168.1.29' in fraicheur_app.command" # NOSONAR
+          - "'-ntfy-url=https://ntfy.sylvain.cloud/fraicheur' in fraicheur_app.command"
+          - fraicheur_app.environment.FRAICHEUR_TAPO_USER == "molecule$HOME-l'essai"
+          - fraicheur_app.environment.FRAICHEUR_TAPO_PASSWORD == fraicheur_tapo_password
+          - fraicheur_app.environment.FRAICHEUR_NTFY_TOKEN == ntfy_fraicheur_token
+        fail_msg: "Service fraicheur inattendu"
+
+    # Paquet GHCR privé : l'identifiant ne sert qu'à dc@fraicheur.
+    - name: Stat the registry config of fraicheur
+      ansible.builtin.stat:
+        path: "{{ docker_base_path }}/fraicheur/.docker/config.json"
+      register: fraicheur_verify_registry
+
+    - name: Read the environment of dc@fraicheur
+      ansible.builtin.systemd:
+        name: dc@fraicheur
+        scope: user
+      register: fraicheur_verify_unit
+
+    - name: Assert dc@fraicheur reads its own GHCR credentials
+      ansible.builtin.assert:
+        that:
+          - fraicheur_verify_registry.stat.mode == '0600'
+          - fraicheur_verify_unit.status.Environment == 'DOCKER_CONFIG=' ~ docker_base_path ~ '/fraicheur/.docker'
+
+    - name: Read the fraicheur borgmatic configuration
+      become: true
+      ansible.builtin.slurp:
+        src: /etc/borgmatic.d/fraicheur.yaml
+      register: fraicheur_borgmatic_raw
+
+    # Le compte Tapo et le jeton du registre se ressaisissent : pas dans l'archive.
+    - name: Assert the data is archived and the credentials are not
+      vars:
+        fraicheur_sources: "{{ (fraicheur_borgmatic_raw.content | b64decode | from_yaml).source_directories }}"
+      ansible.builtin.assert:
+        that:
+          - "'/opt/apps/fraicheur/data' in fraicheur_sources"
+          - fraicheur_sources | select('search', '\\.docker|\\.env|/fraicheur$') | list | length == 0

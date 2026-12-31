@@ -788,7 +788,7 @@ Les comptes et jetons sont déclarés dans `server.yml` (rôle `ntfy`), que
 ntfy relit à chaque démarrage : aucune commande dans l'appli.
 
 - Jeton d'un producteur (`ntfy_scripts_token`,
-  `ntfy_github_token`, `ntfy_canary_token`, `ntfy_healthlog_token`, `ntfy_mediamanager_token`, `ntfy_guestroll_token`, `ntfy_ardoise_token` dans `secrets/ansible.sops.yaml`, `ntfy_uptime_kuma_token` dans le fichier
+  `ntfy_github_token`, `ntfy_canary_token`, `ntfy_healthlog_token`, `ntfy_mediamanager_token`, `ntfy_guestroll_token`, `ntfy_ardoise_token`, `ntfy_fraicheur_token` dans `secrets/ansible.sops.yaml`, `ntfy_uptime_kuma_token` dans le fichier
   racine) : `printf 'tk_%s' "$(openssl rand -hex 15 | cut -c1-29)"`, puis
   `sops set --value-stdin` (valeur en JSON). Pour `ntfy_uptime_kuma_token`,
   `tofu apply` dans `tofu/pangolin_config` d'abord (la notification Uptime
@@ -874,9 +874,20 @@ ntfy relit à chaque démarrage : aucune commande dans l'appli.
   `nas.yml --tags mediamanager`.
 - `ntfy_ardoise_token` est aussi lu par le rôle `ardoise` (`.env`) : après sa
   rotation, `pangolin.yaml --tags ntfy` puis `docker.yml --tags ardoise`.
+- `ntfy_fraicheur_token` est aussi lu par le rôle `fraicheur` (`.env`) : après sa
+  rotation, `pangolin.yaml --tags ntfy` puis `docker.yml --tags fraicheur`.
 - `ntfy_guestroll_token` est aussi saisi dans Guestroll (Réglages, Webhooks,
   dans l'URL en `?auth=`) : après sa rotation, `pangolin.yaml --tags ntfy`,
   puis y recoller l'URL (`ansible/roles/guestroll/README.md`) et « Test ».
+
+### Compte Tapo (Fraîcheur)
+
+`fraicheur_tapo_user` et `fraicheur_tapo_password` (`secrets/ansible.sops.yaml`) :
+le compte de l'appli Tapo, avec lequel Fraîcheur lit le hub sur le réseau local.
+Changer le mot de passe dans l'appli Tapo, `mise exec -- sops
+secrets/ansible.sops.yaml` pour l'éditer, bump du sous-module, puis
+`ansible-playbook docker.yml --tags fraicheur`. Entre les deux, Fraîcheur ne lit
+plus les sondes ; le hub garde un jour de relevés, rattrapé ensuite.
 
 ### Jetons pièges
 
@@ -1002,12 +1013,12 @@ nom de l'image, gardé hors du dépôt public.
 
 `neonova_ghcr_token` (`secrets/ansible.sops.yaml`) tire l'image privée
 `ghcr.io/neonova-services/neonova-site` sur la VM docker (rôle `neonova`), et celles
-de `vitrine_asso` et de `popote`. C'est un
+de `vitrine_asso`, de `popote` et de `fraicheur`. C'est un
 PAT classic du compte `neonova_ghcr_user`, portée `read:packages` seule (les jetons
 fine-grained ne lisent pas les packages) : il lit tous les packages que ce compte
 peut lire, pas seulement celui-là. Nouveau jeton sur GitHub (Settings → Developer
 settings → Personal access tokens → Tokens (classic)), `sops set`, bump du
-sous-module, puis `ansible-playbook docker.yml --tags neonova,vitrine_asso,popote` (ou la fusion) : le
+sous-module, puis `ansible-playbook docker.yml --tags neonova,vitrine_asso,popote,fraicheur` (ou la fusion) : le
 redémarrage de `dc@neonova` retire l'image avec le nouveau jeton. Révoquer l'ancien
 ensuite.
 

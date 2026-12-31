@@ -1,0 +1,42 @@
+---
+services:
+  app:
+    # Image de notre propre dépôt privé (sylvainmetayer/fraicheur), publiée par sa
+    # CI à chaque push sur main. Renovate ne lit pas un paquet privé
+    # (renovate.json) : `mise run maj-fraicheur` propose le nouveau digest.
+    image: ghcr.io/sylvainmetayer/fraicheur:main@sha256:d835086993171bc657ff33a39e055a2c18ece81148ef122df1cdad974323d671
+    container_name: fraicheur
+    # Un binaire Go : 28 Mio en marche, 48 au pic pendant l'apprentissage.
+    mem_limit: 128m
+    # L'utilisateur de déploiement plutôt que le 65532 de l'image, pour que
+    # data/ lui appartienne.
+    user: "{{ ansible_facts['user_uid'] }}:{{ ansible_facts['user_gid'] }}"
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    command:
+      - serve
+      - -db=/data/fraicheur.db
+      - -web-user-header=Remote-User
+      - -public-url={{ fraicheur_url }}
+{% if fraicheur_hub_account and fraicheur_hub_password %}
+      - -tapo-hub={{ fraicheur_hub_address }}
+{% endif %}
+{% if fraicheur_ntfy_token %}
+      - -ntfy-url={{ fraicheur_ntfy_url }}
+{% endif %}
+    env_file:
+      - .env
+    volumes:
+      - ./data:/data
+    restart: unless-stopped
+    # Seul avec Newt, et rien d'autre : Fraîcheur croit l'en-tête Remote-User de
+    # quiconque l'atteint (ADR 0045). Il sort par là vers le hub, la météo et ntfy.
+    networks:
+      - {{ fraicheur_newt_network }}
+
+networks:
+  {{ fraicheur_newt_network }}:
+    external: true

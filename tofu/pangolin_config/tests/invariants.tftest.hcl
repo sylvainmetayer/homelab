@@ -662,6 +662,11 @@ override_resource {
 }
 
 override_resource {
+  target = pangolin_resource.website["fraicheur"]
+  values = { id = 4002 }
+}
+
+override_resource {
   target = pangolin_resource.website["ardoise"]
   values = { id = 195 }
 }
@@ -1088,6 +1093,11 @@ override_resource {
 override_resource {
   target = uptimekuma_monitor_push.backup["popote"]
   values = { push_token = "push-popote" }
+}
+
+override_resource {
+  target = uptimekuma_monitor_push.backup["fraicheur"]
+  values = { push_token = "push-fraicheur" }
 }
 
 override_resource {
@@ -1920,6 +1930,7 @@ run "path_bypasses_open_exactly_the_reviewed_paths" {
       "ntfy /mediamanager",
       "ntfy /guestroll",
       "ntfy /ardoise",
+      "ntfy /fraicheur",
       "Open WebUI /s/*-*",
       "Open WebUI /_app/*",
       "Open WebUI /static/*",
@@ -2701,6 +2712,7 @@ run "outputs_read_by_ansible_point_at_their_own_push_monitor" {
         uptime_backup_grocy_url             = output.uptime_backup_grocy_url
         uptime_backup_ardoise_url           = output.uptime_backup_ardoise_url
         uptime_backup_popote_url            = output.uptime_backup_popote_url
+        uptime_backup_fraicheur_url         = output.uptime_backup_fraicheur_url
         uptime_backup_guestroll_url         = output.uptime_backup_guestroll_url
         uptime_backup_yamtrack_url          = output.uptime_backup_yamtrack_url
         uptime_backup_openwebui_url         = output.uptime_backup_openwebui_url

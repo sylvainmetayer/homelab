@@ -52,8 +52,8 @@
           # Une appli par réseau (newt_app_networks) : Newt les crée et les rejoint.
           - >-
             newt_compose.services.newt.networks | sort
-            == ['newt', 'newt-ardoise', 'newt-bentopdf', 'newt-dawarich', 'newt-enclosed', 'newt-healthlog',
-                'newt-karakeep', 'newt-monica_crm', 'newt-neonova', 'newt-pairdrop', 'newt-papra', 'newt-popote',
+            == ['newt', 'newt-ardoise', 'newt-bentopdf', 'newt-dawarich', 'newt-enclosed', 'newt-fraicheur',
+                'newt-healthlog', 'newt-karakeep', 'newt-monica_crm', 'newt-neonova', 'newt-pairdrop', 'newt-papra', 'newt-popote',
                 'newt-public', 'newt-rss', 'newt-speedtest_tracker', 'newt-trek', 'newt-vitrine_asso', 'newt-wiki',
                 'newt-wishlist']
           - newt_compose.networks['newt-popote'].name == 'newt-popote'

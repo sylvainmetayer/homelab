@@ -131,6 +131,7 @@ newt_public_network_enabled: true
 # personne d'autre (sauf Speedtest Tracker, lu par la page d'accueil). Lu par le rôle newt et celui de chaque appli.
 newt_app_networks:
   - popote
+  - fraicheur
   - ardoise
   - healthlog
   - monica_crm

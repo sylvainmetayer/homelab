@@ -438,6 +438,16 @@
       "enabled": false
     },
     {
+      "description": "fraicheur is our own image (room temperatures and advice, ansible/roles/fraicheur), a private GHCR package Renovate cannot read: its digest is bumped by hand (README of the role)",
+      "matchDatasources": [
+        "docker"
+      ],
+      "matchPackageNames": [
+        "ghcr.io/sylvainmetayer/fraicheur"
+      ],
+      "enabled": false
+    },
+    {
       "description": "neonova-site is our own image (static demo of the Neonova site, ansible/roles/neonova): it follows the main tag on purpose, no digest, its build triggers the deploy workflow directly",
       "matchDatasources": [
         "docker"
