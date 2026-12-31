@@ -77,6 +77,19 @@ services:
       - --hide-scrollbars
       - --disable-blink-features=AutomationControlled
       - --window-size=1440,900
+      # Un navigateur de collecte n'a besoin ni de mises à jour de composants, ni de
+      # synchronisation, ni de la page « nouvel onglet » : sans ces options, il
+      # appelle une dizaine de services Google à chaque démarrage et télécharge
+      # 145 Mo dans /tmp (3 Mo avec, essayé le 31/12/2026 sur Chrome 159). Quelques
+      # appels à www.google.com et gstatic.com restent.
+      - --disable-background-networking
+      - --disable-component-update
+      - --disable-sync
+      - --disable-default-apps
+      - --disable-domain-reliability
+      - --no-pings
+      - --disable-features=OptimizationHints,OptimizationGuideModelDownloading,OptimizationHintsFetching,DnsOverHttpsUpgrade,MediaRouter
+      - about:blank
     # Par le port du crawler (socat vers Chromium) : un socat mort laisse
     # Chromium, donc le conteneur, en vie. `--tries=1` : socat accepte puis coupe
     # quand Chromium ne répond pas, et wget (GNU) retenterait jusqu'au timeout.
