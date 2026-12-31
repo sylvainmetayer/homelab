@@ -572,8 +572,9 @@ homepage_freshrss_username: ""
 homepage_freshrss_widget_password: "{{ homepage_freshrss_api_password | default('') }}"
 
 # Applis à part sur leur réseau (ADR 0045) que la page d'accueil rejoint, pour
-# leur pastille (même sans clé de widget) et leur widget.
-homepage_app_networks: "{{ ['karakeep', 'rss'] | intersect(newt_app_networks | default([])) }}"
+# leur pastille (même sans clé de widget) et leur widget. Pas `intersect` : son
+# ordre change d'un passage à l'autre, et le conteneur redémarrerait.
+homepage_app_networks: "{{ ['karakeep', 'rss'] | select('in', newt_app_networks | default([])) | list }}"
 
 homepage_link_widgets_extra:
   speedtest_tracker:
