@@ -39,7 +39,7 @@ Pousser la branche, ouvrir la PR, attendre que tout soit vert, fusionner. Rien n
    sqlite3 /opt/apps/ardoise/data/ardoise.db ".backup /root/ardoise-avant-$(date +%F).db"
    ```
 
-   Flip Planning : un dump PostgreSQL, voir [sauvegarde-et-restauration.md](runbooks/sauvegarde-et-restauration.md). Gazette et Promptoramix n'ont rien à garder.
+   Flip Planning : sur flip, un run de sauvegarde, qui contient le dump PostgreSQL (`sudo /root/.local/bin/borgmatic --config /etc/borgmatic.d/flip_planning.yaml --verbosity 1`). Noter le nom de l'archive : pour [restaurer](runbooks/sauvegarde-et-restauration.md#restaurer-une-appli), la prendre à la place de `latest`. Gazette et Promptoramix n'ont rien à garder.
 3. **Fusionner la PR du homelab.** Entre 08:00 et 19:00 elle s'installe seule ; le soir, elle attend 08:00, ou part tout de suite avec `ansible-playbook docker.yml --tags popote` depuis `ansible/`, `main` à jour.
 
 ## 3. Vérifier
@@ -53,11 +53,11 @@ docker logs --tail 50 popote
 
 ## 4. Revenir en arrière
 
-1. `git revert` du commit de digest dans le homelab, PR, fusion : l'ancienne image revient ([revenir en arrière sur une PR](runbooks/deploiement-ci-casse.md#revenir-en-arriere-sur-une-pr-qui-casse)).
-2. Si l'ancienne image refuse les données : arrêter l'appli (`systemctl --user stop dc@popote`), remettre la copie de l'étape 2 en gardant propriétaire et droits (`cat /root/popote-avant-….json > /opt/apps/popote/data/popote.json`), relancer. Ce qui a été saisi depuis la copie est perdu.
+1. `git revert` du commit de digest dans le homelab, PR, fusion : l'ancienne image revient ([revenir en arrière sur une PR](runbooks/deploiement-ci-casse.md#revenir-en-arriere-sur-une-pr-qui-casse)). Gazette et Promptoramix : dans la même PR, passer leur règle de `renovate.json` à `"automerge": false`, sinon Renovate refusionne le même digest.
+2. Si l'ancienne image refuse les données, sur la VM docker en tant que `sylvain` (pas root : l'unité est la sienne) : arrêter l'appli (`systemctl --user stop dc@popote`), remettre la copie de l'étape 2 en gardant propriétaire et droits (`sudo cat /root/popote-avant-….json > /opt/apps/popote/data/popote.json`), relancer (`systemctl --user start dc@popote`). Ce qui a été saisi depuis la copie est perdu.
 
    Ardoise, en plus : retirer `ardoise.db-wal` et `ardoise.db-shm` pendant l'arrêt, avant de remettre la copie. Laissés là, ils seraient rejoués dessus.
-3. Corriger dans le dépôt de l'appli, et recommencer à l'étape 1.
+3. Corriger dans le dépôt de l'appli, et recommencer à l'étape 1 (puis remettre l'`automerge` retiré).
 
 ## L'appli Android d'Ardoise
 
