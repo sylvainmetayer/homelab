@@ -85,12 +85,19 @@ HOST_NAMESPACES = ("network_mode", "pid", "ipc", "userns_mode", "uts")
 # Possessive: no backtracking between the value and the spaces around it (Sonar S8786).
 LIST_ITEM = re.compile(r"""^ {4}(?: {2})?- \s*+["']?(?P<value>[^"'#]*+)["']?\s*+(?:#.*)?$""")
 FLOW_LIST = re.compile(r"^ {4}(?P<key>cap_add|devices|volumes|security_opt):\s*\[(?P<items>[^\]#]*)\]")
-# The host's socket, not the filtered one a socket proxy serves.
-HOST_SOCKET = re.compile(r"(?<!socket-proxy/)docker\.sock")
-# Mounting one of these folders gives the socket too.
-SOCKET_FOLDERS = {"/", "/run", "/var/run"}
+# Searched on every line, whatever YAML form carries them (long syntax, flow
+# list, quotes inside Jinja, `x-` anchor). A path after `:` is a mount's target
+# or a `unix://` address: neither gives access. A socket proxy's is filtered.
+HOST_SOCKET = re.compile(r"(?<![\w:/.-])/(?:[\w.-]+/)*(?<!socket-proxy/)docker\.sock")
+# Mounting `/`, `/run` or `/var/run` gives the socket too.
+HOST_FOLDER = re.compile(
+    r"""(?<![\w:/.}-])/(?:(?:var/)?run/?)?:(?=[/{])|\bsource:\s*["']?/(?:(?:var/)?run/?)?(?:["'\s,}]|$)"""
+)
+UNCONFINED_ANYWHERE = re.compile(r"\b(?:apparmor|seccomp)[=:]unconfined\b")
 # Outside `services:`, only an anchor merged into services holds one of these.
-ANCHORED_RISK = re.compile(r"^\s+(?:privileged|cap_add|devices):|^\s+(?:network_mode|pid|ipc|userns_mode|uts):\s*[\"']?host\b")
+ANCHORED_RISK = re.compile(
+    r"^\s+(?:privileged:(?!\s*false\b)|cap_add:|devices:|(?:network_mode|pid|ipc|userns_mode|uts):\s*[\"']?host\b)"
+)
 OUTSIDE = "(hors services)"
 UNCONFINED = re.compile(r"^(?:apparmor|seccomp)[=:]unconfined$")
 
@@ -102,9 +109,17 @@ def feature_of(key, value):
     if key == "devices":
         return f"device: {value.split(':')[0]}"
     if key == "volumes":
-        source = value.split(":")[0]
-        return DOCKER_SOCK if HOST_SOCKET.search(source) or (source.rstrip("/") or "/") in SOCKET_FOLDERS else None
+        return None  # read by anywhere()
     return f"security_opt: {value}" if UNCONFINED.match(value) else None
+
+
+def anywhere(line):
+    """The risky features one line shows in any form; a comment does not count."""
+    line = line.split(" #")[0]
+    risky = {f"security_opt: {match[0]}" for match in UNCONFINED_ANYWHERE.finditer(line)}
+    if (HOST_SOCKET.search(line) and not line.lstrip(" -").startswith("target:")) or HOST_FOLDER.search(line):
+        risky.add(DOCKER_SOCK)
+    return risky
 
 
 def features(text):
@@ -124,17 +139,15 @@ def features(text):
             in_services = top["key"] == "services"
             continue
         if not in_services:
-            if ANCHORED_RISK.match(line) or HOST_SOCKET.search(line):
-                found.append((OUTSIDE, {line.strip()}))
+            if risky := anywhere(line) | ({line.strip()} if ANCHORED_RISK.match(line) else set()):
+                found.append((OUTSIDE, risky))
             continue
         if service := SERVICE_LINE.match(line):
-            found.append((service["key"], set()))
+            found.append((service["key"], anywhere(line)))
             key = ""
         elif found:
             key = line_features(line, key, found[-1][1])
-            # Any form of mount: long syntax, quotes inside Jinja, environment.
-            if HOST_SOCKET.search(line.split(" #")[0]):
-                found[-1][1].add(DOCKER_SOCK)
+            found[-1][1].update(anywhere(line))
     return found
 
 

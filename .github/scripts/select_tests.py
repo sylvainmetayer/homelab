@@ -339,7 +339,7 @@ class Tree:
         for role in closure:
             for path in yaml_files(self.root / "ansible" / "roles" / role):
                 for ref in ROLE_PATH_RE.findall(path.read_text()):
-                    patterns.add(posixpath.normpath(f"ansible/roles/{role}/{ref}"))
+                    patterns.add(self._normalised(f"ansible/roles/{role}/{ref}"))
         return patterns
 
     def _module_patterns(self, module):
