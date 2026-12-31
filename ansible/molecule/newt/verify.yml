@@ -58,6 +58,11 @@
                 'newt-wishlist']
           - newt_compose.networks['newt-popote'].name == 'newt-popote'
           - not (newt_compose.networks['newt-popote'].external | default(false))
+          # Sans Internet : ces cinq-là, jamais `newt` par où Newt sort.
+          - >-
+            newt_compose.networks | dict2items | selectattr('value.internal', 'defined')
+            | selectattr('value.internal') | map(attribute='key') | sort
+            == ['newt-bentopdf', 'newt-enclosed', 'newt-neonova', 'newt-pairdrop', 'newt-vitrine_asso']
           - newt_compose.services.newt.volumes == ['./socket:/run/socket-proxy:ro']
           - newt_compose.services.newt.hostname == 'newt'
           - "'DOCKER_SOCKET=unix:///run/socket-proxy/docker.sock' in newt_env"

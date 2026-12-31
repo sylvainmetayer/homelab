@@ -149,6 +149,16 @@ newt_app_networks:
   - vitrine_asso
   - wishlist
 
+# Sans sortie vers Internet : aucune n'a rien demandé pendant le relevé du
+# 31/12/2026 (15 h à 21 h 40), ni n'a de réglage (e-mail, connexion, notification)
+# qui en aurait besoin. Lu par le rôle newt ; README du rôle avant d'y toucher.
+newt_internal_app_networks:
+  - bentopdf
+  - enclosed
+  - neonova
+  - pairdrop
+  - vitrine_asso
+
 # En pause depuis le 26/12/2026 : pas ouvertes depuis des semaines.
 # docs/runbooks/app-en-pause.md ; égal à `enabled` de leur website_<app>.tf
 # (tofu test de pangolin_config).

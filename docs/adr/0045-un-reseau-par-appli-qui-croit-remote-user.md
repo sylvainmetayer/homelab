@@ -40,6 +40,10 @@ cet en-tête : une appli piratée lisait et modifiait les dépenses du foyer.
   Planning joint Keycloak par l'adresse publique.
 - **Puis au serveur des démos** (`host_vars/demo-planning`) : Guestroll et la démo
   d'Ardoise ; celle de Flip Planning reste sur `newt`, seule.
+- **Puis sans Internet** (`newt_internal_app_networks`, 31/12/2026) : BentoPDF,
+  Enclosed, Neonova, PairDrop et la vitrine, qui n'ont rien à y demander. Piraté,
+  un de leurs conteneurs ne joint plus rien dehors ; la page qu'il sert au
+  navigateur, elle, le peut encore.
 
 ## Écarté
 
