@@ -95,6 +95,7 @@ There is no mise task running a playbook and no `site.yml`: from `ansible/`, run
 | Topic | File |
 |---|---|
 | Apps, their role and host | `docs/apps.md` |
+| Our own apps (Popote, Ardoise, Gazette, Promptoramix, Flip Planning): change, test, install (`mise run maj-popote`), roll back (FR) | `docs/mes-applis.md` |
 | Human map of the homelab (FR) | `docs/architecture.md`; hand-written SVG diagrams in `docs/carte.md` (`docs/schemas/`, to fix when a host or an app moves) |
 | Data matrix: per dataset, copies, what survives the loss of the house, gaps (FR) | `docs/matrice-des-donnees.md` |
 | Incident procedures (FR) | `docs/runbooks/README.md` |

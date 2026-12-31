@@ -7,15 +7,14 @@ fichier=ansible/roles/popote/templates/compose.yaml
 
 passage=$(gh run list -R "$app" --workflow CI --branch main --event push --status success --limit 1 --json databaseId --jq '.[0].databaseId')
 job=$(gh api "repos/$app/actions/runs/$passage/jobs" --jq '.jobs[] | select(.name == "image").id')
-image=$(gh api --allow-escape-sequences "repos/$app/actions/jobs/$job/logs" | grep -oE 'popote:main@sha256:[0-9a-f]{64}' | tail -n 1)
+image=$(gh api --allow-escape-sequences "repos/$app/actions/jobs/$job/logs" | grep -oE 'popote:main@sha256:[0-9a-f]{64}' | tail -n 1) ||
+  { echo "Aucune image lue dans le journal du passage $passage." >&2; exit 1; }
 
 git fetch -q origin main
 if grep -qF "$image" <<< "$(git show "origin/main:$fichier")"; then echo "Popote est à jour."; exit 0; fi
 branche="chore/popote-${image: -12}"
-if [ -n "$(git ls-remote origin "refs/heads/$branche")" ]; then
-  gh pr list -R "$depot" --head "$branche" --json url --jq '.[0].url // "La branche existe déjà, sans PR ouverte."'
-  exit 0
-fi
+url=$(gh pr list -R "$depot" --head "$branche" --json url --jq '.[0].url // ""')
+if [ -n "$url" ]; then echo "$url"; exit 0; fi
 
 # Un worktree jetable : le checkout où la commande est lancée n'est pas touché.
 tmp=$(mktemp -d)
@@ -25,6 +24,7 @@ cd "$tmp/w"
 sed -i -E "s#popote:main@sha256:[0-9a-f]{64}#$image#" "$fichier"
 [ "$(git diff --numstat)" = "$(printf '1\t1\t%s' "$fichier")" ] || { echo "Changement inattendu, rien n'est poussé." >&2; exit 1; }
 git commit -q -m "chore(popote): nouvelle image" -- "$fichier"
-git push -q origin "HEAD:refs/heads/$branche"
+# -f : une branche restée sans PR (« gh pr create » raté) ne bloque pas la suivante.
+git push -qf origin "HEAD:refs/heads/$branche"
 gh pr create -R "$depot" --head "$branche" --title "chore(popote): nouvelle image" \
   --body "Dernière image de \`$app\` (passage $passage). La fusion l'installe : copier les données avant, \`docs/mes-applis.md\`."
