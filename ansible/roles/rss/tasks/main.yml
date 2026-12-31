@@ -64,6 +64,19 @@
     regexp: "^(\\s*'api_enabled' => )true,$"
     replace: "\\1false,"
 
+# Les annonces instantanées (WebSub) sont activées d'office par l'installateur
+# dès que l'adresse est publique, mais les serveurs d'annonce sont refusés par
+# Pangolin (pas de SSO, hors FR/DE) : aucun envoi n'arrive, et un flux que
+# FreshRSS croit suivi n'est plus relevé qu'une fois par jour.
+- name: Keep FreshRSS WebSub disabled
+  when: rss_system_config.stat.exists
+  become: true
+  diff: false
+  ansible.builtin.replace:
+    path: "{{ rss_base_path }}/freshrss_data/config.php"
+    regexp: "^(\\s*'pubsubhubbub_enabled' => )true,$"
+    replace: "\\1false,"
+
 # Pocket ID (defaults/main.yml) : Apache redémarré d'abord avec
 # mod_auth_openidc (le compose vient de changer), puis FreshRSS passe en
 # http_auth, qui lit REMOTE_USER posé par le module. Dans cet ordre, /i/ n'est

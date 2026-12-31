@@ -28,6 +28,14 @@ capability. `NET_BIND_SERVICE` is not needed on port 80: Docker sets
 `ip_unprivileged_port_start=0` on a bridge network (read at 0 in the running
 container); under `network_mode: host` it would be.
 
+## Instant updates (WebSub) are off
+
+FreshRSS's installer turns `pubsubhubbub_enabled` on when its address is
+public. The hubs (Google, Superfeedr, WordPress) call `/api/pshb.php` without
+SSO and from outside FR and DE, so Pangolin refuses them, and a feed FreshRSS
+believes pushed is polled once a day only. The role keeps the key at `false`:
+every feed is polled at its normal delay. Nothing is opened for the hubs.
+
 ## Disk writes
 
 FreshRSS was the Docker VM's top disk writer (~24 GB in 68 h, 2026-11-01,
