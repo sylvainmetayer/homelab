@@ -571,12 +571,9 @@ homepage_apps_summary_sources: >-
 homepage_freshrss_username: ""
 homepage_freshrss_widget_password: "{{ homepage_freshrss_api_password | default('') }}"
 
-# Applis à part sur leur réseau (ADR 0045) dont la carte a un widget : la page
-# d'accueil y rejoint chacune, pour le widget et la pastille.
-homepage_app_networks: >-
-  {{ ((['karakeep'] if homepage_karakeep_widget_key | length > 0 else [])
-      + (['rss'] if homepage_freshrss_username | length > 0 and homepage_freshrss_widget_password | length > 0 else []))
-     | intersect(newt_app_networks | default([])) }}
+# Applis à part sur leur réseau (ADR 0045) que la page d'accueil rejoint, pour
+# leur pastille (même sans clé de widget) et leur widget.
+homepage_app_networks: "{{ ['karakeep', 'rss'] | intersect(newt_app_networks | default([])) }}"
 
 homepage_link_widgets_extra:
   speedtest_tracker:

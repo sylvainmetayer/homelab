@@ -39,14 +39,14 @@ def call(url, token, body=None):
         return json.load(response)
 
 
-def karakeep_url(container):
-    """L'IP du conteneur sur le réseau newt : aucun port n'est publié sur l'hôte."""
+def karakeep_url(container, network):
+    """L'IP du conteneur sur son réseau avec Newt : aucun port n'est publié sur l'hôte."""
     out = subprocess.run(  # NOSONAR
-        ["docker", "inspect", "-f", '{{(index .NetworkSettings.Networks "newt").IPAddress}}', container],
+        ["docker", "inspect", "-f", '{{(index .NetworkSettings.Networks "%s").IPAddress}}' % network, container],
         capture_output=True, text=True, check=True,
     )
     if not out.stdout.strip():
-        raise RuntimeError(f"conteneur {container} sans adresse sur le réseau newt")
+        raise RuntimeError(f"conteneur {container} sans adresse sur le réseau {network}")
     return f"http://{out.stdout.strip()}:3000"  # NOSONAR
 
 
@@ -94,6 +94,7 @@ def message(bookmarks, public_url):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--container", default="karakeep")
+    parser.add_argument("--network", default="newt-karakeep", help="réseau de Karakeep avec Newt")
     parser.add_argument("--api-url", help="adresse de Karakeep, sinon celle de son conteneur")
     parser.add_argument("--public-url", required=True)
     parser.add_argument("--ntfy-url", required=True)
@@ -102,7 +103,7 @@ def main(argv=None):
     parser.add_argument("--dry-run", action="store_true", help="compte les liens, ne publie rien")
     args = parser.parse_args(argv)
 
-    links = oldest_links(args.api_url or karakeep_url(args.container), os.environ["KARAKEEP_API_KEY"], args.pool)
+    links = oldest_links(args.api_url or karakeep_url(args.container, args.network), os.environ["KARAKEEP_API_KEY"], args.pool)
     if args.dry_run:
         print(f"{len(links)} lien(s) dans le tirage, rien n'est publié")
         return

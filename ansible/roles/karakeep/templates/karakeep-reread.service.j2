@@ -13,10 +13,10 @@ Type=oneshot
 Restart=on-failure
 RestartSec=2min
 User={{ ansible_user }}
-# docker inspect : l'IP de Karakeep sur le réseau newt (aucun port publié).
+# docker inspect : l'IP de Karakeep sur son réseau avec Newt (aucun port publié).
 SupplementaryGroups=docker
 EnvironmentFile={{ karakeep_reread_env_file }}
-ExecStart=/usr/bin/python3 -I {{ karakeep_reread_script }} --public-url https://{{ karakeep_domain }} --ntfy-url {{ karakeep_reread_ntfy_url | quote }} --topic {{ karakeep_reread_ntfy_topic | quote }}
+ExecStart=/usr/bin/python3 -I {{ karakeep_reread_script }} --network {{ karakeep_newt_network }} --public-url https://{{ karakeep_domain }} --ntfy-url {{ karakeep_reread_ntfy_url | quote }} --topic {{ karakeep_reread_ntfy_topic | quote }}
 TimeoutStartSec=5min
 NoNewPrivileges=yes
 ProtectSystem=strict

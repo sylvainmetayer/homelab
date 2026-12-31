@@ -41,7 +41,8 @@ cet en-tête : une appli piratée lisait et modifiait les dépenses du foyer.
 
 - Une appli piratée du réseau `newt` n'atteint plus aucune de ces applis, sauf
   par une clé d'API : `homepage-apps-summary` lit Papra et Dawarich, le chat et la page
-  d'accueil lisent Popote et Karakeep, la page d'accueil et FreshRSS se lisent.
+  d'accueil lisent Popote et Karakeep, la page d'accueil lit FreshRSS. FreshRSS
+  étant sur `newt-karakeep`, le chat et Karakeep l'atteignent aussi.
 - Grocy (en pause) garde la réserve : à ajouter à la liste avant de la rouvrir.
 - Docker ne donnait qu'une trentaine de réseaux : `default-address-pools`
   (`host_vars/docker`) en ouvre 128 de plus.

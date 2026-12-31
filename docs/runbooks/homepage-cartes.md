@@ -53,7 +53,7 @@ Amonts, par service :
 
 Trois cartes n'ont pas de service d'appoint, Homepage lit leur amont lui-même :
 
-- **FreshRSS** : API Google Reader, `http://rss:80/api/greader.php` sur `newt`, compte `homepage_freshrss_username`, clé `homepage_freshrss_api_password`. `503` : API coupée, « Autoriser l'accès par API » à cocher dans l'administration de FreshRSS, une fois la clé déployée ([ordre](rotation-des-secrets.md#widgets-de-homepage)).
+- **FreshRSS** : API Google Reader, `http://rss:80/api/greader.php` sur `newt-rss`, compte `homepage_freshrss_username`, clé `homepage_freshrss_api_password`. `503` : API coupée, « Autoriser l'accès par API » à cocher dans l'administration de FreshRSS, une fois la clé déployée ([ordre](rotation-des-secrets.md#widgets-de-homepage)).
 - **CrowdSec**, **Blocky** : vmauth, `http://victoria-logs-auth:8427` sur `newt`, compte `homepage`, clé `homepage_victoria_logs_password`. `401` : Homepage et vmauth n'ont pas le même mot de passe. `NaN` sur Blocky : aucune ligne de cet hôte en 24 h. Sur le LXC newt, `blocky_stats.py` n'arrive que par `ansible-playbook lxc.yml --tags blocky`, que la CI ne lance jamais.
 
 Les cartes **Beszel** (le lien et le groupe Hôtes) lisent aussi le hub elles-mêmes, en superuser, depuis `172.16.97.3`.
