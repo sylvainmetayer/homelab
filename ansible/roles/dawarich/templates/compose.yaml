@@ -121,12 +121,12 @@ services:
       - ./storage:/var/app/storage
     networks:
       - dawarich
-      - newt
+      - {{ dawarich_newt_network }}
 
 networks:
   # Interne : la base et redis n'ont pas besoin d'Internet, l'appli garde le
-  # sien par newt (géocodage, SMTP).
+  # sien par le réseau de Newt (géocodage, SMTP).
   dawarich:
     internal: true
-  newt:
+  {{ dawarich_newt_network }}:
     external: true

@@ -17,14 +17,14 @@
       register: trek_compose_raw
       changed_when: false
 
-    # Un seul conteneur : rien à isoler sur un réseau privé, newt suffit.
-    - name: Assert trek only joins the newt network
+    # Un seul conteneur : rien à isoler sur un réseau privé, celui de Newt suffit.
+    - name: Assert trek only joins Newt's network, its own
       vars:
         trek_compose: "{{ trek_compose_raw.stdout | from_json }}"
       ansible.builtin.assert:
         that:
-          - trek_compose.services.app.networks.keys() | list == ['newt']
-          - trek_compose.networks.keys() | list == ['newt']
+          - trek_compose.services.app.networks.keys() | list == ['newt-trek']
+          - trek_compose.networks.keys() | list == ['newt-trek']
         fail_msg: "Réseaux de trek : {{ trek_compose.networks }}"
 
     - name: Read the trek borgmatic configuration

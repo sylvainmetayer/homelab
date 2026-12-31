@@ -21,6 +21,9 @@ cet en-tête : une appli piratée lisait et modifiait les dépenses du foyer.
   contacts et les documents : une appli piratée n'atteint plus leur page de
   connexion ni leur API. La page d'accueil lit Papra par un réseau interne,
   `papra-api`, que seul `homepage-apps-summary` rejoint.
+- **Puis à Dawarich et TREK**, les positions et les voyages. `homepage-apps-summary`
+  rejoint `newt-dawarich` pour sa carte : Dawarich ne croit aucun en-tête, un
+  réseau de plus n'apporterait rien.
 
 ## Écarté
 
@@ -28,15 +31,15 @@ cet en-tête : une appli piratée lisait et modifiait les dépenses du foyer.
   faudrait le ranger, le faire tourner, et l'appli resterait joignable.
 - **Isoler Nextcloud**, qui garde aussi des contacts : il s'en va bientôt
   (`docs/runbooks/quitter-nextcloud.md`).
-- **Séparer les autres d'un coup** : Docker n'a qu'une trentaine de réseaux
-  par défaut, et beaucoup se parlent. À faire par groupes, un jour choisi.
+- **Séparer les autres d'un coup** : beaucoup se parlent. À faire par groupes,
+  un jour choisi.
 
 ## Conséquences
 
 - Une appli piratée du réseau `newt` n'atteint plus aucune de ces applis, sauf
-  par une clé d'API : `homepage-apps-summary` lit Papra, le chat et la page
+  par une clé d'API : `homepage-apps-summary` lit Papra et Dawarich, le chat et la page
   d'accueil lisent Popote.
 - Grocy (en pause) garde la réserve : à ajouter à la liste avant de la rouvrir.
-- Il reste environ deux réseaux libres sur la VM : en ajouter un de plus demande
-  d'abord `default-address-pools`.
+- Docker ne donnait qu'une trentaine de réseaux : `default-address-pools`
+  (`host_vars/docker`) en ouvre 128 de plus.
 - Ajouter une appli recrée Newt : quelques secondes de coupure pour toutes.

@@ -49,7 +49,7 @@ Amonts, par service :
 
 - **`kuma-summary`** : `<homepage_uptimekuma_url>/metrics` chez PikaPods, clé `homepage_uptimekuma_api_key` en Basic. `401` : clé révoquée dans Uptime Kuma. Plus de 60 requêtes par minute refusées. Une redirection n'est jamais suivie.
 - **`ical-filter`** : URL de partage Nextcloud (`homepage_calendar_ics_url`, `homepage_calendar_top_nous_ics_url`), par Pangolin comme un client public. Partage retiré ou URL changée : `404` de Nextcloud. Plus de 2 Mio : refusé.
-- **`apps-summary`** : Grocy, Papra, Dawarich par leur nom de conteneur sur `newt` (une appli arrêtée = `502`), TBM par Internet. Clés `homepage_grocy_api_key`, `homepage_papra_api_key`, `homepage_dawarich_api_key`. Coûts : le fichier `costs.json` du rôle `cost_report` (`/var/lib/cost-report`), réécrit chaque matin.
+- **`apps-summary`** : Grocy, Papra, Dawarich par leur nom de conteneur, sur `newt`, `papra-api` et `newt-dawarich` (une appli arrêtée = `502`), TBM par Internet. Clés `homepage_grocy_api_key`, `homepage_papra_api_key`, `homepage_dawarich_api_key`. Coûts : le fichier `costs.json` du rôle `cost_report` (`/var/lib/cost-report`), réécrit chaque matin.
 
 Trois cartes n'ont pas de service d'appoint, Homepage lit leur amont lui-même :
 

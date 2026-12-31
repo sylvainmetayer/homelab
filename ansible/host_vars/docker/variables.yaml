@@ -36,6 +36,24 @@ security_unattended_reboot_time: "05:00"
 # reste non lu dans /var/mail/root.
 security_mta_enabled: true
 
+# group_vars/all/geerlingguy.docker.yml (à garder en phase : une variable ne
+# s'étend pas elle-même), plus des plages à nous. Celles de Docker ne donnent
+# que 31 réseaux en /16 et /20, presque épuisés par le réseau par appli (ADR
+# 0045) : ici 128 en /24, dans 172.16.0.0/12 que les applis tiennent déjà pour
+# le proxy, puis 172.17.0.0/16. Les réseaux existants gardent leur plage, sauf
+# le pont par défaut, vide, passé en 172.16.128.0/24 au redémarrage. Un
+# changement ici redémarre Docker, donc toutes les applis.
+docker_daemon_options:
+  log-driver: json-file
+  log-opts:
+    max-size: 10m
+    max-file: "3"
+  default-address-pools:
+    - base: 172.17.0.0/16
+      size: 16
+    - base: 172.16.128.0/17
+      size: 24
+
 # --- Hub Beszel (rôle beszel) ---
 # Port du hub publié aussi sur le LAN, pour les agents du Pi, du NAS et du
 # LXC newt. Publié par Docker, donc avant ufw : l'interface répond sans SSO à
@@ -107,14 +125,16 @@ papra_ovh_since: "2026-01-01"
 newt_public_network_enabled: true
 
 # Chacune seule avec Newt sur son réseau (ADR 0045) : Popote et Ardoise croient
-# l'en-tête Remote-User ; HealthLog, Monica et Papra gardent la santé, les
-# contacts et les documents. Lu par le rôle newt et celui de chaque appli.
+# l'en-tête Remote-User ; HealthLog, Monica, Papra, Dawarich et TREK gardent la
+# santé, les contacts, les documents, les positions et les voyages. Lu par le rôle newt et celui de chaque appli.
 newt_app_networks:
   - popote
   - ardoise
   - healthlog
   - monica_crm
   - papra
+  - dawarich
+  - trek
 
 # En pause depuis le 26/12/2026 : pas ouvertes depuis des semaines.
 # docs/runbooks/app-en-pause.md ; égal à `enabled` de leur website_<app>.tf

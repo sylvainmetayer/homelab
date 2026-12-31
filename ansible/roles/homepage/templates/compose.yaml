@@ -152,9 +152,9 @@ services:
 
   # Cartes Grocy, Papra, Dawarich, bus TBM et Coûts : interroge chaque source
   # dont la clé existe (ici seulement), lit le costs.json de cost_report, et
-  # sert un JSON plat par source. Sur newt, pour joindre Grocy et Dawarich
-  # par leur nom (et sortir vers le flux TBM), et sur papra-api pour Papra ;
-  # sans port publié.
+  # sert un JSON plat par source. Sur newt, pour joindre Grocy par son nom
+  # (et sortir vers le flux TBM), sur le réseau de Dawarich et sur papra-api
+  # pour Papra ; sans port publié.
   # Même confinement que kuma-summary.
   apps-summary:
     # Pas encore mesuré : quelques réponses JSON en mémoire. À recaler sur
@@ -198,6 +198,9 @@ services:
       start_period: 10s
     networks:
       - newt
+{%   if homepage_dawarich_network %}
+      - newt-dawarich
+{%   endif %}
 {%   if 'papra' in homepage_apps_summary_sources %}
       - papra-api
 {%   endif %}
@@ -209,6 +212,11 @@ networks:
 {% if popote_api_key | default('') | length > 0 %}
   # Interne, créé par le compose de popote : son API et sa sonde.
   popote-api:
+    external: true
+{% endif %}
+{% if homepage_dawarich_network %}
+  # Créé par Newt, pour lui et Dawarich (ADR 0045).
+  newt-dawarich:
     external: true
 {% endif %}
 {% if 'papra' in homepage_apps_summary_sources %}
