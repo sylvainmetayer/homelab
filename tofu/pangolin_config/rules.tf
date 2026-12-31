@@ -254,6 +254,7 @@ locals {
     "ntfy"          = local.ntfy_client_paths
     "Open WebUI"    = local.openwebui_share_paths
     "OpenPost"      = local.openpost_media_paths
+    "Popote"        = local.popote_calendar_paths
     "Promptoramix"  = local.promptoramix_public_paths
     "TREK"          = merge(local.trek_mcp_public_paths, local.trek_share_paths)
     "Wishlist"      = local.wishlist_public_paths

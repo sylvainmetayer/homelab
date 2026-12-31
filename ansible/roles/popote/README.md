@@ -4,7 +4,7 @@
 
 ## Accès
 
-- Derrière le SSO de Pangolin (rôle `popote`, sans membre au départ), aucun chemin ouvert. L'appli croit l'en-tête `Remote-User` ; `popote_accounts` vaut `*`, donc toute personne que Pangolin laisse passer entre, et voit et modifie la même liste et les mêmes repas. Cet en-tête n'est cru que s'il vient de Newt (`popote_proxy`), et Popote n'est plus sur le réseau commun `newt` ([ADR 0045](../../../docs/adr/0045-un-reseau-par-appli-qui-croit-remote-user.md)).
+- Derrière le SSO de Pangolin (rôle `popote`, sans membre au départ), un seul chemin ouvert, `/agenda/*.ics` : les repas dans l'agenda du téléphone, protégés par le secret de l'adresse (`local.popote_calendar_paths`). L'appli croit l'en-tête `Remote-User` ; `popote_accounts` vaut `*`, donc toute personne que Pangolin laisse passer entre, et voit et modifie la même liste et les mêmes repas. Cet en-tête n'est cru que s'il vient de Newt (`popote_proxy`), et Popote n'est plus sur le réseau commun `newt` ([ADR 0045](../../../docs/adr/0045-un-reseau-par-appli-qui-croit-remote-user.md)).
 - Ouvrir à une autre personne : le groupe Pocket ID `popote`, rien d'autre. La retirer du groupe la ferme à sa prochaine connexion seulement : une session déjà ouverte reste valable, peut-être des semaines. Pour couper tout de suite, retirer aussi son rôle `popote` (ou son compte) dans Pangolin.
 - `/healthz` répond sans compte : c'est la sonde de Pangolin et celle d'Uptime Kuma.
 

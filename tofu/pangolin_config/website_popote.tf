@@ -1,10 +1,20 @@
 # Resource, target and monitors: local.websites (websites.tf).
 #
 # Popote (role popote, our own image): meals, shopping list and recipes of the
-# household, on the phone. No path bypass: it trusts Remote-User and lets in
-# whoever Pangolin does, so the Pocket ID group `popote` is the only door. Its
-# role is created with no member.
+# household, on the phone. It trusts Remote-User and lets in whoever Pangolin
+# does, so the Pocket ID group `popote` is the only door, with one exception:
+# the calendar feed below. Its role is created with no member.
 locals {
+  # The household's meals in the phones' calendars, which subscribe from their
+  # own servers (Google, Apple, Infomaniak) with no SSO session. ACCEPT; the
+  # path holds a 128-bit secret, compared in constant time, 404 otherwise. It is
+  # created, renewed and stopped in Popote. This route never reads Remote-User,
+  # which nothing strips on an ACCEPT, and the feed names no person, absence or
+  # allergy. One segment: nothing else of Popote is under `/agenda/`.
+  popote_calendar_paths = {
+    "/agenda/*.ics" = 2
+  }
+
   popote_website = {
     name      = "Popote"
     subdomain = "popote"
