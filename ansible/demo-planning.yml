@@ -218,8 +218,8 @@
         # Reset every 30 min from the reference dump: nothing to back up.
         flip_planning_backup_enabled: false
     # Event photos sent by guests from a QR code (guestroll.sylvain.cloud,
-    # behind the SSO except the guest paths; role guestroll, README.md). On the
-    # same `newt` network as the demo: a public, account-less demo next to it.
+    # behind the SSO except the guest paths; role guestroll, README.md). Alone
+    # with Newt on its network, away from the public demos (ADR 0045).
     - role: guestroll
       tags: guestroll,app
       when: demo_planning_guestroll_ready | bool
