@@ -167,7 +167,8 @@ jetons de la sortie `monica_crm_mcp_client_access_tokens`.
 Même schéma que Monica : Open WebUI appelle `https://sante.sylvain.cloud/mcp`
 avec le jeton Pangolin `openwebui` dans l'URL (sortie
 `healthlog_mcp_client_access_tokens` de `tofu/pangolin_config`), puis HealthLog
-demande un jeton OAuth (`health:read`, lecture seule) que Sylvain obtient avec
+demande un jeton OAuth (`health:read` et `health:write` : lire, et ajouter une
+mesure sans rien modifier ni supprimer) que Sylvain obtient avec
 son compte HealthLog (page d'accord de HealthLog, « Autoriser »). Connexion sans
 `access_grants` : administrateurs seulement, ce qui la réserve à Sylvain.
 

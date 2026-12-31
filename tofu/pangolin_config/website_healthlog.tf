@@ -136,8 +136,9 @@ locals {
 #    Pangolin's authentication stays: an SSO session or one of the access
 #    tokens below (`?p_token=<id>.<token>` in the URL, Claude.ai takes no
 #    custom header). HealthLog then demands its own Bearer `hlk_` (OAuth,
-#    scope health:read, 60 minutes, refresh rotated), bound to /mcp and
-#    refused on every REST route; admin is cookie-only, unreachable here.
+#    scopes health:read and health:write, which only adds measurements;
+#    60 minutes, refresh rotated), bound to /mcp and refused on every REST
+#    route; admin is cookie-only, unreachable here.
 #
 # 2. OAuth's public surface, ACCEPT, through local.path_bypasses (rules.tf),
 #    called server to server with neither session nor token:
