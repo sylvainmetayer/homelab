@@ -1185,6 +1185,11 @@ override_resource {
 }
 
 override_resource {
+  target = pangolin_site_resource.monica_crm
+  values = { id = 516 }
+}
+
+override_resource {
   target = pangolin_site_resource.printer
   values = { id = 503 }
 }
@@ -2789,6 +2794,25 @@ run "demo_planning_newt_credentials_come_from_its_site" {
   assert {
     condition     = output.demo_planning_newt_id == "newt-demo-planning" && output.demo_planning_newt_secret == "secret-demo-planning" && pangolin_site.demo_planning.docker_socket_enabled == true
     error_message = "demo_planning_newt_id / demo_planning_newt_secret doivent être ceux de pangolin_site.demo_planning."
+  }
+}
+
+# L'appli Android de Monica : même nom et même conteneur que la ressource
+# publique, par un client Pangolin seulement, Admin seul (aucune liaison).
+run "monica_app_goes_through_the_private_resource" {
+  command = plan
+
+  assert {
+    condition = (
+      "${pangolin_site_resource.monica_crm.subdomain}.sylvain.cloud" == pangolin_resource.website["monica_crm"].full_domain
+      && pangolin_site_resource.monica_crm.destination == pangolin_target.website["monica_crm"].ip
+      && pangolin_site_resource.monica_crm.destination_port == pangolin_target.website["monica_crm"].port
+      && pangolin_site_resource.monica_crm.mode == "http"
+      && pangolin_site_resource.monica_crm.ssl == true
+      && pangolin_site_resource.monica_crm.tcp_port_range == "443,80"
+      && !anytrue([for pair in local.declared_site_resource_role_pairs : startswith(pair, "${pangolin_site_resource.monica_crm.name}|")])
+    )
+    error_message = "La ressource privée de Monica doit viser le conteneur de la ressource publique, sous le même nom (l'appli compare l'émetteur OAuth à l'adresse tapée), et rester à l'Admin."
   }
 }
 

@@ -495,6 +495,11 @@ override_resource {
 }
 
 override_resource {
+  target = pangolin_site_resource.monica_crm
+  values = { id = 516 }
+}
+
+override_resource {
   target = pangolin_site_resource.printer
   values = { id = 503 }
 }

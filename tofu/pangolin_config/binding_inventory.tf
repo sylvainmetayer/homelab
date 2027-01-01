@@ -126,6 +126,7 @@ locals {
       pangolin_site_resource.prowlarr,
       pangolin_site_resource.qbittorrent,
       pangolin_site_resource.holyarrs,
+      pangolin_site_resource.monica_crm,
       pangolin_site_resource.vpn,
       pangolin_site_resource.vpn_flip,
     ] : tostring(resource.id)

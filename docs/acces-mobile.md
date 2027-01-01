@@ -233,7 +233,8 @@ Jellyfin (`https://media.sylvain.cloud`, rôle `jellyfin`), HolyArrs à
 l'essai (`https://holyarrs.sylvain.cloud`, rôle `mediamanager-admin`), l'interface du NAS
 (`https://nas.sylvain.cloud:8443`) et son port 9999 (`nas-internal.sylvain.cloud`),
 l'interface de la box
-(`bbox-internal.sylvain.cloud`), celle de l'imprimante (`print.sylvain.cloud`)
+(`bbox-internal.sylvain.cloud`), celle de l'imprimante (`print.sylvain.cloud`), Monica pour son appli Android
+(même adresse que la publique, `crm.sylvain.cloud`, sans le mur SSO)
 et les accès d'administration (`pi.internal`, `docker-apps.internal`,
 `pve.internal`, `flip.internal`).
 Rien de tout ça n'est public. Voir [architecture.md](architecture.md).
