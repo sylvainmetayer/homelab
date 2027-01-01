@@ -26,7 +26,7 @@ donc la base ne faisait que grossir ([ADR 0005](../adr/0005-retention-journaux-p
   `sqlite_databases` de borgmatic (PR #715, ADR 0001 ; règle reprise dans
   `AGENTS.md`).
 - Rétention des journaux bornée : requêtes 7 jours, connexions 30 jours,
-  accès et actions 90 jours (`tofu/pangolin_config/org.tf`, ADR 0005).
+  accès 30 jours (90 jusqu'au 01/01/2027), actions 90 jours (`tofu/pangolin_config/org.tf`, ADR 0005).
 - `VACUUM` de la base : joué le 18/11/2026, 924 → 631 Mo
   ([vacuum-base-pangolin.md](../runbooks/vacuum-base-pangolin.md), commit
   `19bed486`).
