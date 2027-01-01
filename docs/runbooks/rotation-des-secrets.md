@@ -884,8 +884,8 @@ ntfy relit à chaque démarrage : aucune commande dans l'appli.
 
 `fraicheur_tapo_user` et `fraicheur_tapo_password` (`secrets/ansible.sops.yaml`) :
 le compte de l'appli Tapo, avec lequel Fraîcheur lit le hub sur le réseau local.
-Changer le mot de passe dans l'appli Tapo, `mise exec -- sops
-secrets/ansible.sops.yaml` pour l'éditer, bump du sous-module, puis
+Changer le mot de passe dans l'appli Tapo, `sops set` (« Règles communes »,
+saisie sans écho), date dans l'inventaire, bump du sous-module, puis
 `ansible-playbook docker.yml --tags fraicheur`. Entre les deux, Fraîcheur ne lit
 plus les sondes ; le hub garde un jour de relevés, rattrapé ensuite.
 
