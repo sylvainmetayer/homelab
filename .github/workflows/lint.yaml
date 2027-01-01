@@ -187,6 +187,7 @@ jobs:
         if: ${{ !cancelled() }}
         run: |
           python -I -m unittest discover -s .github/scripts -p 'test_*.py'
+          node ansible/molecule/immich/phrase.test.js
           # Serveurs MCP maison : leur liste blanche d'appels n'est gardée que par ces tests.
           for d in scripts/*-mcp; do python -I -m unittest discover -s "$d" -p 'test_*.py'; done
 

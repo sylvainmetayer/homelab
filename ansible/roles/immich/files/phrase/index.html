@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chercher dans mes photos</title>
+<link rel="icon" href="/favicon.ico">
+<link rel="stylesheet" href="page.css">
+<main>
+  <h1>Chercher dans mes photos</h1>
+  <form id="formulaire">
+    <label for="texte">Décris la photo avec tes mots</label>
+    <input id="texte" type="search" enterkeyhint="search" autocomplete="off" autofocus
+      placeholder="le goûter avec la voiture télécommandée, il y a 2 ou 3 ans">
+    <button>Chercher</button>
+  </form>
+  <p id="message" role="status"></p>
+  <p>Mets une majuscule aux prénoms et aux villes. Pour la date, écris «&nbsp;en août 2023&nbsp;», «&nbsp;l'été dernier&nbsp;» ou «&nbsp;il y a 5 ans&nbsp;».</p>
+  <p><a href="/photos">Retour à Immich</a></p>
+</main>
+<script src="phrase.js"></script>
+<script src="page.js"></script>
+</html>

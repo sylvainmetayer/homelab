@@ -51,6 +51,13 @@
           - immich_stats.results[2].stat.pw_name == 'root'
         fail_msg: "{{ immich_stats.results | map(attribute='stat') | map(attribute='mode', default='absent') | list | string }}"
 
+    - name: Check the phrase search page is in place
+      ansible.builtin.stat:
+        path: "{{ immich_path }}/phrase/{{ item }}"
+      loop: [index.html, page.css, page.js, phrase.js]
+      register: immich_phrase
+      failed_when: not (immich_phrase.stat.exists and immich_phrase.stat.mode == '0644')
+
     - name: Read the immich files
       become: true
       ansible.builtin.slurp:
@@ -74,6 +81,10 @@
         that:
           - immich_compose.services.values() | rejectattr('mem_limit', 'defined') | list | length == 0
           - immich_compose.services.database.mem_reservation is defined
+
+    - name: Assert Immich serves the phrase search page read-only
+      ansible.builtin.assert:
+        that: "'./phrase:/build/www/phrase:ro' in immich_compose.services['immich-server'].volumes"
 
     # Le dump borgmatic doit viser la base du compose avec les identifiants du .env.
     - name: Assert borgmatic dumps the immich database

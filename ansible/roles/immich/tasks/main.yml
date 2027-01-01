@@ -49,6 +49,18 @@
       dest: ".env"
   notify: Restart immich service
 
+# Immich lit la liste de ses fichiers statiques au démarrage : un changement
+# ne se voit qu'après un redémarrage.
+- name: Copy the phrase search page
+  ansible.builtin.copy:
+    src: phrase/
+    dest: "{{ immich_base_path }}/phrase/"
+    owner: "{{ ansible_facts['user_id'] }}"
+    group: "{{ ansible_facts['user_gid'] }}"
+    mode: "0644"
+    directory_mode: "0755"
+  notify: Restart immich service
+
 - name: Ensure immich service is running (user systemd)
   ansible.builtin.systemd:
     name: dc@immich

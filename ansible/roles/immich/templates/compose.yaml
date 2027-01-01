@@ -26,6 +26,8 @@ services:
       - ${UPLOAD_LOCATION}:/data
       # Cache re-téléchargeable (Immich 4), hors sauvegarde.
       - ./cache:/cache
+      # Page de recherche par phrase, servie par Immich (README du rôle).
+      - ./phrase:/build/www/phrase:ro
       - /etc/localtime:/etc/localtime:ro
     env_file:
       - .env

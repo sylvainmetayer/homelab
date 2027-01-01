@@ -98,6 +98,25 @@ Immich et sa base. `mem_limit` :
 512m (~93 Mio mesurés au repos), à remesurer sur le Pi (`mem_report`).
 Pas de volume, pas de port publié, pas de sauvegarde.
 
+## Recherche par phrase (`photos.sylvain.cloud/phrase/index.html`)
+
+Une petite page (`files/phrase/`) qui découpe « Zoé à la plage en août 2023 » en
+personne, ville, dates et sujet, puis ouvre la recherche d'Immich déjà remplie.
+Le découpage est fait par des règles, sans IA, dans le navigateur.
+
+- **Servie par Immich** : le dossier est monté en lecture seule sous
+  `/build/www/phrase`. Même adresse, donc même session, même mur SSO et même
+  politique de sécurité de contenu que le reste : pas de clé d'API, et ni script
+  ni style en ligne dans la page (Immich les bloque).
+- **Après une montée d'Immich** : la page lit `/api/people`,
+  `/api/search/suggestions?type=city` et ouvre `/search?query=<JSON>`. Si l'un
+  des trois change, elle affiche une erreur ou des résultats trop larges. Si Immich
+  déplace `/build/www`, l'adresse ouvre l'accueil d'Immich à la place de la page.
+  Rien ne le signale : l'ouvrir une fois après la montée. Immich n'en dépend pas.
+- **Depuis la barre d'adresse de Firefox** : un marque-page vers
+  `…/phrase/index.html#%s` avec un mot-clé.
+- **Test** : `node ansible/molecule/immich/phrase.test.js` (joué par le job Ansible lint).
+
 ## Gazette
 
 `gazette.sylvain.cloud` : choisir des photos d'Immich, écrire leur texte, et les
