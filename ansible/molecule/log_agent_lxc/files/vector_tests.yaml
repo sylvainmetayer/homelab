@@ -301,6 +301,31 @@ tests:
               assert_eq!(.path, "/api/notifications/action/***")
               assert_eq!(.message, "POST sante.sylvain.cloud/api/notifications/action/*** 200")
 
+  # Le jeton d'une annonce de Fraîcheur ; la réponse qui le suit reste lisible.
+  - name: traefik masks the tokens of fraicheur's announcements
+    inputs:
+      - insert_at: traefik_fields
+        type: log
+        log_fields:
+          message: >-
+            {"StartUTC":"2027-01-01T10:00:00.123456789Z",
+            "ClientHost":"198.51.100.7",
+            "RequestMethod":"POST",
+            "RequestHost":"maison.sylvain.cloud",
+            "RequestPath":"/c/MOLECULEMOLECULEMOLECULE22/fait",
+            "DownstreamStatus":303,
+            "Duration":1500000,
+            "RouterName":"r@file",
+            "ServiceName":"s@file",
+            "request_User-Agent":"ntfy/1"}
+    outputs:
+      - extract_from: traefik_fields
+        conditions:
+          - type: vrl
+            source: |
+              assert_eq!(.path, "/c/***/fait")
+              assert_eq!(.message, "POST maison.sylvain.cloud/c/***/fait 303")
+
   # Le code de connexion de Pocket ID (/lc/<code>) ouvre un compte.
   - name: traefik masks pocket id login codes
     inputs:

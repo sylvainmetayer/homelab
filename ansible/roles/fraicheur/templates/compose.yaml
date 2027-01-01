@@ -26,6 +26,9 @@ services:
 {% endif %}
 {% if fraicheur_ntfy_token %}
       - -ntfy-url={{ fraicheur_ntfy_url }}
+      # Boutons « Fait » et « Pas cette fois » : le téléphone appelle /c/<jeton>,
+      # ouvert sans SSO (fraicheur_answer_paths, website_fraicheur.tf).
+      - -ntfy-actions
 {% endif %}
     env_file:
       - .env

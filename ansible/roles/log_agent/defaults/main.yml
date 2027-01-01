@@ -58,6 +58,10 @@ log_agent_redactions:
   # aussi (website_healthlog.tf).
   - pattern: '/api/notifications/action/[^/?&#\s"]+'
     replacement: /api/notifications/action/***
+  # Jeton d'une annonce de Fraîcheur, dans le chemin ouvert sans SSO aux boutons
+  # de la notification (website_fraicheur.tf) : 26 caractères en base32.
+  - pattern: '/c/[A-Z2-7]{26}'
+    replacement: /c/***
   # Code de connexion Pocket ID (/lc/<code>, rôle pocket_id) : un lien qui
   # ouvre le compte, créé par l'admin ou la CLI de secours.
   - pattern: '/lc/[^/?&#\s"]+'
