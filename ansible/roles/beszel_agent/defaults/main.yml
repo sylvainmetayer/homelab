@@ -80,8 +80,8 @@ beszel_agent_binary_version: "0.22.0"
 # get_url refuse tout autre fichier. Une montée de version doit aussi les
 # changer.
 beszel_agent_binary_sha256:
-  amd64: 0359a4c3b9d800ba865b2be4081c7f0df8ba29a8c5c0ac76e72f490f28496909
-  arm64: 4f5dcea27c3f9e2ba30218e7d7039f4df548ded1c470df9eefe00975722aad13
+  amd64: f3dcf7d7abd8ac7cdca1d6025ec00209e3b8768f87182803c216834e78e4f0b4
+  arm64: 1b2a51bd255c8fc24bcecec6d6ca0895831a6255cb26cfb98f0d38d941a317cf
 beszel_agent_binary_dir: /usr/local/lib/beszel-agent
 beszel_agent_config_dir: /etc/beszel-agent
 # Services systemd suivis par l'agent (mode binary seulement : en conteneur,
