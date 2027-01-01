@@ -7,7 +7,7 @@ problème) et « La suite » (retirer l'ancien nom).
 `pangolin.sylvain.cloud` devient `hall.sylvain.cloud`
 pour le **tableau de bord** (pages, connexion, lien de retour de Pocket ID).
 `pangolin-api.sylvain.cloud` ne change pas. L'**ancien nom reste servi** jusqu'à
-son retrait (« La suite » ; plus aucun Newt ni OLM ne s'en sert), et pour le
+son retrait (« La suite » ; plus aucun Newt ne s'en sert), et pour le
 SSH (`ssh sylvain@pangolin.sylvain.cloud`, `ansible/known_hosts`, CI).
 
 Ce qui a été éprouvé sur un banc (podman, mêmes images que le rôle, Newt 1.20.0)
@@ -73,17 +73,35 @@ publique, le mur SSO n'y est pour rien) ; console Hetzner si le SSH ne répond p
    (`pc-support.yml -K`). Les fiches de support à distance de la famille
    donnent hall : aucun de ces PC n'est encore installé (relevé le 29/12/2026 :
    `pc-papa` n'a jamais eu de contact), rien à refaire sur place.
-2. `pangolin_gerbil_endpoint` vers hall seulement quand
-   plus rien n'a besoin de l'ancien nom (un déploiement, chaque site Newt
-   vérifié en ligne), **puis, dans une PR suivante**, retirer l'ancien :
-   `pangolin_dashboard_legacy_url` vidé. Dans cet ordre : le rôle `pangolin`
-   refuse de tourner (avant les écritures du rôle) si l'endpoint WireGuard ou
-   `newt_endpoint` vise un nom qu'il ne sert plus. Retirer aussi : le
-   moniteur `pangolin_dashboard_legacy_api` (à reporter sur
-   `https://hall.sylvain.cloud/api/v1/` : seul moniteur d'`api-router`, que
-   l'alerte 5xx exclut), la seconde URL de
-   `callback_urls` et `pangolin_dashboard_legacy_host` (`pocket_id.tf`). Un
-   enregistrement DNS suffit à garder `pangolin.` pour le SSH et `known_hosts`.
-3. `tofu/pangolin` : `terraform.tfvars` `dashboard_url` vaut déjà `hall.sylvain.cloud`
+   **Relevé le 01/01/2027** sur huit jours de journal Traefik de l'ancien nom :
+   plus aucun Newt ni tunnel de la CI depuis le 28/12. Restent l'appli Pangolin
+   du téléphone (dernier passage le 29/12), la commande `pangolin` du PC
+   (`~/.config/pangolin/accounts.json`, inutilisée depuis octobre) et la sonde
+   `pangolin_dashboard_legacy_api`. Le reste est du balayage d'Internet, renvoyé
+   par le 302. Les deux clients se reconnectent à la main sur
+   `https://hall.sylvain.cloud` : **à faire avant l'étape 2**, sinon ils perdent
+   l'API au retrait.
+2. Première PR, `pangolin_gerbil_endpoint` vers hall
+   (`ansible/host_vars/pangolin/variables.yaml`) et l'assertion du `tofu test`
+   qui lit cette ligne (`tests/invariants.tftest.hcl`). Le merge redéploie
+   `pangolin.yaml` et recrée la pile : environ une minute sans accès publics.
+   Vérifier ensuite que chaque site Newt est en ligne.
+3. Seconde PR, **une fois la première déployée et vérifiée** : retirer l'ancien
+   nom. Le rôle `pangolin` refuse de tourner (avant ses écritures) si l'endpoint
+   WireGuard ou `newt_endpoint` vise un nom qu'il ne sert plus, d'où cet ordre.
+   - `pangolin_dashboard_legacy_url` à `""` (même fichier), et les assertions de
+     `ansible/molecule/pangolin/verify.yml` qui attendent les deux noms ;
+   - le moniteur `pangolin_dashboard_legacy_api`, à reporter sur
+     `https://hall.sylvain.cloud/api/v1/` (seul moniteur d'`api-router`, que
+     l'alerte 5xx exclut) ;
+   - la seconde URL de `callback_urls` et `pangolin_dashboard_legacy_host`
+     (`pocket_id.tf`), avec leurs assertions dans `invariants.tftest.hcl`.
+
+   L'`apply` de `tofu/pangolin_config` passe **avant** le merge : la sonde doit
+   avoir quitté l'ancien nom quand il cesse de répondre, sinon elle alerte.
+   Le nom `pangolin.` reste résolu par l'enregistrement joker de
+   `tofu/dns/pangolin.tf` : rien à changer pour le SSH, `known_hosts`, la CI et
+   `mise run ssh-audit`.
+4. `tofu/pangolin` : `terraform.tfvars` `dashboard_url` vaut déjà `hall.sylvain.cloud`
    (donné au `templatefile` du cloud-init `user_data.yaml`, qui ne la lit pas ;
    `user_data` est dans `ignore_changes`) : aucun remplacement de VM.

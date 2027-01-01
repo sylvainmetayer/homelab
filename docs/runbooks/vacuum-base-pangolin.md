@@ -7,7 +7,11 @@ libres que SQLite réutilise, sans rendre la place au disque. Un `VACUUM` rééc
 le fichier sans elles.
 
 Compter près de deux minutes de coupure : Pangolin arrêté 1 min 15 pour une base
-de 0,9 Go, puis `healthy` 22 s après son démarrage.
+de 0,9 Go le 18/11/2026, 24 s pour 795 Mio le 01/01/2027 (423 Mio après), puis
+`healthy` une vingtaine de secondes après son démarrage.
+
+Après une baisse de la rétention, attendre que la purge soit passée : Pangolin
+l'exécute toutes les trois heures, à compter de son démarrage.
 
 ## Faut-il le faire
 
