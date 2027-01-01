@@ -70,7 +70,7 @@ services:
     # dessous, le ramasse-miettes bloque les requêtes). Pas encore mesuré :
     # pas de quota CPU, service interactif.
     mem_limit: 1536m
-    image: ghcr.io/mbombeck/healthlog:v1.50.2@sha256:a8c9cbc09eef0e36bf0f7f24971e0d47b11fa74da65004d9061b61590030eb43
+    image: ghcr.io/mbombeck/healthlog:v1.50.3@sha256:60ba6f39eca0013608eb1e36c2cb2796f8b206e3e10436058b0f72e6a7c50f81
     container_name: healthlog
     restart: unless-stopped
     security_opt:

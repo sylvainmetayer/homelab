@@ -87,7 +87,7 @@ locals {
 # HealthLog Sync, the Android app that sends Health Connect data
 # (MBombeck/healthlog-android-sync). It has no Pangolin session and no setting
 # for extra headers, and it calls these four URLs and nothing else
-# (HealthLogApi.kt, v0.5.1). Read off the HealthLog v1.50.2 sources:
+# (HealthLogApi.kt, v0.5.1). Read off the HealthLog v1.50.3 sources:
 #
 # - /api/version: public in HealthLog too, build version and feature list. The
 #   app reads it before pairing; Pangolin's 401 there stopped it.
@@ -112,7 +112,7 @@ locals {
 
 # Answer buttons of the mood reminder: ntfy's `http` action, a POST from the
 # phone's ntfy app to /api/notifications/action/<token>, with no session and no
-# header. Read off the HealthLog v1.50.2 sources (the route, action-token.ts,
+# header. Read off the HealthLog v1.50.3 sources (the route, action-token.ts,
 # action-nonce.ts). The token is the only credential: HMAC-SHA256 over user,
 # answer, expiry and nonce, compared in constant time, good for 6 hours and one
 # answer per reminder. It writes one mood entry and reads nothing. Forged tokens
