@@ -32,7 +32,7 @@ roles:
   - name: andrewrothstein.starship
     src: https://github.com/andrewrothstein/ansible-starship.git
     scm: git
-    version: 3dd2d9d73d1c3c0296874be7b3ab8e0107451b24 # v1.3.2
+    version: e8e166c12a24ea9d3bfd349dda311c5a35cc198d # v1.3.3
   # Dépendance de andrewrothstein.starship, à la version que demande son
   # meta/requirements.yml : Renovate ne la suit pas (commentaire sans version seule).
   - name: andrewrothstein.unarchivedeps
