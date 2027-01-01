@@ -4,7 +4,7 @@ services:
     # Image de notre propre dépôt privé (sylvainmetayer/fraicheur), publiée par sa
     # CI à chaque push sur main. Renovate ne lit pas un paquet privé
     # (renovate.json) : `mise run maj-fraicheur` propose le nouveau digest.
-    image: ghcr.io/sylvainmetayer/fraicheur:main@sha256:d835086993171bc657ff33a39e055a2c18ece81148ef122df1cdad974323d671
+    image: ghcr.io/sylvainmetayer/fraicheur:main@sha256:2937469bec4b01fa72584e5f5e30f399a70863ae0bf1b9bc36bdc73a0505165e
     container_name: fraicheur
     # Un binaire Go : 28 Mio en marche, 48 au pic pendant l'apprentissage.
     mem_limit: 128m
