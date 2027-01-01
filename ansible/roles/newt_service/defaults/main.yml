@@ -4,12 +4,12 @@
 # newt (conteneur). Même version visée des deux côtés, sans garantie : Renovate
 # suit la release ici, l'image là-bas, en deux PR (README du rôle).
 # renovate: datasource=github-releases depName=fosrl/newt
-newt_service_version: "1.22.2"
+newt_service_version: "1.23.0"
 # Sommes des binaires de la release GitHub : get_url refuse tout autre fichier.
 # Une montée de version (Renovate) doit aussi changer ces sommes.
 newt_service_sha256:
-  amd64: 334b44de3c1de86e00317e913c5341c800bb68ff58de91b4cd0f3e732be83b18
-  arm64: 0213e092b9f9f1df5efd3390a94df3911b5fe987d019ac77a88e0e2aaed9b35c
+  amd64: 65dce94230a5318e9beda473a7326a479975b83dc98f0542b98f3aa8078bb240
+  arm64: dec118ea21319c8542ec7a440d15e692f0b209b1b04269ae90aca202bd40cd27
 
 newt_service_endpoint: "{{ newt_endpoint }}"
 # Identifiants du site Pangolin : lxc.yml les lit dans le state de
