@@ -50,8 +50,8 @@ beszel_agent_extra_filesystems: []
 # Image de l'agent, et sa variante -alpine, la seule avec smartctl (prise dès
 # que beszel_agent_smart_devices n'est pas vide). Suivies par un gestionnaire
 # regex de renovate.json, groupées avec le hub (groupe beszel).
-beszel_agent_image: "docker.io/henrygd/beszel-agent:0.21.2@sha256:343254226ae57a5cc6f8c23c755b1464730aba2abc7043116a2e222711ec6e1a"
-beszel_agent_image_smart: "docker.io/henrygd/beszel-agent:0.21.2-alpine@sha256:2ea69d4c9a6690d07368d50762cf606281d96b447cdd411855c87ff4027465d9"
+beszel_agent_image: "docker.io/henrygd/beszel-agent:0.22.0@sha256:9f53c40dc1582e70e756a116b05de91a2fea0e0d418c79795230bb2e047af2f7"
+beszel_agent_image_smart: "docker.io/henrygd/beszel-agent:0.22.0-alpine@sha256:9664731258e15bc6f7b40d876b6326ae8dac638c028afca4575e898b9bde5bef"
 beszel_agent_service: beszel_agent
 beszel_agent_base_path: "{{ docker_base_path }}/{{ beszel_agent_service }}"
 # Proxy du socket Docker (wollomatic/socket-proxy), en sidecar : l'agent ne
@@ -75,7 +75,7 @@ beszel_agent_socket_proxy_allow_head: >-
 # --- Mode binary --------------------------------------------------------------
 # Même version que les images du compose, suivie par Renovate.
 # renovate: datasource=github-releases depName=henrygd/beszel
-beszel_agent_binary_version: "0.21.2"
+beszel_agent_binary_version: "0.22.0"
 # Sommes des archives de la release (beszel_<version>_checksums.txt) :
 # get_url refuse tout autre fichier. Une montée de version doit aussi les
 # changer.
