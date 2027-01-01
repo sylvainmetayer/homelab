@@ -102,7 +102,7 @@ services:
   # qBittorrent et Prowlarr n'ont pas d'autre réseau que le sien.
   gluetun:
     mem_limit: {{ mediamanager_gluetun_mem_limit }}
-    image: docker.io/qmcgaw/gluetun:v3.41.3@sha256:fa19cc76b2af13d57a8d3dc3066f2ada061b1c761b8aecf989b3877c0486e027
+    image: docker.io/qmcgaw/gluetun:v3.41.4@sha256:b395fc6795b153dbbbee49e30a44b3684dc111e924d4ccdf0b48d9c42a40a3f6
     container_name: mediamanager-gluetun
 {% if mediamanager_dc_scope == 'system' %}
     logging:
@@ -238,7 +238,7 @@ services:
   # questions aux trackers (UDP) ne peuvent sortir que par le tunnel.
   holyarrs:
     mem_limit: {{ mediamanager_holyarrs_mem_limit }}
-    image: docker.io/holyarrs/holyarrs:1.4.17@sha256:1c78bcf2d828e19674112eff3db07444f1e16dbc87b5859f3938924fbcb92222
+    image: docker.io/holyarrs/holyarrs:1.4.21@sha256:81a6001f2f582e2ceae1b943b561dfef8d754f2b0bb86d26e45afa28c47441e6
     container_name: holyarrs
 {% if mediamanager_dc_scope == 'system' %}
     logging:
