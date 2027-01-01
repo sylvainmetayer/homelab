@@ -38,4 +38,10 @@ assert.deepStrictEqual(jours('la mer du 30 au 31 juillet 2023'), ['la mer', '202
 assert.deepStrictEqual(jours('le 1er janvier 2024'), ['', '2024-01-01', '2024-01-02']);
 assert.deepStrictEqual(Object.keys(termes(comprendre('avant 2020', G, V, A))), ['takenBefore']);
 assert.deepStrictEqual(Object.keys(termes(comprendre('Marc Petit', G, V, A))), ['personIds']);
+const avecTexte = p => termes(comprendre(p, G, V, A));
+assert.deepStrictEqual(avecTexte('une photo avec le texte "menu du jour"'), {ocr: 'menu du jour'});
+assert.deepStrictEqual(avecTexte('une affiche « Marc en 2019 » à Nice'), {query: 'une affiche', city: 'Nice', ocr: 'Marc en 2019'});
+assert.deepStrictEqual(avecTexte('“sortie de secours”'), {ocr: 'sortie de secours'});
+assert.deepStrictEqual(avecTexte('un panneau où il est écrit "Plage" avec Zoé'), {query: 'un panneau', personIds: ['1'], ocr: 'Plage'});
+assert.deepStrictEqual(avecTexte('la photo'), {});
 console.log('phrases ok');

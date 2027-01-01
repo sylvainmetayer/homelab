@@ -101,7 +101,8 @@ Pas de volume, pas de port publié, pas de sauvegarde.
 ## Recherche par phrase (`photos.sylvain.cloud/phrase/index.html`)
 
 Une petite page (`files/phrase/`) qui découpe « Zoé à la plage en août 2023 » en
-personne, ville, dates et sujet, puis ouvre la recherche d'Immich déjà remplie.
+personne, ville, dates, sujet et texte lu sur la photo (entre guillemets), puis
+ouvre la recherche d'Immich déjà remplie.
 Le découpage est fait par des règles, sans IA, dans le navigateur.
 
 - **Servie par Immich** : le dossier est monté en lecture seule sous

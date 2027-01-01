@@ -46,8 +46,11 @@ function periode(p, auj) { // p sans accents ; rend [texte trouvé, début, fin 
 // gens : [{id, name}] du plus au moins photographié ; villes : noms exacts d'Immich
 function comprendre(phrase, gens, villes, auj = new Date()) {
   // plat() garde la longueur, sauf œ et les accents déjà décomposés : on les ramène d'abord
-  let reste = phrase.normalize('NFC').replace(/œ/g, 'oe').replace(/Œ/g, 'Oe'), r = {personnes: [], ville: null, debut: null, fin: null};
+  let reste = phrase.normalize('NFC').replace(/œ/g, 'oe').replace(/Œ/g, 'Oe'), r = {personnes: [], ville: null, debut: null, fin: null, texte: null};
   const ote = (i, l) => { reste = reste.slice(0, i) + ' ' + reste.slice(i + l); };
+  // entre guillemets : le texte écrit sur la photo, mis de côté avant de chercher dates et noms
+  const GUILL = /(?:\s*(?:avec|où|ou|qui|et))?(?:\s*(?:il y a|il est écrit|est écrit|on lit|contient))?(?:\s*(?:le|les|un|une))?(?:\s*(?:textes?|mots?|inscription))?\s*(?:«([^»]+)»|"([^"]+)"|“([^”]+)”)/i;
+  reste = reste.replace(GUILL, (_, a, b, c) => { r.texte = (a || b || c).trim(); return ' '; });
   const t = periode(plat(reste), auj);
   if (t) { ote(plat(reste).indexOf(t[0]), t[0].length); r.debut = t[1]; r.fin = t[2]; }
   // un prénom ou une ville doit porter une majuscule : « rose » et « pierre » restent des mots
@@ -66,7 +69,7 @@ function comprendre(phrase, gens, villes, auj = new Date()) {
     const pr = g.name.trim().split(/\s+/)[0]; if (vus.has(plat(pr)) || plat(pr) === 'noel') continue;
     vus.add(plat(pr)); const i = cherche(pr); if (i >= 0) { ote(i, plat(pr).length); r.personnes.push(g); }
   }
-  const VIDE = "(?:les? |la |des |une? |mes |ma |mon )?(?:photos?|images?) (?:de |du |des |d'|ou |avec )?";
+  const VIDE = "(?:les? |la |des |une? |mes |ma |mon )?(?:photos?|images?)(?: |$)(?:de |du |des |d'|ou |avec )?";
   reste = reste.replace(/\s+/g, ' ').replace(/\s+([,.])/g, '$1').trim().replace(new RegExp('^' + VIDE, 'i'), '');
   for (let avant; avant !== reste;) { avant = reste; reste = reste.replace(/^(?:et|qui|[,.;])\s+/i, '').replace(/(?:\s|^)(?:à|a|au|en|de|du|d'|et|avec|chez|dans|vers|l'|le|la)$/i, '').replace(/[\s,.;]+$/, '').trim(); }
   r.sujet = reste.replace(/(^|\s)(?:à|de|avec|et),? (?=(?:à|en|avec) )/g, '$1');
@@ -78,6 +81,7 @@ function termes(r) { // ce que la page de recherche d'Immich attend
   if (r.sujet) t.query = r.sujet;
   if (r.personnes.length) t.personIds = r.personnes.map(g => g.id);
   if (r.ville) t.city = r.ville;
+  if (r.texte) t.ocr = r.texte;
   if (r.debut) t.takenAfter = r.debut.toISOString();
   if (r.fin) t.takenBefore = new Date(r.fin - 1).toISOString();
   return t;
