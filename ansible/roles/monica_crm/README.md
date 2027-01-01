@@ -79,6 +79,11 @@ qui dit lesquels, pourquoi, et ce qui reste fermé.
   en `Authorization: Bearer`, plus les deux en-têtes Pangolin de la même
   sortie (`headers` de `claude-code`). Ces en-têtes passent le mur sur toute
   l'appli depuis la France et l'Allemagne, `/api/v1` compris.
+- **Appli Android** : client Pangolin connecté sur le téléphone, puis
+  l'adresse `https://crm.sylvain.cloud`. Une ressource privée du même nom
+  (`pangolin_site_resource.monica_crm`, Admin seul) mène droit au conteneur ;
+  sans le client, l'appli reçoit le 401 du mur SSO. Un appareil connecté voit
+  donc Monica sans le mur, navigateur compris : reste la connexion de Monica.
 - Auto-hébergée (`MONICA_SELF_HOSTED=true`), Monica ne limite pas le débit du
   MCP. Celui de l'API (60 requêtes par minute et par personne) est écrit en dur
   (`AppServiceProvider`, limiteur `api`) : un import en masse passe par le MCP

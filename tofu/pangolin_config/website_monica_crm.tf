@@ -25,6 +25,29 @@ locals {
   }
 }
 
+# The Android app, through a Pangolin client only. It knows nothing of the SSO
+# wall (no custom header) and demands that Monica's OAuth issuer be the very
+# address typed in, hence a private resource on the public hostname: a device
+# whose Pangolin client is connected reaches the container straight, everyone
+# else keeps the public resource and its SSO. Monica's own login stays.
+# No binding: Admin only. Certificate: the zone's wildcard, like the public one.
+resource "pangolin_site_resource" "monica_crm" {
+  site_ids         = [pangolin_site.proxmox_docker.id]
+  name             = "Monica (appli)"
+  mode             = "http"
+  domain_id        = local.monica_crm_website.domain_id
+  subdomain        = local.monica_crm_website.subdomain
+  destination      = local.monica_crm_website.target.ip
+  scheme           = "http"
+  destination_port = local.monica_crm_website.target.port
+  disable_icmp     = true
+  tcp_port_range   = "443,80"
+  auth_daemon_mode = "site"
+  pam_mode         = "passthrough"
+  ssl              = true
+  enabled          = true
+}
+
 # MCP server, driven by hosted assistants (Claude.ai and its mobile app) from
 # their own servers, in the US: the catch-all `DROP COUNTRY ALL` (rules.tf)
 # drops them before any authentication runs. Same two treatments as TREK
@@ -55,7 +78,8 @@ locals {
 # own browser, which has the SSO session), /oauth/revoke, every other
 # /.well-known/oauth-protected-resource/<path> the catch-all route would
 # answer, and the whole of /api/v1. The Monica mobile apps, which
-# sign in through /api/v1/status and /oauth, are therefore out; a script or
+# sign in through /api/v1/status and /oauth, therefore need the private
+# resource above; a script or
 # Claude Code reaches the API from FR or DE with the access token's headers.
 locals {
   monica_crm_mcp_public_paths = {
