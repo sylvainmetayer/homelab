@@ -6,11 +6,12 @@
 > commit `278cfdd2`, la base faisait 924 Mo le 12/11/2026 à 30 jours) ;
 > connexions 30 jours, actions 90 jours, inchangés. Les accès sont passés de 90 à
 > **30 jours** le 01/01/2027 (2,9 millions de lignes, la moitié de la base).
-> Le `VACUUM` a été joué le 18/11/2026 (924 → 631 Mo, Pangolin arrêté 1 min 15) : procédure dans
+> Le `VACUUM` a été joué le 18/11/2026 (924 → 631 Mo, Pangolin arrêté 1 min 15), puis le
+> 01/01/2027 après cette baisse (795 → 423 Mio, arrêté 24 s) : procédure dans
 > [vacuum-base-pangolin.md](../runbooks/vacuum-base-pangolin.md), commit
 > `19bed486`.
 
-- **Statut** : acceptée (rétention) ; VACUUM joué le 18/11/2026
+- **Statut** : acceptée (rétention) ; VACUUM joué le 18/11/2026 et le 01/01/2027
 - **Date** : 2026-10-28
 
 ## Contexte
