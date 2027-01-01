@@ -27,7 +27,7 @@ resource "pangolin_org" "this" {
   # SQLite de Pangolin (924 Mo le 12/11/2026 à 30 jours).
   log_retention_days_request    = 7
   log_retention_days_connection = 30
-  log_retention_days_access     = 90
+  log_retention_days_access     = 30 # le plus gros journal : 2,9 M de lignes à 90 jours (01/01/2027)
   log_retention_days_action     = 90
   log_retention_days_ssh        = 0
   # Journal des sessions IA : 90 jours, gardé tel que trouvé le 12/11/2026
