@@ -2448,21 +2448,25 @@ run "resources_have_unique_fqdns" {
   }
 }
 
-# Page de maintenance automatique partout (jamais `forced`, qui masquerait un
-# site sain), et moniteurs à mot-clé inversé sur le titre de cette page : elle
-# répond 200, donc seul le mot-clé distingue un service tombé.
+# Page de maintenance coupée partout (la page d'erreur de Pangolin la remplace,
+# maintenance.tf), et moniteurs à mot-clé inversé sur son titre : rallumée à la
+# main, elle répondrait 200, et seul le mot-clé verrait le service tombé.
 run "maintenance_page_and_inverted_keyword_monitors" {
   command = plan
 
   assert {
-    condition = local.maintenance.type == "automatic" && alltrue([
-      for r in pangolin_resource.website :
+    condition = !local.maintenance.enabled && local.maintenance.type == "automatic" && alltrue([
+      for r in concat(
+        values(pangolin_resource.website),
+        values(pangolin_resource.remote_desktop),
+        values(pangolin_resource.ai_gateway),
+      ) :
       r.maintenance_mode_enabled == local.maintenance.enabled
       && r.maintenance_mode_type == local.maintenance.type
       && r.maintenance_title == local.maintenance.title
       && r.maintenance_message == local.maintenance.message
     ])
-    error_message = "Chaque ressource doit servir la page de maintenance de local.maintenance (maintenance.tf), en mode automatic."
+    error_message = "La page de maintenance doit rester coupée sur chaque ressource (local.maintenance, maintenance.tf) : elle répond 200 et cache la page d'erreur de Pangolin."
   }
 
   # Un healthcheck par application, sauf le banc KC et Homepage

@@ -2,7 +2,7 @@
 # Public apps: Pangolin resources, their targets and their monitoring.
 #
 # What every public app needs is written once here, for_each over
-# local.websites: the resource with its pins and its maintenance page, the SSO
+# local.websites: the resource with its pins and no maintenance page, the SSO
 # role binding, the target and its probe, the healthcheck access token, the
 # inverted-keyword monitor and the backup push monitor. Each website_<app>.tf
 # keeps only what is its own:
@@ -154,8 +154,7 @@ resource "pangolin_resource" "website" {
   # have no login page: null, left computed (it cannot be pinned to null).
   skip_to_idp_id = lookup(each.value, "sso", true) ? pangolin_idp.pocket_id.id : null
 
-  # Maintenance screen served automatically while no target is healthy.
-  # See maintenance.tf.
+  # Maintenance page: off, still declared so a plan sees it. See maintenance.tf.
   maintenance_mode_enabled = local.maintenance.enabled
   maintenance_mode_type    = local.maintenance.type
   maintenance_title        = local.maintenance.title
@@ -220,14 +219,13 @@ resource "pangolin_target" "website" {
   hc_path     = lookup(each.value, "hc_path", "/")
   hc_method   = "GET"
   hc_status   = 200
-  # What the probe is for: the automatic maintenance page (served once every
-  # target of a resource is unhealthy, maintenance.tf) and the target_health
-  # check (rules.tf). No resource load-balances two targets on one path, so
+  # What the probe is for: Pangolin's 503 error page (served once every target
+  # of a resource is unhealthy, maintenance.tf) and the target_health check
+  # (rules.tf). No resource load-balances two targets on one path, so
   # there is no failover to speed up. A minute between healthy probes (was 30
   # s) halves the probe lines in every app's access log, now shipped to
-  # VictoriaLogs; a dead app gets the maintenance page within
-  # hc_unhealthy_threshold minutes (Traefik answers 502 until then, which
-  # Uptime Kuma reads as DOWN all the same), and the 10 s unhealthy interval
+  # VictoriaLogs; a dead app goes from 502 to 503 within
+  # hc_unhealthy_threshold minutes (Uptime Kuma reads both as DOWN), and the 10 s unhealthy interval
   # keeps recovery fast.
   hc_interval            = 60
   hc_unhealthy_interval  = 10

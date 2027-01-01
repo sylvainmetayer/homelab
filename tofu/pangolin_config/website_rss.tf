@@ -11,8 +11,8 @@ locals {
     # probe there would only see the redirect to Pocket ID. /api/ is FreshRSS's
     # information page, served by PHP without session or database even with
     # the API off (the container's own healthcheck reads it): one request, a
-    # 200. Pangolin serves its maintenance page on any path, so the inverted
-    # keyword still sees an outage.
+    # 200. Pangolin serves its error page on any path, so the monitor still
+    # sees an outage.
     monitor_path = "/api/"
 
     # Its link on Homepage (homepage_links output, website_homepage.tf).
@@ -28,7 +28,7 @@ locals {
       ip      = "rss"
       port    = 80
       # / redirects to /i/, behind FreshRSS's OIDC: the probe would follow it
-      # and get a 401, and Pangolin would serve its maintenance page. /api/
+      # and get a 401, and Pangolin would serve its 503 page. /api/
       # is answered by PHP without session (the container's own healthcheck).
       hc_path = "/api/"
     }

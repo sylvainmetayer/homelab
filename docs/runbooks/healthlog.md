@@ -4,7 +4,7 @@ Rôle `healthlog`, VM docker, `dc@healthlog`, dossier `/opt/apps/healthlog`. Deu
 
 ## Symptôme
 
-- Moniteur « Healthcheck HealthLog » DOWN, page de maintenance de Pangolin sur `https://sante.sylvain.cloud`.
+- Moniteur « Healthcheck HealthLog » DOWN, page d'erreur 503 de Pangolin sur `https://sante.sylvain.cloud`.
 - Ou : les pesées Withings n'arrivent plus, ou seulement à l'heure pleine (la synchronisation horaire rattrape, le webhook ne marche plus).
 - Ou : après une rotation de la graine (`app_secrets_master`), HealthLog ne démarre plus (contrôle de la clé de chiffrement au démarrage).
 

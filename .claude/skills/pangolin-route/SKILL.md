@@ -35,7 +35,7 @@ The resource, its SSO role binding, its target(s), the healthcheck access
 token, the inverted-keyword Uptime Kuma monitor and the backup push monitor
 are **not** written per app: `tofu/pangolin_config/websites.tf` creates them
 all with `for_each` over `local.websites`, with the pinned attributes
-(`local.resource_pins`), the maintenance page (`local.maintenance`) and the
+(`local.resource_pins`), the maintenance page off (`local.maintenance`) and the
 probe settings already set. An app only declares its entry and its outputs.
 Model it on `website_wiki.tf` (simple, single-target) or
 `website_flip_planning.tf` (multi-target, path-based sub-routing):

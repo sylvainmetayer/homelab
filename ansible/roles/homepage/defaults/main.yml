@@ -78,7 +78,7 @@ homepage_extra_links:
 # (réseau privé de Hetzner, que la VM docker ne joint pas) : pas de pastille.
 # Passe avant l'adresse de l'output. Vide, pas de pastille : ces applis sont
 # seules avec Newt sur leur réseau (ADR 0045), et leur adresse publique répond
-# 200 même arrêtées (page de maintenance de Pangolin). Uptime Kuma les surveille.
+# par la connexion Pangolin même arrêtées. Uptime Kuma les surveille.
 homepage_link_site_monitors:
   ardoise: ""
   bentopdf: ""
