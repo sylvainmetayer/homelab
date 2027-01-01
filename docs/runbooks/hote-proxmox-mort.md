@@ -6,7 +6,7 @@ L'hôte (`pve`, 192.168.1.26, nœud `proxmox`) porte la VM docker (id 100) et le
 
 ## Symptôme
 
-- Toutes les applis de la VM docker tombent (503 ou page de maintenance de Pangolin), plus de ping sur 192.168.1.26, 216 et 200.
+- Toutes les applis de la VM docker tombent (page d'erreur 503 de Pangolin), plus de ping sur 192.168.1.26, 216 et 200.
 - Plus d'accès à la maison par le client Pangolin (le Newt du site `proxmox-lxc` est dans le LXC), la CI ne déploie plus ni docker ni pi.
 - **Beszel, VictoriaLogs et Homepage sont sur la VM docker** : plus de mesures ni de journaux. Les alertes continuent sur Telegram et ntfy (Uptime Kuma est chez PikaPods, ntfy sur la VM Pangolin, [ADR 0037](../adr/0037-ntfy-sur-la-vm-pangolin.md)).
 - Ne tombent pas : Immich (Newt du Pi), Flip Planning, Pangolin, les sites Cloudflare Pages.

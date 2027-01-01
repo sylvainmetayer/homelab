@@ -3,10 +3,10 @@
 ## Symptôme
 
 - Le moniteur « Healthcheck <Appli> » d'Uptime Kuma passe DOWN (ntfy).
-- Le navigateur affiche la page de maintenance de Pangolin, ou une erreur 503 « no available server ».
+- Le navigateur affiche la page d'erreur de Pangolin (502, 503 ou 504), qui montre à quel endroit la chaîne est coupée.
 - Les autres applis répondent (sinon : [pangolin-injoignable.md](pangolin-injoignable.md)).
 
-Rappel : Pangolin sert sa page de maintenance (code 200) dès que **toutes** les cibles de la ressource échouent à leur healthcheck. Le moniteur Uptime Kuma y cherche le titre de cette page, mot-clé inversé (`tofu/pangolin_config/maintenance.tf`) : la page de maintenance = DOWN.
+Rappel : Pangolin répond 503 dès que **toutes** les cibles de la ressource échouent à leur healthcheck, et le moniteur Uptime Kuma lit ce code comme DOWN. La page de maintenance, qui répondait 200, est coupée depuis le 01/01/2027 (`tofu/pangolin_config/maintenance.tf`).
 
 ## Diagnostic
 

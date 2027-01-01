@@ -7,7 +7,7 @@
 # The hostname is pangolin_dashboard_url in ansible/host_vars/pangolin (hall.,
 # since the rename), pinned by a test. A plain status monitor rather than the
 # inverted keyword: the dashboard is not a pangolin_resource, so it has no
-# maintenance page and a dead dashboard does fail (see maintenance.tf). `/`
+# maintenance page to recognise (see maintenance.tf). `/`
 # redirects to the login page, which Uptime Kuma follows.
 resource "uptimekuma_monitor_http" "pangolin_dashboard" {
   name = "Dashboard Pangolin"

@@ -595,8 +595,7 @@ output "ai_gateway_keys" {
 # toutes les routes : Pangolin refuse l'appel avant tout appel amont). Elle voit
 # la ressource, Traefik et la passerelle vivants, sans clé de sonde ni appel
 # facturé ; une clé Anthropic révoquée ne se voit pas ici. Pas de mot-clé de
-# maintenance : la page de maintenance répond 200, hors des codes acceptés, donc
-# DOWN comme il faut.
+# maintenance : tout autre code que 401 est DOWN, comme il faut.
 resource "uptimekuma_monitor_http" "ai_gateway" {
   for_each = local.ai_gateway
 

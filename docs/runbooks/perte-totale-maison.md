@@ -32,7 +32,7 @@ flowchart TD
 
 Plus de réseau local, plus d'hôte Proxmox, de Pi ni de NAS, et plus de poste
 pour agir. De l'extérieur : `photos.sylvain.cloud` et les applis de la VM docker
-en 503 ou en page de maintenance de Pangolin, le Newt des sites `docker`, `pi`,
+en 503 (page d'erreur de Pangolin), le Newt des sites `docker`, `pi`,
 `nas` et `proxmox-lxc` hors ligne. Les moniteurs Uptime Kuma (PikaPods) et
 Telegram préviennent, ntfy aussi (il tourne sur la VM Pangolin,
 [ADR 0037](../adr/0037-ntfy-sur-la-vm-pangolin.md)) ; Beszel, VictoriaLogs,

@@ -36,6 +36,7 @@ scanopy, pas pour trek et dawarich, sans en donner la raison.
   Telegram ne passe pas par Pangolin, donc une panne de Pangolin arrive aussi.
 - Page de maintenance automatique de Pangolin quand toutes les cibles d'une
   ressource sont hors service (`maintenance.tf`), à la place du message brut.
+  Coupée le 01/01/2027 : la page d'erreur de Pangolin la remplace.
 
 Vérifié le 2026-12-07 : garde-fous (`rules.tf`, `notifications.tf`, `maintenance.tf`) et `hc_*` (`websites.tf`) en place.
 
