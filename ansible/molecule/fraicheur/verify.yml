@@ -40,6 +40,7 @@
           - "'-dev' not in fraicheur_app.command"
           - "'-tapo-hub=192.168.1.29' in fraicheur_app.command" # NOSONAR
           - "'-ntfy-url=https://ntfy.sylvain.cloud/fraicheur' in fraicheur_app.command"
+          - "'-ntfy-actions' in fraicheur_app.command"
           - fraicheur_app.environment.FRAICHEUR_TAPO_USER | replace('$$', '$') == "molecule$HOME-l'essai"
           - fraicheur_app.environment.FRAICHEUR_TAPO_PASSWORD == fraicheur_tapo_password
           - fraicheur_app.environment.FRAICHEUR_NTFY_TOKEN == ntfy_fraicheur_token

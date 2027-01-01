@@ -4,7 +4,7 @@
 
 ## Accès
 
-- Derrière le SSO de Pangolin, sans aucun chemin ouvert. L'appli croit l'en-tête `Remote-User` et ne distingue pas les personnes : qui entre voit et modifie le même logement. Ouvrir à quelqu'un : le groupe Pocket ID `fraicheur`, rien d'autre.
+- Derrière le SSO de Pangolin, un seul chemin ouvert, `/c/*` : les boutons des notifications, protégés par le jeton de l'adresse (`local.fraicheur_answer_paths`, [accès mobile](../../../docs/acces-mobile.md)). L'appli croit l'en-tête `Remote-User` et ne distingue pas les personnes : qui entre voit et modifie le même logement. Ouvrir à quelqu'un : le groupe Pocket ID `fraicheur`, rien d'autre.
 - Seule avec Newt sur `newt-fraicheur` ([ADR 0045](../../../docs/adr/0045-un-reseau-par-appli-qui-croit-remote-user.md)). Ne jamais y brancher un autre conteneur, ni publier de port.
 - `/sante` répond sans compte : c'est la sonde de Pangolin et celle d'Uptime Kuma. 503 si la base n'accepte plus d'écriture ou si plus aucun calcul ne se fait. L'image n'a pas de contrôle interne (`docker ps` dit « Up »).
 
@@ -16,7 +16,7 @@ S'il refuse après une mise à jour : appli Tapo, Moi → Tapo Lab → « Compat
 
 ## Notifications
 
-Un message par geste conseillé, sur le topic ntfy `fraicheur` (clé SOPS `ntfy_fraicheur_token`), à ajouter dans l'appli du téléphone. Le toucher ouvre Fraîcheur, derrière le SSO. Rien sur la copie d'exercice, qui ne lit pas le hub non plus.
+Un message par geste conseillé, sur le topic ntfy `fraicheur` (clé SOPS `ntfy_fraicheur_token`), à ajouter dans l'appli du téléphone. Le toucher ouvre Fraîcheur, derrière le SSO ; « Fait » et « Pas cette fois » répondent sans l'ouvrir ni se connecter (`-ntfy-actions`). Qui a le lien d'une annonce peut la lire et y répondre pendant une semaine ; il est masqué avant l'envoi à VictoriaLogs (`log_agent_redactions`). Rien sur la copie d'exercice, qui ne lit pas le hub non plus.
 
 ## Image
 

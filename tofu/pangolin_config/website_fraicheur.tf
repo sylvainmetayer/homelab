@@ -2,9 +2,21 @@
 #
 # Fraîcheur (role fraicheur, our own image): room temperatures, and when to move
 # shutters, windows and the thermostat. It trusts Remote-User and lets in
-# whoever Pangolin does, so the Pocket ID group `fraicheur` is the only door:
-# no path rule here. Its role is created with no member.
+# whoever Pangolin does, so the Pocket ID group `fraicheur` is the only door,
+# with one exception: the answers from a notification below. Its role is created
+# with no member.
 locals {
+  # « Fait » and « Pas cette fois » in the notification: ntfy's `http` action, a
+  # POST from the phone to /c/<token>/<answer> with no session, then the redirect
+  # to /c/<token>, hence `*` (both depths). ACCEPT; the token is the only
+  # credential: 128 random bits, one per announcement, a week, 404 otherwise. It
+  # shows that announcement and writes its answer. These two routes never read
+  # Remote-User, which nothing strips on an ACCEPT, and nothing else of Fraîcheur
+  # is under `/c/`.
+  fraicheur_answer_paths = {
+    "/c/*" = 2
+  }
+
   fraicheur_website = {
     name      = "Fraicheur"
     subdomain = "maison"
