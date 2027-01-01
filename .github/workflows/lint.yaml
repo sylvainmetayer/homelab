@@ -83,18 +83,34 @@ jobs:
       # --offline : rôles et collections viennent du pas précédent. Sans lui,
       # ansible-lint les réinstalle sans --no-deps, et une dépendance non listée
       # viendrait de Galaxy (ADR 0044).
-      # En deux moitiés simultanées : les règles ne se jouent que sur un cœur.
-      # Chacune n'écarte que ce que l'autre garde (roles/ ou molecule/) ; le
-      # reste, playbooks et variables, passe dans les deux.
+      # En quatre parts simultanées, une par cœur du runner : les règles ne se
+      # jouent que sur un seul. Les rôles en deux moitiés, les scénarios, les
+      # playbooks : un playbook rappelle ses rôles, le mêler à une moitié la
+      # ferait tout relire. Ce que la boucle ne liste pas (variables, tâches
+      # partagées) passe dans les quatre, jamais dans aucune.
       - name: Run ansible-lint
         working-directory: ansible
         run: |
-          ansible-lint --offline --exclude roles > "$RUNNER_TEMP/molecule.log" 2>&1 &
-          molecule=$!
+          pids=()
+          for part in 0 1 2 3; do
+            excluded=()
+            i=0
+            for path in roles/*/ molecule/*/ *.yml *.yaml; do
+              case "$path" in
+                roles/*) home=$(( i++ % 2 )) ;;
+                molecule/*) home=2 ;;
+                *) home=3 ;;
+              esac
+              (( home == part )) || excluded+=(--exclude "${path%/}")
+            done
+            ansible-lint --offline "${excluded[@]}" > "$RUNNER_TEMP/lint-$part.log" 2>&1 &
+            pids+=("$!")
+          done
           code=0
-          ansible-lint --offline --exclude molecule || code=$?
-          wait "$molecule" || code=$?
-          cat "$RUNNER_TEMP/molecule.log"
+          for part in 0 1 2 3; do
+            wait "${pids[part]}" || code=$?
+            cat "$RUNNER_TEMP/lint-$part.log"
+          done
           exit "$code"
 
       # Fichiers SOPS et inventaire de rotation : sous-module secrets/, dépôt

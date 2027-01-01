@@ -102,15 +102,20 @@ jobs:
           scenarios="$(jq -c .scenarios <<< "$selection")"
           modules="$(jq -c .modules <<< "$selection")"
           # Un job par module ; pangolin_config, de loin le plus long, un par
-          # fichier de tests.
+          # fichier de tests, et deux pour invariants (voir « Run tofu test »).
           suites="$(jq -r '.[]' <<< "$modules" | while read -r module; do
             if [ "$module" = tofu/pangolin_config ]; then
               # Tous les noms que lit `tofu test`, sinon un fichier serait ignoré en silence.
-              (cd "$module" && shopt -s nullglob && for file in {,tests/}*.{tftest,tofutest}.{hcl,json}; do echo "$module $file"; done)
+              (cd "$module" && shopt -s nullglob && for file in {,tests/}*.{tftest,tofutest}.{hcl,json}; do
+                case "$file" in
+                  tests/invariants.tftest.hcl) echo "$module $file 0"; echo "$module $file 1" ;;
+                  *) echo "$module $file" ;;
+                esac
+              done)
             else
               echo "$module"
             fi
-          done | jq -Rnc '[inputs | split(" ") | {module: .[0], file: (.[1] // "")}]')"
+          done | jq -Rnc '[inputs | split(" ") | {module: .[0], file: (.[1] // ""), half: (.[2] // "")}]')"
           # Au plus 12 jobs Molecule, de durées proches (select_tests.py) : chaque
           # job installe son environnement une fois puis enchaîne ses scénarios.
           shards="$(jq -c .shards <<< "$selection")"
@@ -311,7 +316,7 @@ jobs:
           [ "${#failed[@]}" -eq 0 ]
 
   tofu:
-    name: OpenTofu test (${{ matrix.suite.module }}${{ matrix.suite.file && ' ' }}${{ matrix.suite.file }})
+    name: OpenTofu test (${{ matrix.suite.module }}${{ matrix.suite.file && ' ' }}${{ matrix.suite.file }}${{ matrix.suite.half && ' moitié ' }}${{ matrix.suite.half }})
     needs: discover
     if: needs.discover.outputs.suites != '[]'
     runs-on: ubuntu-26.04
@@ -365,10 +370,20 @@ jobs:
         env:
           MODULE: ${{ matrix.suite.module }}
           FILE: ${{ matrix.suite.file }}
+          HALF: ${{ matrix.suite.half }}
           # Chaque `run` refait un plan complet : moins de passages du
           # ramasse-miettes de Go, un cinquième de temps en moins (mesuré).
           GOGC: "400"
-        run: tofu -chdir="$MODULE" test -no-color ${FILE:+-filter="$FILE"}
+        # Une moitié garde l'en-tête (mocks, overrides, variables) et un bloc
+        # `run` sur deux : aucun `run` n'y lit la sortie d'un autre.
+        run: |
+          if [ -n "$HALF" ]; then
+            awk -v half="$HALF" '/^run / { keep = (n++ % 2 == half); body = 1 } !body || keep' \
+              "$MODULE/$FILE" > "$RUNNER_TEMP/half.hcl"
+            echo "$(grep -c '^run ' "$RUNNER_TEMP/half.hcl") blocs run sur $(grep -c '^run ' "$MODULE/$FILE")"
+            mv "$RUNNER_TEMP/half.hcl" "$MODULE/$FILE"
+          fi
+          tofu -chdir="$MODULE" test -no-color ${FILE:+-filter="$FILE"}
 
   # Seul check requis par le ruleset de main (tofu/github/ruleset_homelab.tf) :
   # les jobs de la matrice changent de nom à chaque scénario ajouté ou retiré.
