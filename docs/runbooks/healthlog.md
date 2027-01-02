@@ -132,7 +132,7 @@ docker compose stop && systemctl --user start dc@healthlog
 
 - Le `.env` restauré ne survit pas au déploiement suivant s'il diffère de celui que dérive la graine : figer d'abord les clés dans SOPS (voir « Clé de chiffrement »).
 - Les dumps d'avant migration (`healthlog_backups`, hors borg) se rejouent avec le service `db-restore` du compose amont (`docs/ops/disaster-recovery.md` de HealthLog).
-- `borgmatic restore` rejoue le dump avec le `pg_restore` **de l'hôte** (Debian 13), pas celui du conteneur. Avec l'hôte en 17.11, il lisait un dump PostgreSQL 18.6 (format d'archive 1.16) ; la base est depuis en PostgreSQL 19 : à revérifier au prochain essai.
+- `borgmatic restore` rejoue le dump avec le `pg_restore` **de l'hôte** (Debian 13), pas celui du conteneur. Avec l'hôte en 17.11, il lisait un dump PostgreSQL 18.6 (format d'archive 1.16) ; la base est depuis en PostgreSQL 19, et l'hôte en 17.12 lit encore ses dumps (même format 1.16, essayé le 02/01/2027 sur la structure seule, sans rien restaurer).
 - S'il refuse un jour le dump (`unsupported version … in file header`, après une montée de Postgres), le rejouer avec le client du conteneur, depuis le dump extrait (borgmatic le met dans l'archive, au format custom, sous `borgmatic/postgresql_databases/<conteneur>:<port>/<base>`) :
 
 ```bash

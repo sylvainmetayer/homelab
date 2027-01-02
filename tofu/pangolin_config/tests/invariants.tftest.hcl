@@ -4571,32 +4571,32 @@ run "flip_private_ip_matches_tofu_pangolin_default" {
 }
 
 # Le state chiffré range le sel PBKDF2 sous `key_provider.pbkdf2.<nom>` : les
-# lecteurs de ce state (terraform_remote_state.pangolin_config de tofu/site et
-# tofu/github) doivent nommer leur key_provider comme ce module, sinon ils
+# lecteurs de ce state (terraform_remote_state.pangolin_config de tofu/site,
+# tofu/github et tofu/keycloak_planning) doivent nommer leur key_provider comme ce module, sinon ils
 # dérivent une autre clé et ne le déchiffrent plus (encryption.tf).
 run "state_readers_share_the_key_provider_name" {
   command = plan
 
   assert {
     condition = alltrue([
-      for f in ["encryption.tf", "../site/encryption.tf", "../github/encryption.tf"] :
+      for f in ["encryption.tf", "../site/encryption.tf", "../github/encryption.tf", "../keycloak_planning/encryption.tf"] :
       length(regexall("key_provider\\s+\"pbkdf2\"\\s+\"pangolin_config\"\\s+\\{\\s*passphrase\\s*=\\s*var\\.pangolin_config_state_passphrase\\s*\\}", file("${path.module}/${f}"))) == 1
     ])
-    error_message = "tofu/pangolin_config, tofu/site et tofu/github doivent déclarer key_provider \"pbkdf2\" \"pangolin_config\" sur var.pangolin_config_state_passphrase (même nom : le sel est rangé sous ce nom)."
+    error_message = "tofu/pangolin_config, tofu/site, tofu/github et tofu/keycloak_planning doivent déclarer key_provider \"pbkdf2\" \"pangolin_config\" sur var.pangolin_config_state_passphrase (même nom : le sel est rangé sous ce nom)."
   }
 }
 
 # Plus de repli : un state en clair doit être refusé (audit sc1, migré le
-# 12/11/2026). Lecture statique des trois encryption.tf, comme ci-dessus.
+# 12/11/2026). Lecture statique des quatre encryption.tf, comme ci-dessus.
 run "state_encryption_has_no_fallback" {
   command = plan
 
   assert {
     condition = alltrue([
-      for f in ["encryption.tf", "../site/encryption.tf", "../github/encryption.tf"] :
+      for f in ["encryption.tf", "../site/encryption.tf", "../github/encryption.tf", "../keycloak_planning/encryption.tf"] :
       length(regexall("method\\s+\"unencrypted\"|fallback\\s*\\{", file("${path.module}/${f}"))) == 0
     ])
-    error_message = "Aucun encryption.tf (pangolin_config, site, github) ne doit plus déclarer method \"unencrypted\" ni de bloc fallback."
+    error_message = "Aucun encryption.tf (pangolin_config, site, github, keycloak_planning) ne doit plus déclarer method \"unencrypted\" ni de bloc fallback."
   }
 }
 

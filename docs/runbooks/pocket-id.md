@@ -436,7 +436,7 @@ saute en le disant).
    revient à la connexion suivante. Le compte interne n'est ni lié ni modifié.
    **Licence Enterprise activée exigée** (page Licence de Pangolin) : sans
    elle, Pangolin ne garde que le premier rôle, sans prévenir (constat sur la
-   1.25.3 ; l'image est en `ee-1.28.3`, licence EE activée).
+   1.25.3 ; l'image est en `ee-1.29.1`, licence EE activée).
 
 **Test de restauration rouge, attendu.** Dès le merge, le test planifié échoue
 pour Pocket ID : aucune archive avant l'étape 2 et la seconde passe de
@@ -456,7 +456,7 @@ dans Pangolin coupe le compte externe) et évalue ses expressions de rôle (JMES
 chaînes entre `'`) sur le jeton **à chaque login** ; un rôle inexistant, ou aucune
 règle qui correspond, donne « No policies matched ». Plusieurs rôles par
 utilisateur : licence EE activée seulement (`fullRbac`, lu dans
-`validateOidcCallback.ts` (lu sur la 1.25.3 ; image en `ee-1.28.3`, à revérifier) : sans elle, seul le premier nom est
+`validateOidcCallback.ts` (lu sur la 1.25.3 ; image en `ee-1.29.1`, à revérifier) : sans elle, seul le premier nom est
 gardé). Dans ce même code : la règle peut rendre une liste de noms, les noms
 sans rôle Pangolin sont ignorés, et les rôles ne sont réécrits que pour un
 utilisateur créé par Pangolin lui-même (`auto_provision`). La règle

@@ -1105,7 +1105,8 @@ par le hash courant de `host_user_password_hash` suffit, aucun apply (le
 nouvelle paire ed25519 générée dans un répertoire temporaire en mémoire
 (`/dev/shm`), les deux par `sops set`, puis le hub (`docker.yml --tags
 beszel`) et l'agent de **chaque** hôte (`--tags beszel_agent` de docker,
-pi, flip, pangolin, lxc, nas et pve) : un agent qui garde l'ancienne clé
+pi, flip, pangolin, lxc, nas, pve et demo-planning, ce dernier toujours à la
+main par `demo-planning.yml`) : un agent qui garde l'ancienne clé
 publique refuse le hub.
 
 ### Bouncer CrowdSec
@@ -1228,14 +1229,15 @@ déconnexion, et n'apporte rien sans fuite.
   sous deux clés**, à tourner ensemble (la première est lue par tofu et mise,
   la seconde par Ansible et la CI), sinon la lecture des sorties échoue d'un
   côté ou de l'autre. Elle chiffre le state de `tofu/pangolin_config` et le
-  déchiffrement qu'en font `tofu/site` et `tofu/github` (leur `encryption.tf`) ;
+  déchiffrement qu'en font `tofu/site`, `tofu/github` et
+  `tofu/keycloak_planning` (leur `encryption.tf`) ;
   la clé age de la CI la lit, d'où une passphrase distincte de la commune.
-  Procédure par `fallback` : dans `tofu/pangolin_config`, `tofu/site` et
-  `tofu/github`, mettre l'ancienne valeur en méthode de repli
+  Procédure par `fallback` : dans `tofu/pangolin_config`, `tofu/site`,
+  `tofu/github` et `tofu/keycloak_planning`, mettre l'ancienne valeur en méthode de repli
   (`state`, `plan`, et `remote_state_data_source "pangolin_config"`), poser la
   nouvelle dans les deux clés SOPS (commit dans `secrets/`, bump du
   sous-module), `apply -refresh-only` de `pangolin_config` (réécrit le state
-  avec la nouvelle clé), plans de `site` et `github`, puis retirer les replis
+  avec la nouvelle clé), plans de `site`, `github` et `keycloak_planning`, puis retirer les replis
   (le test `state_encryption_has_no_fallback` de `tofu/pangolin_config`
   échoue tant qu'ils sont là : attendu, ne pas merger avant leur retrait).
   Piège : le state range le sel PBKDF2 sous le nom du `key_provider`

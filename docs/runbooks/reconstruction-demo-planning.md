@@ -134,7 +134,7 @@ curl -sSI https://deb.debian.org | head -1             # HTTPS de l'hôte passe
 - `https://demo-planning.sylvain.dev` répond et la page `/demo` s'affiche ; le moniteur de la démo est vert (après le dump de référence).
 - `https://demo-ardoise.sylvain.dev` répond, sans connexion.
 - Le site `demo-planning` est en ligne dans Pangolin ; les moniteurs Uptime Kuma de l'hôte sont verts.
-- Le lendemain, le moniteur « Backup » de Guestroll est vert et l'archive contient `var/lib/borgmatic-sqlite` (étape 8). `log_alerts_borgmatic_hosts` (rôle `log_alerts`, `docker, pangolin, pi, flip, nas`) ne nomme pas `demo-planning` : l'y ajouter seulement après cette première nuit, sinon la règle `borgmatic-absent` sonne tant que l'hôte n'a pas écrit une ligne (README du rôle `guestroll`, étape 9).
+- Le lendemain, le moniteur « Backup » de Guestroll est vert et l'archive contient `var/lib/borgmatic-sqlite` (étape 8). `log_alerts_borgmatic_hosts` (rôle `log_alerts`) nomme déjà `demo-planning` : la règle `borgmatic-absent` peut sonner tant que l'hôte reconstruit n'a pas écrit une ligne.
 - `tofu plan` dans `tofu/pangolin_config` ne montre pas de dérive.
 
 ## Prévention
