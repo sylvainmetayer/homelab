@@ -31,7 +31,9 @@ cost_report_subscriptions:
     currency: EUR
     period: yearly
   # Copie froide des médias du NAS (ADR 0043) : 1,15 To au tarif d'OVH, calculé
-  # le 28/12/2026, à corriger sur la première facture.
+  # le 28/12/2026. La facture du 01/01/2027 (quatre jours, 0,23 € HT pour
+  # 98 875 Go-heures) donne 2,20 à 2,40 € TTC par mois : à préciser sur celle
+  # du 01/02/2027, premier mois entier.
   - name: Copie froide OVH
     amount: 2.20
     currency: EUR
