@@ -29,10 +29,10 @@ Le calendrier du dépôt, pour savoir quoi couper et quoi laisser. Ce qui expire
 | Test de restauration vzdump | 2 et 16 du mois | [test-restauration-vm.md](test-restauration-vm.md) |
 | Trivy, quota de la Storage Box, rotation des secrets, tests complets | chaque lundi | [../conventions/ci.md](../conventions/ci.md) |
 | Renovate : PR « weekly stateless automerged updates » | lundi, avant 9 h (Paris) | `renovate.json`, [../conventions/ci.md](../conventions/ci.md) |
-| Renovate : image maison `promptoramix` (l'automerge de `planning-equipes` est en pause depuis le 30/11/2026) | dès publication | `renovate.json` |
+| Renovate : images maison `promptoramix` et `gazette` (celle-ci redémarre Immich sur le Pi) ; l'automerge de `planning-equipes` est en pause depuis le 30/11/2026 | `promptoramix` dès publication, `gazette` le lundi avant 9 h | `renovate.json` |
 | Mises à jour de sécurité Debian, redémarrage nocturne si le noyau l'exige | chaque nuit | [mises-a-jour-hotes.md](mises-a-jour-hotes.md) |
 
-Les deux lignes Renovate (la PR du lundi pour les images sans état, et `promptoramix` ; `planning-equipes` attend un merge à la main) sont celles qui **déploient en production sans Sylvain** : une PR fusionnée seule sur `main` lance `deploy-docker-app.yaml` ([deploiement-ci-casse.md](deploiement-ci-casse.md)). Tout le reste de Renovate attend un merge à la main.
+Les deux lignes Renovate (la PR du lundi pour les images sans état, `promptoramix` et `gazette` ; `planning-equipes` attend un merge à la main) sont celles qui **déploient en production sans Sylvain** : une PR fusionnée seule sur `main` lance `deploy-docker-app.yaml` ([deploiement-ci-casse.md](deploiement-ci-casse.md)). Tout le reste de Renovate attend un merge à la main.
 
 ## Avant le départ
 

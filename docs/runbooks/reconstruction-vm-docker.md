@@ -216,6 +216,7 @@ le test de restauration de la CI). Les applis sans dépôt Borg (`bentopdf`,
 | beszel | sqlite | exclu (rôle non joué) | non vérifié sur la copie : le test de la CI le fait |
 | betisier | mysql | `betisier:80/` | `betisier` : `personne`, `citation` |
 | dawarich | postgresql | `dawarich-app:3000/api/v1/health` | `dawarich` : `users`, `points` |
+| fraicheur | sqlite | `fraicheur:8080/sante` | `fraicheur.db` : `batiment`, `mesure` |
 | grocy | sqlite | `grocy:80/` (302) | `grocy.db` : `users` |
 | healthlog | postgresql | exclu (jetons Withings) | non vérifié sur la copie : test de la CI et restauration d'essai de [healthlog.md](healthlog.md) |
 | homebox | sqlite | `homebox:7745/api/v1/status` | `homebox.db` : `users`, `groups` |
@@ -224,6 +225,7 @@ le test de restauration de la CI). Les applis sans dépôt Borg (`bentopdf`,
 | nextcloud | mysql | `nextcloud:80/status.php` | `nextcloud` : `oc_appconfig`, `oc_storages`, `oc_filecache` ; à l'œil : un fichier récent s'ouvre |
 | openwebui | sqlite | `openwebui:8080/health` | `webui.db` : `user`, `auth` |
 | papra | sqlite | `papra:1221/api/health` | `db.sqlite` : `users`, `documents` ; à l'œil : un document s'ouvre |
+| popote | aucune (fichier) | `popote:8080/healthz` | `opt/apps/popote/data/popote.json` |
 | rss | sqlite | `rss:80/api/` | `db.sqlite` : `category`, `feed` |
 | speedtest_tracker | sqlite | `speedtest-tracker:80/api/healthcheck` | `database.sqlite` : `users`, `results` |
 | trek | sqlite | `trek:3000/api/health` | `travel.db` : `users`, `trips` |
